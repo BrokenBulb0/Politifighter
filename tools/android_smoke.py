@@ -31,9 +31,14 @@ def expect(tag, timeout=35):
 
 
 def capture(name):
-    raw = adb("exec-out","screencap","-p")
-    if not raw.startswith(b"\x89PNG") or len(raw)<15000:
-        raise RuntimeError("Invalid screenshot of "+name)
+    # Surface creation can precede shader compilation on a cold device.
+    for attempt in range(15):
+        raw = adb("exec-out","screencap","-p")
+        if raw.startswith(b"\x89PNG") and len(raw)>=15000:
+            break
+        time.sleep(0.5)
+    else:
+        raise RuntimeError(f"Invalid screenshot of {name} ({len(raw)} bytes)")
     w,h = struct.unpack(">II",raw[16:24])
     if w <= h:
         raise RuntimeError("Expected a landscape frame")
@@ -79,6 +84,8 @@ def main():
         time.sleep(2)
         if "pause.1." not in logs().rsplit("PF_DEVICE ",1)[-1]:
             raise RuntimeError("Expected automatic pause on loss of focus")
+    if any(marker in logs() for marker in ["SCRIPT ERROR","CanvasShaderGLES3: Program linking failed"]):
+        raise RuntimeError("Android script or shader diagnostics")
     print("Android activity, tap, hold, release, pause, resume and interruption OK")
 
 
