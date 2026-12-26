@@ -1,0 +1,3635 @@
+[
+  {
+    "id": "arg-1",
+    "country": "Argentina",
+    "iso3": "ARG",
+    "name": "Javier Milei",
+    "alias": "General Ancap",
+    "archetype": "zoner",
+    "super_move": "Tormenta de motosierra energética",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Tormenta de motosierra energética — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de General Ancap",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de General Ancap",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "arg-2",
+    "country": "Argentina",
+    "iso3": "ARG",
+    "name": "Juan Domingo Perón",
+    "alias": "El General",
+    "archetype": "rushdown",
+    "super_move": "Marcha de ecos",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Marcha de ecos — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El General",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El General",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "bol-1",
+    "country": "Bolivia",
+    "iso3": "BOL",
+    "name": "Evo Morales",
+    "alias": "El Cocalero",
+    "archetype": "grappler",
+    "super_move": "Vendaval de hojas",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Vendaval de hojas — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Cocalero",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Cocalero",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "bol-2",
+    "country": "Bolivia",
+    "iso3": "BOL",
+    "name": "Víctor Paz Estenssoro",
+    "alias": "El Reformista",
+    "archetype": "balanced",
+    "super_move": "Remolino de decretos",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Remolino de decretos — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Reformista",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Reformista",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "bra-1",
+    "country": "Brasil",
+    "iso3": "BRA",
+    "name": "Luiz Inácio Lula da Silva",
+    "alias": "El Metalúrgico",
+    "archetype": "counter",
+    "super_move": "Puño de acero",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Puño de acero — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Metalúrgico",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Metalúrgico",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "bra-2",
+    "country": "Brasil",
+    "iso3": "BRA",
+    "name": "Jair Bolsonaro",
+    "alias": "El Capitán",
+    "archetype": "zoner",
+    "super_move": "Saludo sónico",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Saludo sónico — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Capitán",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Capitán",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "chl-1",
+    "country": "Chile",
+    "iso3": "CHL",
+    "name": "Gabriel Boric",
+    "alias": "El Orador",
+    "archetype": "rushdown",
+    "super_move": "Ola de discursos",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Ola de discursos — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Orador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Orador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "chl-2",
+    "country": "Chile",
+    "iso3": "CHL",
+    "name": "Michelle Bachelet",
+    "alias": "La Estratega",
+    "archetype": "grappler",
+    "super_move": "Escudo de consenso",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Escudo de consenso — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de La Estratega",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de La Estratega",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "col-1",
+    "country": "Colombia",
+    "iso3": "COL",
+    "name": "Gustavo Petro",
+    "alias": "El Tribuno",
+    "archetype": "balanced",
+    "super_move": "Tormenta de balcón",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Tormenta de balcón — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Tribuno",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Tribuno",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "col-2",
+    "country": "Colombia",
+    "iso3": "COL",
+    "name": "Álvaro Uribe",
+    "alias": "El Jinete",
+    "archetype": "counter",
+    "super_move": "Cabalgata espectral",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Cabalgata espectral — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Jinete",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Jinete",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "ecu-1",
+    "country": "Ecuador",
+    "iso3": "ECU",
+    "name": "Abdalá Bucaram",
+    "alias": "El Loco",
+    "archetype": "zoner",
+    "super_move": "¡Y ahora! Onda de energía a dos manos",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "¡Y ahora! Onda de energía a dos manos — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Loco",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Loco",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "ecu-2",
+    "country": "Ecuador",
+    "iso3": "ECU",
+    "name": "Rafael Correa",
+    "alias": "El Sabatino",
+    "archetype": "psychic zoner",
+    "super_move": "Influjo Psíquico",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Onda Sabatina",
+        "input": "236P",
+        "role": "projectile"
+      },
+      {
+        "name": "Enlace Mental",
+        "input": "214P",
+        "role": "pull"
+      },
+      {
+        "name": "Réplica Psíquica",
+        "input": "214K",
+        "role": "counter"
+      },
+      {
+        "name": "Megáfono Astral",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "super_description": "Telequinesis ficticia, levitación del rival y explosión de energía; contrajuego mediante bloqueo y recuperación.",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "ecu-3",
+    "country": "Ecuador",
+    "iso3": "ECU",
+    "name": "Lenín Moreno",
+    "alias": "El Estratega",
+    "archetype": "mobile defensive tech",
+    "super_move": "Protocolo Presidencial X",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "wheel_energy_low",
+      "arm_high",
+      "seated_punch",
+      "wheel_sweep",
+      "boost_air_strike",
+      "seated_throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Turbo Presidencial",
+        "input": "236P",
+        "role": "dash"
+      },
+      {
+        "name": "Giro de Gabinete",
+        "input": "214P",
+        "role": "spin"
+      },
+      {
+        "name": "Escudo de Diálogo",
+        "input": "214K",
+        "role": "guard"
+      },
+      {
+        "name": "Impulso Hidráulico",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "super_description": "La silla ficticia se transforma temporalmente en plataforma de combate futurista.",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "guy-1",
+    "country": "Guyana",
+    "iso3": "GUY",
+    "name": "Irfaan Ali",
+    "alias": "El Anfitrión",
+    "archetype": "grappler",
+    "super_move": "Banquete giratorio",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Banquete giratorio — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Anfitrión",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Anfitrión",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "guy-2",
+    "country": "Guyana",
+    "iso3": "GUY",
+    "name": "Forbes Burnham",
+    "alias": "El Fundador",
+    "archetype": "balanced",
+    "super_move": "Muralla de discursos",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Muralla de discursos — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Fundador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Fundador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "pry-1",
+    "country": "Paraguay",
+    "iso3": "PRY",
+    "name": "Fernando Lugo",
+    "alias": "El Obispo",
+    "archetype": "counter",
+    "super_move": "Campanada astral",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Campanada astral — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Obispo",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Obispo",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "pry-2",
+    "country": "Paraguay",
+    "iso3": "PRY",
+    "name": "Horacio Cartes",
+    "alias": "El Empresario",
+    "archetype": "zoner",
+    "super_move": "Escudo de fichas",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Escudo de fichas — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Empresario",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Empresario",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "per-1",
+    "country": "Perú",
+    "iso3": "PER",
+    "name": "Alberto Fujimori",
+    "alias": "El Ingeniero",
+    "archetype": "rushdown",
+    "super_move": "Enjambre de diagramas",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Enjambre de diagramas — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Ingeniero",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Ingeniero",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "per-2",
+    "country": "Perú",
+    "iso3": "PER",
+    "name": "Alan García",
+    "alias": "El Orador",
+    "archetype": "grappler",
+    "super_move": "Verbo supersónico",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Verbo supersónico — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Orador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Orador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "sur-1",
+    "country": "Surinam",
+    "iso3": "SUR",
+    "name": "Ronald Venetiaan",
+    "alias": "El Matemático",
+    "archetype": "balanced",
+    "super_move": "Geometría orbital",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Geometría orbital — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Matemático",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Matemático",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "sur-2",
+    "country": "Surinam",
+    "iso3": "SUR",
+    "name": "Chan Santokhi",
+    "alias": "El Inspector",
+    "archetype": "counter",
+    "super_move": "Red de luz",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Red de luz — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Inspector",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Inspector",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "ury-1",
+    "country": "Uruguay",
+    "iso3": "URY",
+    "name": "José Mujica",
+    "alias": "El Austero",
+    "archetype": "zoner",
+    "super_move": "Escudo de mate",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Escudo de mate — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Austero",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Austero",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "ury-2",
+    "country": "Uruguay",
+    "iso3": "URY",
+    "name": "Tabaré Vázquez",
+    "alias": "El Médico",
+    "archetype": "rushdown",
+    "super_move": "Pulso de diagnóstico",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Pulso de diagnóstico — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Médico",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Médico",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "ven-1",
+    "country": "Venezuela",
+    "iso3": "VEN",
+    "name": "Hugo Chávez",
+    "alias": "El Comandante",
+    "archetype": "grappler",
+    "super_move": "Aló, ráfaga de palabras",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Aló, ráfaga de palabras — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Comandante",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Comandante",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "ven-2",
+    "country": "Venezuela",
+    "iso3": "VEN",
+    "name": "Nicolás Maduro",
+    "alias": "El Conductor",
+    "archetype": "balanced",
+    "super_move": "Autobús holográfico",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Autobús holográfico — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Conductor",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Conductor",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "can-1",
+    "country": "Canadá",
+    "iso3": "CAN",
+    "name": "Justin Trudeau",
+    "alias": "El Diplomático",
+    "archetype": "counter",
+    "super_move": "Sonrisa prismática",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Sonrisa prismática — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Diplomático",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Diplomático",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "can-2",
+    "country": "Canadá",
+    "iso3": "CAN",
+    "name": "Pierre Trudeau",
+    "alias": "El Piruetas",
+    "archetype": "zoner",
+    "super_move": "Giro parlamentario",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Giro parlamentario — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Piruetas",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Piruetas",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "usa-1",
+    "country": "Estados Unidos",
+    "iso3": "USA",
+    "name": "Donald Trump",
+    "alias": "El Magnate",
+    "archetype": "rushdown",
+    "super_move": "Tormenta de titulares",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Tormenta de titulares — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Magnate",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Magnate",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "usa-2",
+    "country": "Estados Unidos",
+    "iso3": "USA",
+    "name": "Barack Obama",
+    "alias": "El Orador",
+    "archetype": "grappler",
+    "super_move": "Yes We Can, onda coral",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Yes We Can, onda coral — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Orador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Orador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "mex-1",
+    "country": "México",
+    "iso3": "MEX",
+    "name": "Andrés Manuel López Obrador",
+    "alias": "El Mañanero",
+    "archetype": "balanced",
+    "super_move": "Conferencia infinita",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Conferencia infinita — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Mañanero",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Mañanero",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "mex-2",
+    "country": "México",
+    "iso3": "MEX",
+    "name": "Vicente Fox",
+    "alias": "El Ranchero",
+    "archetype": "counter",
+    "super_move": "Botazo de aire",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Botazo de aire — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Ranchero",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Ranchero",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "blz-1",
+    "country": "Belice",
+    "iso3": "BLZ",
+    "name": "George Price",
+    "alias": "El Padre de la Patria",
+    "archetype": "zoner",
+    "super_move": "Puente de unión",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Puente de unión — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Padre de la Patria",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Padre de la Patria",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "blz-2",
+    "country": "Belice",
+    "iso3": "BLZ",
+    "name": "Dean Barrow",
+    "alias": "El Abogado",
+    "archetype": "rushdown",
+    "super_move": "Objeción de luz",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Objeción de luz — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Abogado",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Abogado",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "cri-1",
+    "country": "Costa Rica",
+    "iso3": "CRI",
+    "name": "Óscar Arias",
+    "alias": "El Mediador",
+    "archetype": "grappler",
+    "super_move": "Burbuja de tregua",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Burbuja de tregua — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Mediador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Mediador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "cri-2",
+    "country": "Costa Rica",
+    "iso3": "CRI",
+    "name": "José Figueres Ferrer",
+    "alias": "Don Pepe",
+    "archetype": "balanced",
+    "super_move": "Desarme magnético",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Desarme magnético — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de Don Pepe",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de Don Pepe",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "slv-1",
+    "country": "El Salvador",
+    "iso3": "SLV",
+    "name": "Nayib Bukele",
+    "alias": "El Influencer",
+    "archetype": "counter",
+    "super_move": "Selfie de clones",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Selfie de clones — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Influencer",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Influencer",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "slv-2",
+    "country": "El Salvador",
+    "iso3": "SLV",
+    "name": "José Napoleón Duarte",
+    "alias": "El Ingeniero",
+    "archetype": "zoner",
+    "super_move": "Puente relámpago",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Puente relámpago — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Ingeniero",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Ingeniero",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "gtm-1",
+    "country": "Guatemala",
+    "iso3": "GTM",
+    "name": "Jacobo Árbenz",
+    "alias": "El Reformador",
+    "archetype": "rushdown",
+    "super_move": "Surcos de energía",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Surcos de energía — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Reformador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Reformador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "gtm-2",
+    "country": "Guatemala",
+    "iso3": "GTM",
+    "name": "Bernardo Arévalo",
+    "alias": "El Diplomático",
+    "archetype": "grappler",
+    "super_move": "Espejo de diálogo",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Espejo de diálogo — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Diplomático",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Diplomático",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "hnd-1",
+    "country": "Honduras",
+    "iso3": "HND",
+    "name": "Xiomara Castro",
+    "alias": "La Presidenta",
+    "archetype": "balanced",
+    "super_move": "Abanico de discursos",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Abanico de discursos — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de La Presidenta",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de La Presidenta",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "hnd-2",
+    "country": "Honduras",
+    "iso3": "HND",
+    "name": "Manuel Zelaya",
+    "alias": "El Sombrero",
+    "archetype": "counter",
+    "super_move": "Sombrero búmeran",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Sombrero búmeran — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Sombrero",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Sombrero",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "nic-1",
+    "country": "Nicaragua",
+    "iso3": "NIC",
+    "name": "Daniel Ortega",
+    "alias": "El Comandante",
+    "archetype": "zoner",
+    "super_move": "Eco de tribuna",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Eco de tribuna — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Comandante",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Comandante",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "nic-2",
+    "country": "Nicaragua",
+    "iso3": "NIC",
+    "name": "Violeta Barrios de Chamorro",
+    "alias": "La Editora",
+    "archetype": "rushdown",
+    "super_move": "Torbellino de periódicos",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Torbellino de periódicos — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de La Editora",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de La Editora",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "pan-1",
+    "country": "Panamá",
+    "iso3": "PAN",
+    "name": "Omar Torrijos",
+    "alias": "El General",
+    "archetype": "grappler",
+    "super_move": "Compuertas de energía",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Compuertas de energía — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El General",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El General",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "pan-2",
+    "country": "Panamá",
+    "iso3": "PAN",
+    "name": "Mireya Moscoso",
+    "alias": "La Presidenta",
+    "archetype": "balanced",
+    "super_move": "Llave del canal",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Llave del canal — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de La Presidenta",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de La Presidenta",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "atg-1",
+    "country": "Antigua y Barbuda",
+    "iso3": "ATG",
+    "name": "Vere Bird",
+    "alias": "El Fundador",
+    "archetype": "counter",
+    "super_move": "Oleada sindical",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Oleada sindical — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Fundador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Fundador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "atg-2",
+    "country": "Antigua y Barbuda",
+    "iso3": "ATG",
+    "name": "Gaston Browne",
+    "alias": "El Banquero",
+    "archetype": "zoner",
+    "super_move": "Monedas orbitales",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Monedas orbitales — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Banquero",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Banquero",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "bhs-1",
+    "country": "Bahamas",
+    "iso3": "BHS",
+    "name": "Lynden Pindling",
+    "alias": "El Fundador",
+    "archetype": "rushdown",
+    "super_move": "Puente de islas",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Puente de islas — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Fundador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Fundador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "bhs-2",
+    "country": "Bahamas",
+    "iso3": "BHS",
+    "name": "Hubert Ingraham",
+    "alias": "El Abogado",
+    "archetype": "grappler",
+    "super_move": "Contraargumento sónico",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Contraargumento sónico — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Abogado",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Abogado",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "brb-1",
+    "country": "Barbados",
+    "iso3": "BRB",
+    "name": "Mia Mottley",
+    "alias": "La Tribuna",
+    "archetype": "balanced",
+    "super_move": "Onda climática",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Onda climática — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de La Tribuna",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de La Tribuna",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "brb-2",
+    "country": "Barbados",
+    "iso3": "BRB",
+    "name": "Errol Barrow",
+    "alias": "El Aviador",
+    "archetype": "counter",
+    "super_move": "Planeo astral",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Planeo astral — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Aviador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Aviador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "cub-1",
+    "country": "Cuba",
+    "iso3": "CUB",
+    "name": "Fidel Castro",
+    "alias": "El Maratónico",
+    "archetype": "zoner",
+    "super_move": "Discurso interminable",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Discurso interminable — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Maratónico",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Maratónico",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "cub-2",
+    "country": "Cuba",
+    "iso3": "CUB",
+    "name": "Raúl Castro",
+    "alias": "El General",
+    "archetype": "rushdown",
+    "super_move": "Formación de sombras",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Formación de sombras — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El General",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El General",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "dma-1",
+    "country": "Dominica",
+    "iso3": "DMA",
+    "name": "Roosevelt Skerrit",
+    "alias": "El Primer Ministro",
+    "archetype": "grappler",
+    "super_move": "Escudo de hojas",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Escudo de hojas — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Primer Ministro",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Primer Ministro",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "dma-2",
+    "country": "Dominica",
+    "iso3": "DMA",
+    "name": "Eugenia Charles",
+    "alias": "La Dama de Hierro",
+    "archetype": "balanced",
+    "super_move": "Guardia metálica",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Guardia metálica — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de La Dama de Hierro",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de La Dama de Hierro",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "dom-1",
+    "country": "República Dominicana",
+    "iso3": "DOM",
+    "name": "Juan Bosch",
+    "alias": "El Escritor",
+    "archetype": "counter",
+    "super_move": "Páginas voladoras",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Páginas voladoras — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Escritor",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Escritor",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "dom-2",
+    "country": "República Dominicana",
+    "iso3": "DOM",
+    "name": "Leonel Fernández",
+    "alias": "El Profesor",
+    "archetype": "zoner",
+    "super_move": "Biblioteca orbital",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Biblioteca orbital — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Profesor",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Profesor",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "grd-1",
+    "country": "Granada",
+    "iso3": "GRD",
+    "name": "Maurice Bishop",
+    "alias": "El Orador",
+    "archetype": "rushdown",
+    "super_move": "Onda colectiva",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Onda colectiva — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Orador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Orador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "grd-2",
+    "country": "Granada",
+    "iso3": "GRD",
+    "name": "Keith Mitchell",
+    "alias": "El Estadístico",
+    "archetype": "grappler",
+    "super_move": "Dados vectoriales",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Dados vectoriales — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Estadístico",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Estadístico",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "hti-1",
+    "country": "Haití",
+    "iso3": "HTI",
+    "name": "Jean-Bertrand Aristide",
+    "alias": "El Predicador",
+    "archetype": "balanced",
+    "super_move": "Eco de campanas",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Eco de campanas — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Predicador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Predicador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "hti-2",
+    "country": "Haití",
+    "iso3": "HTI",
+    "name": "René Préval",
+    "alias": "El Agrónomo",
+    "archetype": "counter",
+    "super_move": "Raíces luminosas",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Raíces luminosas — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Agrónomo",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Agrónomo",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "jam-1",
+    "country": "Jamaica",
+    "iso3": "JAM",
+    "name": "Michael Manley",
+    "alias": "El Tribuno",
+    "archetype": "zoner",
+    "super_move": "Pulso de micrófono",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Pulso de micrófono — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Tribuno",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Tribuno",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "jam-2",
+    "country": "Jamaica",
+    "iso3": "JAM",
+    "name": "Edward Seaga",
+    "alias": "El Productor",
+    "archetype": "rushdown",
+    "super_move": "Onda de bajos",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Onda de bajos — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Productor",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Productor",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "kna-1",
+    "country": "San Cristóbal y Nieves",
+    "iso3": "KNA",
+    "name": "Kennedy Simmonds",
+    "alias": "El Médico",
+    "archetype": "grappler",
+    "super_move": "Pulso protector",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Pulso protector — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Médico",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Médico",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "kna-2",
+    "country": "San Cristóbal y Nieves",
+    "iso3": "KNA",
+    "name": "Denzil Douglas",
+    "alias": "El Doctor",
+    "archetype": "balanced",
+    "super_move": "Espejo clínico",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Espejo clínico — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Doctor",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Doctor",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "lca-1",
+    "country": "Santa Lucía",
+    "iso3": "LCA",
+    "name": "John Compton",
+    "alias": "El Fundador",
+    "archetype": "counter",
+    "super_move": "Puente de luz",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Puente de luz — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Fundador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Fundador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "lca-2",
+    "country": "Santa Lucía",
+    "iso3": "LCA",
+    "name": "Kenny Anthony",
+    "alias": "El Jurista",
+    "archetype": "zoner",
+    "super_move": "Martillo de argumento",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Martillo de argumento — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Jurista",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Jurista",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "vct-1",
+    "country": "San Vicente y las Granadinas",
+    "iso3": "VCT",
+    "name": "Ralph Gonsalves",
+    "alias": "El Camarada",
+    "archetype": "rushdown",
+    "super_move": "Torbellino de libros",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Torbellino de libros — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Camarada",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Camarada",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "vct-2",
+    "country": "San Vicente y las Granadinas",
+    "iso3": "VCT",
+    "name": "James Mitchell",
+    "alias": "El Agrónomo",
+    "archetype": "grappler",
+    "super_move": "Enredadera astral",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Enredadera astral — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Agrónomo",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Agrónomo",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "tto-1",
+    "country": "Trinidad y Tobago",
+    "iso3": "TTO",
+    "name": "Eric Williams",
+    "alias": "El Historiador",
+    "archetype": "balanced",
+    "super_move": "Archivo temporal",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Archivo temporal — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de El Historiador",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de El Historiador",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  },
+  {
+    "id": "tto-2",
+    "country": "Trinidad y Tobago",
+    "iso3": "TTO",
+    "name": "Kamla Persad-Bissessar",
+    "alias": "La Abogada",
+    "archetype": "counter",
+    "super_move": "Veredicto prismático",
+    "normal_moves": [
+      "jab",
+      "cross",
+      "low_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_kick",
+      "throw"
+    ],
+    "special_moves": [
+      {
+        "name": "Veredicto prismático — versión menor",
+        "input": "236P",
+        "role": "signature"
+      },
+      {
+        "name": "Réplica de La Abogada",
+        "input": "214K",
+        "role": "defensive counter"
+      },
+      {
+        "name": "Entrada de La Abogada",
+        "input": "623P",
+        "role": "anti-air"
+      }
+    ],
+    "super_input": "236236P",
+    "status": "concept_unverified",
+    "visual_requirements": {
+      "reference_status": "pending",
+      "likeness_required": true,
+      "reference_views": [
+        "front",
+        "three-quarter",
+        "profile",
+        "full body or seated posture"
+      ],
+      "distinctive_features_required": true,
+      "era_required": true,
+      "original_sprites_required": true
+    }
+  }
+]

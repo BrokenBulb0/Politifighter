@@ -1,0 +1,6 @@
+# Fidelidad visual obligatoria
+Para cada uno de los 71 luchadores: reunir referencias públicas con URL, fecha, licencia y época; vistas frontal, perfil, tres cuartos y cuerpo completo o postura sentada. Registrar rasgos faciales, cabello, silueta, vestuario, accesorios y gestos observables. Crear turnaround original, hoja de expresiones, poses clave y sprites propios. No calcar fotografías ni reutilizar rostros genéricos. Mantener rasgos reconocibles en todos los fotogramas, retratos y animaciones. Evaluar reconocimiento sin nombre con revisores independientes y registrar resultados; no aprobar si la identidad se confunde. No inventar rasgos biográficos.
+
+Correa: poderes psíquicos ficticios, camisa bordada como propuesta a verificar, gestos expresivos; Influjo Psíquico como definitivo. Moreno: silla tecnológica ficticia, postura sentada coherente, ruedas y propulsores animados, hitboxes específicas, ataques normales propios, sin animaciones de caminar ni chistes sobre discapacidad. La silla es equipamiento de combate, no una debilidad. Balancear alcance, movilidad y recuperación sin penalización por discapacidad. Milei: General Ancap; Bucaram: ¡Y ahora!
+
+Las referencias, sprites y pruebas de reconocimiento aún no están realizados.
