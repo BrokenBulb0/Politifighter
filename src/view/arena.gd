@@ -201,6 +201,81 @@ static func finale(v, g, kind, x, y, width, phase, face, alpha=1.0):
 	var tall = roundi(width*cell[3]/float(cell[2]))
 	v.image("finales",cell,roundi(x-wide*0.5),roundi(y-tall*0.5),wide,tall,face < 0,alpha)
 
+static func technique(v, g, id, slot, x, y, span, face, alpha=1.0):
+	var sheet = "techniques" if slot < 4 else "finales"
+	var cell = g.atlas[sheet][id*4+(slot if slot < 4 else 2)]
+	var scale = span/float(maxi(cell[2],cell[3]))
+	var w = maxi(1,roundi(scale*cell[2]))
+	var h = maxi(1,roundi(scale*cell[3]))
+	v.image(sheet,cell,roundi(x-w*0.5),roundi(y-h*0.5),w,h,face < 0,alpha)
+
+static func special(v, g, f, m, x, y, age, slot):
+	# Match the visual edge to the actual reach. Only the sound wave travels
+	# independently. The reflection stances keep a steady, readable silhouette.
+	var face = f.face
+	var t = g.motion
+	var c = g.db[f.id].kit.light
+	var cy = y-(m.top+m.bottom)*0.5
+	if age <= 0:
+		var charge = f.age/float(m.start)
+		technique(v,g,f.id,slot,x+face*(25+charge*12),cy,19+charge*24,face,0.25+0.68*charge)
+		return
+	if age > m.active+5 or m.tag == "orb":
+		return
+	var u = minf(1.0,age/float(m.active))
+	var alpha = minf(1.0,(m.active+5-age)*0.2)
+	var wave = sin(u*PI)
+	if slot == 3:
+		# The four anti-airs rise vertically along a short arc.
+		var height = m.top-m.bottom
+		var end_y = y-m.top+30
+		var cx = x+face*(m.reach-21-8*wave)
+		v.edge(x+face*10,y-m.bottom,cx,end_y,9,c,alpha*0.4)
+		v.edge(x+face*10,y-m.bottom,cx,end_y,2,W,alpha*0.92)
+		var span = 65+wave*26
+		technique(v,g,f.id,slot,cx,end_y+height*0.34*(1.0-u),span,face,alpha)
+		energy(v,g,f.id,cx,end_y-8,32+wave*16,alpha*0.64)
+	elif slot == 2 and f.id != 1:
+		# Bucaram's mirror, Correa's prism and Moreno's shield.
+		var cx = x+face*39
+		v.ring(cx,cy,33+6*wave,2,c,alpha*0.87)
+		technique(v,g,f.id,slot,cx,cy,72+8*wave,face,alpha)
+	elif m.tag == "pull":
+		var length = m.reach
+		var cx = x+face*length
+		v.edge(x,cy,cx,cy,6,c,0.47*alpha)
+		for i in range(3):
+			var distance = length-31-i*57
+			var wobble = sin(i*2.09+t*0.24)
+			technique(v,g,f.id,slot,x+face*distance,cy+wobble*3,67,face,alpha)
+		energy(v,g,f.id,cx,cy,42,alpha*0.88,1)
+	elif m.tag == "spin":
+		for d in [-1,1]:
+			technique(v,g,f.id,slot,x+d*(m.reach-39),cy,84+6*wave,d,alpha)
+		v.ring(x,cy,27+wave*14,2,c,alpha)
+	elif m.tag == "turbo":
+		technique(v,g,f.id,slot,x-face*(46+8*wave),cy,85+20*wave,face,alpha)
+		energy(v,g,f.id,x+face*(m.reach-15),cy,58,alpha,2)
+	else:
+		var span = 58+23*wave
+		var cx = x+face*(m.reach-span*0.4)
+		var arc = 0.0
+		if m.tag == "dance":
+			arc = 11*cos(PI*u)
+		elif m.tag == "slide":
+			arc = -6*wave
+		elif m.tag == "vault":
+			arc = -20*wave
+		elif m.tag == "saw":
+			span = 55+sin(t*1.1)*4
+			energy(v,g,f.id,cx,cy,span*1.6,alpha*0.72)
+		if m.tag in ["rush","slide","dance"] and g.cfg.quality > 0:
+			for i in range(3):
+				var sy = cy+arc+(i-1)*11
+				var dist = 20+(i*17+age*6)%56
+				v.edge(cx-face*dist,sy,cx-face*(dist+31),sy,2,c,0.74*alpha)
+		technique(v,g,f.id,slot,cx,cy+arc,span,face,alpha)
+
 static func effect(v, g, fx, pan, quality):
 	var u = fx.age/float(fx.life)
 	var x = fx.x/4.0-64-pan
@@ -248,6 +323,9 @@ static func power(v, g, f, m, x, y, kit):
 	var t = g.motion
 	var c = kit.light
 	var k = kit.accent
+	if f.move in ["s0","s1","s2","s3"]:
+		special(v,g,f,m,x,y,age,{"s0":0,"s1":1,"s2":2,"s3":3}[f.move])
+		return
 	if age <= 0:
 		if m.power >= 4 and m.level != "throw":
 			var r = 5+int(15*f.age/float(m.start))
@@ -300,60 +378,47 @@ static func power(v, g, f, m, x, y, kit):
 			var py = mid+sin(t*0.16+i*1.6)*(r+11)
 			v.edge(px,py,px+face*25,py-3,3,W,alpha)
 			v.edge(px-face*9,py+7,px+face*19,py+5,1,GOLD,alpha)
-	elif m.tag in ["saw","storm"]:
-		var len_x = 113 if m.tag == "storm" else 73
-		var tip = x+face*len_x
+	elif m.tag == "storm":
+		var tip = x+face*113
 		v.edge(x+face*15,mid+6,tip,mid-4,21,k,0.62*alpha)
 		v.edge(x+face*15,mid+6,tip,mid-4,11,INK,alpha)
 		v.edge(x+face*15,mid+6,tip,mid-4,4,c,alpha)
 		for i in range(9):
-			var tx = x+face*(23+((i*12+t*5)%(len_x-17)))
+			var tx = x+face*(23+((i*12+t*5)%96))
 			for d in [-1,1]:
 				var ty = mid+6-(tx-x)*face*0.11+d*7
 				v.poly([tx,ty,tx+face*7,ty+d*11,tx+face*9,ty],c,alpha)
-		if m.tag == "storm":
-			var spin = [1,2,3,2][int(t/2.0)%4]
-			finale(v,g,1,x+face*70,mid,136+sin(t*0.4)*9,spin,face,alpha)
-			if g.cfg.quality > 0:
-				for i in range(2):
-					var theta = i*PI+t*0.29
-					var dx = face*(71+cos(theta)*55)
-					finale(v,g,1,x+dx,mid+sin(theta)*47,41,i,face,alpha)
-		else:
-			energy(v,g,1,tip,mid-5,33,alpha)
-	elif m.tag in ["mind","pull","megaphone"]:
+		var spin = [1,2,3,2][int(t/2.0)%4]
+		finale(v,g,1,x+face*70,mid,136+sin(t*0.4)*9,spin,face,alpha)
+		if g.cfg.quality > 0:
+			for i in range(2):
+				var theta = i*PI+t*0.29
+				var dx = face*(71+cos(theta)*55)
+				finale(v,g,1,x+dx,mid+sin(theta)*47,41,i,face,alpha)
+	elif m.tag == "mind":
 		for i in range(5):
 			var dist = int(u*50+i*0.2*m.reach)%m.reach
-			var cy = mid-(dist if m.tag == "megaphone" else 0)
-			var cx = hand+face*(dist if m.tag != "megaphone" else 0)
-			v.oval(cx,cy,8+i*2,15+i*6,k,0.34*alpha)
-			v.ring(cx,cy,10+i*6,2,c,alpha)
-		if m.tag == "mind":
-			v.edge(hand,mid,x+face*m.reach,mid,11,k,alpha*0.54)
-			v.edge(hand,mid,x+face*m.reach,mid,3,W,alpha)
-	elif m.tag in ["shield","reprise","reflect"]:
-		energy(v,g,3,x,y-58,146,alpha*0.88)
-		v.ring(x,y-58,64,1,c,alpha*0.78)
-	elif m.tag in ["platform","spin","spin_low","turbo","piston"]:
-		var yy = y-27 if m.tag != "platform" else mid
-		if m.tag == "platform":
-			for d in [-1,1]:
-				var tx = x+face*m.reach
-				var ty = y-67+d*(54+sin(t*0.44)*7)
-				var near = y-48+d*36
-				v.edge(x+face*45,near,tx,ty,15,"#235fff",alpha*0.47)
-				v.edge(x+face*45,near,tx,ty,8,SKY,alpha)
-				v.edge(x+face*45,near,tx,ty,3,W,alpha)
-				energy(v,g,3,tx,ty,36,alpha)
-				energy(v,g,3,x+face*58,near,26,alpha)
-			v.edge(x+face*50,y-48,x+face*157,y-67,12,SKY,alpha*0.55)
-			energy(v,g,3,x+face*148,y-65,83,0.9*alpha)
-		else:
-			v.oval(x+face*14,yy,m.reach,19,c,0.25*alpha)
-			v.edge(x+face*33,yy,x+face*m.reach,yy,5,SKY,alpha)
-	elif m.tag in ["rake","lift","hydro"]:
-		v.poly([x,y+31,x+face*59,y-120,x+face*27,y-146],k,0.8*alpha)
-		v.edge(x+face*20,y+10,x+face*47,y-122,4,c,alpha)
+			var cx = hand+face*dist
+			v.oval(cx,mid,8+i*2,15+i*6,k,0.34*alpha)
+			v.ring(cx,mid,10+i*6,2,c,alpha)
+		v.edge(hand,mid,x+face*m.reach,mid,11,k,alpha*0.54)
+		v.edge(hand,mid,x+face*m.reach,mid,3,W,alpha)
+	elif m.tag == "platform":
+		for d in [-1,1]:
+			var tx = x+face*m.reach
+			var ty = y-67+d*(54+sin(t*0.44)*7)
+			var near = y-48+d*36
+			v.edge(x+face*45,near,tx,ty,15,"#235fff",alpha*0.47)
+			v.edge(x+face*45,near,tx,ty,8,SKY,alpha)
+			v.edge(x+face*45,near,tx,ty,3,W,alpha)
+			energy(v,g,3,tx,ty,36,alpha)
+			energy(v,g,3,x+face*58,near,26,alpha)
+		v.edge(x+face*50,y-48,x+face*157,y-67,12,SKY,alpha*0.55)
+		energy(v,g,3,x+face*148,y-65,83,0.9*alpha)
+	elif m.tag in ["spin_low","piston"]:
+		var at_x = x+face*(m.reach-16)
+		var at_y = y-(m.top+m.bottom)*0.5
+		technique(v,g,3,1 if m.tag == "spin_low" else 3,at_x,at_y,44,face,alpha)
 	elif m.level != "throw" and m.tag != "taunt" and m.tag != "orb":
 		var sy = y-(m.top+m.bottom)*0.5
 		var sx = x+face*m.reach
@@ -624,7 +689,8 @@ static func draw(v, g):
 	for shot in g.s.shots:
 		var x = shot.x/4.0-64-pan
 		var y = 282-shot.y/4.0
-		energy(v,g,2,x,y,39,1.0)
+		energy(v,g,2,x,y,54,0.87)
+		technique(v,g,2,0,x,y,34,1 if shot.dx > 0 else -1)
 	for fx in g.fx:
 		effect(v,g,fx,pan,g.cfg.quality)
 	hud(v,g)

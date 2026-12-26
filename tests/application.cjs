@@ -436,3 +436,28 @@ test('the identity markers remain in front of the discharge and clear of its cap
   assert.ok(draw(g).some(o=>o[0]==='label'&&o[1].includes('godotengine.org/license')));
   press(g,'back');assert.equal(g.section,2);press(g,'back');assert.equal(g.screen,'pause');
 });
+
+test('all 16 specials use their own art from both sides at every graphics level',()=>{
+  const distinct=new Set();
+  for(const id of [0,1,2,3])for(const slot of [0,1,2,3]){
+    for(const side of [0,1])for(const quality of [0,1,2,3]){
+      const g=make();g.mode='local';g.pick=[id,id];g.cfg.quality=quality;
+      A.start(g);wait(g,91);
+      const attack=C.S|[0,side?C.L:C.R,side?C.R:C.L,C.D][slot];
+      wait(g,1,side?0:attack,side?attack:0);
+      const m=g.db[id].book['s'+slot];
+      wait(g,m.start+1);
+      assert.equal(g.s.fighters[side].move,'s'+slot);
+      const icons=draw(g).filter(o=>o[0]==='image'&&o[1]==='techniques');
+      assert.ok(icons.length,[id,slot,side,quality].join(','));
+      const ix=id*4+slot;
+      for(const icon of icons){
+        assert.equal(icon[2],g.atlas.techniques[ix]);
+        if(m.tag!=='spin')assert.equal(icon[7],side===1);
+        assert.ok(icon[5]>=1&&icon[6]>=1);
+        distinct.add(icon[2]);
+      }
+    }
+  }
+  assert.equal(distinct.size,16);
+});

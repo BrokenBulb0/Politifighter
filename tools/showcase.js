@@ -43,6 +43,14 @@ function scene(name){
       if(name==='platform')for(let i=0;i<31;i++)Game.tick(g,Buttons.R,0);
       for(let i=0;i<({mind:42,discharge:67,wave:27,platform:31,storm:28})[name];i++)Game.tick(g,Buttons.X,0);
     }
+  }else if(/^tech_[0-3]_[0-3]$/.test(name)){
+    const [,id,slot]=name.split('_').map(Number);
+    g.mode='training';g.stage=id%2;g.pick=[id,(id+1)%4];
+    Game.start(g);
+    for(let i=0;i<92;i++)Game.tick(g,0,0);
+    const m=g.db[id].book['s'+slot];
+    const command=Buttons.S|[0,Buttons.R,Buttons.L,Buttons.D][slot];
+    for(let i=0;i<m.start+(m.tag==='orb'?15:Math.ceil(m.active/2));i++)Game.tick(g,i?0:command,0);
   }else if(name==='lab'||name==='labmirror'||name==='labclassic'){
     g.mode='training';g.cfg.pad.profile=name==='lab'?0:1;g.cfg.pad.mirror=name==='labmirror';
     Game.start(g);

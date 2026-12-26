@@ -334,7 +334,9 @@ static func guide(v, g):
 			var simple = CASUAL[i] if basic else ["S","Adelante + S","Atrás + S","Abajo + S","X   /   MAX"][i]
 			var motion = CLASSIC[i] if basic else ["236 P","214 P","214 K","623 P","236236 P"][i]
 			v.label(simple,205,yy+hh*0.5,12,W,-1,121)
-			v.label(motion,332,yy+hh*0.5,12,LI,-1,99)
+			v.label(motion,332,yy+hh*0.5,12,LI,-1,99 if basic else 68)
+			if not basic:
+				A.technique(v,g,g.guide,i,418,yy+hh*0.5,24,1)
 			if not basic and i == 4 and kit.id == "milei":
 				v.label("TORMENTA DE",441,yy+7,11,kit.light,-1,167,1)
 				v.label("MOTOSIERRA ENERGÉTICA",441,yy+20,11,kit.light,-1,167,1)
