@@ -3,6 +3,11 @@ extends Node2D
 const Game = preload("res://src/app.gd")
 const Touch = preload("res://src/input/touch.gd")
 const ASSETS = {
+	"plaza-life":"res://assets/stages/plaza-life.png",
+	"fanfarria-plus":"res://assets/automata/fanfarria-plus.png",
+	"filo-plus":"res://assets/automata/filo-plus.png",
+	"quorum-plus":"res://assets/automata/quorum-plus.png",
+	"bastion-plus":"res://assets/automata/bastion-plus.png",
 	"fanfarria":"res://assets/automata/fanfarria.png",
 	"filo":"res://assets/automata/filo.png",
 	"quorum":"res://assets/automata/quorum.png",

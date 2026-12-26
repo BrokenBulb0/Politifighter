@@ -19,3 +19,8 @@
 - `node --test tests/*.test.cjs tests/combat.cjs tests/application.cjs` pasó 19 de 19. No equivale a una prueba física ni de un navegador completo.
 - `bash tools/ios.sh` validó dos ZIP con SDK 16.2 y destino 15.0. Simulador x86_64/arm64 y binario arm64 para dispositivo sin firma de distribución. El servicio CoreSimulator rechazó la conexión. No se abrió la aplicación en el simulador.
 - `tests/browser.cjs` se interrumpió en `listen EPERM 127.0.0.1` en este entorno. Chromium no inició y Firefox no produjo PNG. Se incluye ejecución en CI con Chromium y WebKit. Los trabajos de Actions, Godot y Pages requieren un repositorio habilitado y no tienen resultados remotos todavía.
+
+## Segunda pasada de animación
+
+- Se midieron sin modificar los PNG las 128 poses de los cuatro autómatas y las 16 poses ambientales. El render de la cámara ancha y los cuatro ataques definitivos se completó tras integrar las nuevas hojas. Revisión visual de Quito, Buenos Aires y los cuatro definitivos. El haz de Fanfarria todavía muestra un inicio demasiado recto y falta un remate más visible al suspender al rival.
+- Se corrigió el resto entre decimales en el dibujado para mantener operadores enteros de GDScript. 19 de 19 pruebas portátiles pasaron otra vez, sin ejecución de Godot.
