@@ -367,7 +367,6 @@ static func draw_energy(v, g, f, pan):
 	var t = g.motion
 	var low = f.mode == "crouch" or f.move in ["cp","ck"] or (f.mode == "blockstun" and (f.pad.held & 8) != 0)
 	var middle = y-(31 if low else (48 if f.id == 3 else 59))
-	var color = GOLD if f.seat == 0 else SKY
 	var radius = 26 if low else 31
 	if f.mode == "startup":
 		radius = 25
@@ -449,18 +448,45 @@ static func draw_energy(v, g, f, pan):
 		var block_r = 26 if low else 42
 		v.oval(x+face*30,middle,10,block_r,SKY,0.55)
 		v.edge(x+face*36,middle-block_r*0.74,x+face*36,middle+block_r*0.74,2,SKY)
-	if f.mode != "ko":
-		var label_y = maxi(68,middle-radius-16)
+	return [x,middle,radius]
+
+static func indicators(v, g, positions, pan, caption):
+	# Draw last so neither a travelling pulse nor the discharge can hide its target.
+	for f in g.s.fighters:
+		if f.mode == "ko":
+			continue
+		var center = positions[f.seat]
+		var x = center[0]
+		var lower = 131 if caption else 85
+		var pointer = 1
+		var label_y = center[1]-center[2]-16
+		if label_y < lower:
+			if center[1] < lower+16:
+				label_y = maxi(lower,center[1]+center[2]+16)
+				pointer = -1
+			else:
+				label_y = lower
+		var other = positions[1-f.seat]
+		var dx = x-other[0]
+		if absi(dx) < 36 and absi(center[1]-other[1]) < 23:
+			var side = -1 if dx < 0 or dx == 0 and f.seat == 0 else 1
+			x += side*int((37-absi(dx))/2.0)
+		x = clampi(x,19-g.border,621+g.border)
 		var mark = "J1" if f.seat == 0 else ("J2" if g.mode == "local" else "CPU")
-		slant(v,x-14,label_y-8,26,13,4,INK,0.95)
-		v.label(mark,x,label_y-1,10,color,0,25,1)
-		v.poly([x-4,label_y+5,x+4,label_y+5,x,label_y+9],color)
-	if g.boxes:
-		for box in B.hurt(g.db,f):
-			debug_box(v,box,pan,SKY)
-		var strike_box = B.strike(g.db,f,true)
-		if strike_box.size() != 0:
-			debug_box(v,strike_box,pan,RED)
+		var color = GOLD if f.seat == 0 else SKY
+		slant(v,x-15,label_y-8,28,14,4,INK,0.98)
+		v.label(mark,x,label_y-1,11,color,0,26,1)
+		var lip = label_y+(6 if pointer == 1 else -8)
+		v.poly([x-4,lip,x+4,lip,x,lip+4*pointer],color)
+		if g.boxes:
+			boxes(v,g,f,pan)
+
+static func boxes(v,g,f,pan):
+	for box in B.hurt(g.db,f):
+		debug_box(v,box,pan,SKY)
+	var strike_box = B.strike(g.db,f,true)
+	if strike_box.size() != 0:
+		debug_box(v,strike_box,pan,RED)
 
 static func debug_box(v, rect, pan, col):
 	var x = rect[0]/4.0-64-pan
@@ -592,8 +618,9 @@ static func draw(v, g):
 			var xx = (i*91+g.time*15)%820-140
 			var yy = (i*67)%295+27
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
+	var positions = []
 	for f in g.s.fighters:
-		draw_energy(v,g,f,pan)
+		positions.append(draw_energy(v,g,f,pan))
 	for shot in g.s.shots:
 		var x = shot.x/4.0-64-pan
 		var y = 282-shot.y/4.0
@@ -601,7 +628,9 @@ static func draw(v, g):
 	for fx in g.fx:
 		effect(v,g,fx,pan,g.cfg.quality)
 	hud(v,g)
-	if film > 0 and g.mode != "tutorial" and g.cfg.subtitles:
+	var caption = film > 0 and g.mode != "tutorial" and g.cfg.subtitles
+	indicators(v,g,positions,pan,caption)
+	if caption:
 		slant(v,102,91,418,28,14,INK,0.9)
 		v.label(g.db[g.s.fighters[g.caster].id].kit.titles[4],320,105,19,GOLD,0,390,1)
 	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open:

@@ -119,7 +119,7 @@ test('shared scene graph emits valid draw calls on all views and surfaces',()=>{
   const g=make();
   for(const border of [0,40,80]){
     A.layout(g,border,border);
-    for (const screen of ['home','select','stage','story','settings','edit','bind','guide','gallery','blind','recognition','history','graduate','pause','fight']){
+    for (const screen of ['home','select','stage','story','settings','credits','edit','bind','guide','gallery','blind','recognition','history','graduate','pause','fight']){
       g.screen=screen;
       for(const profile of [0,1,2]){
         g.cfg.pad.profile=profile;
@@ -420,4 +420,19 @@ test('each super shows all four of its own illustrations through charge, contact
     }
     assert.deepEqual([...frames].sort(),[0,1,2,3],g.db[id].kit.name);
   }
+});
+
+test('the identity markers remain in front of the discharge and clear of its caption',()=>{
+  const g=make();g.mode='training';g.pick=[2,3];A.start(g);
+  wait(g,100);wait(g,67,C.X);
+  const ops=draw(g);
+  const flare=ops.findLastIndex(o=>o[0]==='image'&&o[1]==='finales');
+  assert.ok(flare>0);
+  for(const side of ['J1','CPU']){
+    const tag=ops.findIndex(o=>o[0]==='label'&&o[1]===side&&o[3]>60);
+    assert.ok(tag>flare);assert.ok(ops[tag][3]>=130);
+  }
+  A.pause(g);press(g,'settings');press(g,'section',2);press(g,'credits');
+  assert.ok(draw(g).some(o=>o[0]==='label'&&o[1].includes('godotengine.org/license')));
+  press(g,'back');assert.equal(g.section,2);press(g,'back');assert.equal(g.screen,'pause');
 });

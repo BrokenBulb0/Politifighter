@@ -63,7 +63,7 @@ func check_screens(g):
 	var test_game = g.duplicate(true)
 	for extra in [0,80]:
 		App.layout(test_game,extra,extra)
-		for screen in ["home","select","stage","story","settings","edit","bind","guide","gallery","blind","recognition","history","graduate","pause","fight"]:
+		for screen in ["home","select","stage","story","settings","credits","edit","bind","guide","gallery","blind","recognition","history","graduate","pause","fight"]:
 			test_game.screen = screen
 			for profile in range(3):
 				test_game.cfg.pad.profile = profile

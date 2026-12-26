@@ -247,6 +247,27 @@ static func settings(v, g):
 			v.label("Música pendiente de integrar",339,177,13,LI,-1,254)
 		row(v,g,330,206,"Subtítulos",onoff(cfg.subtitles),"subtitles",true)
 		v.label("Reducir efectos desactiva destellos y vibración de cámara.",30,271,13,LI,-1,553)
+	button(v,g,28,306,148,34,"Créditos","credits")
+	button(v,g,477,306,132,34,"Volver","back",0,true)
+
+static func credits(v, g):
+	header(v,g,"Créditos","SESIÓN EXTRAORDINARIA")
+	for i in range(4):
+		var kit = g.db[i].kit
+		var x = 31+i*53
+		v.box(x,72,47,47,kit.accent)
+		A.portrait(v,g,kit.id,x+1,73,45,false)
+	v.label("POLITIFIGHTER",257,83,24,GOLD,-1,333,1)
+	v.label("Sátira panamericana de ficción",258,108,15,W,-1,334)
+	v.box(30,132,575,1,NAVY)
+	v.label("ARTE Y SONIDO",31,153,13,SKY,-1,178,1)
+	v.label("Pixel art original con ImageGen. Tipografía Cabildo y efectos PCM del proyecto.",32,174,13,W,-1,570)
+	v.label("FUENTES",31,204,13,SKY,-1,115,1)
+	v.label("Biografías, fotografías de referencia y procedencia del arte en el repositorio.",32,224,13,W,-1,570)
+	v.label("github.com/BrokenBulb0/Politifighter",32,243,13,GOLD,-1,351)
+	v.label("MOTOR",31,272,13,SKY,-1,108,1)
+	v.label("Godot Engine   /   MIT   /   godotengine.org/license",107,272,13,W,-1,493)
+	v.label("GDScript   ·   60 Hz",32,321,13,LI,-1,225,1)
 	button(v,g,477,306,132,34,"Volver","back",0,true)
 
 static func edit(v, g):
@@ -519,6 +540,8 @@ static func draw(v, g):
 		button(v,g,197,218,242,41,"Menú principal","home")
 	elif screen == "settings":
 		settings(v,g)
+	elif screen == "credits":
+		credits(v,g)
 	elif screen == "edit":
 		edit(v,g)
 	elif screen == "bind":

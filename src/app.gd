@@ -390,6 +390,8 @@ static func action(g, act, arg: Variant=0):
 	elif act == "section":
 		g.section = arg
 		g.focus = arg
+	elif act == "credits":
+		go(g,"credits")
 	elif act == "edit":
 		g.control = 1
 		go(g,"edit")
@@ -581,8 +583,8 @@ static func back(g):
 		action(g,"save_layout")
 	elif g.screen in ["blind","recognition"]:
 		go(g,"gallery")
-	elif g.screen == "bind":
-		go(g,"settings")
+	elif g.screen in ["bind","credits"]:
+		go(g,"settings",g.section)
 	elif g.screen == "select" and g.seat == 1:
 		g.seat = 0
 		go(g,"select",g.pick[0])
