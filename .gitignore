@@ -1,0 +1,15 @@
+.godot/
+.DS_Store
+**/__pycache__/
+*.pyc
+node_modules/
+builds/*
+!builds/.gitkeep
+!builds/.gdignore
+export_credentials.cfg
+*.keystore
+*.p12
+*.mobileprovision
+*.dat
+*.tmp
+.env
