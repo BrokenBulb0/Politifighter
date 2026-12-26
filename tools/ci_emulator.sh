@@ -40,7 +40,7 @@ emulator -accel-check
 adb start-server
 # Some SwiftShader versions cap fragment uniforms below Godot's CanvasShader.
 # Use Mesa's software path on a hosted runner without a discrete GPU.
-emulator -version
+grep -F 'Pkg.Revision' "$ANDROID_HOME/emulator/source.properties" || true
 emulator -avd plaza -port 5554 -no-window -no-boot-anim -no-audio -gpu lavapipe \
     -no-snapshot -no-metrics -memory 2048 -cores 2 -camera-back none -camera-front none \
     -no-skin > "$out/emulator.log" 2>&1 &
