@@ -142,3 +142,76 @@ test('offline file is self-contained and PWA cache lists every runtime resource'
   }
   assert.ok(Object.values(PF_ASSETS.effects).every(s=>Buffer.from(s,'base64').length>=1000));
 });
+test('per-layout touch positions, overlap rejection, interruptions and independent cancellation',()=>{
+  const g=make(),pad=g.cfg.pad;
+  press(g,'settings');press(g,'section',1);press(g,'edit');
+  const drag=(i,x,y,finish=0)=>{
+    const p=T.layout(pad,g.margin)[i];
+    A.pointer(g,1,44,p[0],p[1],true);
+    A.pointer(g,2,44,x,y,true);
+    if(finish===-1) A.interrupt(g);
+    else A.pointer(g,finish,44,x,y,true);
+    assert.equal(g.drag,-1);
+  };
+  const prev=JSON.stringify(pad.coords);
+  drag(1,526,311);assert.equal(JSON.stringify(pad.coords),prev);
+  drag(1,300,255,3);assert.equal(JSON.stringify(pad.coords),prev);
+  drag(1,288,256,-1);assert.equal(JSON.stringify(pad.coords),prev);
+  drag(1,389,242);
+  assert.deepEqual(T.layout(pad)[1],[389,242,28]);
+  for(let i=0;i<7;i++)A.action(g,'adjust',['size',1]);
+  assert.ok(!A.crowded(pad));
+  const custom=T.layout(pad)[1];
+  press(g,'save_layout');press(g,'section',0);
+  press(g,'adjust',['profile',1]);assert.equal(T.layout(pad).length,11);
+  assert.equal(T.layout(pad)[1][0],458);
+  press(g,'toggle','assist');assert.equal(T.layout(pad).length,7);
+  assert.deepEqual(T.layout(pad)[1],custom);
+  for(let i=0;i<10;i++)A.action(g,'adjust',['space',-1]);
+  assert.ok(!A.crowded(pad));
+  const t=T.state(),p=T.layout(pad);
+  T.pointer(t,pad,p,1,1,p[1][0],p[1][1]);
+  T.pointer(t,pad,p,0,1,0,0);
+  T.pointer(t,pad,p,1,2,p[4][0],p[4][1]);
+  T.pointer(t,pad,p,3,2,0,0);
+  assert.equal(T.read(t),C.P);
+  assert.equal(T.read(t),0);
+});
+
+test('each layout and handedness can perform the four special commands and super via real touch masks',()=>{
+  for(let id=0;id<4;id++)for(const profile of [0,1,2])for(const mirror of [false,true]){
+    for(const [dx,dy,key] of [[0,0,'s0'],[28,0,'s1'],[-28,0,'s2'],[0,28,'s3'],[0,0,'super']]){
+      const g=make(),pad=g.cfg.pad;
+      pad.profile=profile;pad.mirror=mirror;
+      A.layout(g,69,69);g.mode='training';g.pick=[id,(id+1)%4];A.start(g);wait(g,92);
+      const p=T.layout(pad,69),button=p[key==='super'?5:3];
+      A.pointer(g,1,49,p[0][0]+dx,p[0][1]+dy,true);
+      A.pointer(g,1,54,button[0],button[1],true);
+      A.pointer(g,0,54,button[0],button[1],true);
+      wait(g,1);
+      assert.equal(g.s.fighters[0].move,key);
+      A.pointer(g,0,49,0,0,true);
+      assert.equal(T.read(g.touch),0);
+    }
+  }
+});
+
+test('the public roster, static portraits, energy fields and hit data stay independent',()=>{
+  const rows=require('../data/roster.json');
+  const names=new Set();
+  for(let i=0;i<4;i++){
+    const g=make();const kit=g.db[i].kit;
+    const entry=rows.find(row=>row.id===kit.roster_id);
+    assert.equal(kit.name,entry.name.toUpperCase());
+    assert.equal(kit.alias,entry.alias);names.add(entry.name);
+    assert.equal(PF_ASSETS.images[kit.id],'assets/fighters/'+entry.id+'/portrait.png');
+    g.mode='training';g.pick=[i,(i+1)%4];A.start(g);
+    const portraits=ops=>ops.filter(op=>op[0]==='image'&&g.db.some(({kit:k})=>op[1]===k.id));
+    const initial=portraits(draw(g));
+    assert.equal(initial.length,4);
+    wait(g,91);wait(g,15,C.R);wait(g,1,C.U|C.R);wait(g,12);
+    assert.ok(g.s.fighters[0].y>0);assert.deepEqual(portraits(draw(g)),initial);
+    wait(g,55);wait(g,26,C.X);assert.deepEqual(portraits(draw(g)),initial);
+  }
+  assert.equal(names.size,4);
+});

@@ -22,14 +22,11 @@ static func library(data):
 					m.reach += kit.bonus
 					if kit.id == "milei":
 						m.damage = int(m.damage * 0.93)
-						m.recover -= 1
 					if kit.id == "moreno":
 						m.bottom = maxi(0, m.bottom - 11)
 						m.top -= 7
 						if key in ["lk","mk","hk","ck","ak"]:
 							m.tag = "piston" if key != "ck" else "spin_low"
-					if kit.id == "correa":
-						m.start += 1
 				book[key] = m
 		result.append({"kit":kit, "book":book})
 	return result

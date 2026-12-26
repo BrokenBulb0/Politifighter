@@ -7,6 +7,111 @@ const Cmd = preload("res://src/input/commands.gd")
 const Pad = preload("res://src/input/touch.gd")
 const Opponent = preload("res://src/ai/cpu.gd")
 var failures = 0
+var operation_count = 0
+var stills = []
+
+func box(_x,_y,_width,_height,_color,_a=1.0):
+	operation_count += 1
+
+func edge(_x,_y,_x2,_y2,_width,_color,_a=1.0):
+	operation_count += 1
+
+func oval(_x,_y,rx,ry,_color,_a=1.0):
+	operation_count += 1
+	check(rx >= 0 and ry >= 0,"Negative oval size")
+
+func ring(_x,_y,r,_width,_color,_a=1.0):
+	operation_count += 1
+	check(r >= 0,"Negative ring size")
+
+func poly(points,_color,_a=1.0):
+	operation_count += 1
+	check(points.size() >= 6 and points.size()%2 == 0,"Malformed polygon")
+
+func label(title,_x,_y,sz,_color,_align=0,_w=0,_style=0):
+	operation_count += 1
+	check(title is String and sz > 0,"Invalid caption")
+
+func image(id,src,x,y,w,h,flip=false,alpha=1.0):
+	operation_count += 1
+	check(Boot.ASSETS.has(id),"Unknown texture "+id)
+	check(w > 0 and h > 0 and alpha >= 0 and alpha <= 1.0,"Invalid texture dimensions")
+	if id in ["bucaram","milei","correa","moreno"]:
+		stills.append([id,src,x,y,w,h,flip,alpha])
+
+func render_frame(g):
+	operation_count = 0
+	stills.clear()
+	App.draw(self,g)
+	check(operation_count > 12,"Empty screen "+g.screen)
+	for button in g.hot:
+		check(button[0] >= 0 and button[0]+button[2] <= 640 and button[1] >= 0 and button[1]+button[3] <= 360,"Control outside menu")
+	g.sounds.clear()
+
+func press(g,what,arg=null):
+	render_frame(g)
+	for button in g.hot:
+		if button[4] == what and (arg == null or arg == button[5]):
+			var x = button[0]+button[2]*0.5
+			var y = button[1]+button[3]*0.5
+			App.pointer(g,1,17,x,y,true)
+			App.pointer(g,0,17,x,y,true)
+			return
+	check(false,"Missing "+str(what)+" on "+g.screen)
+
+func check_screens(g):
+	var test_game = g.duplicate(true)
+	for extra in [0,80]:
+		App.layout(test_game,extra,extra)
+		for screen in ["home","select","stage","story","settings","edit","bind","guide","history","graduate","pause","fight"]:
+			test_game.screen = screen
+			for profile in range(3):
+				test_game.cfg.pad.profile = profile
+				test_game.section = profile
+				render_frame(test_game)
+	for i in range(4):
+		var match_vm = g.duplicate(true)
+		press(match_vm,"mode","training")
+		press(match_vm,"fighter",i)
+		press(match_vm,"fighter",(i+1)%4)
+		press(match_vm,"stage",i%2)
+		check(match_vm.screen == "fight","Selection route")
+		render_frame(match_vm)
+		var art = stills.duplicate(true)
+		check(art.size()==4,"Expected two fixed illustrations and two portraits")
+		for n in range(222):
+			App.tick(match_vm,Cmd.R if n < 121 else Cmd.X,0)
+			if n%4 == 0:
+				render_frame(match_vm)
+				check(art == stills,"Portrait changed with the combat clock")
+		App.interrupt(match_vm)
+		press(match_vm,"boxes")
+		press(match_vm,"dummy")
+		press(match_vm,"settings")
+		press(match_vm,"section",1)
+		press(match_vm,"adjust",["dead",1])
+		press(match_vm,"edit")
+		press(match_vm,"save_layout")
+		check(match_vm.cfg.pad.dead == 28,"Settings action")
+		press(match_vm,"back")
+		press(match_vm,"pause")
+		check(match_vm.screen == "fight" and match_vm.boxes and match_vm.dummy == 1,"Pause route")
+		press_after_tutorial(g,i)
+
+func press_after_tutorial(g,i):
+	var t = g.duplicate(true)
+	t.mode = "tutorial"
+	t.pick = [i,(i+1)%4]
+	App.start(t)
+	for n in range(1300):
+		if t.screen != "fight":
+			break
+		var combo = Cmd.P if t.elapsed == 0 else (Cmd.MP if t.elapsed == 12 else 0)
+		var input = [Cmd.R,Cmd.U,Cmd.P,Cmd.G,combo,Cmd.S,Cmd.X][t.lesson]
+		App.tick(t,input if t.passed == 0 else 0,0)
+		if n%16 == 0:
+			render_frame(t)
+	check(t.screen == "graduate","Tutorial "+str(i))
 
 func check(ok, reason):
 	if not ok:
@@ -16,6 +121,7 @@ func check(ok, reason):
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
 	check(g.db.size() == 4,"Four independent kits")
+	check_screens(g)
 	var s = Combat.create(0,1,false,false)
 	s.fighters[0].x = 1400
 	s.fighters[1].x = 1620

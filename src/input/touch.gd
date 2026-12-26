@@ -7,7 +7,24 @@ const CLASSIC = [[82,276,51],[458,249,23],[458,305,23],[401,238,22],[401,296,23]
 
 static func settings():
 	return {"profile":0,"mirror":false,"floating":false,"dead":23,"sense":100,"space":100,
-		"opacity":67,"vibration":35,"coords":{},"size":{},"alpha":{},"touch":true,"assist":true}
+		"opacity":67,"vibration":35,"coords":{},"size":{},"alpha":{},"touch":true,"assist":true,"stored":{}}
+
+static func classic(cfg):
+	return cfg.profile == 1 or (cfg.profile == 2 and not cfg.assist)
+
+static func use_profile(cfg, profile, assist):
+	var old = "six" if classic(cfg) else "two"
+	cfg.profile = profile
+	cfg.assist = assist
+	var next_key = "six" if classic(cfg) else "two"
+	if old == next_key:
+		return
+	cfg.stored[old] = {"coords":cfg.coords,"size":cfg.size,"alpha":cfg.alpha,"space":cfg.space}
+	var saved = cfg.stored.get(next_key,settings())
+	cfg.coords = saved.coords
+	cfg.size = saved.size
+	cfg.alpha = saved.alpha
+	cfg.space = saved.space
 
 static func state():
 	return {"digits":{},"origin":[0,0],"knob":[0,0],"stick":0,"latched":0,"pressed":0,"visible":false}
@@ -21,7 +38,7 @@ static func reset(t):
 
 static func layout(cfg, margin=0):
 	var out = []
-	var layout_data = CLASSIC if cfg.profile == 1 or (cfg.profile == 2 and not cfg.assist) else CASUAL
+	var layout_data = CLASSIC if classic(cfg) else CASUAL
 	for i in range(layout_data.size()):
 		var item = layout_data[i]
 		var id = IDS[i]
@@ -91,18 +108,19 @@ static func pointer(t, cfg, points, phase, finger, x, y):
 	var key = str(finger)
 	if phase == 0 or phase == 3:
 		if t.digits.has(key):
+			if phase == 3:
+				t.latched &= ~(15 if t.digits[key] == 0 else MASK[t.digits[key]])
 			if t.digits[key] == 0:
 				t.stick = 0
 				t.knob = [0,0]
 			t.digits.erase(key)
 			refresh(t)
-		if phase == 3:
-			t.latched = 0
 		return -1
 	if phase == 2:
 		if t.digits.has(key):
 			var owned = t.digits[key]
 			if owned == 0:
+				t.latched &= ~15
 				thumb(t,cfg,points[0],x,y)
 			elif dist2(x,y,points[owned]) > pow(points[owned][2]*1.65,2):
 				t.digits.erase(key)

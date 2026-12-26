@@ -115,7 +115,7 @@ func reset_devices():
 	latched = [0,0]
 	mouse_down = false
 	Touch.reset(game.touch)
-	game.drag = -1
+	Game.cancel_drag(game)
 
 func _on_device(_device, connected):
 	if not connected:

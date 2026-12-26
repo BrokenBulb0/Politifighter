@@ -19,7 +19,7 @@ static func defaults(mobile):
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
-		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"mobile":mobile,"cpu":AI.init(),
+		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
 		"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"has_music":false,"generation":0,"archive":0}
@@ -37,7 +37,7 @@ static func note(g, message):
 
 static func clear_input(g):
 	T.reset(g.touch)
-	g.drag = -1
+	cancel_drag(g)
 	g.generation += 1
 	for f in g.s.fighters:
 		f.pad = C.fresh()
@@ -223,7 +223,7 @@ static func remap(g, code):
 			list[i] = old
 	list[g.capture] = code
 	g.capture = -1
-	g.cfg.pad.profile = 2
+	T.use_profile(g.cfg.pad,2,not T.classic(g.cfg.pad))
 	g.dirty = true
 	sound(g,"ok")
 
@@ -323,6 +323,8 @@ static func action(g, act, arg: Variant=0):
 	elif act == "cycle":
 		g.control = (g.control+1)%T.layout(pad).size()
 	elif act == "adjust":
+		var prior_size = pad.size.duplicate()
+		var prior_space = pad.space
 		var what = arg[0]
 		var dir = arg[1]
 		var id = T.IDS[g.control]
@@ -337,19 +339,26 @@ static func action(g, act, arg: Variant=0):
 		elif what == "level":
 			cfg.level = (cfg.level+dir+3)%3
 		elif what == "profile":
-			pad.profile = (pad.profile+dir+3)%3
+			T.use_profile(pad,(pad.profile+dir+3)%3,pad.assist)
 		elif what in ["dead","sense","opacity","vibration","space"]:
 			var minimum = {"dead":5,"sense":50,"opacity":20,"vibration":0,"space":85}
 			var maximum = {"dead":50,"sense":180,"opacity":100,"vibration":100,"space":120}
 			pad[what] = clampi(pad[what]+5*dir,minimum[what],maximum[what])
+		if what in ["size","space"]:
+			var issue = placement_issue(pad)
+			if issue != "":
+				pad.size = prior_size
+				pad.space = prior_space
+				note(g,issue)
+				return
 		g.dirty = true
 	elif act == "toggle":
 		if arg in ["calm","fps","subtitles"]:
 			cfg[arg] = not cfg[arg]
+		elif arg == "assist":
+			T.use_profile(pad,2,T.classic(pad))
 		else:
 			pad[arg] = not pad[arg]
-			if arg == "assist":
-				pad.profile = 2
 		g.dirty = true
 	elif act == "preset":
 		pad.coords = {}
@@ -364,20 +373,35 @@ static func action(g, act, arg: Variant=0):
 		note(g,"Controles restaurados")
 	elif act == "save_layout":
 		if crowded(pad):
-			note(g,"Separa los controles superpuestos")
+			note(g,placement_issue(pad))
 		else:
 			pad.touch = true
 			g.dirty = true
 			go(g,"settings")
 
+static func cancel_drag(g):
+	if g.drag >= 0:
+		g.cfg.pad.coords = g.before_drag
+		g.drag = -1
+
+static func placement_issue(pad):
+	# Validate narrow and expanded screens before a preference is persisted.
+	for extra in [0,20,40,60,80]:
+		var pts = T.layout(pad,extra)
+		for i in range(pts.size()):
+			var p = pts[i]
+			if p[1]-p[2] < 41:
+				return "Deja libre la parte superior"
+			if p[1] >= 116 and p[1] <= 163 and p[0] >= 20 and p[0] <= 618:
+				return "Deja libre el panel del editor"
+			for j in range(i):
+				var r = p[2]+pts[j][2]+2
+				if T.dist2(p[0],p[1],pts[j]) < r*r:
+					return "Separa los controles superpuestos"
+	return ""
+
 static func crowded(pad):
-	var pts = T.layout(pad)
-	for i in range(pts.size()):
-		for j in range(i):
-			var r = pts[i][2]+pts[j][2]
-			if T.dist2(pts[i][0],pts[i][1],pts[j]) < r*r:
-				return true
-	return false
+	return placement_issue(pad) != ""
 
 static func back(g):
 	if g.capture >= 0:
@@ -419,12 +443,20 @@ static func pointer(g, phase, finger, x, y, is_touch):
 		elif chosen > 0:
 			g.haptic = g.cfg.pad.vibration
 		return
-	if g.screen == "edit" and phase != 1 and finger == g.drag:
+	if g.screen == "edit" and g.drag >= 0:
+		if finger != g.drag or phase == 1:
+			return
 		if phase == 2:
-			T.set_pos(g.cfg.pad,g.control,x,y,g.margin)
+			T.set_pos(g.cfg.pad,g.control,x+g.drag_delta[0],y+g.drag_delta[1],g.margin)
 		else:
-			g.drag = -1
-			g.dirty = true
+			var error = placement_issue(g.cfg.pad)
+			if phase == 3 or error != "":
+				cancel_drag(g)
+				if phase != 3:
+					note(g,error)
+			else:
+				g.drag = -1
+				g.dirty = true
 		return
 	if phase != 1:
 		return
@@ -435,7 +467,10 @@ static func pointer(g, phase, finger, x, y, is_touch):
 	elif g.screen == "edit" and g.drag < 0:
 		var near = T.nearest(T.layout(g.cfg.pad,g.margin),x,y)
 		if near >= 0:
+			var origin = T.layout(g.cfg.pad,g.margin)[near]
 			g.control = near
+			g.before_drag = g.cfg.pad.coords.duplicate(true)
+			g.drag_delta = [origin[0]-x,origin[1]-y]
 			g.drag = finger
 
 static func draw(v, g):

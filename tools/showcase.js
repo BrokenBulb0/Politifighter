@@ -35,7 +35,7 @@ function scene(name){
       for(let i=0;i<9;i++)Game.tick(g,Buttons.MP,0);
     } else {
       if(name==='platform')for(let i=0;i<31;i++)Game.tick(g,Buttons.R,0);
-      for(let i=0;i<({mind:45,discharge:70,wave:29,platform:31,storm:24})[name];i++)Game.tick(g,Buttons.X,0);
+      for(let i=0;i<({mind:42,discharge:67,wave:27,platform:31,storm:28})[name];i++)Game.tick(g,Buttons.X,0);
     }
   }else if(name==='tutorial'){
     g.mode='tutorial';Game.start(g);

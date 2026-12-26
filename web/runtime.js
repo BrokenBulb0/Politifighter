@@ -49,7 +49,7 @@
   function reset(){
     keys.clear();latched.fill(0);locks.fill(0xffffffff);
     for(const id of held){try{canvas.releasePointerCapture(id)}catch{}}
-    held.clear();T.reset(g.touch);g.drag=-1;
+    held.clear();T.reset(g.touch);A.cancel_drag(g);
     elapsed=0;last=0;
   }
   function interrupt(){
