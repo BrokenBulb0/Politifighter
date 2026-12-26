@@ -443,6 +443,8 @@ static func finish(s):
 	var a = s.fighters[0]
 	var b = s.fighters[1]
 	if s.practice:
+		if b.hp <= 0:
+			emit(s,"refill",1)
 		if a.hp <= 0 or b.hp <= 0 or s.quiet > 135:
 			a.hp = 1000
 			b.hp = 1000

@@ -1,0 +1,90 @@
+extends RefCounted
+const C = preload("res://src/input/commands.gd")
+const B = preload("res://src/combat/bout.gd")
+const SPEEDS = ["1×","1/2×","1/4×","Pausa"]
+const STEP_COUNTS = [1,2,4,0]
+const NAMES = {"lp":"P ligero","lk":"K ligera","mp":"P medio","mk":"K media","hp":"P fuerte","hk":"K fuerte",
+	"cp":"P bajo","ck":"Barrido","throw":"Agarre","ap":"P aéreo","ak":"K aérea","show":"Gesto"}
+const STATES = {"idle":"En guardia","walk":"Paso","crouch":"Agachado","jump":"Salto","guard":"Guardia","dash":"Impulso",
+	"startup":"Inicio","active":"Activo","recovery":"Recuperación","hitstun":"Impacto","blockstun":"Bloqueo","knockdown":"Derribo","ko":"K.O.","win":"Victoria"}
+
+static func init():
+	return {"open":false,"rate":0,"step":0,"pending":[0,0],"wait":0,"inputs":[],"last":-1,
+		"damage":0,"total":0,"combo":0,"result":"Sin contacto","gap":"","key":"","age":0}
+
+static func reset_sample(lab):
+	lab.pending = [0,0]
+	lab.step = 0
+	lab.wait = 0
+
+static func schedule(lab, left, right):
+	# Preserve short taps during slow motion. Single stepping consumes only
+	# attacks and directions waiting at the time of the next manual step.
+	lab.pending[0] |= left
+	lab.pending[1] |= right
+	if lab.rate == 3:
+		if lab.step <= 0:
+			return false
+		lab.step -= 1
+		return true
+	lab.wait += 1
+	if lab.wait >= STEP_COUNTS[lab.rate]:
+		lab.wait = 0
+		return true
+	return false
+
+static func command(mask, face):
+	var result = str(C.keypad(mask,face))
+	var buttons = [C.P,C.MP,C.HP,C.K,C.MK,C.HK,C.G,C.S,C.X,C.THROW,C.SHOW]
+	var captions = ["P","MP","HP","K","MK","HK","G","S","X","A","T"]
+	for i in range(buttons.size()):
+		if (mask & buttons[i]) != 0:
+			result += captions[i]
+	return result
+
+static func describe(db, a, key):
+	if key in NAMES:
+		return NAMES[key]
+	for j in range(B.KEYS.size()):
+		if key == B.KEYS[j]:
+			return db[a.id].kit.titles[j]
+	return ""
+
+static func log_step(lab, s, db, left, hp):
+	var a = s.fighters[0]
+	var b = s.fighters[1]
+	if s.phase != "fight":
+		return
+	if lab.last != left:
+		if left != 0:
+			lab.inputs.append(command(left,a.face))
+			if lab.inputs.size() > 6:
+				lab.inputs.pop_front()
+		lab.last = left
+	if a.move != "":
+		lab.key = a.move
+		lab.age = a.age
+	for e in s.events:
+		if e.kind == "refill" and e.side == 1:
+			lab.total += hp-lab.damage
+			lab.damage = hp
+		if e.kind == "start" and e.side == 0:
+			lab.gap = ""
+			lab.result = "Sin contacto"
+		var impact = e.kind == "hit" and e.side == 0
+		var blocked = e.side == 1 and e.kind in ["block","parry"]
+		if not impact and not blocked:
+			continue
+		if b.combo < 2 or blocked:
+			lab.total = 0
+		lab.damage = maxi(0,hp-b.hp)
+		lab.total += lab.damage
+		lab.combo = b.combo if impact else 0
+		lab.result = "Impacto" if impact else ("Preciso" if e.kind == "parry" else "Bloqueo")
+		lab.gap = ""
+		# Frame advantage assumes no cancel. Exclude floating, projectile,
+		# reflection and knockdown contacts with a different recovery rule.
+		if a.move != "" and a.y == 0 and b.y == 0 and not b.tumble and b.hold == 0 and e.detail != "orb" and b.mode in ["hitstun","blockstun"]:
+			var m = B.move_data(db,a)
+			var diff = b.stun-(m.start+m.active+m.recover-a.age)
+			lab.gap = ("+" if diff > 0 else "")+str(diff)+"F"

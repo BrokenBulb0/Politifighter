@@ -3,6 +3,7 @@ extends Node2D
 const Game = preload("res://src/app.gd")
 const Touch = preload("res://src/input/touch.gd")
 const ASSETS = {
+	"broadcast":"res://assets/stages/broadcast.png",
 	"relics":"res://assets/fx/relics.png",
 	"sparks":"res://assets/fx/sparks.png",
 	"plaza-life":"res://assets/stages/plaza-life.png",
@@ -154,6 +155,8 @@ func _key_event(event):
 	elif game.capture >= 0:
 		if game.device < 2:
 			Game.remap(game,name_code)
+	elif game.screen == "fight" and game.mode == "training" and name_code in ["F2","F3","F4","F6"]:
+		Game.action(game,{"F2":"lab","F3":"speed","F4":"frame","F6":"position"}[name_code])
 	elif game.screen == "fight":
 		keys[name_code] = true
 		latch()

@@ -1,5 +1,6 @@
 extends RefCounted
 const A = preload("res://src/view/arena.gd")
+const Lab = preload("res://src/combat/training.gd")
 const T = preload("res://src/input/touch.gd")
 const INK = "#0d1028"
 const NAVY = "#202449"
@@ -162,6 +163,9 @@ static func paused(v, g):
 		var dummy = ["Quieto","Guardia alta","Guardia baja","Puño","CPU"][g.dummy]
 		button(v,g,171,yy,140,35,dummy,"dummy")
 		button(v,g,323,yy,142,35,"Ocultar cajas" if g.boxes else "Ver cajas","boxes")
+		yy += 43
+		button(v,g,171,yy,140,35,"Ocultar datos" if g.lab.open else "Ver datos","lab")
+		button(v,g,323,yy,142,35,"Ritmo  "+Lab.SPEEDS[g.lab.rate],"speed")
 		yy += 43
 	button(v,g,171,yy,294,35,"Menú principal","home")
 
@@ -396,6 +400,47 @@ static func history(v, g):
 		button(v,g,27,309,144,33,"Más resultados","older")
 	button(v,g,492,309,114,33,"Volver","back")
 
+static func lab_strip(v, g):
+	var lab = g.lab
+	var a = g.s.fighters[0]
+	var classic = T.classic(g.cfg.pad) and g.cfg.pad.touch
+	var x = 158 if classic else (207 if g.cfg.pad.mirror else 157)
+	var width = 194 if classic else 276
+	# Place speed controls clear of the pause button and the life meters.
+	button(v,g,184,59,101,30,"Ritmo  "+Lab.SPEEDS[lab.rate],"speed")
+	button(v,g,349,59,63,30,"+1 F","frame")
+	button(v,g,422,59,87,30,"Acercar","position")
+	if g.s.phase != "fight":
+		return
+	if g.cfg.pad.mirror and classic:
+		x = 288
+	var cx = x+width*0.5
+	A.slant(v,x-4,289,width+2,67,6,INK,0.95)
+	var title = Lab.STATES.get(a.mode,"")
+	var phases = "Inicio   /   Activo   /   Recuperación"
+	if lab.key != "":
+		var m = g.db[a.id].book[lab.key]
+		title = Lab.describe(g.db,a,lab.key)+"  "+str(lab.age)+"F"
+		phases = "Inicio "+str(m.start)+"   Activo "+str(m.active)+"   Fin "+str(m.recover)
+		var frames = m.start+m.active+m.recover
+		var bx = x+6
+		var first = 0
+		for j in range(3):
+			var next = first+[m.start,m.active,m.recover][j]
+			var part = (width-16)*first/float(frames)
+			v.box(bx+part,306,(width-16)*next/float(frames)-part,3,[GOLD,RED,SKY][j])
+			first = next
+		v.box(bx+(width-16)*lab.age/float(frames)-1,304,2,7,W)
+	v.label(title,cx,298,12,GOLD,0,width-16,1)
+	v.label(phases,cx,317,11,W,0,width-16)
+	v.label(lab.result+" "+lab.gap+"    Daño "+str(lab.total)+"    ×"+str(lab.combo),cx,331,12,SKY,0,width-16,1)
+	var inputs = ""
+	for word in lab.inputs:
+		inputs += word+"  "
+	if inputs == "":
+		inputs = "Entradas  /  5 es neutro"
+	v.label(inputs,cx,346,11,LI,0,width-16)
+
 static func lesson(v, g):
 	var i = g.lesson
 	var hint = HINTS[i]
@@ -422,6 +467,8 @@ static func draw(v, g):
 		if screen == "fight":
 			if g.mode == "tutorial":
 				lesson(v,g)
+			if g.mode == "training" and g.lab.open:
+				lab_strip(v,g)
 			A.draw_touch(v,g)
 			if g.resume > 0:
 				v.label("LISTOS",320,176,31,GOLD,0,250,2)

@@ -56,12 +56,60 @@ static func bystander(v, g, first, frame, x, foot, height, flip=false):
 	v.oval(x,foot,w*0.48,2,INK,0.29)
 	v.image("plaza-life",rect,px,foot-h,w,h,flip,0.95)
 
+static func plaza_news(v, g, pan, seam):
+	var t = g.motion
+	var q = g.cfg.quality
+	var sheet = g.atlas.broadcast
+	var local = g.stage
+	var reverse = local == 1
+	# The arm and flag sweep across the cell. Anchor at the midpoint
+	# between the spectator's shoes instead of the sprite's centre.
+	var beat = int((t+local*33)/11.0)%10
+	var phase = [0,0,1,2,3,3,2,1,1,0][beat] if q > 0 else 1
+	var cut = sheet[local*4+phase]
+	var xx = (490 if reverse else 150)-roundi(pan*0.72)
+	var pivot = [[181,462,747,1030],[185,470,748,1023]][local][phase]
+	var h = roundi(cut[3]*0.195)
+	var w = roundi(cut[2]*0.195)
+	var ox = roundi((pivot-cut[0])*0.195)
+	v.oval(xx,seam-2,13,2,INK,0.39)
+	v.image("broadcast",cut,xx-ox,seam-h-3,w,h,false,0.96)
+	if q < 1:
+		return
+	var wind = (t+257*local)%571
+	var cx = (169 if reverse else 471)-roundi(pan*0.76)
+	var report = 0 if wind < 152 or wind > 482 else 1
+	if wind >= 256 and wind < 374:
+		report = 2 if wind < 287 else 3
+	cut = sheet[8+report]
+	w = roundi(cut[2]*0.165)
+	h = roundi(cut[3]*0.165)
+	v.oval(cx,seam-2,26,2,INK,0.34)
+	v.image("broadcast",cut,cx-roundi(w*0.5),seam-3-h,w,h,not reverse,0.98)
+	if q < 2 or g.cfg.calm or g.film > 0:
+		return
+	# A drone enters once per broadcast, hovers and exits the same side.
+	var window = (t+321*local)%1280
+	if window < 351 or window > 737:
+		return
+	var offset = maxf(0,absf(window-544)-90)
+	var dx = roundi(196-0.037*offset*offset+sin(t*0.02)*11)
+	if reverse:
+		dx = 640-dx
+	var dy = roundi(100+sin(t*0.051)*5)
+	var rotor = [0,1,3,1][int(t/3.0)%4]
+	if window >= 523 and window < 529:
+		rotor = 2
+	cut = sheet[12+rotor]
+	v.image("broadcast",cut,dx-18,dy-10,36,22,reverse,0.87)
+
 static func crowd(v, g, pan, seam):
 	var t = g.motion
 	var q = g.cfg.quality
 	var inverse = g.stage == 1
 	var near = 564 if inverse else 76
 	var far = 640-near
+	plaza_news(v,g,pan,seam)
 	# A courier travels farther behind the front row of spectators.
 	if q >= 2:
 		var courier = (t*2+319*g.stage)%1460-204
@@ -345,7 +393,7 @@ static func draw_energy(v, g, f, pan):
 		phase = 3
 	elif f.mode in ["dash","startup","win"]:
 		phase = 2
-	elif f.mode in ["hurt","ko","blockstun"]:
+	elif f.mode in ["hitstun","knockdown","ko","blockstun"]:
 		phase = 0
 	v.oval(x,middle,radius-3,radius-3,INK,0.66)
 	energy(v,g,f.id,x,middle,radius*2.85,0.58 if flaring else 0.37)
@@ -512,7 +560,7 @@ static func draw(v, g):
 	if film > 0 and g.mode != "tutorial" and g.cfg.subtitles:
 		slant(v,102,91,418,28,14,INK,0.9)
 		v.label(g.db[g.s.fighters[g.caster].id].kit.titles[4],320,105,19,GOLD,0,390,1)
-	if g.mode == "training" and g.s.phase == "fight":
+	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open:
 		var a = g.s.fighters[0]
 		var name = a.mode.to_upper()
 		if a.move != "":

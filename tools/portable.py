@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("input/commands", "combat/bout", "ai/cpu", "input/touch", "view/arena",
+MODULES = ("input/commands", "combat/bout", "combat/training", "ai/cpu", "input/touch", "view/arena",
            "ui/screens", "app")
 PREAMBLE = """'use strict';
 const int=Math.trunc,float=Number,str=String,abs=Math.abs,absi=Math.abs,absf=Math.abs,
@@ -131,7 +131,7 @@ class Module:
                     return "__has("+obj+","+args+")"
                 if key == "get":
                     return "("+obj+"["+e(n.args[0])+"] ?? "+e(n.args[1])+")"
-                if key == "clear":
+                if key == "clear" and not n.args:
                     return obj+".splice(0)"
                 if key == "remove_at":
                     return obj+".splice("+args+",1)"

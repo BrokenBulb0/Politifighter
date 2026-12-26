@@ -250,3 +250,49 @@ test('anonymous recognition starts without names, labels only after reveal, save
   }
   assert.equal(orders.size,24);
 });
+
+test('training inspects startup, active contact, hitstop and actual recovery one frame at a time',()=>{
+  const g=make();fight(g,'training');wait(g,100);
+  A.pause(g);press(g,'lab');press(g,'boxes');press(g,'pause');
+  press(g,'position');press(g,'frame');
+  wait(g,100,C.MP);
+  assert.equal(g.s.fighters[0].age,1);assert.equal(g.s.ticks,1);
+  press(g,'position');
+  const step=(mask=0)=>{press(g,'frame');wait(g,1,mask)};
+  step(C.MP);for(let i=0;i<7;i++)step();
+  assert.equal(g.s.ticks,8);assert.equal(g.s.fighters[0].mode,'startup');assert.equal(g.lab.total,0);
+  step();
+  assert.deepEqual([g.lab.age,g.lab.damage,g.lab.total,g.lab.combo,g.lab.gap,g.lab.key],[9,72,72,1,'+5F','mp']);
+  assert.equal(g.s.fighters[1].hp,928);assert.ok(g.s.freeze>0);
+  const frozen=JSON.stringify(g.s);
+  wait(g,125);assert.equal(JSON.stringify(g.s),frozen);
+  const freeze=g.s.freeze;
+  for(let i=0;i<freeze;i++)step();
+  assert.equal(g.lab.age,9);
+  for(let i=0;i<15;i++)step();
+  assert.equal(g.s.fighters[0].mode,'idle');assert.equal(g.s.fighters[1].stun,4);
+  press(g,'speed');assert.equal(g.lab.rate,0);
+  press(g,'speed');wait(g,30);assert.equal(g.s.ticks,9+freeze+15+15);
+  press(g,'speed');press(g,'position');wait(g,1,C.P);wait(g,3);
+  assert.equal(g.s.ticks,1);assert.equal(g.s.fighters[0].move,'lp');
+  A.interrupt(g);press(g,'lab');press(g,'pause');
+  assert.equal(g.lab.rate,0);assert.equal(g.lab.open,false);
+});
+
+test('the training overlay never steals a touch from a default control, static or mirrored',()=>{
+  for(const profile of [0,1,2])for(const mirror of [true,false])for(const extra of [0,37,80]){
+    const g=make();A.layout(g,extra,extra);g.cfg.pad.mirror=mirror;g.cfg.pad.profile=profile;
+    fight(g,'training',3,2);A.action(g,'lab');draw(g);
+    const pts=T.layout(g.cfg.pad,g.margin);
+    for(const [x,y,w,h] of g.hot)for(const [px,py,r] of pts){
+      const dx=Math.max(0,x-px,px-x-w),dy=Math.max(0,y-py,py-y-h);
+      assert.ok(Math.hypot(dx,dy)>r+3);
+    }
+    press(g,'position');press(g,'frame');wait(g,1);
+    const before=g.s.ticks;
+    const p=pts[1];
+    A.pointer(g,1,85,p[0],p[1],true);A.pointer(g,0,85,p[0],p[1],true);
+    wait(g,40);assert.equal(g.s.ticks,before);press(g,'frame');wait(g,1);
+    assert.equal(g.s.fighters[0].move,'lp');
+  }
+});

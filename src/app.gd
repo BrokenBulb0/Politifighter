@@ -1,5 +1,6 @@
 extends RefCounted
 const B = preload("res://src/combat/bout.gd")
+const Lab = preload("res://src/combat/training.gd")
 const C = preload("res://src/input/commands.gd")
 const T = preload("res://src/input/touch.gd")
 const AI = preload("res://src/ai/cpu.gd")
@@ -20,7 +21,7 @@ static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
 		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
-		"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
+		"lab":Lab.init(),"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"blind":0,"revealed":false,"answers":[0,0,0,0]}
@@ -37,6 +38,7 @@ static func note(g, message):
 	g.notice = 105
 
 static func clear_input(g):
+	Lab.reset_sample(g.lab)
 	T.reset(g.touch)
 	cancel_drag(g)
 	g.generation += 1
@@ -58,7 +60,7 @@ static func pause(g):
 		sound(g,"pause")
 	elif g.screen == "pause":
 		go(g,"fight")
-		g.resume = 35
+		g.resume = 0 if g.mode == "training" and g.lab.rate == 3 else 35
 		sound(g,"menu")
 
 static func interrupt(g):
@@ -79,6 +81,7 @@ static func start(g):
 	g.elapsed = 0
 	g.passed = 0
 	g.hits = 0
+	g.lab = Lab.init()
 	g.boxes = false
 	g.cfg.played = true
 	g.dirty = true
@@ -192,6 +195,12 @@ static func tick(g, p1, p2):
 		g.resume -= 1
 		return
 	var s = g.s
+	if g.mode == "training":
+		if not Lab.schedule(g.lab,p1,p2):
+			return
+		p1 = g.lab.pending[0]
+		p2 = g.lab.pending[1]
+		g.lab.pending = [0,0]
 	if s.freeze == 0:
 		g.motion += 1
 	var left = p1 | T.read(g.touch)
@@ -202,7 +211,10 @@ static func tick(g, p1, p2):
 		right = [0,C.G,C.G|C.D,C.P if s.ticks%60 == 0 else 0][g.dummy]
 	elif g.mode != "local":
 		right = AI.choose(g.cpu,s,g.db,1,g.cfg.level)
+	var prior_hp = s.fighters[1].hp
 	B.step(s,g.db,left,right)
+	if g.mode == "training":
+		Lab.log_step(g.lab,s,g.db,left,prior_hp)
 	var goal = clampf((s.fighters[0].x+s.fighters[1].x)/8.0-384.0,-60.0,60.0)
 	g.pan = lerpf(g.pan,goal,0.18)
 	update_fx(g)
@@ -216,7 +228,7 @@ static func tick(g, p1, p2):
 static func remap(g, code):
 	var pad = g.device >= 2
 	var list = g.cfg.pads[g.device%2] if pad else g.cfg.keys[g.device%2]
-	if g.capture < 0 or pad and code in [9] or not pad and code in ["Escape","Enter","Space","Tab",""]:
+	if g.capture < 0 or pad and code in [9] or not pad and code in ["Escape","Enter","Space","Tab","F2","F3","F4","F6",""]:
 		return
 	var old = list[g.capture]
 	for i in range(list.size()):
@@ -353,6 +365,37 @@ static func action(g, act, arg: Variant=0):
 		g.archive = 0 if g.archive+6 >= cfg.history.size() else g.archive+6
 	elif act == "boxes":
 		g.boxes = not g.boxes
+	elif act == "lab" and g.mode == "training":
+		g.lab.open = not g.lab.open
+		if not g.lab.open:
+			g.lab.rate = 0
+			Lab.reset_sample(g.lab)
+	elif act == "speed" and g.mode == "training":
+		g.lab.open = true
+		g.lab.rate = (g.lab.rate+1)%4
+		g.lab.wait = 0
+		g.lab.step = 0
+	elif act == "frame" and g.mode == "training":
+		g.lab.open = true
+		g.lab.rate = 3
+		g.lab.step = mini(g.lab.step+1,8)
+		g.resume = 0
+	elif act == "position" and g.mode == "training":
+		var rate = g.lab.rate
+		var show = g.lab.open
+		g.lab = Lab.init()
+		g.lab.open = show
+		g.lab.rate = rate
+		g.s = B.create(g.pick[0],g.pick[1],true,false)
+		g.s.fighters[0].x = 1416
+		g.s.fighters[1].x = 1656
+		g.cpu = AI.init()
+		g.pan = 0
+		g.film = 0
+		g.shake = 0
+		g.fx.clear()
+		g.resume = 0
+		clear_input(g)
 	elif act == "dummy":
 		g.dummy = (g.dummy+1)%5
 	elif act == "cycle":
@@ -468,6 +511,11 @@ static func activate(g, idx=-1):
 
 static func pointer(g, phase, finger, x, y, is_touch):
 	if g.screen == "fight":
+		if phase == 1 and g.mode == "training" and g.lab.open:
+			var panel_button = hit_index(g,x,y)
+			if panel_button >= 0 and (not g.cfg.pad.touch or T.nearest(T.layout(g.cfg.pad,g.margin),x,y) == -1):
+				activate(g,panel_button)
+				return
 		if phase == 1 and is_touch and not g.cfg.pad.touch:
 			g.cfg.pad.touch = true
 			g.dirty = true

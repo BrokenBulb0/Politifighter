@@ -53,3 +53,11 @@
 - [Ejecución 51959481494](https://github.com/BrokenBulb0/Politifighter/actions/runs/51959481494) de `624dcb7`. Terminaron correctamente el trabajo web, la ejecución de Linux y exportaciones Godot con APK y AAB, los paquetes de macOS y simulador iOS, y la verificación de archivos de Pages.
 - Se revisaron las capturas de los cuatro retratos, las dos plazas y las cuatro siluetas de poder. La prueba portátil alcanzó 25 de 25 y comprobó las 24 permutaciones de retratos, el ocultamiento de nombres y el descarte de rondas incompletas. No son resultados de reconocimiento humano.
 - La primera prueba nativa de navegación de la galería intentó entrar desde el combate que acababa de dibujar la prueba previa. Se restableció la pantalla inicial al empezar el recorrido. La nueva ejecución de `tests/native.gd` informó cero fallos.
+
+## Público, vídeo y entrenamiento
+
+- [Ejecución 51960803664](https://github.com/BrokenBulb0/Politifighter/actions/runs/51960803664) de `bc137ae` terminada con éxito en los cuatro trabajos. La página de reconocimiento y el código público devolvieron HTTP 200 y coincidieron con sus sumas publicadas.
+- Se grabó con JavaScriptCore y CoreGraphics una partida de 15 s por escenario. Comprobada la decodificación H.264 de los 900 fotogramas a 30 FPS y la mezcla de 82 eventos PCM sin saturación. Las decisiones de los dos jugadores de esta captura provienen de la CPU.
+- Se añadieron 16 dibujos para la afición, prensa y dron. Se comprobaron en 640 y 800 unidades de ancho.
+- En entrenamiento se detectó una conversión errónea de un método de limpieza a un borrado de lista en la compilación portable. Tras la corrección pasaron las 27 pruebas, incluidos avance manual, velocidad, conservación de pulsaciones y separación de botones táctiles.
+- La comprobación nativa reutilizaba un rival en guardia al buscar un impacto. Se probaron ambos casos en orden y pasaron con los cuatro estilos. Puño medio sin cancelar, dos fotogramas de desventaja al ser bloqueado y cinco de ventaja al acertar. El registro nativo dio cero fallos y coincidieron los 16 duelos.

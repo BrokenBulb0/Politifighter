@@ -152,7 +152,9 @@
     wake();
     if(name==='Escape'||(g.screen==='fight'&&name==='Enter'))A.back(g);
     else if(g.capture>=0){if(g.device<2)A.remap(g,name)}
-    else if(g.screen==='fight'){
+    else if(g.screen==='fight'&&g.mode==='training'&&['F2','F3','F4','F6'].includes(name)){
+      A.action(g,{F2:'lab',F3:'speed',F4:'frame',F6:'position'}[name]);
+    }else if(g.screen==='fight'){
       keys.add(name);
       for(let i=0;i<2;i++)latched[i]|=maskFor(g.cfg.keys[i]);
     } else if(name==='Enter'||name==='Space')A.activate(g);

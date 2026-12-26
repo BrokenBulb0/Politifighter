@@ -117,6 +117,20 @@ func save(_ name:String,_ img:CGImage){
     CGImageDestinationAddImage(dest,img,nil)
     precondition(CGImageDestinationFinalize(dest))
 }
+if CommandLine.arguments.contains("--capture") {
+    let tick=vm.objectForKeyedSubscript("videoFrame")!
+    let file=FileHandle.standardOutput
+    for n in 0..<900 {
+        autoreleasepool {
+            let frame=tick.call(withArguments:[n])!.toArray()!
+            let pic=render(frame)
+            precondition(pic.width==1280 && pic.height==720 && pic.bytesPerRow==1280*4)
+            let bytes=pic.dataProvider!.data!
+            file.write(bytes as Data)
+        }
+    }
+    exit(0)
+}
 for name in CommandLine.arguments.dropFirst(){
     let frame=vm.objectForKeyedSubscript("scene")!.call(withArguments:[name])!.toArray()!
     let pic=render(frame)

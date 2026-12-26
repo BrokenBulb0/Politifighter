@@ -108,6 +108,28 @@ func check_screens(g):
 		press(match_vm,"back")
 		press(match_vm,"pause")
 		check(match_vm.screen == "fight" and match_vm.boxes and match_vm.dummy == 1,"Pause route")
+		App.pause(match_vm)
+		press(match_vm,"lab")
+		press(match_vm,"pause")
+		press(match_vm,"position")
+		press(match_vm,"frame")
+		App.tick(match_vm,Cmd.MP,0)
+		for t in range(16):
+			App.tick(match_vm,0,0)
+		check(match_vm.s.ticks == 1 and match_vm.lab.key == "mp","Single step")
+		for t in range(8):
+			press(match_vm,"frame")
+			App.tick(match_vm,0,0)
+		check(match_vm.lab.result == "Bloqueo" and match_vm.lab.total == 0 and match_vm.lab.gap == "-2F","Inspect dummy guard")
+		App.pause(match_vm)
+		for t in range(4):
+			press(match_vm,"dummy")
+		press(match_vm,"pause")
+		press(match_vm,"position")
+		for t in range(9):
+			press(match_vm,"frame")
+			App.tick(match_vm,Cmd.MP if t == 0 else 0,0)
+		check(match_vm.lab.total > 0 and match_vm.lab.gap == "+5F" and match_vm.s.freeze > 0,"Frame data actual contact")
 		press_after_tutorial(g,i)
 
 func press_after_tutorial(g,i):

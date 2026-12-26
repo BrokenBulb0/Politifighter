@@ -17,6 +17,7 @@ function scene(name){
     if(name==='wide')extra=80;
     Game.start(g);
     for(let i=0;i<130;i++)Game.tick(g,0,0);
+    if(name==='wide')g.motion=204;
     if(name==='guard'){
       for(let i=0;i<29;i++) Game.tick(g,Buttons.R,Buttons.L);
       for(let i=0;i<10;i++) Game.tick(g,Buttons.MP,Buttons.G);
@@ -37,6 +38,12 @@ function scene(name){
       if(name==='platform')for(let i=0;i<31;i++)Game.tick(g,Buttons.R,0);
       for(let i=0;i<({mind:42,discharge:67,wave:27,platform:31,storm:28})[name];i++)Game.tick(g,Buttons.X,0);
     }
+  }else if(name==='lab'||name==='labmirror'||name==='labclassic'){
+    g.mode='training';g.cfg.pad.profile=name==='lab'?0:1;g.cfg.pad.mirror=name==='labmirror';
+    Game.start(g);
+    Game.action(g,'lab');Game.action(g,'position');g.boxes=true;
+    for(let i=0;i<9;i++)Game.tick(g,Buttons.MP,0);
+    Game.action(g,'frame');Game.tick(g,0,0);
   }else if(name==='tutorial'){
     g.mode='tutorial';Game.start(g);
   }else if(name==='result'){
@@ -68,13 +75,22 @@ function drawList(g){
 const duel=demoState();
 duel.mode='local';duel.pick=[0,1];duel.stage=0;
 Game.start(duel);
-const bots=[Opponent.init(),Opponent.init()];
-function videoFrame(index){
-  if(index===600){duel.pick=[2,3];duel.stage=1;Game.start(duel)}
+let bots=[Opponent.init(),Opponent.init()];
+function videoFrame(index,onSound){
+  if(index===450){
+    duel.pick=[2,3];duel.stage=1;
+    Game.start(duel);bots=[Opponent.init(),Opponent.init()];
+  }
   for(let i=0;i<2;i++){
     const left=Opponent.choose(bots[0],duel.s,duel.db,0,1);
     const right=Opponent.choose(bots[1],duel.s,duel.db,1,2);
-    Game.tick(duel,left,right);
+    // Record actual matches. Player 1 waits a single tick at the second opening.
+    Game.tick(duel,duel.stage===1&&duel.s.ticks===90?0:left,right);
+    if(onSound){
+      for(const [cue,tone] of duel.sounds)onSound(index*2+i,cue,tone);
+      duel.sounds.length=0;
+    }
   }
   return drawList(duel);
 }
+if(typeof module!=='undefined')module.exports={scene,videoFrame};

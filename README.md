@@ -40,3 +40,9 @@ node tools/balance.cjs 24
 Abre `builds/Politifighter.html` para jugar sin servidor. El contenido de `builds/web/` incluye el manifiesto instalable y el caché sin conexión para HTTPS. Con Godot y las plantillas de exportación instaladas, usa `bash tools/native.sh --test` para comparar ambos destinos o `bash tools/native.sh` para exportar.
 
 Las versiones de trabajo tienen efectos de sonido. Quedan pendientes la música integrada, las voces y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
+
+## Entrenamiento
+
+En la pausa activa **Ver datos** y opcionalmente **Ver cajas**. **Acercar** devuelve ambos poderes al centro a distancia de golpe. Pulsa **+1 F** para congelar el combate y avanzar un fotograma cada vez. **Ritmo** alterna la velocidad normal, media, un cuarto y pausa. Con teclado, F2 muestra el panel, F3 cambia el ritmo, F4 avanza y F6 acerca los poderes. La franja amarilla indica el inicio, la roja el contacto y la celeste la recuperación. La ventaja indica cuántos fotogramas antes puedes actuar si dejas terminar el golpe sin cancelar.
+
+En macOS, `bash tools/capture.sh` genera un [vídeo reproducible](tools/showcase.js) con Swift, JavaScriptCore, Node, Python y FFmpeg en `builds/media/duelos.mp4`. Las capturas de `docs/qa` usan la misma lista de dibujo.

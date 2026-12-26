@@ -1,7 +1,7 @@
 // Optional authoring step. Only reads alpha coverage, never rewrites the source PNGs.
 const sharp = require('sharp');
 const fs = require('node:fs');
-const scenes={'relics':'assets/fx/relics.png','sparks':'assets/fx/sparks.png','plaza-life':'assets/stages/plaza-life.png'};
+const scenes={'broadcast':'assets/stages/broadcast.png','relics':'assets/fx/relics.png','sparks':'assets/fx/sparks.png','plaza-life':'assets/stages/plaza-life.png'};
 const people=require('../data/league.json').kits;
 const faces={
   bucaram:[112,0,607,607], milei:[255,0,594,594],
