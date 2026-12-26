@@ -74,3 +74,8 @@
 - Se probaron repeticiones de CPU, local y arcade en Node, incluidas dos interrupciones con cambios de perfil. En cada paso se compararon tiempos, posiciones, medidores, puntuación, ganador, semilla y vida. Se verificó que volver conserva el resultado y que una grabación incompatible se detiene. La prueba de Godot hizo una ida y vuelta por JSON antes de reproducir el duelo.
 - Los ajustes corruptos, coordenadas superpuestas, marcadores fuera de rango y estados ajenos a la versión admitida se filtraron en la lectura. En pruebas tanto nativas como portátiles se comprobó el uso de valores iniciales sin bloquear los menús.
 - Se comprobaron las tres pestañas de la guía y las doce introducciones y cuatro cierres. Pasaron 32 pruebas en Node, cero errores en el registro de pruebas nativas y 16 resultados coincidentes. En la revisión de pantalla se movieron dos rótulos que tapaban los rostros.
+
+## Cuatro secuencias de energía
+
+- En la versión de desarrollo se inspeccionaron el pulso de Bucaram, el giro de Milei, la suspensión y descarga de Correa y la plataforma de Moreno. Las capturas están en [la carpeta de revisión](qa/). Se dibujan sobre las plazas, con las cuatro ilustraciones editoriales fijas.
+- La prueba de ataque ejecutó cada súper durante 130 pasos. Aparecieron exactamente los cuatro dibujos de su propia fila del atlas en cada secuencia. Pasaron las 33 pruebas portátiles, el registro de Godot indicó cero fallos y los 16 enfrentamientos coincidieron. El host macOS aislado informó de que el llavero no estaba disponible para las funciones de red de Godot.

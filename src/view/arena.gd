@@ -195,6 +195,12 @@ static func emblem(v, g, kind, x, y, width, face, frame, alpha=1.0):
 	var left = x-local_x if face == 1 else x-w+local_x
 	v.image("relics",cell,roundi(left),roundi(y-(pivot_y-cell[1])*scale),w,h,face < 0,alpha)
 
+static func finale(v, g, kind, x, y, width, phase, face, alpha=1.0):
+	var cell = g.atlas.finales[kind*4+phase]
+	var wide = roundi(width)
+	var tall = roundi(width*cell[3]/float(cell[2]))
+	v.image("finales",cell,roundi(x-wide*0.5),roundi(y-tall*0.5),wide,tall,face < 0,alpha)
+
 static func effect(v, g, fx, pan, quality):
 	var u = fx.age/float(fx.life)
 	var x = fx.x/4.0-64-pan
@@ -202,7 +208,8 @@ static func effect(v, g, fx, pan, quality):
 	var r = (1.0-u)*fx.radius
 	var color = fx.col
 	if fx.kind == "discharge":
-		energy(v,g,2,x,y,99+90*u,(1.0-u)*0.95)
+		energy(v,g,2,x,y,99+90*u,(1.0-u)*0.85)
+		finale(v,g,2,x,y,146+108*u,2 if u < 0.47 else 3,1,1.0-u*u)
 		v.ring(x,y,27+72*u,4,SKY,1.0-u)
 		for j in range(3+quality):
 			var theta = j*2.399+0.15*u
@@ -248,6 +255,9 @@ static func power(v, g, f, m, x, y, kit):
 			mid = y-49
 			energy(v,g,f.id,hand,mid,2.3*r,0.88)
 			if f.move == "super":
+				if f.id != 3:
+					var buildup = f.age/float(m.start)
+					finale(v,g,f.id,x+face*(27+buildup*16),mid-10,45+buildup*44,0 if buildup < 0.62 else 1,face,0.45+0.53*buildup)
 				for i in range(10):
 					var a = i*0.628+t*0.09
 					var rad = 26+(i*31+t*4)%68
@@ -280,6 +290,11 @@ static func power(v, g, f, m, x, y, kit):
 			v.poly(upper,[RED,GOLD,W][layer],alpha*0.9)
 		energy(v,g,0,hand,mid,64,alpha)
 		energy(v,g,0,end_x,mid,100,alpha,2)
+		var fronts = 2 if g.cfg.quality < 2 else 3
+		for j in range(fronts):
+			var shift = (age*9+j*106)%298
+			var pulse = 2 if j == 0 else (3 if j == 1 else 1)
+			finale(v,g,0,hand+face*(64+shift),mid+sin(j*2.19+t*0.2)*4,139+j*8,pulse,face,alpha*(0.92 if j == 0 else 0.75))
 		for i in range(4+g.cfg.quality):
 			var px = hand+face*((t*17+i*61)%335)
 			var py = mid+sin(t*0.16+i*1.6)*(r+11)
@@ -297,8 +312,13 @@ static func power(v, g, f, m, x, y, kit):
 				var ty = mid+6-(tx-x)*face*0.11+d*7
 				v.poly([tx,ty,tx+face*7,ty+d*11,tx+face*9,ty],c,alpha)
 		if m.tag == "storm":
-			for i in range(3):
-				energy(v,g,1,x+face*(68+i*22),mid+sin(i*2+t*0.32)*38,55,alpha*0.95,i)
+			var spin = [1,2,3,2][int(t/2.0)%4]
+			finale(v,g,1,x+face*70,mid,136+sin(t*0.4)*9,spin,face,alpha)
+			if g.cfg.quality > 0:
+				for i in range(2):
+					var theta = i*PI+t*0.29
+					var dx = face*(71+cos(theta)*55)
+					finale(v,g,1,x+dx,mid+sin(theta)*47,41,i,face,alpha)
 		else:
 			energy(v,g,1,tip,mid-5,33,alpha)
 	elif m.tag in ["mind","pull","megaphone"]:
@@ -316,12 +336,20 @@ static func power(v, g, f, m, x, y, kit):
 		v.ring(x,y-58,64,1,c,alpha*0.78)
 	elif m.tag in ["platform","spin","spin_low","turbo","piston"]:
 		var yy = y-27 if m.tag != "platform" else mid
-		v.oval(x+face*14,yy,m.reach,19,c,0.25*alpha)
 		if m.tag == "platform":
-			for j in range(4):
-				v.edge(x+face*23,y-21-26*j,x+face*155,y-7-41*j,8,SKY,alpha)
-				v.edge(x+face*23,y-21-26*j,x+face*155,y-7-41*j,3,W,alpha)
+			for d in [-1,1]:
+				var tx = x+face*m.reach
+				var ty = y-67+d*(54+sin(t*0.44)*7)
+				var near = y-48+d*36
+				v.edge(x+face*45,near,tx,ty,15,"#235fff",alpha*0.47)
+				v.edge(x+face*45,near,tx,ty,8,SKY,alpha)
+				v.edge(x+face*45,near,tx,ty,3,W,alpha)
+				energy(v,g,3,tx,ty,36,alpha)
+				energy(v,g,3,x+face*58,near,26,alpha)
+			v.edge(x+face*50,y-48,x+face*157,y-67,12,SKY,alpha*0.55)
+			energy(v,g,3,x+face*148,y-65,83,0.9*alpha)
 		else:
+			v.oval(x+face*14,yy,m.reach,19,c,0.25*alpha)
 			v.edge(x+face*33,yy,x+face*m.reach,yy,5,SKY,alpha)
 	elif m.tag in ["rake","lift","hydro"]:
 		v.poly([x,y+31,x+face*59,y-120,x+face*27,y-146],k,0.8*alpha)
@@ -400,10 +428,20 @@ static func draw_energy(v, g, f, pan):
 		phase = 0
 	v.oval(x,middle,radius-3,radius-3,INK,0.66)
 	energy(v,g,f.id,x,middle,radius*2.85,0.58 if flaring else 0.37)
-	emblem(v,g,f.id,x,middle,radius*2.7,face,phase,0.65 if f.inv > 0 else 1.0)
+	if f.id == 3 and f.mode != "ko" and (f.buff > 0 or f.move == "super" and f.age > 4):
+		var deployment = 0 if f.age < 12 else 1
+		if f.buff > 0:
+			deployment = 2+int(t/4.0)%2
+		var span = [77,98,137,124][deployment]
+		if f.buff > 0 and f.mode != "active":
+			span = roundi(span*0.76)
+		finale(v,g,3,x,middle,span,deployment,face,0.73 if f.inv > 0 else 1.0)
+	else:
+		emblem(v,g,f.id,x,middle,radius*2.7,face,phase,0.65 if f.inv > 0 else 1.0)
 	if f.hold > 0:
 		v.oval(x,middle,49,53,"#9947ff",0.39)
 		v.ring(x,middle,51,2,"#f5aaff")
+		finale(v,g,2,x,middle,133+sin(t*0.22)*6,0 if f.hold > 18 else 1,face,0.89)
 		for j in range(3):
 			var orbit = t*0.13+j*TAU/3
 			energy(v,g,2,x+cos(orbit)*47,middle+sin(orbit)*47,17,0.91,j)

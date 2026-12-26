@@ -398,3 +398,24 @@ test('each arcade route and guide uses kit-specific tactics, powers, episodes an
   press(g,'back');fight(g,'arcade');
   A.pause(g);press(g,'help');press(g,'guide_tab',1);press(g,'back');assert.equal(g.screen,'pause');
 });
+
+test('each super shows all four of its own illustrations through charge, contact and release',()=>{
+  for(const id of [0,1,2,3]){
+    const g=make();
+    g.mode='training';g.pick=[id,(id+1)%4];A.start(g);
+    wait(g,91);
+    const [a,b]=g.s.fighters;
+    a.x=1400;b.x=1640;a.meter=100;
+    const frames=new Set();
+    for(let t=0;t<130;t++){
+      A.tick(g,t?0:C.X,0);
+      A.draw(new Proxy({image(name,cell){
+        if(name!=='finales')return;
+        const index=g.atlas.finales.indexOf(cell);
+        assert.equal(Math.floor(index/4),id);
+        frames.add(index%4);
+      }},{get:(v,key)=>v[key]||(()=>{})}),g);
+    }
+    assert.deepEqual([...frames].sort(),[0,1,2,3],g.db[id].kit.name);
+  }
+});

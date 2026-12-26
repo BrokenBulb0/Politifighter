@@ -12,6 +12,7 @@ FIGHTERS = json.loads((ROOT / "data/league.json").read_text(encoding="utf8"))["k
 ART = {kit["id"]: f"assets/fighters/{kit['roster_id']}/portrait.png" for kit in FIGHTERS}
 ART["relics"] = "assets/fx/relics.png"
 ART["broadcast"] = "assets/stages/broadcast.png"
+ART["finales"] = "assets/fx/finales.png"
 ART["sparks"] = "assets/fx/sparks.png"
 ART["plaza-life"] = "assets/stages/plaza-life.png"
 ART.update(quito="assets/stages/ecu/quito.png", mayo="assets/stages/arg/mayo.png",

@@ -1,7 +1,7 @@
 // Optional authoring step. Only reads alpha coverage, never rewrites the source PNGs.
 const sharp = require('sharp');
 const fs = require('node:fs');
-const scenes={'broadcast':'assets/stages/broadcast.png','relics':'assets/fx/relics.png','sparks':'assets/fx/sparks.png','plaza-life':'assets/stages/plaza-life.png'};
+const scenes={'finales':'assets/fx/finales.png','broadcast':'assets/stages/broadcast.png','relics':'assets/fx/relics.png','sparks':'assets/fx/sparks.png','plaza-life':'assets/stages/plaza-life.png'};
 const people=require('../data/league.json').kits;
 const faces={
   bucaram:[112,0,607,607], milei:[255,0,594,594],
@@ -42,6 +42,11 @@ const faces={
         if(count<1000) throw new Error('Missing pose '+id+' '+r+','+c);
         cells.push([l,t,rr-l+1,b-t+1,.5]);
       }
+    }
+    if(id==='finales'){
+      // The large two-stage thrusters take extra room in the third cell.
+      // Partition at the gaps between jets, not equal quarters.
+      cells.splice(12,4,[1,979,221,164,.5],[235,962,283,198,.5],[519,939,386,251,.5],[906,950,348,231,.5]);
     }
     out[id]=cells;
     console.log(id,w,h,cells.map(c=>c.slice(2,4).join('x')).join(' '));
