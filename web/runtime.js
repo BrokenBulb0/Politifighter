@@ -144,9 +144,9 @@
     return m;
   }
   function keyEvent(e){
-    if(!started||portrait||e.altKey||e.metaKey||e.ctrlKey)return;
     const name=keyName(e.code);
     if(e.type==='keyup'){keys.delete(name);return}
+    if(!started||portrait||e.altKey||e.metaKey||e.ctrlKey)return;
     if(e.repeat)return;
     e.preventDefault();
     wake();
@@ -190,7 +190,10 @@
     service();draw();
   }
   function gamepadInput(){
-    const out=[0,0],available=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
+    const out=[0,0];
+    let available;
+    try {available=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);}
+    catch {lastButtons.fill(0);locks.fill(0);return out}
     for(let p=0;p<2;p++){
       const controller=g.mode==='local'&&g.screen==='fight'&&mobile&&g.cfg.pad.touch&&available.length===1?p-1:p;
       const pad=available[controller];
