@@ -68,6 +68,10 @@ jobs:
           node-version: 22
       - run: bash tools/ci_godot.sh
       - run: bash tools/native.sh
+      - name: Ejecutar el binario Linux sin ventana
+        run: |
+          builds/native/linux/Politifighter.x86_64 --headless --quit-after 100 > builds/logs/linux-run.log 2>&1
+          python3 tools/check_godot_log.py builds/logs/linux-run.log
       - name: Conservar permisos de Linux
         run: tar -C builds/native/linux -czf builds/Politifighter-Linux.tar.gz Politifighter.x86_64
       - uses: actions/upload-artifact@v7
@@ -78,6 +82,15 @@ jobs:
             builds/native/windows/
             builds/native/web/
             builds/Politifighter-Linux.tar.gz
+      - name: Exportar y validar APK y AAB de prueba
+        run: bash tools/ci_android.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Politifighter-Android-pruebas
+          if-no-files-found: error
+          path: |
+            builds/native/android/*.apk
+            builds/native/android/*.aab
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -89,7 +102,7 @@ jobs:
     name: macOS universal y simulador iOS
     if: github.event_name != 'pull_request'
     needs: web
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -114,12 +127,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/verify_site.py
+          sparse-checkout-cone-mode: false
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deploy
@@ -131,3 +150,4 @@ jobs:
           grep -Fq POLITIFIGHTER "$RUNNER_TEMP/index.html"
           curl -fsSL --retry 5 --retry-all-errors "${SITE_URL%/}/bundle.js" -o "$RUNNER_TEMP/bundle.js"
           grep -Fq PF_ASSETS "$RUNNER_TEMP/bundle.js"
+          python3 tools/verify_site.py "$SITE_URL" "$GITHUB_SHA"

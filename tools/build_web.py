@@ -3,6 +3,7 @@ from pathlib import Path
 import base64
 import hashlib
 import json
+import os
 import shutil
 import wave
 from portable import ROOT, compile_game
@@ -12,7 +13,8 @@ ART = {kit["id"]: f"assets/fighters/{kit['roster_id']}/portrait.png" for kit in 
 ART["sparks"] = "assets/fx/sparks.png"
 ART["plaza-life"] = "assets/stages/plaza-life.png"
 ART.update(quito="assets/stages/ecu/quito.png", mayo="assets/stages/arg/mayo.png",
-           logo="assets/ui/logo.png", icon="assets/ui/icon.png")
+           logo="assets/ui/logo.png")
+ICONS = [f"assets/ui/install/icon-{size}.png" for size in (180,192,512)]
 BUILD = ROOT / "builds"
 DEST = BUILD / "web"
 
@@ -52,14 +54,14 @@ def build():
                 tracks[num] = asset
                 break
     DEST.mkdir(parents=True,exist_ok=True)
-    for path in list(ART.values())+list(tracks.values()):
+    for path in list(ART.values())+list(tracks.values())+ICONS:
         (DEST/path).parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(ROOT/path, DEST/path)
     for path in ("index.html","runtime.js","app.webmanifest"):
         shutil.copyfile(ROOT/"web"/path,DEST/path)
     (DEST/"bundle.js").write_text(bundle(script,tracks),encoding="utf8")
     (DEST/".nojekyll").touch()
-    paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",*ART.values(),*tracks.values()])
+    paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",*ICONS,*ART.values(),*tracks.values()])
     checksum = hashlib.sha256()
     for path in paths:
         checksum.update((DEST/path).read_bytes())
@@ -67,6 +69,9 @@ def build():
     checksum.update(service.encode())
     service = service.replace("__BUILD__",checksum.hexdigest()[:16]).replace("__FILES__",json.dumps(paths))
     (DEST/"sw.js").write_text(service,encoding="utf8")
+    release = {"commit":os.environ.get("GITHUB_SHA","local"),
+               "files":{p:hashlib.sha256((DEST/p).read_bytes()).hexdigest() for p in paths+["sw.js"]}}
+    (DEST/"release.json").write_text(json.dumps(release,indent=2)+"\n",encoding="utf8")
     html = (DEST/"index.html").read_text(encoding="utf8")
     html = "\n".join(line for line in html.splitlines() if "<link rel=" not in line)
     for name, text in [("bundle.js",bundle(script,tracks,True)),("runtime.js",(DEST/"runtime.js").read_text(encoding="utf8"))]:

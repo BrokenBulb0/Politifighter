@@ -13,3 +13,6 @@ export_credentials.cfg
 *.dat
 *.tmp
 .env
+android/build/
+android/.build_version
+android/plugins/

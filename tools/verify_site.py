@@ -1,0 +1,57 @@
+"""Confirm a specific Pages release, not a previous copy served by a CDN."""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import sys
+import time
+from urllib.request import urlopen
+
+
+def fetch(path):
+    suffix = "?revision="+sha
+    url = root + path + suffix
+    with urlopen(url, timeout=25) as response:
+        if response.status != 200 or not response.url.startswith(root):
+            raise ValueError("Unexpected destination for "+path)
+        return response.read()
+
+
+def check(item):
+    path, expected = item
+    if ".." in path or ":" in path or path.startswith("/"):
+        raise ValueError("Invalid path "+path)
+    for attempt in range(4):
+        try:
+            raw = fetch(path)
+            if hashlib.sha256(raw).hexdigest() == expected:
+                return
+            raise ValueError("Content does not match "+path)
+        except (ValueError, OSError):
+            if attempt == 3:
+                raise
+            time.sleep(3+attempt*2)
+
+
+if __name__=="__main__":
+    root = sys.argv[1].rstrip("/")+"/"
+    sha = sys.argv[2]
+    if not root.startswith("https://"):
+        raise ValueError("Expected an HTTPS Pages URL")
+    for attempt in range(10):
+        try:
+            release = json.loads(fetch("release.json"))
+            if release["commit"] == sha:
+                break
+        except (OSError, ValueError, KeyError):
+            pass
+        time.sleep(5)
+    else:
+        raise SystemExit("Published revision unavailable")
+    files = release["files"]
+    required = ["index.html","app.webmanifest","sw.js","runtime.js","bundle.js",
+                *["assets/fighters/"+code+"/portrait.png" for code in ("arg-1","ecu-1","ecu-2","ecu-3")]]
+    if not all(s in files for s in required):
+        raise SystemExit("Incomplete release")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(check, files.items()))
+    print("Verified",len(files),"files from",sha,"at",root)
