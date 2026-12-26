@@ -1,0 +1,134 @@
+name: Combate, paquetes y Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: politifighter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Simulación, controles móviles y PWA
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Validar y compilar
+        run: |
+          python3 tools/check_roster.py
+          python3 tools/feedback.py
+          git diff --exit-code -- assets/audio/sfx
+          python3 tools/build_web.py
+          node --check builds/web/bundle.js
+          node --check builds/web/runtime.js
+          node --check builds/web/sw.js
+          node --test tests/*.test.cjs tests/combat.cjs tests/application.cjs
+      - name: Validar en Chromium y WebKit
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pf" --ignore-scripts --no-fund --no-audit playwright-core@1.56.1
+          node "$RUNNER_TEMP/pf/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
+          NODE_PATH="$RUNNER_TEMP/pf/node_modules" node tests/browser.cjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: capturas-web
+          path: builds/browser/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Politifighter-offline
+          path: builds/Politifighter.html
+          if-no-files-found: error
+      - name: Empaquetar Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: builds/web
+  godot:
+    name: Godot 4.4.1, paridad y exportaciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: bash tools/ci_godot.sh
+      - run: bash tools/native.sh
+      - name: Conservar permisos de Linux
+        run: tar -C builds/native/linux -czf builds/Politifighter-Linux.tar.gz Politifighter.x86_64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Politifighter-Godot
+          if-no-files-found: error
+          path: |
+            builds/native/windows/
+            builds/native/web/
+            builds/Politifighter-Linux.tar.gz
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: registro-godot
+          path: builds/logs/
+          if-no-files-found: warn
+          retention-days: 7
+  mac:
+    name: macOS universal y simulador iOS
+    if: github.event_name != 'pull_request'
+    needs: web
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash tools/macos.sh
+      - run: bash tools/ios.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Politifighter-Simulador-iOS
+          path: builds/ios/Politifighter-simulator.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Politifighter-macOS
+          path: builds/Politifighter-macOS.zip
+          if-no-files-found: error
+  publish:
+    name: Publicar en GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [web, godot]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - name: Comprobar la versión publicada
+        env:
+          SITE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors "${SITE_URL%/}/index.html" -o "$RUNNER_TEMP/index.html"
+          grep -Fq POLITIFIGHTER "$RUNNER_TEMP/index.html"
+          curl -fsSL --retry 5 --retry-all-errors "${SITE_URL%/}/bundle.js" -o "$RUNNER_TEMP/bundle.js"
+          grep -Fq PF_ASSETS "$RUNNER_TEMP/bundle.js"

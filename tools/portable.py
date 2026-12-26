@@ -15,7 +15,7 @@ const int=Math.trunc,float=Number,str=String,abs=Math.abs,absi=Math.abs,absf=Mat
     sin=Math.sin,cos=Math.cos,sqrt=Math.sqrt,pow=Math.pow,PI=Math.PI,TAU=2*Math.PI,
     floori=Math.floor,roundi=n=>Math.sign(n)*Math.round(Math.abs(n)),ceilf=Math.ceil,
     clampi=(v,a,b)=>Math.max(a,Math.min(v,b)),clampf=clampi,lerpf=(a,b,p)=>a+(b-a)*p;
-const __has=(v,key)=>Array.isArray(v)||typeof v==="string"?v.includes(key):Object.hasOwn(v,key);
+const __has=(v,key)=>Array.isArray(v)||typeof v==="string"?v.includes(key):Object.prototype.hasOwnProperty.call(v,key);
 function* range(a,b,s=1){if(b===undefined){b=a;a=0;}for(let i=a;s>0?i<b:i>b;i+=s)yield i;}
 const __copy=(x,deep=false)=>deep?JSON.parse(JSON.stringify(x)):Array.isArray(x)?x.slice():{...x};
 """

@@ -18,7 +18,7 @@
     } else if (matchMedia('(prefers-reduced-motion: reduce)').matches) g.cfg.calm=true;
   } catch {volatileStorage=true}
   const images={}, audio={}, keys=new Set(), held=new Set();
-  const lastButtons=[0,0], gamepads=[null,null], latched=[0,0], locks=[0,0];
+  const lastButtons=[0,0], latched=[0,0], locks=[0,0];
   let gen=g.generation, ratio=1, logicalWidth=640, offset=0, portrait=false;
   let last=0,elapsed=0,frames=0,fpsStart=0,quality=-1,started=false,ac=null,playing='';
   const fontStack='"Helvetica Neue", "Arial", sans-serif';
@@ -53,7 +53,7 @@
     elapsed=0;last=0;
   }
   function interrupt(){
-    if(started)A.interrupt(g);
+    if(started){A.interrupt(g);gen=g.generation;draw()}
     reset();if(ac?.state==='running')ac.suspend().catch(()=>{});
     for(const m of Object.values(audio))m.pause();
     playing='';
@@ -78,6 +78,10 @@
     if(started)draw();
   }
   function draw(){
+    if(canvas.dataset.screen!==g.screen){
+      canvas.dataset.screen=g.screen;
+      canvas.setAttribute('aria-label','Politifighter · '+g.screen+'. Usa flechas y Enter para elegir. Escape para volver o pausar.');
+    }
     ctx.globalAlpha=1;ctx.fillStyle='#0d1028';ctx.fillRect(-offset,0,logicalWidth,360);
     A.draw(v,g);
   }
@@ -119,7 +123,13 @@
     if(g.cfg.quality!==quality)resize();
     for(const [name,id] of g.sounds)sound(name,id);
     g.sounds.length=0;
-    if(g.haptic){try{navigator.vibrate?.(Math.round(g.haptic/4))}catch{}g.haptic=0}
+    if(g.haptic){
+      try {
+        if(window.webkit?.messageHandlers?.pfHaptic)window.webkit.messageHandlers.pfHaptic.postMessage(g.haptic/100);
+        else navigator.vibrate?.(Math.round(g.haptic/4));
+      }catch{}
+      g.haptic=0;
+    }
     if(g.dirty && g.drag<0){
       g.dirty=false;
       try{localStorage.setItem(key,JSON.stringify(g.cfg))}catch{volatileStorage=true}
@@ -182,8 +192,9 @@
   function gamepadInput(){
     const out=[0,0],available=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
     for(let p=0;p<2;p++){
-      const pad=available[p];
-      if(!pad){lastButtons[p]=0;gamepads[p]=null;locks[p]=0;continue}
+      const controller=g.mode==='local'&&g.screen==='fight'&&mobile&&g.cfg.pad.touch&&available.length===1?p-1:p;
+      const pad=available[controller];
+      if(!pad){lastButtons[p]=0;locks[p]=0;continue}
       let buttons=0;
       for(let j=0;j<Math.min(31,pad.buttons.length);j++)if(pad.buttons[j].pressed)buttons|=1<<j;
       const edge=buttons&~lastButtons[p];
@@ -226,6 +237,9 @@
   }
   async function start(){
     resize();
+    if(['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa'){
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,w:logicalWidth,h:360});
+    }
     const progress=document.querySelector('#progress');
     progress.max=Object.keys(bundle.images).length;
     await Promise.all(Object.entries(bundle.images).map(async([key,url])=>{

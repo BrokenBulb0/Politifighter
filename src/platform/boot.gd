@@ -160,7 +160,10 @@ func _key_event(event):
 		Game.navigate(game,-1 if name_code in ["Left","Up"] else 1)
 
 func _joy_event(event):
-	var device = Input.get_connected_joypads().find(event.device)
+	var devices = Input.get_connected_joypads()
+	var device = devices.find(event.device)
+	if device == 0 and devices.size() == 1 and game.mode == "local" and game.screen == "fight" and game.mobile and game.cfg.pad.touch:
+		device = 1
 	if device < 0 or device > 1:
 		return
 	if event is InputEventJoypadMotion:

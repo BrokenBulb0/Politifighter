@@ -12,3 +12,10 @@
 - `python3 tools/build_web.py` generó el HTML autocontenido y el directorio relativo con manifiesto y caché. `node --test tests/application.cjs` pasó seis pruebas, incluidas las siete lecciones con los cuatro estilos y tres perfiles.
 - `tools/render.swift` ejecutó la presentación portátil en JavaScriptCore y dibujó sus operaciones en CoreGraphics. Se corrigieron la superposición de la marca con los luchadores, la unión del fondo en formato ancho y el encabezado del súper. Estas imágenes no acreditan el navegador ni la exportación de Godot.
 - `bash tools/macos.sh` produjo un binario x86_64 y arm64. La comprobación en el Mac Intel ejecutó 2747 pasos y registró 1–2. Pasaron `codesign --verify --deep --strict` y `unzip -t`. Firma ad hoc, sin notarización. Pendiente prueba con ventana.
+
+## Entradas, iOS y CI
+
+- Las dos pruebas del adaptador con DOM simulado cubren teclado, gamepad, controles táctiles, persistencia y reanudación. La primera ejecución reveló que un toque al recuperar el foco podía preceder al render de la pausa. Se hizo inmediato y pasaron los tamaños 568×320, 667×375, 844×390, 932×430, 1024×768 y 1920×1080.
+- `node --test tests/*.test.cjs tests/combat.cjs tests/application.cjs` pasó 19 de 19. No equivale a una prueba física ni de un navegador completo.
+- `bash tools/ios.sh` validó dos ZIP con SDK 16.2 y destino 15.0. Simulador x86_64/arm64 y binario arm64 para dispositivo sin firma de distribución. El servicio CoreSimulator rechazó la conexión. No se abrió la aplicación en el simulador.
+- `tests/browser.cjs` se interrumpió en `listen EPERM 127.0.0.1` en este entorno. Chromium no inició y Firefox no produjo PNG. Se incluye ejecución en CI con Chromium y WebKit. Los trabajos de Actions, Godot y Pages requieren un repositorio habilitado y no tienen resultados remotos todavía.

@@ -1,0 +1,96 @@
+// Exercises the browser adapter without substituting this check for a real browser test.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const bundle=fs.readFileSync('builds/web/bundle.js','utf8');
+const runtime=fs.readFileSync('builds/web/runtime.js','utf8');
+
+async function shell(w,h,mobile=true,saved={}){
+  const target=()=>({
+    listeners:{},style:{},dataset:{},hidden:false,
+    setAttribute(k,v){this[k]=v},
+    addEventListener(type,fn){(this.listeners[type]??=[]).push(fn)},
+    emit(type,params={}){for(const fn of this.listeners[type]??[])fn({type,cancelable:true,preventDefault(){},...params})},
+  });
+  const controls=[];
+  const canvas=Object.assign(target(),{
+    getContext(){return new Proxy({},{get:(o,key)=>o[key]||((...args)=>{
+      if(key==='drawImage'){for(const num of args.slice(1))assert.ok(Number.isFinite(num));}
+      if(key==='fillText'&&controls.length<200)controls.push(args[0]);
+    })})},
+    getBoundingClientRect(){
+      const width=parseFloat(this.style.width),height=parseFloat(this.style.height);
+      return {left:(field.clientWidth-width)/2,top:(field.clientHeight-height)/2,width,height};
+    },
+    setPointerCapture(){},releasePointerCapture(){},focus(){},
+  });
+  const field={clientWidth:w,clientHeight:h};
+  const nodes={'#field':field,'#game':canvas,'#progress':target(),'#boot':target(),'#turn':target(),'#status':target()};
+  const doc=Object.assign(target(),{querySelector:q=>nodes[q]});
+  let raf=null;
+  const gamepads=[];
+  const window=target();
+  const ctx=vm.createContext({window,document:doc,console,atob,performance,devicePixelRatio:2,
+    matchMedia:query=>({matches:mobile&&query.includes('pointer')}),
+    location:{protocol:'http:',hostname:'127.0.0.1',search:'?qa'},
+    navigator:{maxTouchPoints:mobile?5:0,getGamepads:()=>gamepads,vibrate:()=>true},
+    localStorage:{getItem:k=>saved[k]||null,setItem:(k,s)=>saved[k]=s},
+    ResizeObserver:class{observe(){}},Image:class{async decode(){}},
+    requestAnimationFrame:cb=>raf=cb});
+  vm.runInContext(bundle,ctx);vm.runInContext(runtime,ctx);
+  await new Promise(r=>setImmediate(r));
+  assert.ok(nodes['#boot'].hidden,nodes['#status'].textContent);
+  const state=()=>ctx.pfInspect();
+  let now=0;
+  const frames=n=>{for(let i=0;i<n;i++){now+=1000/60;raf(now)}};
+  const point=(type,id,x,y)=>{
+    const rect=canvas.getBoundingClientRect();
+    canvas.emit(type,{pointerId:id,button:0,pointerType:mobile?'touch':'mouse',
+      clientX:rect.left+(x+(state().w-640)/2)*rect.width/state().w,
+      clientY:rect.top+y*rect.height/360});
+  };
+  const tap=(x,y)=>{point('pointerdown',3,x,y);point('pointerup',3,x,y)};
+  const key=code=>{window.emit('keydown',{code});window.emit('keyup',{code})};
+  return {state,window,doc,nodes,field,gamepads,frames,key,point,tap,controls,saved};
+}
+
+test('DOM adapter handles landscape, captures, releases, blur, resize and gamepad disconnect',async()=>{
+  for(const [w,h] of [[568,320],[667,375],[844,390],[932,430],[1024,768],[1920,1080]]){
+    const {state,window,doc,nodes,field,frames,point,tap,saved}=await shell(w,h);
+    tap(481,199);assert.equal(state().screen,'select');
+    tap(304,109);tap(489,116);tap(168,144);
+    assert.equal(state().mode,'training');frames(122);
+    const offset=(state().w-640)/2;
+    point('pointerdown',77,120-offset,273);point('pointerdown',44,588+offset,292);
+    assert.equal(state().pressed,18);frames(3);assert.equal(state().held,18);
+    point('pointerup',44,-999,-999);frames(2);assert.equal(state().pressed,2);
+    point('pointercancel',77,0,0);frames(2);assert.equal(state().held,0);
+    doc.hidden=true;doc.emit('visibilitychange');assert.equal(state().screen,'pause');
+    const before=state().tick;frames(80);assert.equal(state().tick,before);
+    doc.hidden=false;tap(310,122);frames(52);assert.equal(state().screen,'fight');
+    point('pointerdown',66,468+offset,288);assert.equal(state().pressed,128);
+    window.emit('gamepaddisconnected');assert.equal(state().pressed,0);assert.equal(state().screen,'pause');
+    field.clientWidth=375;field.clientHeight=800;window.emit('resize');assert.equal(nodes['#turn'].hidden,false);
+    field.clientWidth=w;field.clientHeight=h;window.emit('resize');assert.equal(nodes['#turn'].hidden,true);
+    assert.ok(Object.keys(saved).length);
+  }
+});
+test('keyboard preserves sub-frame taps, pause clears inputs and preferences persist across loads',async()=>{
+  const a=await shell(1280,720,false);
+  a.tap(488,278);assert.equal(a.state().screen,'settings');
+  a.tap(286,130);
+  assert.equal(a.state().profile,1);
+  const b=await shell(1280,720,false,a.saved);
+  assert.equal(b.state().profile,1);
+  for(let i=0;i<3;i++)b.key('ArrowDown');
+  for(let i=0;i<4;i++)b.key('Enter');
+  assert.equal(b.state().mode,'training');b.frames(110);
+  b.key('KeyJ');b.frames(1);assert.equal(b.state().held,16);b.frames(2);assert.equal(b.state().held,0);
+  b.window.emit('keydown',{code:'KeyD'});b.frames(3);assert.equal(b.state().held,2);
+  b.window.emit('blur');assert.equal(b.state().screen,'pause');b.key('Escape');b.frames(45);assert.equal(b.state().held,0);
+  const pad={buttons:Array.from({length:16},()=>({pressed:false})),axes:[0.85,-0.86]};
+  b.gamepads.push(pad);b.frames(5);assert.equal(b.state().held,6);
+  pad.axes=[0,0];pad.buttons[2].pressed=true;b.frames(3);assert.equal(b.state().held,16);
+  b.gamepads.pop();b.window.emit('gamepaddisconnected');b.frames(2);assert.equal(b.state().screen,'pause');
+});

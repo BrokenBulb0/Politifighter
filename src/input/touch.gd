@@ -21,7 +21,7 @@ static func reset(t):
 
 static func layout(cfg, margin=0):
 	var out = []
-	var layout_data = CLASSIC if cfg.profile == 1 else CASUAL
+	var layout_data = CLASSIC if cfg.profile == 1 or (cfg.profile == 2 and not cfg.assist) else CASUAL
 	for i in range(layout_data.size()):
 		var item = layout_data[i]
 		var id = IDS[i]
