@@ -39,6 +39,13 @@ async function verify(name){
         const xx=b.x+(x+(width-640)/2)*b.width/width,yy=b.y+y*b.height/360;
         if(phone)await page.touchscreen.tap(xx,yy);else await page.mouse.click(xx,yy);
       };
+      if(w===667){
+        await tap(476,319);await wait('gallery');
+        await tap(324,320);await tap(422,320);await wait('blind');
+        for(let i=0;i<4;i++){await tap(466,198);await tap(464,240)}
+        await wait('recognition');await tap(544,312);await wait('gallery');
+        await tap(557,321);await wait('home');
+      }
       if(phone){
         await tap(498,201);await wait('select');
         await tap(300,100);await tap(490,100);
@@ -79,6 +86,9 @@ async function verify(name){
       if(name==='chromium'&&w===844){
         await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
         await context.setOffline(true);await page.reload();await wait('home');
+        await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
+        await page.waitForSelector('#game[data-screen="blind"]');
+        assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
       }
       await context.close();
       console.log(name,w,h,'OK');

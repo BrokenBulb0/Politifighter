@@ -14,7 +14,7 @@ static func defaults(mobile):
 	pad.touch = mobile
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
 		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"subtitles":true,"level":1,
-		"fps":false,"history":[],"language":0,"played":false,"version":1}
+		"fps":false,"history":[],"recognition":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
@@ -22,7 +22,8 @@ static func create(data, atlas, mobile=false):
 		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
 		"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
-		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"has_music":false,"generation":0,"archive":0}
+		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"has_music":false,"generation":0,"archive":0,
+		"order":[0,1,2,3],"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
 static func layout(g, extra, usable):
 	g.border = maxi(0,extra)
@@ -311,6 +312,40 @@ static func action(g, act, arg: Variant=0):
 		go(g,"guide")
 	elif act == "book":
 		g.guide = (g.guide+arg+4)%4
+	elif act == "gallery":
+		g.guide = g.pick[0]
+		go(g,"gallery")
+	elif act == "test_art":
+		# A different order without perturbing the combat RNG.
+		g.order = [0,1,2,3]
+		var salt = (g.time*7+arg)%24
+		for i in range(3,0,-1):
+			var j = salt%(i+1)
+			salt = int(salt/float(i+1))
+			var held = g.order[j]
+			g.order[j] = g.order[i]
+			g.order[i] = held
+		g.blind = 0
+		g.answers = [0,0,0,0]
+		g.revealed = false
+		go(g,"blind")
+	elif act == "reveal":
+		g.revealed = true
+		g.focus = 0
+		g.hot.clear()
+	elif act == "assess" and g.screen == "blind" and g.revealed and g.blind < 4:
+		var id = g.order[g.blind]
+		g.answers[id] = arg
+		g.blind += 1
+		g.revealed = false
+		if g.blind == 4:
+			for i in range(4):
+				cfg.recognition[i][0] += g.answers[i]
+				cfg.recognition[i][1] += 1
+			g.dirty = true
+			go(g,"recognition")
+		else:
+			go(g,"blind")
 	elif act == "history":
 		g.archive = 0
 		go(g,"history")
@@ -412,6 +447,8 @@ static func back(g):
 		go(g,g.back_to)
 	elif g.screen == "edit":
 		action(g,"save_layout")
+	elif g.screen in ["blind","recognition"]:
+		go(g,"gallery")
 	elif g.screen == "bind":
 		go(g,"settings")
 	elif g.screen == "select" and g.seat == 1:

@@ -1,6 +1,10 @@
-# Plantilla inicial: 71 luchadores
+# Plantilla de 71 figuras políticas de 35 países
 
-Conceptos ficticios; verificar referencias biográficas y culturales antes de producción.
+La selección inicial contiene a Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno. Las demás 67 fichas son propuestas editoriales pendientes de investigación. Los poderes son ficticios. La comprobación de recuentos e identificadores no certifica los cargos ni la documentación histórica.
+
+La [base editorial](data/roster.json) se cruza con las [técnicas jugables](data/league.json) en cada compilación. El [protocolo visual](docs/CHARACTER_LIKENESS.md) sigue abierto. Ningún personaje tiene aprobación final.
+
+## Catálogo
 
 - **Argentina — Javier Milei (General Ancap)**: Tormenta de motosierra energética.
 - **Argentina — Juan Domingo Perón (El General)**: Marcha de ecos.

@@ -63,12 +63,24 @@ func check_screens(g):
 	var test_game = g.duplicate(true)
 	for extra in [0,80]:
 		App.layout(test_game,extra,extra)
-		for screen in ["home","select","stage","story","settings","edit","bind","guide","history","graduate","pause","fight"]:
+		for screen in ["home","select","stage","story","settings","edit","bind","guide","gallery","blind","recognition","history","graduate","pause","fight"]:
 			test_game.screen = screen
 			for profile in range(3):
 				test_game.cfg.pad.profile = profile
 				test_game.section = profile
 				render_frame(test_game)
+	App.go(test_game,"home")
+	press(test_game,"gallery")
+	press(test_game,"test_art")
+	for j in range(4):
+		press(test_game,"reveal")
+		press(test_game,"assess",j%2)
+	check(test_game.screen == "recognition","Recognition route")
+	for stat in test_game.cfg.recognition:
+		check(stat[1] == 1,"Duplicate portrait")
+	press(test_game,"back")
+	press(test_game,"back")
+	check(test_game.screen == "home","Exit gallery")
 	for i in range(4):
 		var match_vm = g.duplicate(true)
 		press(match_vm,"mode","training")

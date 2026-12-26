@@ -1,12 +1,14 @@
 # POLITIFIGHTER
 
-[**Jugar en el navegador**](https://brokenbulb0.github.io/Politifighter/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+[**Jugar en el navegador**](https://brokenbulb0.github.io/Politifighter/) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
 
 **Sesión extraordinaria** es el primer laboratorio jugable de POLITIFIGHTER, un juego de lucha 2D de sátira panamericana. Una urna parlante reclama su turno y el pleno deroga la gravedad. Elige entre Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno para combatir en Quito o Buenos Aires.
 
 ![Duelo en Plaza Grande con interfaz para dos pulgares](docs/qa/fight.png)
 
 Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU con tres dificultades, versus local, entrenamiento con cajas de colisión y un historial de partidas. En esta versión cada político tiene una caricatura fija en pixel art. Controlas su energía en la plaza. Acércala a la energía rival, salta, ataca, bloquea y encadena técnicas. Los movimientos y poderes son ficticios. Hay [71 fichas conceptuales de 35 países](ROSTER.md). Los retratos esperan pruebas independientes de reconocimiento. El combate con figuras humanas animadas queda pendiente.
+
+En **Galería** hay cuatro ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La [prueba sin nombres](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) muestra los rostros en orden variable. Cada jugador indica si acertó después de revelar el nombre. Los resultados de rondas completas se guardan solo en ese dispositivo.
 
 ## Controles
 

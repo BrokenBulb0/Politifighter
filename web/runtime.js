@@ -264,6 +264,8 @@
     window.addEventListener('resize',resize);
     new ResizeObserver(resize).observe(frame);
     document.querySelector('#boot').hidden=true;
+    if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
+    if(location.search==='?galeria')A.action(g,'gallery');
     started=true;draw();requestAnimationFrame(loop);
     if(location.protocol!=='file:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }

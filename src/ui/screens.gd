@@ -86,8 +86,9 @@ static func home(v, g):
 			v.poly([x-12,y+8,x-3,y+16,x-15,y+24],W)
 		v.label("0"+str(i+1),x+18,y+17,11,INK if active else "#8f9bbe",0,23,1)
 		v.label(words[i],x+39,y+17,17,INK if active else W,-1,157+i*6,1)
-	button(v,g,358,309,124,28,"Técnicas","help")
-	button(v,g,491,309,117,28,"Historial","history")
+	button(v,g,344,305,83,31,"Técnicas","help")
+	button(v,g,436,305,83,31,"Galería","gallery")
+	button(v,g,528,305,83,31,"Historial","history")
 	v.box(-g.border,340,640+2*g.border,20,INK)
 	v.label("BUCARAM   VS   MILEI      /      SÁTIRA DE FICCIÓN",13,350,10,LI,-1,314,1)
 	v.label("TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC",625,350,10,GOLD,1,245,1)
@@ -308,6 +309,72 @@ static func guide(v, g):
 	v.label("P + K  agarre     G  guardia     G + abajo  defensa baja",198,297,12,W,-1,411)
 	button(v,g,490,310,116,34,"Volver","back")
 
+static func paragraph(v, text, x, y, width, limit, col):
+	var line = ""
+	var j = 0
+	for word in text.split(" "):
+		if line.length()+word.length() > limit:
+			v.label(line,x,y+j*17,13,col,-1,width)
+			line = ""
+			j += 1
+		line += word+" "
+	v.label(line,x,y+j*17,13,col,-1,width)
+
+static func gallery(v, g):
+	var kit = g.db[g.guide].kit
+	header(v,g,"Galería de retratos","0"+str(g.guide+1)+"   /   04")
+	v.poly([0,52,253,52,166,360,0,360],kit.accent,0.17)
+	v.oval(119,327,97,9,INK,0.58)
+	A.illustration(v,g,kit.id,119,331,256)
+	A.slant(v,233,62,374,49,11,INK,0.88)
+	v.label(kit.name,248,78,22,W,-1,229,1)
+	v.label(kit.alias,599,78,14,kit.accent,1,120,1)
+	v.label(kit.term,248,99,12,GOLD,-1,345,1)
+	v.label("HISTORIA",244,130,12,SKY,-1,170,1)
+	paragraph(v,kit.fact,244,151,361,50,W)
+	v.label("FICCIÓN   /   "+kit.role,244,211,12,kit.light,-1,360,1)
+	paragraph(v,kit.fiction,244,231,361,50,W)
+	button(v,g,238,301,47,38,"‹","book",-1)
+	button(v,g,295,301,47,38,"›","book",1)
+	button(v,g,352,301,153,38,"Prueba a ciegas","test_art",0,true)
+	button(v,g,515,301,92,38,"Salir","back")
+
+static func blind(v, g):
+	header(v,g,"¿Quién es?","0"+str(g.blind+1)+"   /   04")
+	var kit = g.db[g.order[g.blind]].kit
+	v.box(32,71,263,263,INK)
+	v.box(36,75,255,255,"#404772")
+	A.portrait(v,g,kit.id,36,75,255,false)
+	if not g.revealed:
+		v.label("Piensa en el nombre",466,112,18,GOLD,0,269,1)
+		v.label("Luego comprueba tu respuesta.",466,140,13,LI,0,269)
+		button(v,g,339,174,249,44,"Mostrar nombre","reveal")
+		v.label("Tus respuestas se quedan aquí.",466,247,12,LI,0,267)
+	else:
+		v.label(kit.name,466,108,23,W,0,273,1)
+		v.label("¿Lo reconociste antes de verlo?",466,139,14,GOLD,0,264,1)
+		button(v,g,339,171,249,41,"Sí, acerté","assess",1)
+		button(v,g,339,223,249,41,"No lo reconocí","assess",0)
+	button(v,g,488,302,115,33,"Salir","back")
+
+static func recognition(v, g):
+	header(v,g,"Prueba de retratos","SOLO EN ESTE DISPOSITIVO")
+	v.label("PARTICIPANTE",41,82,12,SKY,-1,185,1)
+	v.label("ESTA RONDA",337,82,12,SKY,0,116,1)
+	v.label("ACIERTOS / INTENTOS",523,82,12,SKY,0,162,1)
+	for j in range(4):
+		var kit = g.db[j].kit
+		var y = 98+j*43
+		var stat = g.cfg.recognition[j]
+		v.box(30,y,582,39,NAVY)
+		A.portrait(v,g,kit.id,34,y+2,35,false)
+		v.label(kit.name,82,y+19,15,W,-1,170,1)
+		v.label("Acierto" if g.answers[j] else "Revisar",337,y+19,14,GOLD if g.answers[j] else LI,0,110,1)
+		v.label(str(stat[0])+" / "+str(stat[1]),523,y+19,14,W,0,161,1)
+	v.label("Resultados declarados por el jugador.",31,307,12,LI,-1,262)
+	button(v,g,313,291,163,38,"Nueva prueba","test_art")
+	button(v,g,488,291,116,38,"Galería","back")
+
 static func history(v, g):
 	header(v,g,"Historial","ÚLTIMOS 32 COMBATES")
 	var logbook = g.cfg.history
@@ -376,5 +443,11 @@ static func draw(v, g):
 		story(v,g)
 	elif screen == "guide":
 		guide(v,g)
+	elif screen == "gallery":
+		gallery(v,g)
+	elif screen == "blind":
+		blind(v,g)
+	elif screen == "recognition":
+		recognition(v,g)
 	elif screen == "history":
 		history(v,g)

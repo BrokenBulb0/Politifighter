@@ -46,6 +46,10 @@ function scene(name){
   }else{
     g.screen=name;
     if(name==='classic'){g.screen='edit';g.cfg.pad.profile=1}
+    if(['bucaram','milei','correa','moreno'].includes(name)){
+      g.guide=g.db.findIndex(c=>c.kit.id===name);g.screen='gallery';
+    }
+    if(name==='blind')g.order=[2,0,1,3];
     if(name==='settings')g.section=1;
     if(name==='select')g.focus=2;
     if(name==='guide')g.guide=3;

@@ -3,6 +3,7 @@ extends Node2D
 const Game = preload("res://src/app.gd")
 const Touch = preload("res://src/input/touch.gd")
 const ASSETS = {
+	"relics":"res://assets/fx/relics.png",
 	"sparks":"res://assets/fx/sparks.png",
 	"plaza-life":"res://assets/stages/plaza-life.png",
 	"bucaram":"res://assets/fighters/ecu-1/portrait.png",

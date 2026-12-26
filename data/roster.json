@@ -5,39 +5,48 @@
     "iso3": "ARG",
     "name": "Javier Milei",
     "alias": "General Ancap",
-    "archetype": "zoner",
+    "archetype": "rushdown",
     "super_move": "Tormenta de motosierra energética",
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Tormenta de motosierra energética — versión menor",
+        "name": "Motosierra iónica",
         "input": "236P",
-        "role": "signature"
+        "role": "pressure"
       },
       {
-        "name": "Réplica de General Ancap",
+        "name": "Corte de caja",
+        "input": "214P",
+        "role": "dash_attack"
+      },
+      {
+        "name": "Salto de tasa",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "vault"
       },
       {
-        "name": "Entrada de General Ancap",
+        "name": "Alza vertical",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -515,39 +524,48 @@
     "iso3": "ECU",
     "name": "Abdalá Bucaram",
     "alias": "El Loco",
-    "archetype": "zoner",
-    "super_move": "¡Y ahora! Onda de energía a dos manos",
+    "archetype": "mixup",
+    "super_move": "¡Y ahora!",
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "¡Y ahora! Onda de energía a dos manos — versión menor",
+        "name": "Paso de tarima",
         "input": "236P",
-        "role": "signature"
+        "role": "rhythm"
       },
       {
-        "name": "Réplica de El Loco",
+        "name": "Redoble rasante",
+        "input": "214P",
+        "role": "low_slide"
+      },
+      {
+        "name": "Bis de espejo",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "counter"
       },
       {
-        "name": "Entrada de El Loco",
+        "name": "Micrófono al cielo",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -558,7 +576,8 @@
       "distinctive_features_required": true,
       "era_required": true,
       "original_sprites_required": true
-    }
+    },
+    "super_description": "La propuesta de una onda de energía original a dos manos se representa como una descarga escénica de gran alcance."
   },
   {
     "id": "ecu-2",
@@ -566,17 +585,21 @@
     "iso3": "ECU",
     "name": "Rafael Correa",
     "alias": "El Sabatino",
-    "archetype": "psychic zoner",
+    "archetype": "psychic_control",
     "super_move": "Influjo Psíquico",
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
@@ -601,10 +624,10 @@
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "super_description": "Telequinesis ficticia, levitación del rival y explosión de energía; contrajuego mediante bloqueo y recuperación.",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -623,33 +646,37 @@
     "iso3": "ECU",
     "name": "Lenín Moreno",
     "alias": "El Estratega",
-    "archetype": "mobile defensive tech",
+    "archetype": "mobile_defense",
     "super_move": "Protocolo Presidencial X",
     "normal_moves": [
       "jab",
       "cross",
-      "wheel_energy_low",
-      "arm_high",
-      "seated_punch",
-      "wheel_sweep",
-      "boost_air_strike",
-      "seated_throw"
+      "heavy_punch",
+      "low_kick",
+      "mid_kick",
+      "high_kick",
+      "crouch_punch",
+      "sweep",
+      "jump_punch",
+      "jump_kick",
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
         "name": "Turbo Presidencial",
         "input": "236P",
-        "role": "dash"
+        "role": "boost"
       },
       {
         "name": "Giro de Gabinete",
         "input": "214P",
-        "role": "spin"
+        "role": "low_spin"
       },
       {
         "name": "Escudo de Diálogo",
         "input": "214K",
-        "role": "guard"
+        "role": "shield"
       },
       {
         "name": "Impulso Hidráulico",
@@ -658,10 +685,10 @@
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "super_description": "La silla ficticia se transforma temporalmente en plataforma de combate futurista.",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",

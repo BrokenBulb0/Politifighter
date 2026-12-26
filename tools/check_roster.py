@@ -26,6 +26,16 @@ def validate(rows):
         assert r["visual_requirements"]["likeness_required"]
         assert (ROOT / "assets/fighters" / r["id"] / "README.md").is_file()
         assert (ROOT / "assets/stages" / r["iso3"].lower() / "README.md").is_file()
+    kits = json.loads((ROOT / "data/league.json").read_text(encoding="utf8"))["kits"]
+    assert {k["roster_id"] for k in kits} == {"arg-1","ecu-1","ecu-2","ecu-3"}
+    for kit in kits:
+        row = next(r for r in rows if r["id"] == kit["roster_id"])
+        assert row["name"].upper() == kit["name"] and row["alias"] == kit["alias"]
+        assert row["country"] == kit["country"] and row["super_move"].upper() == kit["titles"][4]
+        assert [m["name"] for m in row["special_moves"]] == kit["titles"][:4]
+        assert [m["input"] for m in row["special_moves"]] == ["236P","214P","214K","623P"]
+        assert row["super_input"] == "236236P"
+        assert (ROOT / "assets/fighters" / row["id"] / "portrait.png").is_file()
     return counts
 
 

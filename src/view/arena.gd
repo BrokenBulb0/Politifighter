@@ -131,6 +131,19 @@ static func energy(v, g, kind, x, y, diameter, alpha=1.0, shift=0):
 	var high = roundi(wide*float(cell[3])/cell[2])
 	v.image("sparks",cell,roundi(x-wide*0.5),roundi(y-high*0.5),wide,high,false,alpha)
 
+static func emblem(v, g, kind, x, y, width, face, frame, alpha=1.0):
+	# Anchor to the housing of the object. The luminous edge can change
+	# width with each drawing without making the casing wobble.
+	var cell = g.atlas.relics[kind*4+frame]
+	var pivot_x = [140,115,119,181][kind]+[0,310,621,934][frame]
+	var pivot_y = [172,467,774,1080][kind]
+	var scale = width/313.0
+	var w = roundi(cell[2]*scale)
+	var h = roundi(cell[3]*scale)
+	var local_x = roundi((pivot_x-cell[0])*scale)
+	var left = x-local_x if face == 1 else x-w+local_x
+	v.image("relics",cell,roundi(left),roundi(y-(pivot_y-cell[1])*scale),w,h,face < 0,alpha)
+
 static func effect(v, g, fx, pan, quality):
 	var u = fx.age/float(fx.life)
 	var x = fx.x/4.0-64-pan
@@ -326,8 +339,17 @@ static func draw_energy(v, g, f, pan):
 				var theta = t*0.19+j*TAU/3.0
 				energy(v,g,f.id,x+cos(theta)*43,middle+sin(theta)*43,19,0.96,j)
 		power(v,g,f,m,x,y,kit)
-	v.oval(x,middle,radius-3,radius-3,INK,0.84)
-	energy(v,g,f.id,x,middle,radius*2.24,0.58 if f.inv > 0 else 1.0)
+	var flaring = f.mode == "active" or f.buff > 0
+	var phase = 0 if g.cfg.calm else [0,0,1,2,1,0][int(t/6.0)%6]
+	if flaring:
+		phase = 3
+	elif f.mode in ["dash","startup","win"]:
+		phase = 2
+	elif f.mode in ["hurt","ko","blockstun"]:
+		phase = 0
+	v.oval(x,middle,radius-3,radius-3,INK,0.66)
+	energy(v,g,f.id,x,middle,radius*2.85,0.58 if flaring else 0.37)
+	emblem(v,g,f.id,x,middle,radius*2.7,face,phase,0.65 if f.inv > 0 else 1.0)
 	if f.hold > 0:
 		v.oval(x,middle,49,53,"#9947ff",0.39)
 		v.ring(x,middle,51,2,"#f5aaff")

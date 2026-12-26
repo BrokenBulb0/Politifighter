@@ -119,7 +119,7 @@ test('shared scene graph emits valid draw calls on all views and surfaces',()=>{
   const g=make();
   for(const border of [0,40,80]){
     A.layout(g,border,border);
-    for (const screen of ['home','select','stage','story','settings','edit','bind','guide','history','graduate','pause','fight']){
+    for (const screen of ['home','select','stage','story','settings','edit','bind','guide','gallery','blind','recognition','history','graduate','pause','fight']){
       g.screen=screen;
       for(const profile of [0,1,2]){
         g.cfg.pad.profile=profile;
@@ -214,4 +214,39 @@ test('the public roster, static portraits, energy fields and hit data stay indep
     wait(g,55);wait(g,26,C.X);assert.deepEqual(portraits(draw(g)),initial);
   }
   assert.equal(names.size,4);
+});
+
+test('anonymous recognition starts without names, labels only after reveal, saves complete sessions only',()=>{
+  const orders=new Set();
+  for(let seed=0;seed<24;seed++){
+    const g=make();
+    press(g,'gallery');press(g,'book',1);
+    assert.ok(draw(g).some(op=>op[0]==='label'&&op[1]===g.db[1].kit.name));
+    g.time=seed;
+    const before=JSON.stringify(g.s);
+    press(g,'test_art');
+    orders.add(g.order.join());
+    assert.equal(new Set(g.order).size,4);
+    for(const id of g.order){
+      const ops=draw(g);
+      const names=ops.filter(o=>o[0]==='label').map(o=>o[1]).join(' ').toUpperCase();
+      for(const {kit} of g.db){
+        for(const spoiler of [kit.short,kit.alias,kit.name,kit.country]) assert.ok(!names.includes(spoiler.toUpperCase()));
+      }
+      const portraits=ops.filter(op=>op[0]==='image');
+      assert.deepEqual(portraits.map(op=>[op[1],op[2]]),[[g.db[id].kit.id,g.atlas[g.db[id].kit.id].face]]);
+      assert.ok(!g.hot.some(o=>o[4]==='assess'));
+      assert.ok(g.cfg.recognition.every(row=>row[1]===0));
+      press(g,'reveal');
+      assert.ok(draw(g).some(op=>op[0]==='label'&&op[1]===g.db[id].kit.name));
+      press(g,'assess',id%2);
+    }
+    assert.equal(g.screen,'recognition');
+    assert.deepEqual(g.cfg.recognition,[[0,1],[1,1],[0,1],[1,1]]);
+    assert.equal(JSON.stringify(g.s),before);assert.ok(g.dirty);
+    press(g,'test_art');press(g,'reveal');press(g,'assess',1);press(g,'back');
+    assert.equal(g.screen,'gallery');assert.deepEqual(g.cfg.recognition,[[0,1],[1,1],[0,1],[1,1]]);
+    press(g,'back');assert.equal(g.screen,'home');
+  }
+  assert.equal(orders.size,24);
 });
