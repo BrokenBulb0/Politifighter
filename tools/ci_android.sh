@@ -40,3 +40,10 @@ echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $tool" |
 template="$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
 python3 tools/android_bundle.py --template "$template" --bundletool "$tool" >builds/logs/bundletool.log
 echo "APK and unsigned test bundle verified."
+# x86_64 emulator-only binary with screen diagnostics, separate from phone packages.
+mkdir -p builds/emulator
+"$GODOT" --headless --path "$PWD" --export-debug "Android QA" > builds/logs/emulator-export.log 2>&1 || { tail -60 builds/logs/emulator-export.log; exit 1; }
+python3 tools/check_godot_log.py builds/logs/emulator-export.log
+apksigner verify builds/emulator/Politifighter-qa.apk
+aapt dump badging builds/emulator/Politifighter-qa.apk > builds/logs/emulator-apk.txt
+grep -F "native-code: 'x86_64'" builds/logs/emulator-apk.txt

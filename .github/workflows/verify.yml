@@ -105,10 +105,43 @@ jobs:
             builds/native/android/*.apk
             builds/native/android/*.aab
       - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: apk-emulador
+          path: builds/emulator/Politifighter-qa.apk
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: registro-godot
           path: builds/logs/
+          if-no-files-found: warn
+          retention-days: 7
+  emulator:
+    name: Inicio y controles con Android 14
+    if: github.event_name != 'pull_request'
+    needs: godot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/ci_emulator.sh
+            tools/android_smoke.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk-emulador
+          path: builds/emulator
+      - run: bash tools/ci_emulator.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: control-Android
+          path: builds/device/
           if-no-files-found: warn
           retention-days: 7
   mac:
@@ -133,6 +166,15 @@ jobs:
           name: Politifighter-macOS
           path: builds/Politifighter-macOS.zip
           if-no-files-found: error
+      - name: Ejecutar la app en un iPhone simulado y comprobar WebKit
+        run: bash tools/ci_simulator.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: control-iOS
+          path: builds/ios/qa/
+          if-no-files-found: warn
+          retention-days: 7
   publish:
     name: Publicar en GitHub Pages
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -153,6 +195,7 @@ jobs:
           sparse-checkout: |
             tools/verify_site.py
             tools/screenshots.py
+            docs/media/duelos.mp4
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v8
         with:

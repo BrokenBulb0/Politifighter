@@ -17,6 +17,7 @@ for platform in iPhoneSimulator iPhoneOS; do
         "$clang" -target "$1" -isysroot "$sdk" -fobjc-arc -O2 -framework CoreGraphics -framework WebKit -framework UIKit -framework Foundation packaging/ios/main.m -o "$2"
     }
     if [[ "$platform" == iPhoneSimulator ]]; then
+        cp packaging/ios/smoke.js "$app/"
         compile_ios x86_64-apple-ios15.0-simulator "$work/x86"
         compile_ios arm64-apple-ios15.0-simulator "$work/arm"
         lipo -create "$work/x86" "$work/arm" -output "$app/Politifighter"

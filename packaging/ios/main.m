@@ -1,4 +1,5 @@
 #import <UIKit/UIKit.h>
+#import <TargetConditionals.h>
 #import <WebKit/WebKit.h>
 
 @interface GameSurface : UIViewController <WKNavigationDelegate, WKScriptMessageHandler>
@@ -13,6 +14,14 @@
     cfg.allowsInlineMediaPlayback = YES;
     cfg.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
     [cfg.userContentController addScriptMessageHandler:self name:@"pfHaptic"];
+#if TARGET_OS_SIMULATOR
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--pf-smoke"]) {
+        [cfg.userContentController addScriptMessageHandler:self name:@"pfSmoke"];
+        NSURL *script = [NSBundle.mainBundle URLForResource:@"smoke" withExtension:@"js"];
+        NSString *test = [NSString stringWithContentsOfURL:script encoding:NSUTF8StringEncoding error:nil];
+        if (test) [cfg.userContentController addUserScript:[[WKUserScript alloc] initWithSource:test injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES]];
+    }
+#endif
     self.browser = [[WKWebView alloc] initWithFrame:CGRectZero configuration:cfg];
     self.view = self.browser;
     self.browser.opaque = NO;
@@ -35,6 +44,19 @@
     reply(local ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
 }
 - (void)userContentController:(WKUserContentController *)controller didReceiveScriptMessage:(WKScriptMessage *)message {
+#if TARGET_OS_SIMULATOR
+    if (message.frameInfo.mainFrame && [message.name isEqual:@"pfSmoke"] && [message.body isKindOfClass:NSString.class]) {
+        NSString *state = message.body;
+        NSURL *dir = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+        [state writeToURL:[dir URLByAppendingPathComponent:@"smoke.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        if ([@[@"home",@"fight",@"pause"] containsObject:state]) {
+            NSURL *file = [dir URLByAppendingPathComponent:[state stringByAppendingString:@".png"]];
+            [self.browser takeSnapshotWithConfiguration:nil completionHandler:^(UIImage *img, NSError *err) {
+                if (img) [UIImagePNGRepresentation(img) writeToURL:file atomically:YES];
+            }];
+        }
+    }
+#endif
     if (message.frameInfo.mainFrame && [message.name isEqual:@"pfHaptic"] && [message.body isKindOfClass:NSNumber.class]) {
         [self.impact impactOccurredWithIntensity:MIN(1,MAX(0,[message.body doubleValue]))];
         [self.impact prepare];

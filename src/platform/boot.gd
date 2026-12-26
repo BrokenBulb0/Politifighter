@@ -34,6 +34,7 @@ var latched = [0,0]
 var generation = 0
 var canvas_origin = Vector2.ZERO
 var canvas_scale = 1.0
+var smoke_state = ""
 var mouse_down = false
 var vertical = false
 var display_font = load("res://assets/ui/Cabildo.ttf")
@@ -305,6 +306,13 @@ func _draw():
 		label("Gira el dispositivo",320,180,28,"#fff7e4")
 		return
 	Game.draw(self,game)
+	if OS.has_feature("pf_smoke") and OS.is_debug_build():
+		var tag = game.screen+"."+str(game.seat)+"."+game.s.phase
+		if game.screen == "fight":
+			tag += "."+str(game.touch.pressed)
+		if tag != smoke_state:
+			smoke_state = tag
+			print("PF_DEVICE ",tag," ",game.mode," ",game.s.ticks," ",get_window().size," ",game.margin)
 
 func box(x,y,w,h,c,a=1.0):
 	draw_rect(Rect2(x,y,w,h),Color(c,a))

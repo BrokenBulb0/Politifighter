@@ -289,7 +289,8 @@
   }
   async function start(){
     resize();
-    if(['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa'){
+    const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
+    if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
       globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,w:logicalWidth,h:360});
     }
     const progress=document.querySelector('#progress');
