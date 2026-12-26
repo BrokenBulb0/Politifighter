@@ -23,6 +23,8 @@ for (name,file) in assets {
     art[name] = CGImageSourceCreateImageAtIndex(source,0,[kCGImageSourceShouldCacheImmediately:true] as CFDictionary)!
 }
 let space = CGColorSpaceCreateDeviceRGB()
+let faceURL=root.appendingPathComponent("assets/ui/Cabildo.ttf")
+let cabildo=CGFont(CGDataProvider(url:faceURL as CFURL)!)!
 var fonts:[String:CTFont] = [:]
 var colors:[String:CGColor] = [:]
 func color(_ s:String) -> CGColor {
@@ -84,20 +86,21 @@ func render(_ frame:[Any],scale:Int=2) -> CGImage {
         case "label":
             let fg = color(a[5] as! String)
             let size=n(4),align=n(6),maxWidth=n(7),style=n(8)
-            let fontName = style>0 ? "HelveticaNeue-CondensedBlack" : "HelveticaNeue-Bold"
+            let display = style>=3
+            let fontName = display ? "CabildoPF" : (style>0 ? "HelveticaNeue-CondensedBlack" : "HelveticaNeue-Bold")
             let k = fontName+String(Double(size))
-            if fonts[k]==nil {fonts[k]=CTFontCreateWithName(fontName as CFString,size,nil)}
+            if fonts[k]==nil {fonts[k]=display ? CTFontCreateWithGraphicsFont(cabildo,size,nil,nil) : CTFontCreateWithName(fontName as CFString,size,nil)}
             let font = fonts[k]!
             let str=a[1] as! String
             let attributes=[kCTFontAttributeName as String: font as Any, kCTForegroundColorFromContextAttributeName as String:true] as CFDictionary
             let line=CTLineCreateWithAttributedString(CFAttributedStringCreate(nil,str as CFString,attributes))
             let width=CGFloat(CTLineGetTypographicBounds(line,nil,nil,nil))
             let frac=maxWidth>0 && width>maxWidth ? maxWidth/width : 1
-            c.translateBy(x:n(2)-(align+1)*0.5*width*frac,y:n(3)+size*0.36)
+            c.translateBy(x:n(2)-(align+1)*0.5*width*frac,y:n(3)+size*(display ? 0.408:0.36))
             c.scaleBy(x:frac,y:-1)
-            c.textMatrix = CGAffineTransform(a:1,b:0,c:style>0 ? 0.15:0,d:1,tx:0,ty:0)
+            c.textMatrix = CGAffineTransform(a:1,b:0,c:style>0 && !display ? 0.15:0,d:1,tx:0,ty:0)
             c.textPosition = .zero
-            if style==2 {
+            if style==2 || style==4 {
                 c.setTextDrawingMode(.stroke);c.setLineWidth(max(size*0.18,2.5))
                 c.setStrokeColor(color("#0b0c21"));CTLineDraw(line,c)
                 c.textPosition = .zero

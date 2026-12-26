@@ -35,6 +35,7 @@ var canvas_origin = Vector2.ZERO
 var canvas_scale = 1.0
 var mouse_down = false
 var vertical = false
+var display_font = load("res://assets/ui/Cabildo.ttf")
 var title_font = FontVariation.new()
 var body_font = FontVariation.new()
 
@@ -72,7 +73,7 @@ func _ready():
 		add_child(player)
 	title_font.base_font = ThemeDB.fallback_font
 	title_font.variation_embolden = 1.22
-	title_font.variation_transform = Transform2D(Vector2(0.9,0),Vector2(-0.16,1),Vector2.ZERO)
+	title_font.variation_transform = Transform2D(Vector2(0.93,-0.11),Vector2(0,1),Vector2.ZERO)
 	body_font.base_font = ThemeDB.fallback_font
 	body_font.variation_embolden = 0.45
 	game = Game.create(read_json("res://data/league.json"),read_json("res://data/atlas.json"),DisplayServer.is_touchscreen_available())
@@ -331,13 +332,16 @@ func image(id,src,x,y,w,h,flip=false,a=1.0):
 	draw_texture_rect_region(tex,Rect2(x,y,-w if flip else w,h),source,Color(1,1,1,a))
 
 func label(title,x,y,size,c,align=0,width=0,style=0):
-	var font = title_font if style != 0 else body_font
+	var display = Game.UI.A.display_type(title,size,style)
+	if display:
+		title = str(title).to_upper()
+	var font = display_font if display else (title_font if style != 0 else body_font)
 	var font_size = maxi(7,roundi(size))
 	var measure = font.get_string_size(str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
 	if width > 0 and measure > width:
 		font_size = maxi(6,floori(font_size*width/measure))
 		measure = font.get_string_size(str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
-	var pos = Vector2(roundf(x-measure*(align+1)*0.5),roundf(y+font_size*0.36))
+	var pos = Vector2(roundf(x-measure*(align+1)*0.5),roundf(y+font_size*(0.408 if display else 0.36)))
 	if style == 2:
 		draw_string_outline(font,pos,str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,maxi(2,int(size*0.16)),Color("#090c22"))
 	draw_string(font,pos,str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(c))

@@ -3,3 +3,13 @@
 
 ## 0.2 — Fidelidad visual y Ecuador
 Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de parecido físico. Sin sprites ni código ejecutable todavía.
+
+## 0.3.0 · Sesión extraordinaria · versión de desarrollo
+
+- Godot 4.4.1 y destino web generado desde los mismos módulos GDScript. Simulación a 60 Hz, CPU, versus local, arcade de tres rondas narrativas, entrenamiento y tutorial.
+- Cuatro ilustraciones estáticas originales en pixel art. Los poderes controlables llevan el micrófono de Bucaram, la motosierra de Milei, el megáfono de Correa y el escudo con turbinas de Moreno. Se retiró la presentación inicial con autómatas.
+- Plaza Grande de Quito y Plaza de Mayo de Buenos Aires, con público, fauna, periodistas, vehículo de reparto, luces, banderas, dron y capas de profundidad.
+- Mandos, teclado, controles multitáctiles, edición de posición y opacidad, guardado local e historial. Perfil gráfico seleccionable y reducción de efectos.
+- Galería y comprobación voluntaria de reconocimiento a ciegas, datos de entrenamiento y tipografía Cabildo dibujada para el proyecto.
+- Publicación en GitHub Pages con controles de compilación, comparación de partidas entre Godot y web, verificación de archivos públicos y capturas de los dos destinos.
+- Persisten las limitaciones de animación, audio, validación de dispositivos y firma indicadas en el [plan de producción](docs/ROADMAP.md).

@@ -16,13 +16,14 @@ ART["sparks"] = "assets/fx/sparks.png"
 ART["plaza-life"] = "assets/stages/plaza-life.png"
 ART.update(quito="assets/stages/ecu/quito.png", mayo="assets/stages/arg/mayo.png",
            logo="assets/ui/logo.png")
+FONT = "assets/ui/Cabildo.ttf"
 ICONS = [f"assets/ui/install/icon-{size}.png" for size in (180,192,512)]
 BUILD = ROOT / "builds"
 DEST = BUILD / "web"
 
 
 def embed(path):
-    mime = {"png":"image/png","mp3":"audio/mpeg","wav":"audio/wav"}[path.split(".")[-1]]
+    mime = {"png":"image/png","mp3":"audio/mpeg","wav":"audio/wav","ttf":"font/ttf"}[path.split(".")[-1]]
     return "data:"+mime+";base64,"+base64.b64encode((ROOT / path).read_bytes()).decode()
 
 
@@ -39,7 +40,7 @@ def feedback():
 def bundle(script, tracks, offline=False):
     def asset(path):
         return embed(path) if offline else path
-    package = {"images": {k:asset(p) for k,p in ART.items()},
+    package = {"typeface": asset(FONT), "images": {k:asset(p) for k,p in ART.items()},
                "tracks": {k:asset(p) for k,p in tracks.items()}, "effects": feedback()}
     for name in ("league","atlas"):
         package[name] = json.loads((ROOT / f"data/{name}.json").read_text(encoding="utf8"))
@@ -56,14 +57,14 @@ def build():
                 tracks[num] = asset
                 break
     DEST.mkdir(parents=True,exist_ok=True)
-    for path in list(ART.values())+list(tracks.values())+ICONS:
+    for path in list(ART.values())+list(tracks.values())+ICONS+[FONT]:
         (DEST/path).parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(ROOT/path, DEST/path)
     for path in ("index.html","runtime.js","app.webmanifest"):
         shutil.copyfile(ROOT/"web"/path,DEST/path)
     (DEST/"bundle.js").write_text(bundle(script,tracks),encoding="utf8")
     (DEST/".nojekyll").touch()
-    paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",*ICONS,*ART.values(),*tracks.values()])
+    paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",FONT,*ICONS,*ART.values(),*tracks.values()])
     checksum = hashlib.sha256()
     for path in paths:
         checksum.update((DEST/path).read_bytes())

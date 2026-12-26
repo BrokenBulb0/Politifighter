@@ -2,7 +2,12 @@
 const base="politifighter-"+new URL(self.registration.scope).pathname+"-";
 const current=base+"__BUILD__";
 const urls=__FILES__;
-self.addEventListener("install",event=>event.waitUntil(caches.open(current).then(cache=>cache.addAll(urls))));
+self.addEventListener("install",event=>event.waitUntil(caches.open(current).then(cache=>
+  cache.addAll(urls.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})))
+)));
+self.addEventListener("message",event=>{
+  if(event.data==="install-at-menu")event.waitUntil(self.skipWaiting());
+});
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
   for(const name of await caches.keys())if(name.startsWith(base)&&name!==current)await caches.delete(name);
   await self.clients.claim();

@@ -10,6 +10,9 @@ const STAGES = ["quito","mayo"]
 const NAMES = ["PLAZA GRANDE","PLAZA DE MAYO"]
 const CITIES = ["QUITO  /  ECUADOR","BUENOS AIRES  /  ARGENTINA"]
 
+static func display_type(title, size, style):
+	return style > 0 and (size >= 20 or title.to_upper() == title)
+
 static func slant(v, x, y, width, h, lean, color, alpha=1.0):
 	v.poly([x+lean,y,x+width+lean,y,x+width,y+h,x,y+h],color,alpha)
 

@@ -1,7 +1,12 @@
 // Reproducible, real frames emitted by the shared renderer. Runs under JSCore or Node.
 const {app:Game,commands:Buttons,cpu:Opponent} = PF;
 const displayList=[];
-const canvasOps=new Proxy({}, {get:(_,op)=>(...args)=>displayList.push([op,...args])});
+const canvasOps=new Proxy({}, {get:(_,op)=>(...args)=>{
+  if(op==='label'&&PF.arena.display_type(args[0],args[3],args[7]||0)){
+    args[0]=String(args[0]).toUpperCase();args[7]+=2;
+  }
+  displayList.push([op,...args]);
+}});
 function demoState(){
   const g=Game.create(PF_ASSETS.league,PF_ASSETS.atlas,true);
   g.cfg.quality=3;

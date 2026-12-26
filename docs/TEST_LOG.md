@@ -61,3 +61,9 @@
 - Se añadieron 16 dibujos para la afición, prensa y dron. Se comprobaron en 640 y 800 unidades de ancho.
 - En entrenamiento se detectó una conversión errónea de un método de limpieza a un borrado de lista en la compilación portable. Tras la corrección pasaron las 27 pruebas, incluidos avance manual, velocidad, conservación de pulsaciones y separación de botones táctiles.
 - La comprobación nativa reutilizaba un rival en guardia al buscar un impacto. Se probaron ambos casos en orden y pasaron con los cuatro estilos. Puño medio sin cancelar, dos fotogramas de desventaja al ser bloqueado y cinco de ventaja al acertar. El registro nativo dio cero fallos y coincidieron los 16 duelos.
+
+## Renderizado en Linux
+
+- [Ejecución 51992897898](https://github.com/BrokenBulb0/Politifighter/actions/runs/51992897898), `ad388da`. Los cuatro trabajos finalizaron correctamente. El editor nativo utilizó X11 y OpenGL por software en Xvfb. Se generaron diez PNG a 1280×720. Chromium y WebKit añadieron seis capturas de 844×390, 667×375 y 1280×720. Se publicaron los archivos y se inspeccionaron los de inicio, pelea, entrenamiento y WebKit a 844 px. No es una medición de FPS en hardware móvil.
+- En el render de Godot se detectó una inclinación vertical indeseada de las letras. Se diseñaron 83 glifos para los rótulos y la cuenta atrás. La compilación local y la carga en Godot funcionaron. Las entradas y los elementos gráficos se volvieron a probar con 27 pruebas y los 16 cruces.
+- En macOS, `godot --headless --export-debug iOS` rechazó el preset por carecer del identificador real de equipo de App Store, incluso con la opción de exportar solo el proyecto. Los archivos para simulador y dispositivo de `tools/ios.sh` se construyen con WebKit de manera independiente.

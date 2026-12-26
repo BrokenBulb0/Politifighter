@@ -22,6 +22,14 @@
   let gen=g.generation, ratio=1, logicalWidth=640, offset=0, portrait=false;
   let last=0,elapsed=0,frames=0,fpsStart=0,quality=-1,started=false,ac=null,playing='';
   const fontStack='"Helvetica Neue", "Arial", sans-serif';
+  let cabildo=false;
+  async function loadFont(){
+    if(typeof FontFace==='undefined'||!document.fonts)return;
+    try{
+      const face=await new FontFace('CabildoPF','url("'+bundle.typeface+'")').load();
+      document.fonts.add(face);cabildo=true;
+    }catch{ /* System fallback keeps the game readable in restricted web views. */ }
+  }
   const titleStack='"HelveticaNeue-CondensedBlack","Impact","Arial Narrow","Helvetica Neue",sans-serif';
   const v={
     box(x,y,w,h,c,a=1){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},
@@ -38,10 +46,12 @@
     },
     label(text,x,y,size,c,align=0,width=0,style=0){
       ctx.globalAlpha=1;
-      ctx.font=(style?'italic 900 ':'bold ')+size+'px '+(style?titleStack:fontStack);
-      ctx.textBaseline='middle';ctx.textAlign=align<0?'left':align>0?'right':'center';
+      const display=cabildo&&PF.arena.display_type(text,size,style);
+      if(display)text=text.toUpperCase();
+      ctx.font=display?size+'px CabildoPF':(style?'italic 900 ':'bold ')+size+'px '+(style?titleStack:fontStack);
+      ctx.textBaseline=display?'alphabetic':'middle';ctx.textAlign=align<0?'left':align>0?'right':'center';
       ctx.lineJoin='round';ctx.fillStyle=c;
-      const args=[String(text),x,y+size*0.06,width||2000];
+      const args=[String(text),x,y+size*(display ? 0.408 : 0.06),width||2000];
       if(style===2){ctx.strokeStyle='#0b0c21';ctx.lineWidth=Math.max(size*0.18,2.5);ctx.strokeText(...args)}
       ctx.fillText(...args);
     }
@@ -64,6 +74,7 @@
     const vertical=w<h && (mobile||w<550);
     if(vertical!==portrait){interrupt();portrait=vertical}
     document.querySelector('#turn').hidden=!vertical;
+    showUpgrade();
     const scale=Math.min(h/360,w/640);
     logicalWidth=Math.max(640,Math.min(800,Math.floor(w/scale/2)*2));
     offset=(logicalWidth-640)/2;
@@ -77,8 +88,44 @@
     reset();
     if(started)draw();
   }
+  const upgrade=document.querySelector('#upgrade');
+  let pendingWorker=null,acceptingUpdate=false;
+  function showUpgrade(){
+    if(upgrade)upgrade.hidden=!pendingWorker||g.screen!=='home'||portrait;
+  }
+  async function configureUpdates(){
+    const sw=navigator.serviceWorker;
+    if(!sw||location.protocol==='file:'||!upgrade)return;
+    const registration=await sw.register('./sw.js',{updateViaCache:'none'});
+    function checkWaiting(worker){
+      if(!worker||!sw.controller)return;
+      function inspect(){
+        if(worker.state==='installed'){
+          pendingWorker=worker;showUpgrade();
+        }else if(pendingWorker===worker){
+          pendingWorker=null;showUpgrade();
+        }
+      }
+      worker.addEventListener('statechange',inspect);
+      inspect();
+    }
+    sw.addEventListener('controllerchange',()=>{
+      if(acceptingUpdate&&g.screen==='home')location.reload();
+      else{pendingWorker=null;showUpgrade()}
+    });
+    registration.addEventListener('updatefound',()=>checkWaiting(registration.installing));
+    checkWaiting(registration.waiting||registration.installing);
+    document.querySelector('#refresh').addEventListener('click',()=>{
+      if(pendingWorker&&g.screen==='home'){
+        acceptingUpdate=true;
+        pendingWorker.postMessage('install-at-menu');
+      }
+    });
+    document.querySelector('#later').addEventListener('click',()=>{pendingWorker=null;showUpgrade()});
+  }
   function draw(){
     if(canvas.dataset.screen!==g.screen){
+      showUpgrade();
       canvas.dataset.screen=g.screen;
       canvas.setAttribute('aria-label','Politifighter · '+g.screen+'. Usa flechas y Enter para elegir. Escape para volver o pausar.');
     }
@@ -247,9 +294,11 @@
     }
     const progress=document.querySelector('#progress');
     progress.max=Object.keys(bundle.images).length;
+    const font=loadFont();
     await Promise.all(Object.entries(bundle.images).map(async([key,url])=>{
       const im=new Image();im.src=url;await im.decode();images[key]=im;progress.value++;
     }));
+    await font;
     for(const [k,url] of Object.entries(bundle.tracks)){
       const track=new Audio(url);track.preload='none';track.loop=true;audio[k]=track;
     }
@@ -269,7 +318,7 @@
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
     if(location.search==='?galeria')A.action(g,'gallery');
     started=true;draw();requestAnimationFrame(loop);
-    if(location.protocol!=='file:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    configureUpdates().catch(()=>{});
   }
   start().catch(err=>{document.querySelector('#status').textContent='No se pudo abrir la plaza. Recarga el juego.';console.error(err)});
 })();

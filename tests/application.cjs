@@ -137,7 +137,7 @@ test('offline file is self-contained and PWA cache lists every runtime resource'
   assert.doesNotMatch(html,/<script src=|<link rel=/);
   const sw=fs.readFileSync('builds/web/sw.js','utf8');new vm.Script(sw);
   const files=JSON.parse(sw.match(/const urls=(\[.+\]);/)[1]);
-  for(const p of [...Object.values(PF_ASSETS.images),'runtime.js','index.html','bundle.js','app.webmanifest']) {
+  for(const p of [PF_ASSETS.typeface,...Object.values(PF_ASSETS.images),'runtime.js','index.html','bundle.js','app.webmanifest']) {
     assert.ok(files.includes(p));assert.ok(fs.statSync('builds/web/'+p).size>0);
   }
   assert.ok(Object.values(PF_ASSETS.effects).every(s=>Buffer.from(s,'base64').length>=1000));

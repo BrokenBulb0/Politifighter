@@ -1,6 +1,6 @@
 # POLITIFIGHTER
 
-[**Jugar en el navegador**](https://brokenbulb0.github.io/Politifighter/) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+[**Jugar en el navegador**](https://brokenbulb0.github.io/Politifighter/) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas de Godot y navegador](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
 
 **Sesión extraordinaria** es el primer laboratorio jugable de POLITIFIGHTER, un juego de lucha 2D de sátira panamericana. Una urna parlante reclama su turno y el pleno deroga la gravedad. Elige entre Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno para combatir en Quito o Buenos Aires.
 

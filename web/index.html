@@ -20,6 +20,10 @@
     progress{width:min(55vw,360px);height:10px;accent-color:#ffda44}
     .symbol{width:49px;height:88px;border:4px solid #ffda44;border-radius:9px;transform:rotate(60deg);margin-bottom:12px}
     #turn span{font-weight:400;color:#c7cbe9;letter-spacing:0}
+    #upgrade{position:fixed;left:max(9px,env(safe-area-inset-left));bottom:max(13px,env(safe-area-inset-bottom));color:#fff9e4;background:#111736;box-shadow:0 4px #ff4933;padding:6px 8px;display:flex;gap:8px;align-items:center;font-size:clamp(11px,2vw,15px)}
+    #upgrade[hidden]{display:none}
+    #upgrade button{font:inherit;border:0;cursor:pointer;min-height:36px;background:#ffda44;color:#0d1028;padding:4px 10px}
+    #upgrade button:last-child{background:#28335b;color:#fff9e4}
     @media(prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
 </head>
@@ -27,6 +31,7 @@
   <div id="field"><canvas id="game" width="1280" height="720" tabindex="0" aria-label="Politifighter, lucha arcade para dos jugadores. Usa las flechas para elegir, Enter para aceptar y Escape para pausar o volver."></canvas></div>
   <div id="boot" role="status"><strong id="status">POLITIFIGHTER</strong><progress id="progress" value="0" max="10"></progress></div>
   <div id="turn" hidden><div class="symbol"></div><strong>GIRA EL DISPOSITIVO</strong><span>Juega en horizontal con ambos pulgares.</span></div>
+  <aside id="upgrade" hidden aria-live="polite"><span>Nueva versión</span><button id="refresh">Actualizar</button><button id="later">Luego</button></aside>
   <noscript>Este juego necesita JavaScript.</noscript>
   <script src="bundle.js"></script>
   <script src="runtime.js"></script>

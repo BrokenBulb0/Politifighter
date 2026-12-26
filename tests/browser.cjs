@@ -7,7 +7,8 @@ const playwright=require('playwright-core');
 const root=path.resolve(__dirname,'../builds/web');
 const capture=path.resolve(__dirname,'../builds/browser');
 fs.mkdirSync(capture,{recursive:true});
-const mime={'.png':'image/png','.js':'text/javascript','.webmanifest':'application/manifest+json','.html':'text/html','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const mime={'.ttf':'font/ttf','.png':'image/png','.js':'text/javascript','.webmanifest':'application/manifest+json','.html':'text/html','.mp3':'audio/mpeg','.wav':'audio/wav'};
+let updateSerial=0;
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   const prefix='/Politifighter/';
@@ -16,7 +17,9 @@ const server=http.createServer((req,res)=>{
     res.writeHead(404).end();return;
   }
   res.writeHead(200,{'Content-Type':mime[path.extname(local)]||'application/octet-stream'});
-  fs.createReadStream(local).pipe(res);
+  if(local.endsWith('/sw.js')&&updateSerial){
+    res.end(fs.readFileSync(local,'utf8').replace(/(const current=base\+"[^"]+)/,'$1-v'+updateSerial));
+  }else fs.createReadStream(local).pipe(res);
 });
 async function verify(name){
   const browser=await playwright[name].launch({
@@ -33,6 +36,7 @@ async function verify(name){
       const state=()=>page.evaluate(()=>pfInspect());
       const wait=screen=>page.waitForFunction(v=>typeof pfInspect==='function'&&pfInspect().screen===v&&document.querySelector('#boot').hidden,screen,{timeout:15000});
       await wait('home');
+      assert.ok(await page.evaluate(()=>Array.from(document.fonts).some(face=>face.family==='CabildoPF'&&face.status==='loaded')));
       const tap=async(x,y)=>{
         const b=await page.locator('#game').boundingBox();
         const width=(await state()).w;
@@ -85,7 +89,16 @@ async function verify(name){
       await page.setViewportSize({width:w,height:h});await page.locator('#turn').waitFor({state:'hidden'});
       if(name==='chromium'&&w===844){
         await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+        updateSerial++;
+        await page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;await reg.update()});
+        await page.waitForFunction(async()=>!!(await navigator.serviceWorker.ready).waiting);
+        assert.ok(await page.locator('#upgrade').isHidden(),'update must not overlay pause');
+        await tap(310,326);await wait('home');
+        await page.locator('#upgrade').waitFor({state:'visible'});
+        await Promise.all([page.waitForEvent('load'),page.locator('#refresh').click()]);
+        await wait('home');
         await context.setOffline(true);await page.reload();await wait('home');
+        assert.ok(await page.evaluate(()=>Array.from(document.fonts).some(face=>face.family==='CabildoPF'&&face.status==='loaded')));
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
