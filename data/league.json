@@ -39,6 +39,30 @@
         "s3":[6,7,25,105,54,21,166,24,15,14,4,"mid","rake",10],
         "super":[18,18,34,310,130,13,132,44,23,22,6,"mid","storm",9]
       }
+    },
+    {
+      "id":"quorum","name":"QUÓRUM","role":"CONTROL PSÍQUICO","accent":"#c084ff","light":"#63faff",
+      "height":140,"wide":19,"walk":9,"dash":24,"jump":51,"bonus":2,
+      "titles":["Onda Sabatina","Enlace Mental","Réplica Psíquica","Megáfono Astral","INFLUJO PSÍQUICO"],
+      "specials":{
+        "s0":[16,3,27,79,0,43,94,19,13,9,4,"mid","orb",14],
+        "s1":[17,4,23,82,197,43,105,28,13,0,4,"mid","pull",14],
+        "s2":[4,12,25,121,156,0,118,27,12,17,5,"none","reflect",6],
+        "s3":[8,6,19,96,90,42,189,25,14,12,4,"mid","megaphone",10],
+        "super":[24,7,37,273,292,21,161,49,25,1,6,"mid","mind",14]
+      }
+    },
+    {
+      "id":"bastion","name":"BASTIÓN","role":"DEFENSA MÓVIL","accent":"#56b5ff","light":"#ff934f",
+      "height":109,"wide":26,"walk":11,"dash":33,"jump":49,"bonus":5,
+      "titles":["Turbo Presidencial","Giro de Gabinete","Escudo de Diálogo","Impulso Hidráulico","PROTOCOLO PRESIDENCIAL X"],
+      "specials":{
+        "s0":[9,9,21,105,65,18,90,21,14,22,4,"mid","turbo",3],
+        "s1":[12,10,20,114,107,0,57,24,16,12,4,"low","spin",12],
+        "s2":[2,17,18,0,0,0,138,0,0,0,5,"none","shield",6],
+        "s3":[8,9,21,108,68,22,166,23,12,13,4,"mid","hydro",10],
+        "super":[20,10,29,235,160,2,149,41,20,24,6,"mid","platform",14]
+      }
     }
   ]
 }
