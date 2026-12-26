@@ -1,0 +1,14 @@
+{
+  "name": "POLITIFIGHTER · Sesión extraordinaria",
+  "short_name": "POLITIFIGHTER",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "description": "Lucha arcade entre autómatas en dos plazas de América.",
+  "theme_color": "#0d1028",
+  "background_color": "#0d1028",
+  "icons": [{"src":"assets/ui/icon.png","sizes":"1254x1254","type":"image/png","purpose":"any maskable"}]
+}

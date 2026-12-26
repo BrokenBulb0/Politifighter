@@ -1,0 +1,334 @@
+extends Node2D
+## Platform adapter. Rules, menus and scene composition are shared with the portable build.
+const Game = preload("res://src/app.gd")
+const Touch = preload("res://src/input/touch.gd")
+const ASSETS = {
+	"fanfarria":"res://assets/automata/fanfarria.png",
+	"filo":"res://assets/automata/filo.png",
+	"quorum":"res://assets/automata/quorum.png",
+	"bastion":"res://assets/automata/bastion.png",
+	"quito":"res://assets/stages/ecu/quito.png",
+	"mayo":"res://assets/stages/arg/mayo.png",
+	"logo":"res://assets/ui/logo.png"
+}
+const CUES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win"]
+const SAVE = "user://preferences-v1.json"
+const JOY_MAP = [0,1,2,3,8,-1,9,10,11,4,5,12,13,14,15]
+var game = {}
+var textures = {}
+var audio = {}
+var speakers = []
+var music_player = AudioStreamPlayer.new()
+var tracks = {}
+var stage_audio = -1
+var speaker = 0
+var keys = {}
+var pads = {}
+var axes = {}
+var latched = [0,0]
+var generation = 0
+var canvas_origin = Vector2.ZERO
+var canvas_scale = 1.0
+var mouse_down = false
+var vertical = false
+var title_font = FontVariation.new()
+var body_font = FontVariation.new()
+
+static func unpack(value):
+	# JSON numbers are doubles in Godot. Convert integral fields at the IO boundary.
+	if value is Dictionary:
+		for k in value.keys():
+			value[k] = unpack(value[k])
+	elif value is Array:
+		for i in range(value.size()):
+			value[i] = unpack(value[i])
+	elif value is float and value == floor(value):
+		return int(value)
+	return value
+
+static func read_json(path):
+	return unpack(JSON.parse_string(FileAccess.get_file_as_string(path)))
+
+func _ready():
+	for id in ASSETS:
+		textures[id] = load(ASSETS[id])
+	for cue in CUES:
+		audio[cue] = load("res://assets/audio/sfx/"+cue+".wav")
+	for stage_id in range(2):
+		for ext in ["mp3","wav"]:
+			var track = "res://assets/audio/music/"+["quito","mayo"][stage_id]+"."+ext
+			if ResourceLoader.exists(track):
+				tracks[stage_id] = load(track)
+				break
+	add_child(music_player)
+	music_player.finished.connect(music_player.play.bind(0.0))
+	for i in range(10):
+		var player = AudioStreamPlayer.new()
+		speakers.append(player)
+		add_child(player)
+	title_font.base_font = ThemeDB.fallback_font
+	title_font.variation_embolden = 1.22
+	title_font.variation_transform = Transform2D(Vector2(0.9,0),Vector2(-0.16,1),Vector2.ZERO)
+	body_font.base_font = ThemeDB.fallback_font
+	body_font.variation_embolden = 0.45
+	game = Game.create(read_json("res://data/league.json"),read_json("res://data/atlas.json"),DisplayServer.is_touchscreen_available())
+	game.has_music = not tracks.is_empty()
+	if FileAccess.file_exists(SAVE):
+		var old = read_json(SAVE)
+		if old is Dictionary and old.get("version",0) == 1 and old.get("pad") is Dictionary:
+			var pad = game.cfg.pad
+			pad.merge(old.pad,true)
+			game.cfg.merge(old,true)
+			game.cfg.pad = pad
+	Input.joy_connection_changed.connect(_on_device)
+	get_viewport().size_changed.connect(_resize_canvas)
+	_resize_canvas()
+	queue_redraw()
+
+func _resize_canvas():
+	if game.is_empty():
+		return
+	var viewport_size = get_viewport_rect().size
+	var area = Rect2(Vector2.ZERO,viewport_size)
+	if OS.has_feature("mobile"):
+		var safe = Rect2(DisplayServer.get_display_safe_area())
+		var factor = viewport_size / Vector2(DisplayServer.screen_get_size())
+		if safe.has_area():
+			area = Rect2(safe.position*factor,safe.size*factor)
+	var previous = vertical
+	vertical = area.size.x < area.size.y
+	canvas_scale = minf(area.size.x/640.0,area.size.y/360.0)
+	canvas_scale = maxf(0.05,canvas_scale)
+	canvas_origin = area.get_center()-Vector2(320,180)*canvas_scale
+	var margin = maxi(0,int((area.size.x/canvas_scale-640)*0.5))
+	Game.layout(game,mini(80,margin),mini(80,margin))
+	if previous != vertical:
+		Game.interrupt(game)
+	reset_devices()
+
+func reset_devices():
+	keys.clear()
+	axes.clear()
+	pads.clear()
+	latched = [0,0]
+	mouse_down = false
+	Touch.reset(game.touch)
+	game.drag = -1
+
+func _on_device(_device, connected):
+	if not connected:
+		_stop_input()
+
+func _stop_input():
+	if not game.is_empty():
+		Game.interrupt(game)
+		reset_devices()
+		music_player.stream_paused = true
+
+func _notification(what):
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		_stop_input()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and not game.is_empty():
+		Game.back(game)
+
+func key_name(event):
+	var code = event.physical_keycode if event.physical_keycode else event.keycode
+	if code == KEY_KP_ENTER:
+		return "EnterPad"
+	if code >= KEY_KP_0 and code <= KEY_KP_9:
+		return str(code-KEY_KP_0)
+	return OS.get_keycode_string(code)
+
+func _key_event(event):
+	var name_code = key_name(event)
+	if not event.pressed:
+		keys.erase(name_code)
+		return
+	if event.echo:
+		return
+	if name_code == "Escape" or (game.screen == "fight" and name_code == "Enter"):
+		Game.back(game)
+	elif game.capture >= 0:
+		if game.device < 2:
+			Game.remap(game,name_code)
+	elif game.screen == "fight":
+		keys[name_code] = true
+		latch()
+	elif name_code in ["Space","Enter","EnterPad"]:
+		Game.activate(game)
+	elif name_code in ["Left","Up","Right","Down","Tab"]:
+		Game.navigate(game,-1 if name_code in ["Left","Up"] else 1)
+
+func _joy_event(event):
+	var device = Input.get_connected_joypads().find(event.device)
+	if device < 0 or device > 1:
+		return
+	if event is InputEventJoypadMotion:
+		if event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y:
+			var vec = axes.get(device,Vector2.ZERO)
+			vec[event.axis] = event.axis_value
+			axes[device] = vec
+		elif event.axis in [JOY_AXIS_TRIGGER_LEFT,JOY_AXIS_TRIGGER_RIGHT]:
+			var index = 6 if event.axis == JOY_AXIS_TRIGGER_LEFT else 7
+			_button(device,index,event.axis_value >= 0.5)
+	else:
+		if event.button_index < JOY_MAP.size() and JOY_MAP[event.button_index] >= 0:
+			_button(device,JOY_MAP[event.button_index],event.pressed)
+
+func _button(device, index, pressed):
+	var prev = pads.get(device,0)
+	if not pressed:
+		pads[device] = prev & ~(1 << index)
+		return
+	if prev & (1 << index):
+		return
+	pads[device] = prev | (1 << index)
+	if index == 9:
+		Game.back(game)
+	elif game.capture >= 0:
+		if game.device == device+2:
+			Game.remap(game,index)
+	elif game.screen == "fight":
+		latch()
+	elif index == 0:
+		Game.activate(game)
+	elif index == 1:
+		Game.back(game)
+	elif index in [12,13,14,15]:
+		Game.navigate(game,-1 if index in [12,14] else 1)
+
+func latch():
+	for i in range(2):
+		latched[i] |= read_controls(i)
+
+func read_controls(seat):
+	var mask = 0
+	var buttons = pads.get(seat,0)
+	for i in range(Game.BITS.size()):
+		if keys.has(game.cfg.keys[seat][i]) or buttons & (1 << int(game.cfg.pads[seat][i])):
+			mask |= Game.BITS[i]
+	var vec = axes.get(seat,Vector2.ZERO)
+	if vec.length() > maxf(0.15,game.cfg.pad.dead/100.0):
+		if absf(vec.x) >= absf(vec.y)*0.4142:
+			mask |= 1 if vec.x < 0 else 2
+		if absf(vec.y) >= absf(vec.x)*0.4142:
+			mask |= 4 if vec.y < 0 else 8
+	return mask
+
+func _input(event):
+	if game.is_empty() or vertical:
+		return
+	if event is InputEventKey:
+		_key_event(event)
+	elif event is InputEventJoypadMotion or event is InputEventJoypadButton:
+		_joy_event(event)
+	elif event is InputEventScreenTouch or event is InputEventScreenDrag:
+		var pt = (event.position-canvas_origin)/canvas_scale
+		var phase = 2
+		if event is InputEventScreenTouch:
+			phase = 3 if event.canceled else (1 if event.pressed else 0)
+		Game.pointer(game,phase,event.index,pt.x,pt.y,true)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		mouse_down = event.pressed
+		var pt = (event.position-canvas_origin)/canvas_scale
+		Game.pointer(game,1 if mouse_down else 0,999,pt.x,pt.y,false)
+	elif event is InputEventMouseMotion:
+		var pt = (event.position-canvas_origin)/canvas_scale
+		if mouse_down:
+			Game.pointer(game,2,999,pt.x,pt.y,false)
+		else:
+			var idx = Game.hit_index(game,pt.x,pt.y)
+			if idx >= 0:
+				game.focus = idx
+	sync_devices()
+
+func sync_devices():
+	if generation != game.generation:
+		generation = game.generation
+		reset_devices()
+	if game.haptic > 0:
+		if OS.has_feature("mobile"):
+			Input.vibrate_handheld(maxi(5,int(game.haptic/4.0)),game.haptic/100.0)
+		game.haptic = 0
+	if game.dirty and game.drag < 0:
+		game.dirty = false
+		var out = FileAccess.open(SAVE,FileAccess.WRITE)
+		if out != null:
+			out.store_string(JSON.stringify(game.cfg))
+			out.close()
+		else:
+			Game.note(game,"No se pudieron guardar los ajustes")
+
+func _physics_process(_delta):
+	if game.is_empty() or vertical:
+		return
+	Game.tick(game,read_controls(0)|latched[0],read_controls(1)|latched[1])
+	latched = [0,0]
+	sync_devices()
+	game.frame_rate = Engine.get_frames_per_second()
+	for e in game.sounds:
+		if game.cfg.sound > 0 and audio.has(e[0]):
+			var player = speakers[speaker]
+			player.stream = audio[e[0]]
+			player.pitch_scale = [1.0,1.14,1.32,0.81][e[1]]
+			player.volume_db = linear_to_db(game.cfg.sound/240.0)
+			player.play()
+			speaker = (speaker+1)%speakers.size()
+	game.sounds.clear()
+	if stage_audio != game.stage:
+		music_player.stop()
+		stage_audio = game.stage
+		if tracks.has(stage_audio):
+			music_player.stream = tracks[stage_audio]
+			music_player.play()
+	music_player.volume_db = linear_to_db(maxf(0.0001,game.cfg.music/165.0))
+	music_player.stream_paused = game.screen == "pause" or game.cfg.music == 0
+	queue_redraw()
+
+func _draw():
+	if game.is_empty():
+		return
+	draw_set_transform(canvas_origin,0,Vector2.ONE*canvas_scale)
+	if vertical:
+		label("Gira el dispositivo",320,180,28,"#fff7e4")
+		return
+	Game.draw(self,game)
+
+func box(x,y,w,h,c,a=1.0):
+	draw_rect(Rect2(x,y,w,h),Color(c,a))
+
+func edge(x,y,ex,ey,w,c,a=1.0):
+	draw_line(Vector2(x,y),Vector2(ex,ey),Color(c,a),w)
+
+func oval(x,y,rx,ry,c,a=1.0):
+	var pts = PackedVector2Array()
+	for i in range(24):
+		var angle = i*TAU/24.0
+		pts.append(Vector2(x+cos(angle)*rx,y+sin(angle)*ry))
+	draw_colored_polygon(pts,Color(c,a))
+
+func ring(x,y,r,w,c,a=1.0):
+	draw_arc(Vector2(x,y),r,0.0,TAU,40,Color(c,a),w)
+
+func poly(points,c,a=1.0):
+	var pts = PackedVector2Array()
+	for i in range(0,points.size(),2):
+		pts.append(Vector2(points[i],points[i+1]))
+	draw_colored_polygon(pts,Color(c,a))
+
+func image(id,src,x,y,w,h,flip=false,a=1.0):
+	var tex = textures[id]
+	var source = Rect2(Vector2.ZERO,tex.get_size()) if src.is_empty() else Rect2(src[0],src[1],src[2],src[3])
+	draw_texture_rect_region(tex,Rect2(x,y,-w if flip else w,h),source,Color(1,1,1,a))
+
+func label(title,x,y,size,c,align=0,width=0,style=0):
+	var font = title_font if style != 0 else body_font
+	var font_size = maxi(7,roundi(size))
+	var measure = font.get_string_size(str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	if width > 0 and measure > width:
+		font_size = maxi(6,floori(font_size*width/measure))
+		measure = font.get_string_size(str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	var pos = Vector2(roundf(x-measure*(align+1)*0.5),roundf(y+font_size*0.36))
+	if style == 2:
+		draw_string_outline(font,pos,str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,maxi(2,int(size*0.16)),Color("#090c22"))
+	draw_string(font,pos,str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(c))

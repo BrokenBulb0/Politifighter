@@ -1,0 +1,144 @@
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+const path=require('node:path');
+const vm=require('node:vm');
+const fs=require('node:fs');
+process.chdir(path.join(__dirname,'..'));
+require('../builds/web/bundle.js');
+const {app:A,bout:B,commands:C,touch:T,cpu:CPU}=PF;
+function make(){return A.create(PF_ASSETS.league,PF_ASSETS.atlas,true)}
+function draw(g){
+  const ops=[];
+  A.draw(new Proxy({},{get:(_,name)=>(...args)=>{
+    for(const val of args.flat())assert.ok(val!==undefined&&(typeof val!=='number'||Number.isFinite(val)),name+' '+args.join(' '));
+    if(name==='image')assert.ok(PF_ASSETS.images[args[0]]);
+    ops.push([name,...args])
+  }}),g);
+  return ops;
+}
+function press(g,action,arg){
+  draw(g);
+  const b=g.hot.find(row=>row[4]===action&&(arg===undefined||JSON.stringify(row[5])===JSON.stringify(arg)));
+  assert.ok(b,g.screen+' button '+action+' '+arg);
+  A.pointer(g,1,42,b[0]+b[2]/2,b[1]+b[3]/2,true);
+  A.pointer(g,0,42,b[0]+b[2]/2,b[1]+b[3]/2,true);
+}
+function wait(g,n,l=0,r=0){while(n-->0)A.tick(g,l,r)}
+function fight(g,mode='cpu',p=0,q=1){
+  press(g,'mode',mode);press(g,'fighter',p);
+  if(mode!=='tutorial'&&mode!=='arcade')press(g,'fighter',q);
+  press(g,'stage',1);
+  if(g.screen==='story')press(g,'start');
+  assert.equal(g.screen,'fight');
+}
+test('complete all seven interactive lessons using each play style',()=>{
+  for(let i=0;i<4;i++)for(let profile=0;profile<=2;profile++){
+    const g=make();g.cfg.pad.profile=profile;
+    fight(g,'tutorial',i);
+    let steps=0;
+    while(g.screen==='fight'&&steps++<1400){
+      const t=g.elapsed;
+      const input=[C.R,C.U,C.P,C.G,t===0?C.P:t===12?C.MP:0,C.S,C.X][g.lesson];
+      A.tick(g,g.passed?0:input,0);
+      if(steps%30===1)draw(g);
+    }
+    assert.equal(g.screen,'graduate',i+' profile '+profile+' lesson '+g.lesson);
+    press(g,'home');
+  }
+});
+test('real pause pathway, focus loss, training, transparent layout and remapping',()=>{
+  const g=make();fight(g,'training',1,3);
+  wait(g,92);A.pointer(g,1,0,122,273,true);A.pointer(g,1,4,588,292,true);wait(g,1);
+  assert.equal(g.s.fighters[0].move,'mp');
+  A.interrupt(g);const snapshot=JSON.stringify(g.s);wait(g,80);
+  assert.equal(JSON.stringify(g.s),snapshot);assert.equal(T.read(g.touch),0);
+  press(g,'boxes');assert.ok(g.boxes);
+  press(g,'dummy');assert.equal(g.dummy,1);
+  press(g,'settings');press(g,'section',1);
+  press(g,'adjust',['dead',1]);press(g,'toggle','mirror');press(g,'toggle','floating');press(g,'edit');
+  const pad=g.cfg.pad;
+  assert.equal(pad.dead,28);assert.equal(pad.mirror,true);assert.equal(pad.floating,true);
+  const p=T.layout(pad)[1];
+  A.pointer(g,1,7,p[0],p[1],true);A.pointer(g,2,7,39,316,true);A.pointer(g,0,7,39,316,true);
+  press(g,'adjust',['size',-1]);press(g,'adjust',['alpha',-1]);press(g,'save_layout');
+  assert.equal(g.screen,'settings');assert.equal(pad.alpha.P,62);
+  assert.deepEqual(T.layout(pad)[1],[39,316,26]);
+  press(g,'section',0);press(g,'bind');press(g,'capture',4);
+  A.remap(g,'K');assert.equal(g.cfg.keys[0][4],'K');assert.equal(g.cfg.keys[0][5],'J');
+  press(g,'device');press(g,'device');press(g,'capture',4);A.remap(g,0);
+  assert.equal(g.cfg.pads[0][5],2);
+  press(g,'back');press(g,'back');press(g,'pause');wait(g,40);
+  assert.equal(g.screen,'fight');assert.ok(g.s.ticks>93);
+  A.pointer(g,1,11,320,69,true);assert.equal(g.screen,'pause');
+  press(g,'retry');assert.equal(g.s.ticks,0);A.pause(g);press(g,'home');assert.equal(g.screen,'home');
+});
+test('arcade, local, CPU, rematch, story and history use actual menu hit targets',()=>{
+  for(const mode of ['arcade','local','cpu']){
+    const g=make();fight(g,mode);
+    const bots=[CPU.init(),CPU.init()];
+    function run(){
+      for(let n=0;n<36000 && g.screen==='fight';n++){
+        A.tick(g,CPU.choose(bots[0],g.s,g.db,0,2),CPU.choose(bots[1],g.s,g.db,1,0));
+        if(n%80===0)draw(g)
+      }
+      assert.equal(g.screen,'result');draw(g);
+    }
+    run();
+    if(mode==='arcade'&&g.s.winner===0){press(g,'continue');press(g,'start');run()}
+    if(mode==='local'){press(g,'retry');run()}
+    press(g,'home');press(g,'history');
+    assert.ok(draw(g).some(item=>item[0]==='label'&&item[1]===g.db[0].kit.name));
+    assert.equal(g.cfg.history[0].mode,mode);
+  }
+});
+test('counter stances, range control, armor, hit placement and four supers',()=>{
+  for(let i=0;i<4;i++){
+    const g=make(),db=g.db;
+    assert.equal(new Set(['s0','s1','s2','s3','super'].map(key=>db[i].book[key].tag)).size,5);
+    for(const input of [C.S,C.R|C.S,C.L|C.S,C.D|C.S,C.X]){
+      const s=B.create(i,1,false,false),[a,b]=s.fighters;
+      a.x=1400;b.x=1640;a.meter=100;
+      let contact=false,hold=false;
+      for(let t=0;t<165;t++){
+        const reply=input===(C.L|C.S)&&i!==1&&t===3?C.P:0;
+        B.step(s,db,t===0?input:0,reply);
+        contact ||= s.events.some(e=>e.kind==='hit'||e.kind==='parry');
+        hold ||= b.hold>0 && b.y>0;
+      }
+      assert.ok(contact,[i,input]);
+      if(input===C.X){
+        assert.equal(a.meter,0);assert.ok(b.hp<800);
+        if(i===2)assert.ok(hold);
+        if(i===3)assert.ok(a.buff>0);
+      }
+      assert.equal(a.mode,'idle');assert.equal(b.mode,'idle');
+    }
+  }
+});
+test('shared scene graph emits valid draw calls on all views and surfaces',()=>{
+  const g=make();
+  for(const border of [0,40,80]){
+    A.layout(g,border,border);
+    for (const screen of ['home','select','stage','story','settings','edit','bind','guide','history','graduate','pause','fight']){
+      g.screen=screen;
+      for(const profile of [0,1,2]){
+        g.cfg.pad.profile=profile;
+        assert.ok(draw(g).length>10);
+        for (const [x,y,w,h] of g.hot)assert.ok(x>=0&&x+w<=640&&y>=0&&y+h<=360);
+        for(const [x,y,r] of T.layout(g.cfg.pad,border))assert.ok(x-r>=-border&&x+r<=640+border&&y-r>=0&&y+r<=360);
+      }
+    }
+  }
+});
+test('offline file is self-contained and PWA cache lists every runtime resource',()=>{
+  const html=fs.readFileSync('builds/Politifighter.html','utf8');
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length,2);for(const block of scripts)new vm.Script(block[1]);
+  assert.doesNotMatch(html,/<script src=|<link rel=/);
+  const sw=fs.readFileSync('builds/web/sw.js','utf8');new vm.Script(sw);
+  const files=JSON.parse(sw.match(/const urls=(\[.+\]);/)[1]);
+  for(const p of [...Object.values(PF_ASSETS.images),'runtime.js','index.html','bundle.js','app.webmanifest']) {
+    assert.ok(files.includes(p));assert.ok(fs.statSync('builds/web/'+p).size>0);
+  }
+  assert.ok(Object.values(PF_ASSETS.effects).every(s=>Buffer.from(s,'base64').length>=1000));
+});

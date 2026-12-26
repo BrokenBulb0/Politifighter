@@ -1,0 +1,76 @@
+// Reproducible, real frames emitted by the shared renderer. Runs under JSCore or Node.
+const {app:Game,commands:Buttons,cpu:Opponent} = PF;
+const displayList=[];
+const canvasOps=new Proxy({}, {get:(_,op)=>(...args)=>displayList.push([op,...args])});
+function demoState(){
+  const g=Game.create(PF_ASSETS.league,PF_ASSETS.atlas,true);
+  g.cfg.quality=3;
+  return g;
+}
+function scene(name){
+  const g=demoState();
+  let extra=0;
+  if(name==='home'){g.motion=29}
+  else if(name==='fight'||name==='mayo'||name==='wide'||name==='narrow'||name==='guard'){
+    g.mode='local';
+    if(name==='mayo'||name==='wide') {g.pick=[2,3];g.stage=1}
+    if(name==='wide')extra=80;
+    Game.start(g);
+    for(let i=0;i<130;i++)Game.tick(g,0,0);
+    if(name==='guard'){
+      for(let i=0;i<29;i++) Game.tick(g,Buttons.R,Buttons.L);
+      for(let i=0;i<10;i++) Game.tick(g,Buttons.MP,Buttons.G);
+    }
+  }else if(['wave','mind','storm','platform','boxes','touch'].includes(name)){
+    g.mode='training';g.stage=['storm','platform','touch'].includes(name)?0:1;
+    g.pick={wave:[0,1],mind:[2,3],storm:[1,2],platform:[3,0],boxes:[3,1],touch:[1,0]}[name];
+    Game.start(g);
+    for(let i=0;i<100;i++)Game.tick(g,0,0);
+    if(name==='touch'){
+      Game.pointer(g,1,1,115,274,true);Game.pointer(g,1,2,531,252,true);
+      for(let i=0;i<13;i++)Game.tick(g,0,0);
+    } else if(name==='boxes'){
+      g.boxes=true;
+      for(let i=0;i<57;i++)Game.tick(g,Buttons.R,0);
+      for(let i=0;i<9;i++)Game.tick(g,Buttons.MP,0);
+    } else {
+      if(name==='platform')for(let i=0;i<31;i++)Game.tick(g,Buttons.R,0);
+      for(let i=0;i<({mind:45,wave:29,platform:31,storm:24})[name];i++)Game.tick(g,Buttons.X,0);
+    }
+  }else if(name==='tutorial'){
+    g.mode='tutorial';Game.start(g);
+  }else if(name==='result'){
+    Game.start(g);
+    const challenger=Opponent.init();
+    for(let i=0;i<10000&&g.screen==='fight';i++) Game.tick(g,Opponent.choose(challenger,g.s,g.db,0,1),0);
+  }else{
+    g.screen=name;
+    if(name==='classic'){g.screen='edit';g.cfg.pad.profile=1}
+    if(name==='settings')g.section=1;
+    if(name==='select')g.focus=2;
+    if(name==='guide')g.guide=3;
+    if(name==='history')g.cfg.history=[{a:0,b:1,arena:1,mode:"cpu",p:[2,1],win:0}];
+    if(name==='pause'){Game.start(g);for(let i=0;i<124;i++)Game.tick(g,0,0);Game.pause(g)}
+  }
+  Game.layout(g,extra,extra);
+  return drawList(g);
+}
+function drawList(g){
+  displayList.length=0;
+  Game.draw(canvasOps,g);
+  g.sounds.length=0;
+  return [g.border,...displayList];
+}
+const duel=demoState();
+duel.mode='local';duel.pick=[0,1];duel.stage=0;
+Game.start(duel);
+const bots=[Opponent.init(),Opponent.init()];
+function videoFrame(index){
+  if(index===600){duel.pick=[2,3];duel.stage=1;Game.start(duel)}
+  for(let i=0;i<2;i++){
+    const left=Opponent.choose(bots[0],duel.s,duel.db,0,1);
+    const right=Opponent.choose(bots[1],duel.s,duel.db,1,2);
+    Game.tick(duel,left,right);
+  }
+  return drawList(duel);
+}

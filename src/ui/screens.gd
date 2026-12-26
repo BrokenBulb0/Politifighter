@@ -1,0 +1,379 @@
+extends RefCounted
+const A = preload("res://src/view/arena.gd")
+const T = preload("res://src/input/touch.gd")
+const INK = "#0d1028"
+const NAVY = "#202449"
+const DARK = "#111739"
+const LI = "#c8cee5"
+const W = "#fff9e4"
+const GOLD = "#ffda44"
+const RED = "#ff4837"
+const SKY = "#66f4f4"
+const LEVELS = ["Suave","Media","Intensa"]
+const PROFILES = ["Casual","Clásico","Personalizado"]
+const QUALITY = ["Bajo","Medio","Alto","Ultra"]
+const MODES = {"cpu":"Contra CPU","local":"Versus local","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade"}
+const LESSONS = ["Camina hacia tu rival","Salta una vez","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
+const HINTS = ["Mueve el joystick a un lado","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
+const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
+const TALES = ["Una urna parlante exige su propio turno de réplica. La comisión propone resolverlo en la plaza.",
+	"El acta sale volando. Alguien aprobó por error una moción para derogar la gravedad.",
+	"El reloj pide horas extra. Solo queda un duelo antes de levantar la sesión."]
+
+static func hot(g, x, y, w, h, act, arg=0):
+	g.hot.append([x,y,w,h,act,arg])
+	return g.focus == g.hot.size()-1
+
+static func button(v, g, x, y, w, h, title, act, arg=0, primary=false):
+	var selected = hot(g,x,y,w,h,act,arg)
+	var bg = GOLD if selected else (RED if primary else NAVY)
+	var col = INK if selected else W
+	A.slant(v,x-3,y+3,w,h,5,INK)
+	A.slant(v,x,y,w,h,5,bg)
+	if selected:
+		v.box(x+4,y+1,w-4,2,W,0.67)
+	v.label(title,x+w*0.5+2,y+h*0.5,minf(h*0.5,16.0),col,0,w-9,1)
+
+static func background(v, g):
+	var ext = g.border
+	v.box(-ext,-110,640+ext*2,600,INK)
+	v.poly([-ext,0,340,0,40,360,-ext,360],"#1b2047")
+	for j in range(14):
+		var x = (j*91+int(g.motion*0.26))%1350-350
+		A.slant(v,x,-2,30 if j%4 == 0 else 4,366,-220,"#485390",0.13)
+	v.poly([401,360,640+ext,61,640+ext,360],"#431e48",0.53)
+	for i in range(10):
+		A.slant(v,3+i*11,349,6,11,-6,RED if i < 6 else "#49496d")
+
+static func header(v, g, title, side=""):
+	v.box(-g.border,0,640+2*g.border,52,INK,0.92)
+	A.slant(v,-5,8,13,34,9,RED)
+	A.slant(v,12,8,5,34,9,GOLD)
+	v.label(title,32,25,24,W,-1,365,1)
+	if side != "":
+		v.label(side,615,26,13,GOLD,1,208,1)
+	v.box(0,50,640,2,RED)
+
+static func home(v, g):
+	var t = g.motion
+	A.stage(v,g,sin(t*0.008)*26)
+	v.box(-g.border,0,640+g.border*2,360,INK,0.3)
+	v.poly([-g.border,0,255,0,43,360,-g.border,360],INK,0.44)
+	for i in range(11):
+		var x = 70+i*41
+		v.poly([179,191,x,-5,x+18,-5],GOLD,0.16)
+	A.sprite(v,g,"fanfarria",0 if t%72 < 38 else 1,94,333,143,1)
+	A.sprite(v,g,"filo",1 if t%88 < 44 else 0,245,333,148,-1)
+	v.image("logo",[],56,2+roundi(1.5*sin(t*0.053)),248,165,false,1.0)
+	A.slant(v,55,161,241,22,6,INK)
+	v.label("SESIÓN EXTRAORDINARIA",178,172,13,GOLD,0,221,1)
+	v.poly([411,0,644+g.border,0,644+g.border,360,305,360],INK,0.93)
+	A.slant(v,302,0,7,360,106,RED)
+	A.slant(v,296,0,3,360,106,GOLD)
+	v.label("ELIGE UN MODO",511,32,16,W,0,206,1)
+	v.box(420,50,182,1,"#5c5d82")
+	var ids = ["cpu","arcade","local","training","tutorial","settings"]
+	var words = ["CONTRA CPU","ARCADE","VERSUS LOCAL","ENTRENAMIENTO","TUTORIAL","AJUSTES"]
+	for i in range(ids.size()):
+		var y = 63+i*40
+		var x = 406-i*7
+		var active = hot(g,x-5,y,202+i*6,36,"mode" if i < 5 else "settings",ids[i])
+		if active:
+			x -= 8
+			A.slant(v,x+2,y+4,201+i*7,33,7,RED)
+		A.slant(v,x,y,201+i*7,33,7,GOLD if active else NAVY)
+		if active:
+			v.poly([x-12,y+8,x-3,y+16,x-15,y+24],W)
+		v.label("0"+str(i+1),x+18,y+17,11,INK if active else "#8f9bbe",0,23,1)
+		v.label(words[i],x+39,y+17,17,INK if active else W,-1,157+i*6,1)
+	button(v,g,358,309,124,28,"Técnicas","help")
+	button(v,g,491,309,117,28,"Historial","history")
+	v.box(-g.border,340,640+2*g.border,20,INK)
+	v.label("POLITIFIGHTER   /   LABORATORIO DE AUTÓMATAS",13,350,10,LI,-1,314,1)
+	v.label("TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC",625,350,10,GOLD,1,245,1)
+
+static func select_screen(v, g):
+	header(v,g,"Elige tu autómata" if g.seat == 0 else "Elige al rival",MODES[g.mode])
+	var index = g.focus if g.focus < 4 else g.pick[g.seat]
+	var selected = g.db[index].kit
+	var color = selected.accent
+	v.poly([0,55,265,55,181,332,0,332],color,0.22)
+	v.label("J1" if g.seat == 0 else ("J2" if g.mode == "local" else "CPU"),29,79,17,GOLD,-1,65,1)
+	v.oval(120,264,82,10,INK,0.65)
+	A.sprite(v,g,selected.id,1 if g.motion%64 < 32 else 0,125,262,167,1 if g.seat == 0 else -1)
+	v.label(selected.name,124,287,23,W,0,210,2)
+	v.label(selected.role,124,309,13,color,0,222,1)
+	for i in range(4):
+		var item = g.db[i].kit
+		var x = 248+(i%2)*184
+		var y = 70+int(i/2.0)*96
+		var sel = hot(g,x,y,174,87,"fighter",i)
+		A.slant(v,x-1,y,174,87,8,GOLD if sel else "#3a4263")
+		A.slant(v,x+2,y+3,168,81,8,INK)
+		v.box(x+9,y+8,71,71,item.accent,0.73)
+		A.portrait(v,g,item.id,x+9,y+8,71,false)
+		v.label(item.name,x+86,y+34,14,W,-1,83,1)
+		v.label("0"+str(i+1),x+86,y+57,13,item.accent,-1,44,1)
+		if g.seat == 1 and g.pick[0] == i:
+			A.slant(v,x+7,y+56,30,22,4,GOLD)
+			v.label("J1",x+24,y+67,12,INK,0,23,1)
+	v.label("SÚPER   /   "+selected.titles[4],252,275,14,GOLD,-1,357,1)
+	v.label(selected.titles[0]+"   •   "+selected.titles[1],252,297,12,LI,-1,360)
+	button(v,g,493,316,116,31,"Volver","back")
+	v.label("Selecciona un retrato",252,331,12,LI,-1,220)
+
+static func stage_screen(v, g):
+	header(v,g,"Escoge la plaza",MODES[g.mode])
+	for i in range(2):
+		var x = 23+i*306
+		var focus = hot(g,x,71,288,191,"stage",i)
+		v.box(x-3,68,294,197,GOLD if focus else "#464968")
+		v.image(A.STAGES[i],[],x,71,288,144,false,1.0)
+		v.box(x,215,288,47,INK)
+		v.label(A.NAMES[i],x+12,230,16,W,-1,244,1)
+		v.label(A.CITIES[i],x+12,249,11,GOLD if focus else LI,-1,235,1)
+		if focus:
+			A.slant(v,x+244,220,33,37,4,GOLD)
+			v.label("›",x+263,237,26,INK,0,28,1)
+	if g.mode in ["cpu","arcade"]:
+		button(v,g,25,288,229,38,"Dificultad  ›  "+LEVELS[g.cfg.level],"adjust",["level",1])
+	else:
+		v.label(g.db[g.pick[0]].kit.name+"   VS   "+g.db[g.pick[1]].kit.name,26,309,16,W,-1,268,1)
+	button(v,g,305,288,157,38,PROFILES[g.cfg.pad.profile],"adjust",["profile",1])
+	button(v,g,482,288,127,38,"Volver","back")
+
+static func overlay(v, g, title, sub):
+	v.box(-g.border,-80,640+g.border*2,520,INK,0.8)
+	A.slant(v,135,25,354,61,16,RED)
+	A.slant(v,144,21,354,61,16,INK)
+	v.label(title,324,44,25,W,0,336,1)
+	v.label(sub,324,68,12,GOLD,0,340,1)
+
+static func paused(v, g):
+	overlay(v,g,"PAUSA",MODES[g.mode]+"   /   "+A.NAMES[g.stage])
+	button(v,g,171,102,294,36,"Continuar","pause",0,true)
+	button(v,g,171,144,140,33,"Técnicas","help")
+	button(v,g,323,144,142,33,"Ajustes","settings")
+	button(v,g,171,184,294,33,"Reiniciar combate","retry")
+	var yy = 225
+	if g.mode == "training":
+		var dummy = ["Quieto","Guardia alta","Guardia baja","Puño","CPU"][g.dummy]
+		button(v,g,171,yy,140,35,dummy,"dummy")
+		button(v,g,323,yy,142,35,"Ocultar cajas" if g.boxes else "Ver cajas","boxes")
+		yy += 43
+	button(v,g,171,yy,294,35,"Menú principal","home")
+
+static func results(v, g):
+	var s = g.s
+	var kit = g.db[s.fighters[s.winner].id].kit
+	var win = s.winner == 0
+	var text = "GANA "+kit.name
+	var again = g.mode == "arcade" and win and g.series < 2
+	if g.mode == "arcade" and win and not again:
+		text = "¡SESIÓN CERRADA!"
+	overlay(v,g,text,str(s.points[0])+"    /    "+str(s.points[1])+"       •       "+MODES[g.mode])
+	A.sprite(v,g,kit.id,15,186,295,160)
+	button(v,g,299,120,232,40,"Siguiente duelo" if again else "Revancha","continue" if again else "retry",0,true)
+	button(v,g,299,170,232,36,"Cambiar selección","mode",g.mode)
+	button(v,g,299,216,232,36,"Menú principal","home")
+	v.label("El acta queda aprobada por aclamación mecánica.",320,324,13,W,0,552,2)
+
+static func story(v, g):
+	A.stage(v,g,0,true)
+	header(v,g,"Acta 0"+str(g.series+1),"ARCADE   /   3 DUELOS")
+	var rival = g.db[g.pick[1]].kit
+	A.sprite(v,g,rival.id,15,510,278,179,-1)
+	A.slant(v,20,102,359,135,18,INK,0.95)
+	v.label(SLATE[g.series],54,132,20,GOLD,-1,313,1)
+	var words = TALES[g.series].split(" ")
+	var line = ""
+	var j = 0
+	for word in words:
+		if line.length()+word.length() > 41:
+			v.label(line,54,164+j*19,14,W,-1,309)
+			line = ""
+			j += 1
+		line += word+" "
+	v.label(line,54,164+j*19,14,W,-1,309)
+	button(v,g,48,263,244,42,"Combatir con "+rival.name,"start",0,true)
+	button(v,g,443,300,129,32,"Salir","home")
+
+static func onoff(enabled):
+	return "Sí" if enabled else "No"
+
+static func row(v, g, x, y, name, value, key, flip=false):
+	v.box(x,y,282,35,NAVY,0.79)
+	v.label(name,x+10,y+17,13,W,-1,132)
+	if flip:
+		button(v,g,x+157,y+2,116,30,str(value),"toggle",key)
+	else:
+		button(v,g,x+144,y+2,28,30,"−","adjust",[key,-1])
+		v.label(str(value),x+209,y+18,12,GOLD,0,69,1)
+		button(v,g,x+246,y+2,28,30,"+","adjust",[key,1])
+
+static func settings(v, g):
+	var cfg = g.cfg
+	var pad = cfg.pad
+	header(v,g,"Ajustes","GUARDADO AUTOMÁTICO")
+	for i in range(3):
+		button(v,g,23+199*i,64,191,33,["Controles","Pantalla táctil","Imagen y audio"][i],"section",i,g.section == i)
+	if g.section == 0:
+		row(v,g,25,114,"Perfil",PROFILES[pad.profile],"profile")
+		row(v,g,25,160,"Asistir combos",onoff(pad.profile == 0 or pad.profile == 2 and pad.assist),"assist",true)
+		row(v,g,25,206,"Dificultad CPU",LEVELS[cfg.level],"level")
+		row(v,g,25,252,"Mostrar botones",onoff(pad.touch),"touch",true)
+		button(v,g,330,114,277,36,"Teclado y mandos","bind")
+		button(v,g,330,160,277,36,"Mover botones táctiles","edit")
+		v.label("P + K    Agarre y escape",335,226,13,SKY,-1,262,1)
+		v.label("Doble dirección    Impulso",335,248,13,W,-1,262)
+		v.label("Atrás o G    Defensa",335,270,13,W,-1,262)
+	elif g.section == 1:
+		row(v,g,25,114,"Zona muerta",str(pad.dead)+"%","dead")
+		row(v,g,25,160,"Sensibilidad",str(pad.sense)+"%","sense")
+		row(v,g,25,206,"Palanca flotante",onoff(pad.floating),"floating",true)
+		row(v,g,25,252,"Modo zurdo",onoff(pad.mirror),"mirror",true)
+		row(v,g,330,114,"Opacidad",str(pad.opacity)+"%","opacity")
+		row(v,g,330,160,"Separación",str(pad.space)+"%","space")
+		row(v,g,330,206,"Vibración",str(pad.vibration)+"%","vibration")
+		button(v,g,331,252,275,35,"Editar distribución","edit")
+	else:
+		row(v,g,25,114,"Gráficos",QUALITY[cfg.quality],"quality")
+		row(v,g,25,160,"Reducir efectos",onoff(cfg.calm),"calm",true)
+		row(v,g,25,206,"Ver FPS",onoff(cfg.fps),"fps",true)
+		row(v,g,330,114,"Efectos",str(cfg.sound)+"%","sound")
+		if g.has_music:
+			row(v,g,330,160,"Música",str(cfg.music)+"%","music")
+		else:
+			v.label("Música pendiente de integrar",339,177,13,LI,-1,254)
+		row(v,g,330,206,"Subtítulos",onoff(cfg.subtitles),"subtitles",true)
+		v.label("Reducir efectos desactiva destellos y vibración de cámara.",30,271,13,LI,-1,553)
+	button(v,g,477,306,132,34,"Volver","back",0,true)
+
+static func edit(v, g):
+	A.stage(v,g,0,true)
+	var pad = g.cfg.pad
+	var id = T.IDS[g.control]
+	v.label("Arrastra un control",17,22,18,W,-1,228,2)
+	button(v,g,261,6,119,31,"Siguiente","cycle")
+	button(v,g,389,6,111,31,"Restaurar","preset")
+	button(v,g,509,6,106,31,"Guardar","save_layout",0,true)
+	var title = ["Palanca","Puño","Patada","Especial","Guardia","Súper","Pausa","Puño medio","Patada media","Puño fuerte","Patada fuerte"][g.control]
+	v.label(title,320,109,15,GOLD,0,170,2)
+	row(v,g,25,124,"Tamaño",str(pad.size.get(id,100))+"%","size")
+	row(v,g,330,124,"Opacidad",str(pad.alpha.get(id,pad.opacity))+"%","alpha")
+	if g.cfg.pad.profile != 1:
+		v.label("G  Guardia    •    X  Súper",305,340,12,W,0,231,2)
+	A.draw_touch(v,g,true)
+
+static func bind(v, g):
+	header(v,g,"Asignación",PROFILES[g.cfg.pad.profile])
+	var pad = g.device >= 2
+	var labels = ["Izquierda","Derecha","Saltar","Agacharse","Puño","Patada","Especial","Guardia","Súper","Puño medio","Patada media","Puño fuerte","Patada fuerte","Gesto","Agarre"]
+	var list = g.cfg.pads[g.device%2] if pad else g.cfg.keys[g.device%2]
+	button(v,g,23,65,232,35,["Teclado J1","Teclado J2","Mando J1","Mando J2"][g.device],"device")
+	button(v,g,278,65,137,35,"Página "+str(g.bind_page+1)+"/2","page")
+	button(v,g,439,65,167,35,"Restaurar","reset_keys")
+	for j in range(8):
+		var i = j+g.bind_page*8
+		if i >= labels.size():
+			break
+		var x = 25+int(j/4.0)*302
+		var y = 116+(j%4)*44
+		v.label(labels[i],x,y+17,14,W,-1,136)
+		button(v,g,x+134,y,132,34,("Botón " if pad else "")+str(list[i]),"capture",i)
+	button(v,g,488,303,120,35,"Volver","back")
+	v.label("Las asignaciones repetidas se intercambian.",25,321,12,LI,-1,419)
+	if g.capture >= 0:
+		g.hot.clear()
+		overlay(v,g,"Pulsa un botón" if pad else "Pulsa una tecla",labels[g.capture]+"   /   Esc para cancelar")
+		button(v,g,227,190,180,41,"Cancelar","back")
+
+static func guide(v, g):
+	var kit = g.db[g.guide].kit
+	header(v,g,"Técnicas",kit.name)
+	A.sprite(v,g,kit.id,1,100,240,141)
+	button(v,g,24,266,67,36,"‹","book",-1)
+	button(v,g,104,266,67,36,"›","book",1)
+	v.label("CASUAL",205,80,12,SKY,-1,94,1)
+	v.label("CLÁSICO",318,80,12,SKY,-1,107,1)
+	v.label("MOVIMIENTO",425,80,12,SKY,-1,179,1)
+	for i in range(5):
+		var yy = 95+i*32
+		v.box(195,yy,423,28,NAVY,0.89)
+		v.label(["S","Adelante + S","Atrás + S","Abajo + S","X   /   MAX"][i],205,yy+14,12,W,-1,105)
+		v.label(["236 P","214 P","214 K","623 P","236236 P"][i],318,yy+14,12,LI,-1,104)
+		v.label(kit.titles[i],425,yy+14,13,kit.light,-1,184,1)
+	v.label("2 abajo   •   4 atrás   •   6 adelante   •   1 y 3 diagonales bajas",198,274,12,LI,-1,415)
+	v.label("P + K  agarre     G  guardia     G + abajo  defensa baja",198,297,12,W,-1,411)
+	button(v,g,490,310,116,34,"Volver","back")
+
+static func history(v, g):
+	header(v,g,"Historial","ÚLTIMOS 32 COMBATES")
+	var logbook = g.cfg.history
+	if logbook.size() == 0:
+		v.label("Aún no hay resultados.",320,172,17,W,0,500)
+	for j in range(6):
+		var idx = logbook.size()-1-g.archive-j
+		if idx < 0:
+			break
+		var rec = logbook[idx]
+		var y = 69+j*38
+		v.box(25,y,585,33,NAVY)
+		v.label(g.db[rec.a].kit.name,38,y+17,14,GOLD if rec.win == 0 else LI,-1,107,1)
+		v.label(str(rec.p[0])+" – "+str(rec.p[1]),159,y+17,15,W,0,40,1)
+		v.label(g.db[rec.b].kit.name,191,y+17,14,GOLD if rec.win == 1 else LI,-1,111,1)
+		v.label(MODES[rec.mode],317,y+17,13,W,-1,135)
+		v.label(A.NAMES[rec.arena],593,y+17,11,SKY,1,145)
+	if logbook.size() > 6:
+		button(v,g,27,309,144,33,"Más resultados","older")
+	button(v,g,492,309,114,33,"Volver","back")
+
+static func lesson(v, g):
+	var i = g.lesson
+	var hint = HINTS[i]
+	if not g.cfg.pad.touch:
+		var keys = g.cfg.keys[0]
+		hint = [keys[0]+" / "+keys[1],keys[2],keys[4]+" / "+keys[5],"Mantén "+keys[7],keys[4]+" y luego "+keys[9]+" al conectar",keys[6],keys[8]][i]
+	elif i == 4 and (g.cfg.pad.profile == 1 or g.cfg.pad.profile == 2 and not g.cfg.pad.assist):
+		hint = "Pulsa P y luego MP al conectar"
+	A.slant(v,148,91,337,47,8,INK,0.95)
+	v.label(str(i+1)+"/7    "+LESSONS[i],320,105,15,GOLD,0,310,1)
+	v.label("¡HECHO!" if g.passed else hint,320,125,12,SKY if g.passed else W,0,318)
+
+static func draw(v, g):
+	var screen = g.screen
+	background(v,g)
+	if screen == "home":
+		home(v,g)
+	elif screen == "select":
+		select_screen(v,g)
+	elif screen == "stage":
+		stage_screen(v,g)
+	elif screen in ["fight","pause","result"]:
+		A.draw(v,g)
+		if screen == "fight":
+			if g.mode == "tutorial":
+				lesson(v,g)
+			A.draw_touch(v,g)
+			if g.resume > 0:
+				v.label("LISTOS",320,176,31,GOLD,0,250,2)
+		elif screen == "pause":
+			paused(v,g)
+		else:
+			results(v,g)
+	elif screen == "graduate":
+		overlay(v,g,"¡Práctica superada!","7 / 7")
+		button(v,g,197,161,242,41,"Jugar contra CPU","mode","cpu")
+		button(v,g,197,218,242,41,"Menú principal","home")
+	elif screen == "settings":
+		settings(v,g)
+	elif screen == "edit":
+		edit(v,g)
+	elif screen == "bind":
+		bind(v,g)
+	elif screen == "story":
+		story(v,g)
+	elif screen == "guide":
+		guide(v,g)
+	elif screen == "history":
+		history(v,g)

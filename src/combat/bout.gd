@@ -258,8 +258,8 @@ static func hurt(db, f):
 			boxes.append([mini(f.x,end_x),f.y+4*m.bottom,maxi(f.x,end_x),f.y+4*m.top])
 	return boxes
 
-static func strike(db, f):
-	if f.move == "" or f.mode != "active" or f.hit:
+static func strike(db, f, inspect=false):
+	if f.move == "" or f.mode != "active" or (f.hit and not inspect):
 		return []
 	var m = move_data(db,f)
 	if m.level == "none" or m.tag == "orb":

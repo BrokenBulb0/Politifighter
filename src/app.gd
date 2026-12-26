@@ -1,0 +1,439 @@
+extends RefCounted
+const B = preload("res://src/combat/bout.gd")
+const C = preload("res://src/input/commands.gd")
+const T = preload("res://src/input/touch.gd")
+const AI = preload("res://src/ai/cpu.gd")
+const UI = preload("res://src/ui/screens.gd")
+const BITS = [1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384]
+const LABELS = ["Izquierda","Derecha","Salto","Abajo","Puño ligero","Patada ligera","Especial","Guardia","Súper","Puño medio","Patada media","Puño fuerte","Patada fuerte","Gesto","Agarre"]
+const DEFAULT_KEYS = [["A","D","W","S","J","K","L","I","O","U","M","H","N","T","Y"],["Left","Right","Up","Down","1","2","3","5","6","4","7","8","9","0","EnterPad"]]
+const DEFAULT_PAD = [14,15,12,13,2,0,3,4,5,1,6,7,10,11,8]
+
+static func defaults(mobile):
+	var pad = T.settings()
+	pad.touch = mobile
+	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
+		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"subtitles":true,"level":1,
+		"fps":false,"history":[],"language":0,"played":false,"version":1}
+
+static func create(data, atlas, mobile=false):
+	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
+		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
+		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"mobile":mobile,"cpu":AI.init(),
+		"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
+		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
+		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"has_music":false,"generation":0,"archive":0}
+
+static func layout(g, extra, usable):
+	g.border = maxi(0,extra)
+	g.margin = clampi(usable,0,96)
+
+static func sound(g, id, tone=0):
+	g.sounds.append([id,tone])
+
+static func note(g, message):
+	g.notice_text = message
+	g.notice = 105
+
+static func clear_input(g):
+	T.reset(g.touch)
+	g.drag = -1
+	g.generation += 1
+	for f in g.s.fighters:
+		f.pad = C.fresh()
+		f.pad.assisted = g.cfg.pad.profile == 0 or (g.cfg.pad.profile == 2 and g.cfg.pad.assist)
+
+static func go(g, screen, focus=0):
+	g.screen = screen
+	g.hot.clear()
+	g.focus = focus
+	g.capture = -1
+	g.notice = 0
+	clear_input(g)
+
+static func pause(g):
+	if g.screen == "fight":
+		go(g,"pause")
+		sound(g,"pause")
+	elif g.screen == "pause":
+		go(g,"fight")
+		g.resume = 35
+		sound(g,"menu")
+
+static func interrupt(g):
+	clear_input(g)
+	if g.screen == "fight":
+		pause(g)
+
+static func start(g):
+	g.s = B.create(g.pick[0],g.pick[1],g.mode in ["training","tutorial"],g.mode != "tutorial")
+	g.s.seed = 13+g.series*431+g.stage*11+g.pick[1]*31+g.pick[0]
+	g.cpu = AI.init()
+	g.fx.clear()
+	g.pan = 0
+	g.film = 0
+	g.shake = 0
+	g.resume = 0
+	g.motion = 0
+	g.elapsed = 0
+	g.passed = 0
+	g.hits = 0
+	g.boxes = false
+	g.cfg.played = true
+	g.dirty = true
+	go(g,"fight")
+	if g.mode == "tutorial":
+		place_lesson(g)
+	sound(g,"start",g.stage)
+
+static func place_lesson(g):
+	var a = g.s.fighters[0]
+	var b = g.s.fighters[1]
+	var near = g.lesson >= 2
+	g.s.fighters[0] = B.seat(a.id,0,100,a.pad.assisted)
+	g.s.fighters[1] = B.seat(b.id,1,100,true)
+	g.s.fighters[0].x = 1376 if near else 1100
+	g.s.fighters[1].x = 1608 if near else 1860
+	g.s.freeze = 0
+	g.s.shots.clear()
+	g.passed = 0
+	g.elapsed = 0
+	g.hits = 0
+	g.fx.clear()
+	clear_input(g)
+
+static func lesson_step(g):
+	g.elapsed += 1
+	if g.passed > 0:
+		g.passed -= 1
+		if g.passed == 0:
+			g.lesson += 1
+			if g.lesson == 7:
+				go(g,"graduate")
+				sound(g,"win")
+			else:
+				place_lesson(g)
+		return
+	var a = g.s.fighters[0]
+	var b = g.s.fighters[1]
+	var success = false
+	if g.lesson == 0:
+		success = absi(a.x-1100) >= 146
+	elif g.lesson == 1:
+		success = a.y > 225
+	elif g.lesson == 4:
+		success = b.combo >= 2
+	for e in g.s.events:
+		if e.side == 0:
+			if g.lesson == 2 and e.kind == "hit" and a.move != "" and B.move_data(g.db,a).power <= 3:
+				success = true
+			elif g.lesson == 3 and e.kind in ["block","parry"]:
+				success = true
+			elif g.lesson == 5 and e.kind == "hit" and (e.detail == "orb" or a.move in ["s0","s1","s2","s3"]):
+				success = true
+			elif g.lesson == 6 and e.kind == "hit" and a.move == "super":
+				success = true
+	if success:
+		g.passed = 56
+		sound(g,"ok")
+	elif g.lesson >= 2 and (absi(a.x-b.x) > 570 or g.elapsed > 660):
+		place_lesson(g)
+
+static func update_fx(g):
+	g.shake = maxi(0,g.shake-1)
+	g.film = maxi(0,g.film-1)
+	for i in range(g.fx.size()-1,-1,-1):
+		var fx = g.fx[i]
+		fx.age += 1
+		if fx.age >= fx.life:
+			g.fx.remove_at(i)
+	for e in g.s.events:
+		var id = g.s.fighters[maxi(e.side,0)].id
+		var col = g.db[id].kit.light
+		if e.kind == "super":
+			g.film = 52
+			g.caster = e.side
+		if e.kind == "hit":
+			g.shake = 6
+		if e.kind in ["hit","block","parry","tech","dash","land","jump"]:
+			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":e.x,"y":e.y,"radius":34 if e.kind in ["hit","tech"] else 19,"col":col})
+		if e.kind == "start":
+			if e.detail in ["dance","saw","orb","turbo","lift","reflect","spin","megaphone"]:
+				sound(g,"power",id)
+		elif e.kind not in ["land","active"]:
+			sound(g,e.kind,id)
+
+static func record(g):
+	var s = g.s
+	g.cfg.history.append({"a":g.pick[0],"b":g.pick[1],"arena":g.stage,"mode":g.mode,"win":s.winner,"p":s.points.duplicate(),"seconds":int(s.ticks/60.0)})
+	if g.cfg.history.size() > 32:
+		g.cfg.history.pop_front()
+	g.dirty = true
+
+static func tick(g, p1, p2):
+	g.time += 1
+	g.notice = maxi(0,g.notice-1)
+	if not g.screen in ["fight","pause","result"]:
+		g.motion += 1
+	if g.screen != "fight":
+		return
+	if g.resume > 0:
+		g.resume -= 1
+		return
+	var s = g.s
+	if s.freeze == 0:
+		g.motion += 1
+	var left = p1 | T.read(g.touch)
+	var right = p2
+	if g.mode == "tutorial":
+		right = C.P if g.lesson == 3 and g.elapsed%80 == 30 and g.passed == 0 else 0
+	elif g.mode == "training" and g.dummy < 4:
+		right = [0,C.G,C.G|C.D,C.P if s.ticks%60 == 0 else 0][g.dummy]
+	elif g.mode != "local":
+		right = AI.choose(g.cpu,s,g.db,1,g.cfg.level)
+	B.step(s,g.db,left,right)
+	var goal = clampf((s.fighters[0].x+s.fighters[1].x)/8.0-384.0,-60.0,60.0)
+	g.pan = lerpf(g.pan,goal,0.18)
+	update_fx(g)
+	if g.mode == "tutorial":
+		lesson_step(g)
+	if s.phase == "done":
+		record(g)
+		go(g,"result")
+		sound(g,"win")
+
+static func remap(g, code):
+	var pad = g.device >= 2
+	var list = g.cfg.pads[g.device%2] if pad else g.cfg.keys[g.device%2]
+	if g.capture < 0 or pad and code in [9] or not pad and code in ["Escape","Enter","Space","Tab",""]:
+		return
+	var old = list[g.capture]
+	for i in range(list.size()):
+		if list[i] == code:
+			list[i] = old
+	list[g.capture] = code
+	g.capture = -1
+	g.cfg.pad.profile = 2
+	g.dirty = true
+	sound(g,"ok")
+
+static func navigate(g, direction):
+	var count = g.hot.size()
+	if count == 0 or g.capture >= 0:
+		return
+	g.focus = (g.focus+direction+count)%count
+	sound(g,"menu")
+
+static func hit_index(g, x, y):
+	for i in range(g.hot.size()-1,-1,-1):
+		var button = g.hot[i]
+		if x >= button[0] and x < button[0]+button[2] and y >= button[1] and y < button[1]+button[3]:
+			return i
+	return -1
+
+static func action(g, act, arg=0):
+	var cfg = g.cfg
+	var pad = cfg.pad
+	sound(g,"menu")
+	if act == "mode":
+		g.mode = arg
+		g.seat = 0
+		g.series = 0
+		g.lesson = 0
+		go(g,"select",g.pick[0])
+	elif act == "fighter":
+		g.pick[g.seat] = arg
+		if g.seat == 0 and g.mode not in ["arcade","tutorial"]:
+			g.seat = 1
+			go(g,"select",g.pick[1])
+		else:
+			if g.mode == "tutorial":
+				g.pick[1] = (arg+1)%4
+			if g.mode == "arcade":
+				g.ladder = [(arg+1)%4,(arg+2)%4,(arg+3)%4]
+				g.pick[1] = g.ladder[0]
+			go(g,"stage",g.stage)
+	elif act == "stage":
+		g.stage = arg
+		if g.mode == "arcade":
+			go(g,"story")
+		else:
+			start(g)
+	elif act == "start":
+		start(g)
+	elif act == "continue":
+		g.series += 1
+		g.pick[1] = g.ladder[g.series]
+		g.stage = 1-g.stage
+		go(g,"story")
+	elif act == "retry":
+		g.lesson = 0
+		start(g)
+	elif act == "pause":
+		pause(g)
+	elif act == "settings":
+		g.back_to = g.screen
+		g.section = 0
+		go(g,"settings")
+	elif act == "home":
+		go(g,"home")
+	elif act == "back":
+		back(g)
+	elif act == "section":
+		g.section = arg
+		g.focus = arg
+	elif act == "edit":
+		g.control = 1
+		go(g,"edit")
+	elif act == "bind":
+		g.device = 0
+		g.bind_page = 0
+		go(g,"bind")
+	elif act == "capture":
+		g.capture = arg
+	elif act == "device":
+		g.device = (g.device+1)%4
+	elif act == "page":
+		g.bind_page = 1-g.bind_page
+	elif act == "help":
+		g.guide = g.pick[0]
+		g.back_to = g.screen
+		go(g,"guide")
+	elif act == "book":
+		g.guide = (g.guide+arg+4)%4
+	elif act == "history":
+		g.archive = 0
+		go(g,"history")
+	elif act == "older":
+		g.archive = 0 if g.archive+6 >= cfg.history.size() else g.archive+6
+	elif act == "boxes":
+		g.boxes = not g.boxes
+	elif act == "dummy":
+		g.dummy = (g.dummy+1)%5
+	elif act == "cycle":
+		g.control = (g.control+1)%T.layout(pad).size()
+	elif act == "adjust":
+		var what = arg[0]
+		var dir = arg[1]
+		var id = T.IDS[g.control]
+		if what == "size":
+			pad.size[id] = clampi(pad.size.get(id,100)+5*dir,75,140)
+		elif what == "alpha":
+			pad.alpha[id] = clampi(pad.alpha.get(id,pad.opacity)+5*dir,20,100)
+		elif what in ["sound","music"]:
+			cfg[what] = clampi(cfg[what]+10*dir,0,100)
+		elif what == "quality":
+			cfg.quality = (cfg.quality+dir+4)%4
+		elif what == "level":
+			cfg.level = (cfg.level+dir+3)%3
+		elif what == "profile":
+			pad.profile = (pad.profile+dir+3)%3
+		elif what in ["dead","sense","opacity","vibration","space"]:
+			var minimum = {"dead":5,"sense":50,"opacity":20,"vibration":0,"space":85}
+			var maximum = {"dead":50,"sense":180,"opacity":100,"vibration":100,"space":120}
+			pad[what] = clampi(pad[what]+5*dir,minimum[what],maximum[what])
+		g.dirty = true
+	elif act == "toggle":
+		if arg in ["calm","fps","subtitles"]:
+			cfg[arg] = not cfg[arg]
+		else:
+			pad[arg] = not pad[arg]
+			if arg == "assist":
+				pad.profile = 2
+		g.dirty = true
+	elif act == "preset":
+		pad.coords = {}
+		pad.size = {}
+		pad.alpha = {}
+		pad.space = 100
+		g.dirty = true
+	elif act == "reset_keys":
+		cfg.keys = DEFAULT_KEYS.duplicate(true)
+		cfg.pads = [DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()]
+		g.dirty = true
+		note(g,"Controles restaurados")
+	elif act == "save_layout":
+		if crowded(pad):
+			note(g,"Separa los controles superpuestos")
+		else:
+			pad.touch = true
+			g.dirty = true
+			go(g,"settings")
+
+static func crowded(pad):
+	var pts = T.layout(pad)
+	for i in range(pts.size()):
+		for j in range(i):
+			var r = pts[i][2]+pts[j][2]
+			if T.dist2(pts[i][0],pts[i][1],pts[j]) < r*r:
+				return true
+	return false
+
+static func back(g):
+	if g.capture >= 0:
+		g.capture = -1
+	elif g.screen in ["fight","pause"]:
+		pause(g)
+	elif g.screen in ["settings","guide"]:
+		go(g,g.back_to)
+	elif g.screen == "edit":
+		action(g,"save_layout")
+	elif g.screen == "bind":
+		go(g,"settings")
+	elif g.screen == "select" and g.seat == 1:
+		g.seat = 0
+		go(g,"select",g.pick[0])
+	elif g.screen == "stage":
+		go(g,"select",g.pick[g.seat])
+	else:
+		go(g,"home")
+
+static func activate(g, idx=-1):
+	if idx < 0:
+		idx = g.focus
+	if idx < g.hot.size() and idx >= 0:
+		var it = g.hot[idx]
+		action(g,it[4],it[5])
+
+static func pointer(g, phase, finger, x, y, is_touch):
+	if g.screen == "fight":
+		if phase == 1 and is_touch and not g.cfg.pad.touch:
+			g.cfg.pad.touch = true
+			g.dirty = true
+		var points = T.layout(g.cfg.pad,g.margin)
+		if not g.cfg.pad.touch and T.nearest(points,x,y) != 6:
+			return
+		var chosen = T.pointer(g.touch,g.cfg.pad,points,phase,finger,x,y)
+		if chosen == 6:
+			pause(g)
+		elif chosen > 0:
+			g.haptic = g.cfg.pad.vibration
+		return
+	if g.screen == "edit" and phase != 1 and finger == g.drag:
+		if phase == 2:
+			T.set_pos(g.cfg.pad,g.control,x,y,g.margin)
+		else:
+			g.drag = -1
+			g.dirty = true
+		return
+	if phase != 1:
+		return
+	var idx = hit_index(g,x,y)
+	if idx >= 0:
+		g.focus = idx
+		activate(g,idx)
+	elif g.screen == "edit" and g.drag < 0:
+		var near = T.nearest(T.layout(g.cfg.pad,g.margin),x,y)
+		if near >= 0:
+			g.control = near
+			g.drag = finger
+
+static func draw(v, g):
+	g.hot.clear()
+	UI.draw(v,g)
+	if g.notice > 0:
+		v.box(140,139,360,42,"#11112e",0.96)
+		v.label(g.notice_text,320,160,14,"#ffe580",0,350,1)
+	if g.cfg.fps:
+		v.box(1,340,55,18,"#11112e",0.87)
+		v.label(str(g.frame_rate)+" FPS",28,349,10,"#fff2c8")

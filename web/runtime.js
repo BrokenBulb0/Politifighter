@@ -1,0 +1,254 @@
+/* Browser shell. All combat, game flow and scene composition live in GDScript. */
+(() => {
+  'use strict';
+  const {app:A, touch:T} = globalThis.PF;
+  const bundle = globalThis.PF_ASSETS;
+  const canvas=document.querySelector('#game'), frame=document.querySelector('#field');
+  const ctx=canvas.getContext('2d',{alpha:false});
+  const mobile=matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0;
+  const g=A.create(bundle.league,bundle.atlas,mobile);
+  g.has_music=Object.keys(bundle.tracks).length>0;
+  const key='politifighter.1';
+  let volatileStorage=false;
+  try {
+    const old=JSON.parse(localStorage.getItem(key));
+    if (old && old.version===1 && old.pad && old.keys?.length===2 && old.pads?.length===2) {
+      const pad={...g.cfg.pad,...old.pad};
+      g.cfg={...g.cfg,...old,pad};
+    } else if (matchMedia('(prefers-reduced-motion: reduce)').matches) g.cfg.calm=true;
+  } catch {volatileStorage=true}
+  const images={}, audio={}, keys=new Set(), held=new Set();
+  const lastButtons=[0,0], gamepads=[null,null], latched=[0,0], locks=[0,0];
+  let gen=g.generation, ratio=1, logicalWidth=640, offset=0, portrait=false;
+  let last=0,elapsed=0,frames=0,fpsStart=0,quality=-1,started=false,ac=null,playing='';
+  const fontStack='"Helvetica Neue", "Arial", sans-serif';
+  const titleStack='"HelveticaNeue-CondensedBlack","Impact","Arial Narrow","Helvetica Neue",sans-serif';
+  const v={
+    box(x,y,w,h,c,a=1){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},
+    edge(x,y,ex,ey,size,c,a=1){ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=size;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke()},
+    oval(x,y,rx,ry,c,a=1){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),0,0,Math.PI*2);ctx.fill()},
+    ring(x,y,r,w,c,a=1){ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()},
+    poly(points,c,a=1){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fill()},
+    image(id,src,x,y,w,h,flip=false,a=1) {
+      const im=images[id];ctx.globalAlpha=a;
+      if(flip){ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);x=0;y=0}
+      if(src.length)ctx.drawImage(im,src[0],src[1],src[2],src[3],x,y,w,h);
+      else ctx.drawImage(im,x,y,w,h);
+      if(flip)ctx.restore();
+    },
+    label(text,x,y,size,c,align=0,width=0,style=0){
+      ctx.globalAlpha=1;
+      ctx.font=(style?'italic 900 ':'bold ')+size+'px '+(style?titleStack:fontStack);
+      ctx.textBaseline='middle';ctx.textAlign=align<0?'left':align>0?'right':'center';
+      ctx.lineJoin='round';ctx.fillStyle=c;
+      const args=[String(text),x,y+size*0.06,width||2000];
+      if(style===2){ctx.strokeStyle='#0b0c21';ctx.lineWidth=Math.max(size*0.18,2.5);ctx.strokeText(...args)}
+      ctx.fillText(...args);
+    }
+  };
+  function reset(){
+    keys.clear();latched.fill(0);locks.fill(0xffffffff);
+    for(const id of held){try{canvas.releasePointerCapture(id)}catch{}}
+    held.clear();T.reset(g.touch);g.drag=-1;
+    elapsed=0;last=0;
+  }
+  function interrupt(){
+    if(started)A.interrupt(g);
+    reset();if(ac?.state==='running')ac.suspend().catch(()=>{});
+    for(const m of Object.values(audio))m.pause();
+    playing='';
+  }
+  function resize(){
+    const w=frame.clientWidth,h=frame.clientHeight;
+    if(!w||!h)return;
+    const vertical=w<h && (mobile||w<550);
+    if(vertical!==portrait){interrupt();portrait=vertical}
+    document.querySelector('#turn').hidden=!vertical;
+    const scale=Math.min(h/360,w/640);
+    logicalWidth=Math.max(640,Math.min(800,Math.floor(w/scale/2)*2));
+    offset=(logicalWidth-640)/2;
+    canvas.style.width=(logicalWidth*scale)+'px';canvas.style.height=(360*scale)+'px';
+    quality=g.cfg.quality;
+    ratio=Math.max(1,Math.min([1,2,3,4][quality],Math.ceil(scale*(devicePixelRatio||1))));
+    canvas.width=logicalWidth*ratio;canvas.height=360*ratio;
+    ctx.imageSmoothingEnabled=false;
+    ctx.setTransform(ratio,0,0,ratio,offset*ratio,0);
+    A.layout(g,offset,offset);
+    reset();
+    if(started)draw();
+  }
+  function draw(){
+    ctx.globalAlpha=1;ctx.fillStyle='#0d1028';ctx.fillRect(-offset,0,logicalWidth,360);
+    A.draw(v,g);
+  }
+  function wake(){
+    if (!ac) {
+      const Type=globalThis.AudioContext||globalThis.webkitAudioContext;
+      if(Type)try{ac=new Type({latencyHint:'interactive'})}catch{}
+    }
+    if(ac?.state==='suspended')ac.resume().catch(()=>{});
+    syncMusic();
+  }
+  function syncMusic(){
+    const track=audio[g.stage];
+    if(!track)return;
+    if(playing!==track){
+      if(playing)playing.pause();
+      playing=track;
+      track.play().catch(()=>{playing=''});
+    }
+    track.volume=g.cfg.music/100*(g.screen==='fight'?0.64:0.26);
+  }
+  const sampleCache=new Map();
+  function sound(name,id){
+    if (!ac||ac.state!=='running'||!g.cfg.sound||!bundle.effects[name])return;
+    const idKey=name+'.'+id;
+    if(!sampleCache.has(idKey)){
+      const src=atob(bundle.effects[name]);
+      const buffer=ac.createBuffer(1,src.length,22050);
+      const channel=buffer.getChannelData(0);
+      for(let n=0;n<src.length;n++)channel[n]=src.charCodeAt(n)/127-1;
+      sampleCache.set(idKey,buffer);
+    }
+    const node=ac.createBufferSource(),volume=ac.createGain();
+    node.buffer=sampleCache.get(idKey);node.playbackRate.value=[1,1.14,1.32,0.81][id]||1;
+    volume.gain.value=0.42*g.cfg.sound/100;node.connect(volume);volume.connect(ac.destination);node.start();
+  }
+  function service(){
+    if(gen!==g.generation){gen=g.generation;reset()}
+    if(g.cfg.quality!==quality)resize();
+    for(const [name,id] of g.sounds)sound(name,id);
+    g.sounds.length=0;
+    if(g.haptic){try{navigator.vibrate?.(Math.round(g.haptic/4))}catch{}g.haptic=0}
+    if(g.dirty && g.drag<0){
+      g.dirty=false;
+      try{localStorage.setItem(key,JSON.stringify(g.cfg))}catch{volatileStorage=true}
+      if(volatileStorage)A.note(g,'Ajustes temporales en este dispositivo');
+      if(playing)syncMusic();
+    }
+  }
+  const keyName=code=>code.replace(/^Key|^Digit|^Arrow/,'').replace('NumpadEnter','EnterPad').replace('Numpad','');
+  function maskFor(list){
+    let m=0;
+    for(let i=0;i<A.BITS.length;i++)if(keys.has(list[i]))m|=A.BITS[i];
+    return m;
+  }
+  function keyEvent(e){
+    if(!started||portrait||e.altKey||e.metaKey||e.ctrlKey)return;
+    const name=keyName(e.code);
+    if(e.type==='keyup'){keys.delete(name);return}
+    if(e.repeat)return;
+    e.preventDefault();
+    wake();
+    if(name==='Escape'||(g.screen==='fight'&&name==='Enter'))A.back(g);
+    else if(g.capture>=0){if(g.device<2)A.remap(g,name)}
+    else if(g.screen==='fight'){
+      keys.add(name);
+      for(let i=0;i<2;i++)latched[i]|=maskFor(g.cfg.keys[i]);
+    } else if(name==='Enter'||name==='Space')A.activate(g);
+    else if(['Left','Up','Right','Down','Tab'].includes(name)){
+      let dir=['Left','Up'].includes(name)||e.shiftKey?-1:1;
+      if(g.screen==='select'&&['Up','Down'].includes(name)&&g.focus<4){
+        if(name==='Up'&&g.focus<2)g.focus=4;
+        else g.focus=Math.min(4,g.focus+dir*2);
+      }else A.navigate(g,dir);
+    } else if(name==='Backspace')A.back(g);
+    service();draw();
+  }
+  function pointer(e){
+    if(!started||portrait)return;
+    const rect=canvas.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*logicalWidth/rect.width-offset,y=(e.clientY-rect.top)*360/rect.height;
+    const id=e.pointerId;
+    if(e.type==='pointermove'&&!held.has(id)){
+      if(e.pointerType==='mouse'&&g.capture===-1){
+        const idx=A.hit_index(g,x,y);
+        canvas.style.cursor=g.screen==='fight'||idx>=0?'pointer':'default';
+        if(idx>=0)g.focus=idx;
+      }
+      return;
+    }
+    const phase={pointerdown:1,pointermove:2,pointerup:0,pointercancel:3,lostpointercapture:3}[e.type];
+    if(phase===1){
+      if(e.button>0)return;
+      wake();canvas.focus({preventScroll:true});held.add(id);
+      try{canvas.setPointerCapture(id)}catch{}
+    }else if(!held.has(id))return;
+    if(phase===0||phase===3)held.delete(id);
+    if(e.cancelable)e.preventDefault();
+    A.pointer(g,phase,id,x,y,e.pointerType!=='mouse');
+    service();draw();
+  }
+  function gamepadInput(){
+    const out=[0,0],available=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
+    for(let p=0;p<2;p++){
+      const pad=available[p];
+      if(!pad){lastButtons[p]=0;gamepads[p]=null;locks[p]=0;continue}
+      let buttons=0;
+      for(let j=0;j<Math.min(31,pad.buttons.length);j++)if(pad.buttons[j].pressed)buttons|=1<<j;
+      const edge=buttons&~lastButtons[p];
+      lastButtons[p]=buttons;locks[p]&=buttons;
+      if(edge)wake();
+      if(edge&512)A.back(g);
+      else if(g.capture>=0){
+        if(g.device===2+p && edge)A.remap(g,31-Math.clz32(edge&-edge));
+      }else if(g.screen!=='fight'){
+        if(edge&(1<<0))A.activate(g);
+        else if(edge&(1<<1))A.back(g);
+        else if(edge&((1<<12)|(1<<14)))A.navigate(g,-1);
+        else if(edge&((1<<13)|(1<<15)))A.navigate(g,1);
+      } else {
+        const map=g.cfg.pads[p];
+        for(let i=0;i<map.length;i++)if((buttons&~locks[p])&(1<<map[i]))out[p]|=A.BITS[i];
+        const [x=0,y=0]=pad.axes;
+        const dead=Math.max(0.15,g.cfg.pad.dead/100);
+        if(Math.hypot(x,y)>dead){
+          if(Math.abs(x)>=Math.abs(y)*.4142)out[p]|=x<0?1:2;
+          if(Math.abs(y)>=Math.abs(x)*.4142)out[p]|=y<0?4:8;
+        }
+      }
+    }
+    return out;
+  }
+  function loop(now){
+    if(document.hidden||portrait){last=0;requestAnimationFrame(loop);return}
+    const delta=last===0?0:Math.min(125,now-last);last=now;elapsed+=delta;
+    const pads=gamepadInput();
+    const a=maskFor(g.cfg.keys[0])|pads[0],b=maskFor(g.cfg.keys[1])|pads[1];
+    let steps=0;
+    while(elapsed>=1000/60 && steps<8){
+      A.tick(g,a|latched[0],b|latched[1]);latched.fill(0);
+      elapsed-=1000/60;steps++;
+    }
+    if(now-fpsStart>=1000){g.frame_rate=Math.round(frames*1000/(now-fpsStart));frames=0;fpsStart=now}
+    service();draw();frames++;
+    requestAnimationFrame(loop);
+  }
+  async function start(){
+    resize();
+    const progress=document.querySelector('#progress');
+    progress.max=Object.keys(bundle.images).length;
+    await Promise.all(Object.entries(bundle.images).map(async([key,url])=>{
+      const im=new Image();im.src=url;await im.decode();images[key]=im;progress.value++;
+    }));
+    for(const [k,url] of Object.entries(bundle.tracks)){
+      const track=new Audio(url);track.preload='none';track.loop=true;audio[k]=track;
+    }
+    for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
+      canvas.addEventListener(type,pointer,{passive:false});
+    canvas.addEventListener('contextmenu',e=>e.preventDefault());
+    window.addEventListener('keydown',keyEvent);
+    window.addEventListener('keyup',keyEvent);
+    window.addEventListener('blur',interrupt);
+    window.addEventListener('gamepaddisconnected',interrupt);
+    window.addEventListener('pagehide',interrupt);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
+    window.addEventListener('orientationchange',()=>{interrupt();resize()});
+    window.addEventListener('resize',resize);
+    new ResizeObserver(resize).observe(frame);
+    document.querySelector('#boot').hidden=true;
+    started=true;draw();requestAnimationFrame(loop);
+    if(location.protocol!=='file:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+  start().catch(err=>{document.querySelector('#status').textContent='No se pudo abrir la plaza. Recarga el juego.';console.error(err)});
+})();

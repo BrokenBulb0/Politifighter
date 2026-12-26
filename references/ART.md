@@ -63,3 +63,9 @@ ROW THREE: 9 anticipating punch drawing fist close, 10 long extended straight pu
 ROW FOUR: 13 extending a wheel ram low from the chassis, 14 charging energy clasped hands, 15 casting energy BOTH arms extended right open hands, 16 victory with raised fists.
 The entire sheet must be the same exact character. CHARACTER: BASTIÓN. A powerful mechanical blue turtle robot with two bulky articulated arms and an integrated high-tech armored power wheelchair chassis instead of legs. Navy blue and cobalt turtle shell armor, ivory trim, vivid orange piping, boxy helmet with glowing orange visor in a black slit faceplate, broad shoulders, steel knuckles, one very visible large wheel with a luminous cyan rim on each side and a small front caster; twin small turbo exhausts behind. ONLY WHEELS, zero legs or feet in any pose. Each full-body pose has the SAME blue wheeled combat seat firmly attached to the torso, even in the air. Rounded futuristic indomitable friendly design, powerful low center of gravity, fully non-human, no driver. Saturated cobalt blue dominant, buttery ivory highlights, orange accents.
 ```
+
+## `assets/ui/icon.png`
+
+```text
+Use case: logo-brand. One polished SQUARE full-bleed app icon for a fictional satirical political arcade game. Loud graphic 32-bit pixel art, no text. Center a gleaming golden parliamentary dome turned into a bell with an indigo cutout visor, two luminous turquoise robot eyes peering out of it, columns beneath forming a cheeky white robot smile. Two sharp red-orange lightning bolt wings behind the dome. Thick midnight navy outline with slim pale ivory edge, exceptional silhouette even at small size. Restrained crisp visible chunky pixels, four-tone golden bevel. Solid deep navy square background subtly decorated with navy blue diagonal speed stripes, no border, no rounded corners. Keep the entire gold silhouette comfortably inside a centered 76% diameter circle. No letters, flags, logos, people or watermark.
+```

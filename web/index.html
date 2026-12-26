@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0d1028">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Combate arcade panamericano con cuatro autómatas, dos plazas y controles para jugar en horizontal.">
+  <title>POLITIFIGHTER · Sesión extraordinaria</title>
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="icon" href="assets/ui/icon.png">
+  <link rel="apple-touch-icon" href="assets/ui/icon.png">
+  <style>
+    *{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#090c20;color:#fff9e4;font:700 15px system-ui,sans-serif}
+    #field{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-items:center;overflow:hidden}
+    canvas{display:block;outline:none}
+    #boot,#turn{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at center,#293464,#0d1028 69%);letter-spacing:.12em;text-align:center}
+    #boot[hidden],#turn[hidden]{display:none}
+    progress{width:min(55vw,360px);height:10px;accent-color:#ffda44}
+    .symbol{width:49px;height:88px;border:4px solid #ffda44;border-radius:9px;transform:rotate(60deg);margin-bottom:12px}
+    #turn span{font-weight:400;color:#c7cbe9;letter-spacing:0}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+</head>
+<body>
+  <div id="field"><canvas id="game" width="1280" height="720" tabindex="0" aria-label="Politifighter, lucha arcade para dos jugadores. Usa las flechas para elegir, Enter para aceptar y Escape para pausar o volver."></canvas></div>
+  <div id="boot" role="status"><strong id="status">POLITIFIGHTER</strong><progress id="progress" value="0" max="8"></progress></div>
+  <div id="turn" hidden><div class="symbol"></div><strong>GIRA EL DISPOSITIVO</strong><span>Juega en horizontal con ambos pulgares.</span></div>
+  <noscript>Este juego necesita JavaScript.</noscript>
+  <script src="bundle.js"></script>
+  <script src="runtime.js"></script>
+</body>
+</html>

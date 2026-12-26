@@ -7,8 +7,8 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("input/commands", "combat/bout", "ai/cpu", "input/touch", "ui/screens",
-           "view/arena", "app")
+MODULES = ("input/commands", "combat/bout", "ai/cpu", "input/touch", "view/arena",
+           "ui/screens", "app")
 PREAMBLE = """'use strict';
 const int=Math.trunc,float=Number,str=String,abs=Math.abs,absi=Math.abs,absf=Math.abs,
     mini=Math.min,maxi=Math.max,minf=Math.min,maxf=Math.max,signi=Math.sign,
