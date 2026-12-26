@@ -8,7 +8,16 @@ out=builds/device
 mkdir -p "$out"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/pf-avd"
 mkdir -p "$ANDROID_AVD_HOME"
-export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+# GitHub's Linux image provides cmdline-tools without adding its bin/ to PATH.
+sdkbin="$ANDROID_HOME/cmdline-tools/latest/bin"
+if [[ ! -x "$sdkbin/sdkmanager" ]]; then
+    sdk=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -1)
+    sdkbin=$(dirname "${sdk:?Android command line tools unavailable}")
+fi
+export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+export PATH="$sdkbin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$JAVA_HOME/bin:$PATH"
+command -v sdkmanager
+command -v avdmanager
 image='system-images;android-34;default;x86_64'
 test -c /dev/kvm
 if ! [[ -r /dev/kvm && -w /dev/kvm ]]; then

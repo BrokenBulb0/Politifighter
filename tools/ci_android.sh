@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_OS:-}" == Linux ]]
 : "${GODOT:?}" "${RUNNER_TEMP:?}" "${ANDROID_HOME:?}"
 export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
-export PATH="$JAVA_HOME/bin:$PATH"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 build_tools="$ANDROID_HOME/build-tools/34.0.0"
 if [[ ! -x "$build_tools/apksigner" || ! -s "$ANDROID_HOME/platforms/android-34/android.jar" ]]; then
     sdkmanager --sdk_root="$ANDROID_HOME" "build-tools;34.0.0" "platforms;android-34"
