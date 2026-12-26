@@ -3,6 +3,7 @@ const sharp = require('sharp');
 const fs = require('node:fs');
 const data = require('../data/league.json');
 const anchors={
+  'sparks':Array(16).fill(.5),
   'plaza-life':Array(16).fill(.5),
   'fanfarria-plus':[.38,.48,.5,.5,.5,.53,.5,.52,.45,.39,.39,.43,.54,.5,.5,.4],
   'filo-plus':[.43,.48,.55,.55,.54,.55,.51,.5,.46,.4,.45,.4,.5,.5,.51,.36],
@@ -16,7 +17,7 @@ const anchors={
 (async()=>{
   const out={};
   for(const id of Object.keys(anchors)){
-    const {data:alpha, info:{width:w,height:h}}=await sharp(id==='plaza-life'?'assets/stages/plaza-life.png':'assets/automata/'+id+'.png').extractChannel(3).raw().toBuffer({resolveWithObject:true});
+    const {data:alpha, info:{width:w,height:h}}=await sharp(id==='sparks'?'assets/fx/sparks.png':id==='plaza-life'?'assets/stages/plaza-life.png':'assets/automata/'+id+'.png').extractChannel(3).raw().toBuffer({resolveWithObject:true});
     function cut(horizontal,index,from,to){
       const wide=horizontal?h:w;
       if(index===0||index===4)return index?wide:0;

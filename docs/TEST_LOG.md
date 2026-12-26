@@ -24,3 +24,11 @@
 
 - Se midieron sin modificar los PNG las 128 poses de los cuatro autómatas y las 16 poses ambientales. El render de la cámara ancha y los cuatro ataques definitivos se completó tras integrar las nuevas hojas. Revisión visual de Quito, Buenos Aires y los cuatro definitivos. El haz de Fanfarria todavía muestra un inicio demasiado recto y falta un remate más visible al suspender al rival.
 - Se corrigió el resto entre decimales en el dibujado para mantener operadores enteros de GDScript. 19 de 19 pruebas portátiles pasaron otra vez, sin ejecución de Godot.
+
+## Ejecución nativa y primeras exportaciones
+
+- Se pudieron descargar el editor oficial 4.4.1 estable y sus plantillas. Se verificó SHA-512 de ambos archivos. La verificación de confianza de la firma de la aplicación del editor no pudo completarse en el entorno restringido de macOS. El motor indicó la versión 4.4.1.stable.official.49a5bc7b6.
+- La primera importación encontró un error de tipo en los argumentos de las acciones. Se permitió Variant explícitamente. La segunda ejecución nativa terminó con cero fallos. Coincidieron duración, resultado, marcador y vida de 16 emparejamientos entre el motor y la versión web. También arrancó la escena con `--headless --quit-after 100`.
+- La sesión sin ventana informa de que no accede a los certificados del sistema. El validador conserva ese diagnóstico concreto como advertencia y falla ante los demás errores del motor.
+- Se generaron paquetes de Windows x86_64, Linux x86_64 y Web de un hilo. El primer intento universal macOS pidió activar ETC2/ASTC, se habilitó y se exportó el ZIP. Falta validar el render gráfico en las plataformas físicas.
+- Android APK con Java 17, plataforma y herramientas 34. La firma de depuración pasó apksigner v1, v2 y v3. El manifiesto incluye vibración y las arquitecturas arm64-v8a y armeabi-v7a. No hay dispositivo accesible por ADB.

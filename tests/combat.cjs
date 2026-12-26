@@ -123,3 +123,28 @@ test('all pairings complete a best of three using seeded CPU decisions',()=>{
     assert.equal(s.phase,'done',JSON.stringify([i,j,level,s.fighters.map(f=>f.mode)]));
   }
 });
+test('throw chord tolerates two staggered presses without skipping startup',()=>{
+  for(const [first,second] of [[C.P,C.K],[C.K,C.P]])for(const delay of [1,2,3]){
+    const s=close();tick(s,first,0,delay);tick(s,first|second);
+    const [a,b]=s.fighters;
+    assert.equal(a.move,delay<=2?'throw':first===C.K?'lk':'lp');
+    if(delay<=2){
+      assert.equal(a.age,1);tick(s,0,0,3);assert.equal(b.hp,1000);
+      tick(s);assert.equal(b.hp,867);
+    }
+  }
+});
+test('aerial KO settles and a captured target is discharged exactly once',()=>{
+  const s=close();s.fighters[1].hp=1;
+  tick(s,C.THROW,0,5);assert.equal(s.phase,'round_end');
+  tick(s,0,0,18);assert.ok(s.fighters[1].y>0);
+  tick(s,0,0,65);assert.equal(s.fighters[1].y,0);assert.equal(s.freeze,0);
+  const q=close(2,3);q.fighters[0].meter=100;
+  let total=0,high=0;
+  for(let i=0;i<140;i++){
+    const events=tick(q,i===0?C.X:0);
+    if(events.includes('discharge'))total++;
+    high=Math.max(q.fighters[1].y,high);
+  }
+  assert.equal(total,1);assert.equal(high,284);assert.equal(q.fighters[1].mode,'idle');
+});

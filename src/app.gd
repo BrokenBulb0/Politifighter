@@ -151,10 +151,14 @@ static func update_fx(g):
 		var id = g.s.fighters[maxi(e.side,0)].id
 		var col = g.db[id].kit.light
 		if e.kind == "super":
-			g.film = 52
+			g.film = 74 if id == 2 else 52
 			g.caster = e.side
 		if e.kind == "hit":
 			g.shake = 6
+		if e.kind == "discharge":
+			g.shake = 9
+			g.film = 15
+			g.fx.append({"age":0,"life":21,"kind":e.kind,"x":e.x,"y":e.y,"radius":65,"col":col})
 		if e.kind in ["hit","block","parry","tech","dash","land","jump"]:
 			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":e.x,"y":e.y,"radius":34 if e.kind in ["hit","tech"] else 19,"col":col})
 		if e.kind == "start":
@@ -231,7 +235,7 @@ static func hit_index(g, x, y):
 			return i
 	return -1
 
-static func action(g, act, arg=0):
+static func action(g, act, arg: Variant=0):
 	var cfg = g.cfg
 	var pad = cfg.pad
 	sound(g,"menu")

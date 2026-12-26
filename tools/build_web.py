@@ -9,6 +9,7 @@ from portable import ROOT, compile_game
 
 ART = {key: "assets/automata/" + key + ".png" for key in ("fanfarria", "filo", "quorum", "bastion")}
 ART.update({k+"-plus":"assets/automata/"+k+"-plus.png" for k in list(ART)})
+ART["sparks"] = "assets/fx/sparks.png"
 ART["plaza-life"] = "assets/stages/plaza-life.png"
 ART.update(quito="assets/stages/ecu/quito.png", mayo="assets/stages/arg/mayo.png",
            logo="assets/ui/logo.png", icon="assets/ui/icon.png")

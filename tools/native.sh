@@ -9,13 +9,10 @@ run_engine() {
     local label="$1"
     shift
     "$engine" --headless --path "$PWD" "$@" 2>&1 | tee "builds/logs/$label.log"
-    if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error|Compilation failed' "builds/logs/$label.log"; then
-        echo "Godot reported an error during $label" >&2
-        exit 1
-    fi
+    python3 tools/check_godot_log.py "builds/logs/$label.log"
 }
 run_engine import --import
-run_engine checks --script res://tests/native.gd
+run_engine checks --script res://tests/native.gd --quit-after 10
 grep -Fq 'PF_NATIVE failures=0' builds/logs/checks.log
 node tests/parity.cjs builds/logs/checks.log
 run_engine boot --quit-after 100

@@ -20,11 +20,11 @@ const TALES = ["Una urna parlante exige su propio turno de réplica. La comisió
 	"El acta sale volando. Alguien aprobó por error una moción para derogar la gravedad.",
 	"El reloj pide horas extra. Solo queda un duelo antes de levantar la sesión."]
 
-static func hot(g, x, y, w, h, act, arg=0):
+static func hot(g, x, y, w, h, act, arg: Variant=0):
 	g.hot.append([x,y,w,h,act,arg])
 	return g.focus == g.hot.size()-1
 
-static func button(v, g, x, y, w, h, title, act, arg=0, primary=false):
+static func button(v, g, x, y, w, h, title, act, arg: Variant=0, primary=false):
 	var selected = hot(g,x,y,w,h,act,arg)
 	var bg = GOLD if selected else (RED if primary else NAVY)
 	var col = INK if selected else W

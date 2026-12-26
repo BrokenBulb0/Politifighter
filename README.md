@@ -1,2 +1,40 @@
 # POLITIFIGHTER
-Juego arcade 2D de sátira política panamericana. Leer AGENTS.md primero. Este ZIP es un kit de preproducción, no un juego ejecutable. 35 países soberanos, 71 personajes; territorios dependientes quedan como expansión opcional.
+
+[**Jugar en el navegador**](https://brokenbulb0.github.io/Politifighter/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+
+**Sesión extraordinaria** es el primer laboratorio jugable de POLITIFIGHTER, un juego de lucha 2D de sátira panamericana. Una urna parlante reclama su turno, el pleno deroga la gravedad y cuatro autómatas se disputan la plaza. Combate con Fanfarria, Filo, Quórum y Bastión en Quito y Buenos Aires.
+
+![Duelo en Plaza Grande con interfaz para dos pulgares](docs/qa/fight.png)
+
+Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU con tres dificultades, versus local, entrenamiento con cajas de colisión y un historial de partidas. Los autómatas son personajes originales de prueba. Las [71 fichas históricas de 35 países](ROSTER.md) se conservan para producción. Ninguna figura pública ha pasado la validación artística.
+
+## Controles
+
+En móvil juega en horizontal. La palanca permite ocho direcciones. Toca dos veces hacia un lado para correr. Combina una dirección con el botón de poder. Arrastra y ajusta cada control en **Ajustes → Pantalla táctil → Editar distribución**.
+
+| Acción | Táctil | J1 | J2 |
+|---|---|---|---|
+| Mover, saltar y agacharse | Palanca | A, D, W, S | Flechas |
+| Puño, patada | P, K | J, K | 1, 2 |
+| Poder, guardia, súper | S, G, X | L, I, O | 3, 5, 6 |
+| Puño y patada medios | MP, MK en clásico | U, M | 4, 7 |
+| Puño y patada fuertes | HP, HK en clásico | H, N | 8, 9 |
+| Agarre y escape | P + K | Y | Intro numérico |
+| Pausa | Botón de pausa | Esc | Esc |
+
+Usa **Técnicas** para ver comandos clásicos y simplificados. En los menús se usan flechas y Enter o cruceta y el botón inferior del mando. En versus móvil con un solo mando ese mando se asigna al segundo jugador.
+
+## Desarrollo local
+
+Abre `project.godot` con Godot 4.4.1 y pulsa F5. La simulación usa 60 pasos por segundo. El destino portátil genera JavaScript a partir de los módulos GDScript compartidos. Con Python 3 y Node 20 o posteriores se puede compilar y probar sin instalar bibliotecas.
+
+```sh
+python3 tools/check_roster.py
+python3 tools/build_web.py
+node --test tests/*.test.cjs tests/combat.cjs tests/application.cjs
+node tools/balance.cjs 24
+```
+
+Abre `builds/Politifighter.html` para jugar sin servidor. El contenido de `builds/web/` incluye el manifiesto instalable y el caché sin conexión para HTTPS. Con Godot y las plantillas de exportación instaladas, usa `bash tools/native.sh --test` para comparar ambos destinos o `bash tools/native.sh` para exportar.
+
+Las versiones de trabajo tienen efectos de sonido. Quedan pendientes la música integrada, las voces y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).

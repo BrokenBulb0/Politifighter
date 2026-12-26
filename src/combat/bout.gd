@@ -169,7 +169,10 @@ static func advance(s, db, f):
 	elif f.dash <= 0:
 		f.combo = 0
 		var request = c.buf
-		if f.move == "" or can_cancel(db,f,request):
+		# Two independent fingers rarely land on the same tick. The full throw
+		# startup runs from the second press and is identical on every device.
+		var chord = request == "throw" and f.age <= 2 and f.move in ["lp","mp","hp","lk","mk","hk","cp","ck"]
+		if f.move == "" or chord or can_cancel(db,f,request):
 			if f.y == 0 and request in ["ap","ak"]:
 				request = "lp" if request == "ap" else "lk"
 			if request != "" and (f.y == 0 or request in ["ap","ak"]):
@@ -197,6 +200,13 @@ static func advance(s, db, f):
 		f.y = mini(284,f.y+20)
 		f.vy = 0
 		f.vx = 0
+		if f.hold == 0:
+			f.mode = "knockdown"
+			f.tumble = true
+			f.vy = -16
+			f.push = -f.face*14
+			s.freeze = maxi(s.freeze,4)
+			emit(s,"discharge",1-f.seat,f.x,f.y+231,"mind")
 	elif f.y > 0 or f.vy != 0:
 		f.x += f.vx
 		f.y = maxi(0,f.y+f.vy)
@@ -448,8 +458,14 @@ static func finish(s):
 		s.points[s.winner] += 1
 	s.phase = "round_end"
 	s.pause_ticks = 116
+	s.shots.clear()
 	for f in s.fighters:
 		cancel(f)
+		f.hold = 0
+		f.combo = 0
+		f.counter = 0
+		f.vx = 0
+		f.vy = mini(18,f.vy)
 		f.mode = "win" if f.seat == s.winner else "ko"
 	emit(s,"round_end",s.winner,0,0,"time" if s.clock <= 0 else "ko")
 
@@ -459,6 +475,18 @@ static func step(s, db, left, right):
 		return
 	s.ticks += 1
 	if s.phase != "fight":
+		if s.phase == "round_end":
+			# Preserve the final impact, then let airborne fighters land before the result.
+			if s.freeze > 0:
+				s.freeze -= 1
+			else:
+				for f in s.fighters:
+					f.spark = 0
+					if f.y > 0 or f.vy > 0:
+						f.y = maxi(0,f.y+f.vy)
+						f.vy = f.vy-3 if f.y > 0 else 0
+						if f.y == 0:
+							emit(s,"land",f.seat,f.x)
 		s.pause_ticks -= 1
 		if s.pause_ticks <= 0:
 			if s.phase == "intro":
