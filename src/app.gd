@@ -162,9 +162,15 @@ static func update_fx(g):
 		if e.kind in ["hit","block","parry","tech","dash","land","jump"]:
 			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":e.x,"y":e.y,"radius":34 if e.kind in ["hit","tech"] else 19,"col":col})
 		if e.kind == "start":
-			if e.detail in ["dance","saw","orb","turbo","lift","reflect","spin","megaphone"]:
+			if e.detail in ["dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","shield","spin","hydro"]:
 				sound(g,"power",id)
-		elif e.kind not in ["land","active"]:
+		elif e.kind == "discharge":
+			sound(g,"hit",3)
+			sound(g,"parry",2)
+		elif e.kind == "active":
+			if e.detail in ["wave","storm","mind","platform"]:
+				sound(g,["fight","tech","parry","block"][id],id)
+		elif e.kind != "land":
 			sound(g,e.kind,id)
 
 static func record(g):

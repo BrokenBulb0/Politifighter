@@ -20,15 +20,15 @@ static func library(data):
 					m[data.fields[j]] = row[j]
 				if group == data.normals and key != "throw" and key != "show":
 					m.reach += kit.bonus
-					if kit.id == "filo":
+					if kit.id == "milei":
 						m.damage = int(m.damage * 0.93)
 						m.recover -= 1
-					if kit.id == "bastion":
+					if kit.id == "moreno":
 						m.bottom = maxi(0, m.bottom - 11)
 						m.top -= 7
 						if key in ["lk","mk","hk","ck","ak"]:
 							m.tag = "piston" if key != "ck" else "spin_low"
-					if kit.id == "quorum":
+					if kit.id == "correa":
 						m.start += 1
 				book[key] = m
 		result.append({"kit":kit, "book":book})
@@ -257,7 +257,7 @@ static func hurt(db, f):
 	if f.y > 0:
 		h -= 40
 	var boxes = [[f.x-w,f.y+28,f.x+w,f.y+h]]
-	if kit.id == "bastion":
+	if kit.id == "moreno":
 		boxes.append([f.x-w-56,f.y,f.x+w+60,f.y+148])
 	else:
 		boxes.append([f.x-w-18,f.y,f.x+w+18,f.y+76])

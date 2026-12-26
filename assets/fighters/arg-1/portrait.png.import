@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cd8bom1sqyxjf"
-path="res://.godot/imported/bastion.png-79cb9d548c9c61e6b93d428cab21e5a6.ctex"
+uid="uid://j1y0tjpgcji8"
+path="res://.godot/imported/portrait.png-dd9012d9e58398d5d0f1d456a6494466.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/automata/bastion.png"
-dest_files=["res://.godot/imported/bastion.png-79cb9d548c9c61e6b93d428cab21e5a6.ctex"]
+source_file="res://assets/fighters/arg-1/portrait.png"
+dest_files=["res://.godot/imported/portrait.png-dd9012d9e58398d5d0f1d456a6494466.ctex"]
 
 [params]
 

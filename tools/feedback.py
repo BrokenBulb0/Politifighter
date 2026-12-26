@@ -1,6 +1,7 @@
 """Build short, non-musical UI and mechanical feedback sounds for both adapters."""
 import math
 import random
+import sys
 import wave
 from pathlib import Path
 
@@ -51,12 +52,24 @@ def generate(name, spec):
     return bytes(data)
 
 
-def build():
+def build(check=False):
     for name, spec in CUES.items():
-        with wave.open(str(FOLDER / (name + ".wav")), "wb") as out:
-            out.setparams((1, 1, RATE, 0, "NONE", "not compressed"))
-            out.writeframes(generate(name, spec))
+        samples = generate(name, spec)
+        file = str(FOLDER / (name + ".wav"))
+        if check:
+            # Different Python releases add a RIFF pad byte after odd-sized
+            # data chunks. Check all PCM samples and declared format, not the pad.
+            with wave.open(file, "rb") as src:
+                if src.getparams()[:4] != (1, 1, RATE, len(samples)):
+                    raise ValueError("Unexpected PCM format for "+name)
+                if src.readframes(src.getnframes()) != samples:
+                    raise ValueError("Changed PCM samples for "+name)
+        else:
+            with wave.open(file, "wb") as out:
+                out.setparams((1, 1, RATE, 0, "NONE", "not compressed"))
+                out.writeframes(samples)
+    print(len(CUES), "PCM cues", "verified" if check else "written")
 
 
 if __name__ == "__main__":
-    build()
+    build("--check" in sys.argv)

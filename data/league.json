@@ -17,9 +17,9 @@
   },
   "kits": [
     {
-      "id":"fanfarria","name":"FANFARRIA","role":"RITMO Y ENGAÑO","accent":"#ff6044","light":"#ffce58",
+      "id":"bucaram","roster_id":"ecu-1","name":"ABDALÁ BUCARAM","short":"BUCARAM","alias":"El Loco","country":"Ecuador","role":"RITMO Y ENGAÑO","accent":"#ff6044","light":"#ffce58",
       "height":128,"wide":23,"walk":10,"dash":25,"jump":49,"bonus":0,
-      "titles":["Paso de gala","Redoble rasante","Bis de espejo","Fanfarria aérea","¡Y AHORA!"],
+      "titles":["Paso de tarima","Redoble rasante","Bis de espejo","Micrófono al cielo","¡Y AHORA!"],
       "specials":{
         "s0":[10,6,16,95,81,36,95,21,12,11,4,"mid","dance",14],
         "s1":[15,6,21,116,105,0,30,28,13,14,4,"low","slide",12],
@@ -29,9 +29,9 @@
       }
     },
     {
-      "id":"filo","name":"FILO","role":"PRESIÓN VELOZ","accent":"#55f2ac","light":"#c4ff5a",
+      "id":"milei","roster_id":"arg-1","name":"JAVIER MILEI","short":"MILEI","alias":"General Ancap","country":"Argentina","role":"PRESIÓN VELOZ","accent":"#55f2ac","light":"#c4ff5a",
       "height":135,"wide":20,"walk":13,"dash":31,"jump":52,"bonus":-4,
-      "titles":["Sierra iónica","Corte de caja","Salto de tasa","Alza vertical","TORMENTA DE SIERRAS"],
+      "titles":["Motosierra iónica","Corte de caja","Salto de tasa","Alza vertical","TORMENTA DE MOTOSIERRA ENERGÉTICA"],
       "specials":{
         "s0":[8,12,20,119,82,35,94,24,15,9,4,"mid","saw",9],
         "s1":[11,5,20,97,75,11,100,21,13,13,4,"mid","rush",3],
@@ -41,7 +41,7 @@
       }
     },
     {
-      "id":"quorum","name":"QUÓRUM","role":"CONTROL PSÍQUICO","accent":"#c084ff","light":"#63faff",
+      "id":"correa","roster_id":"ecu-2","name":"RAFAEL CORREA","short":"CORREA","alias":"El Sabatino","country":"Ecuador","role":"CONTROL PSÍQUICO","accent":"#c084ff","light":"#63faff",
       "height":140,"wide":19,"walk":9,"dash":24,"jump":51,"bonus":2,
       "titles":["Onda Sabatina","Enlace Mental","Réplica Psíquica","Megáfono Astral","INFLUJO PSÍQUICO"],
       "specials":{
@@ -53,7 +53,7 @@
       }
     },
     {
-      "id":"bastion","name":"BASTIÓN","role":"DEFENSA MÓVIL","accent":"#56b5ff","light":"#ff934f",
+      "id":"moreno","roster_id":"ecu-3","name":"LENÍN MORENO","short":"MORENO","alias":"El Estratega","country":"Ecuador","role":"DEFENSA MÓVIL","accent":"#56b5ff","light":"#ff934f",
       "height":109,"wide":26,"walk":11,"dash":33,"jump":49,"bonus":5,
       "titles":["Turbo Presidencial","Giro de Gabinete","Escudo de Diálogo","Impulso Hidráulico","PROTOCOLO PRESIDENCIAL X"],
       "specials":{

@@ -35,7 +35,7 @@ static func choose(bot, s, db, seat, level):
 		return bot.held
 	if a.stun > 0:
 		return 0
-	if a.meter == 100 and gap < (230 if style in ["fanfarria","quorum"] else 120) and roll_by < 47:
+	if a.meter == 100 and gap < (230 if style in ["bucaram","correa"] else 120) and roll_by < 47:
 		return C.X
 	if a.y > 0 and gap < 116:
 		return C.K
@@ -44,11 +44,11 @@ static func choose(bot, s, db, seat, level):
 	if a.chain > 0 and roll_by < [24,52,81][level]:
 		return C.P if a.chain == 1 else C.HK
 	if gap > 108:
-		if style == "quorum" and gap > 151 and roll_by < 37 and s.shots.size() == 0:
+		if style == "correa" and gap > 151 and roll_by < 37 and s.shots.size() == 0:
 			return C.S
-		if style == "filo" and gap < 195 and roll_by < 29:
+		if style == "milei" and gap < 195 and roll_by < 29:
 			return front | C.S
-		if style == "bastion" and gap < 185 and roll_by < 30:
+		if style == "moreno" and gap < 185 and roll_by < 30:
 			return C.S
 		bot.held = front
 		return front | C.U if roll_by >= 84 else front
@@ -77,4 +77,4 @@ static func choose(bot, s, db, seat, level):
 		return C.P
 	if roll_by < 84:
 		return C.HP
-	return C.S if style != "quorum" else C.D | C.S
+	return C.S if style != "correa" else C.D | C.S

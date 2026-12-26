@@ -27,8 +27,7 @@ jobs:
       - name: Validar y compilar
         run: |
           python3 tools/check_roster.py
-          python3 tools/feedback.py
-          git diff --exit-code -- assets/audio/sfx
+          python3 tools/feedback.py --check
           python3 tools/build_web.py
           node --check builds/web/bundle.js
           node --check builds/web/runtime.js

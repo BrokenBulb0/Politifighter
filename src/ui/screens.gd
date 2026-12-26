@@ -13,8 +13,8 @@ const LEVELS = ["Suave","Media","Intensa"]
 const PROFILES = ["Casual","Clásico","Personalizado"]
 const QUALITY = ["Bajo","Medio","Alto","Ultra"]
 const MODES = {"cpu":"Contra CPU","local":"Versus local","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade"}
-const LESSONS = ["Camina hacia tu rival","Salta una vez","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
-const HINTS = ["Mueve el joystick a un lado","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
+const LESSONS = ["Mueve tu energía","Salta con tu energía","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
+const HINTS = ["Lleva tu aura a un lado con la palanca","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
 const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
 const TALES = ["Una urna parlante exige su propio turno de réplica. La comisión propone resolverlo en la plaza.",
 	"El acta sale volando. Alguien aprobó por error una moción para derogar la gravedad.",
@@ -62,8 +62,8 @@ static func home(v, g):
 	for i in range(11):
 		var x = 70+i*41
 		v.poly([179,191,x,-5,x+18,-5],GOLD,0.16)
-	A.sprite(v,g,"fanfarria",0 if t%72 < 38 else 1,94,333,143,1)
-	A.sprite(v,g,"filo",1 if t%88 < 44 else 0,245,333,148,-1)
+	A.illustration(v,g,"bucaram",96,335,150)
+	A.illustration(v,g,"milei",245,335,152,true)
 	v.image("logo",[],56,2+roundi(1.5*sin(t*0.053)),248,165,false,1.0)
 	A.slant(v,55,161,241,22,6,INK)
 	v.label("SESIÓN EXTRAORDINARIA",178,172,13,GOLD,0,221,1)
@@ -89,20 +89,21 @@ static func home(v, g):
 	button(v,g,358,309,124,28,"Técnicas","help")
 	button(v,g,491,309,117,28,"Historial","history")
 	v.box(-g.border,340,640+2*g.border,20,INK)
-	v.label("POLITIFIGHTER   /   LABORATORIO DE AUTÓMATAS",13,350,10,LI,-1,314,1)
+	v.label("BUCARAM   VS   MILEI      /      SÁTIRA DE FICCIÓN",13,350,10,LI,-1,314,1)
 	v.label("TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC",625,350,10,GOLD,1,245,1)
 
 static func select_screen(v, g):
-	header(v,g,"Elige tu autómata" if g.seat == 0 else "Elige al rival",MODES[g.mode])
+	header(v,g,"Elige a tu luchador" if g.seat == 0 else "Elige al rival",MODES[g.mode])
 	var index = g.focus if g.focus < 4 else g.pick[g.seat]
 	var selected = g.db[index].kit
 	var color = selected.accent
 	v.poly([0,55,265,55,181,332,0,332],color,0.22)
 	v.label("J1" if g.seat == 0 else ("J2" if g.mode == "local" else "CPU"),29,79,17,GOLD,-1,65,1)
 	v.oval(120,264,82,10,INK,0.65)
-	A.sprite(v,g,selected.id,1 if g.motion%64 < 32 else 0,125,262,167,1 if g.seat == 0 else -1)
-	v.label(selected.name,124,287,23,W,0,210,2)
-	v.label(selected.role,124,309,13,color,0,222,1)
+	A.illustration(v,g,selected.id,125,262,185,g.seat != 0)
+	v.label(selected.name,124,283,21,W,0,213,2)
+	v.label(selected.alias,124,304,15,color,0,222,1)
+	v.label(selected.role,124,324,11,LI,0,222,1)
 	for i in range(4):
 		var item = g.db[i].kit
 		var x = 248+(i%2)*184
@@ -112,8 +113,8 @@ static func select_screen(v, g):
 		A.slant(v,x+2,y+3,168,81,8,INK)
 		v.box(x+9,y+8,71,71,item.accent,0.73)
 		A.portrait(v,g,item.id,x+9,y+8,71,false)
-		v.label(item.name,x+86,y+34,14,W,-1,83,1)
-		v.label("0"+str(i+1),x+86,y+57,13,item.accent,-1,44,1)
+		v.label(item.short,x+86,y+34,15,W,-1,83,1)
+		v.label(item.country,x+86,y+55,12,item.accent,-1,80,1)
 		if g.seat == 1 and g.pick[0] == i:
 			A.slant(v,x+7,y+56,30,22,4,GOLD)
 			v.label("J1",x+24,y+67,12,INK,0,23,1)
@@ -172,7 +173,7 @@ static func results(v, g):
 	if g.mode == "arcade" and win and not again:
 		text = "¡SESIÓN CERRADA!"
 	overlay(v,g,text,str(s.points[0])+"    /    "+str(s.points[1])+"       •       "+MODES[g.mode])
-	A.sprite(v,g,kit.id,15,186,295,160)
+	A.illustration(v,g,kit.id,186,295,173)
 	button(v,g,299,120,232,40,"Siguiente duelo" if again else "Revancha","continue" if again else "retry",0,true)
 	button(v,g,299,170,232,36,"Cambiar selección","mode",g.mode)
 	button(v,g,299,216,232,36,"Menú principal","home")
@@ -182,7 +183,7 @@ static func story(v, g):
 	A.stage(v,g,0,true)
 	header(v,g,"Acta 0"+str(g.series+1),"ARCADE   /   3 DUELOS")
 	var rival = g.db[g.pick[1]].kit
-	A.sprite(v,g,rival.id,15,510,278,179,-1)
+	A.illustration(v,g,rival.id,510,278,193,true)
 	A.slant(v,20,102,359,135,18,INK,0.95)
 	v.label(SLATE[g.series],54,132,20,GOLD,-1,313,1)
 	var words = TALES[g.series].split(" ")
@@ -291,7 +292,7 @@ static func bind(v, g):
 static func guide(v, g):
 	var kit = g.db[g.guide].kit
 	header(v,g,"Técnicas",kit.name)
-	A.sprite(v,g,kit.id,1,100,240,141)
+	A.illustration(v,g,kit.id,100,240,161)
 	button(v,g,24,266,67,36,"‹","book",-1)
 	button(v,g,104,266,67,36,"›","book",1)
 	v.label("CASUAL",205,80,12,SKY,-1,94,1)

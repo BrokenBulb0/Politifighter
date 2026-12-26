@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "description": "Lucha arcade entre autómatas en dos plazas de América.",
+  "description": "Sátira arcade con Bucaram, Milei, Correa y Moreno en Quito y Buenos Aires.",
   "theme_color": "#0d1028",
   "background_color": "#0d1028",
   "icons": [{"src":"assets/ui/icon.png","sizes":"1254x1254","type":"image/png","purpose":"any maskable"}]

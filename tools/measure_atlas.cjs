@@ -1,27 +1,26 @@
 // Optional authoring step. Only reads alpha coverage, never rewrites the source PNGs.
 const sharp = require('sharp');
 const fs = require('node:fs');
-const data = require('../data/league.json');
-const anchors={
-  'sparks':Array(16).fill(.5),
-  'plaza-life':Array(16).fill(.5),
-  'fanfarria-plus':[.38,.48,.5,.5,.5,.53,.5,.52,.45,.39,.39,.43,.54,.5,.5,.4],
-  'filo-plus':[.43,.48,.55,.55,.54,.55,.51,.5,.46,.4,.45,.4,.5,.5,.51,.36],
-  'quorum-plus':[.46,.52,.51,.54,.55,.6,.54,.53,.46,.46,.49,.5,.55,.54,.54,.46],
-  'bastion-plus':[.43,.5,.5,.5,.5,.48,.5,.5,.48,.41,.42,.44,.5,.5,.5,.47],
-  fanfarria:[.46,.53,.47,.58,.48,.52,.5,.54,.54,.39,.47,.42,.33,.51,.38,.50],
-  filo:[.54,.58,.50,.55,.51,.5,.55,.52,.5,.42,.5,.40,.30,.54,.47,.50],
-  quorum:[.59,.59,.58,.6,.57,.55,.58,.54,.52,.47,.52,.43,.36,.55,.48,.54],
-  bastion:[.48,.48,.48,.52,.5,.5,.49,.5,.5,.38,.5,.4,.38,.5,.39,.5]
+const scenes={'sparks':'assets/fx/sparks.png','plaza-life':'assets/stages/plaza-life.png'};
+const people=require('../data/league.json').kits;
+const faces={
+  bucaram:[112,0,607,607], milei:[255,0,594,594],
+  correa:[164,0,544,544], moreno:[227,0,538,538]
 };
 (async()=>{
   const out={};
-  for(const id of Object.keys(anchors)){
-    const {data:alpha, info:{width:w,height:h}}=await sharp(id==='sparks'?'assets/fx/sparks.png':id==='plaza-life'?'assets/stages/plaza-life.png':'assets/automata/'+id+'.png').extractChannel(3).raw().toBuffer({resolveWithObject:true});
+  for (const {id,roster_id} of people){
+    const {width,height}=await sharp('assets/fighters/'+roster_id+'/portrait.png').metadata();
+    const face=faces[id];
+    if(!face||face[0]+face[2]>width||face[1]+face[3]>height)throw Error('Review crop for '+id);
+    out[id]={full:[0,0,width,height],face};
+  }
+  for(const [id,path] of Object.entries(scenes)){
+    const {data:alpha, info:{width:w,height:h}}=await sharp(path).extractChannel(3).raw().toBuffer({resolveWithObject:true});
     function cut(horizontal,index,from,to){
       const wide=horizontal?h:w;
       if(index===0||index===4)return index?wide:0;
-      const center=id==="filo-plus" && !horizontal && from>h*.7 && index===3 ? 856 : wide*index/4;
+      const center=wide*index/4;
       let best=Infinity,where;
       for(let v=Math.floor(center-wide/24);v<center+wide/24;v++){
         let cost=Math.abs(v-center)*.01;
@@ -41,7 +40,7 @@ const anchors={
           count++;l=Math.min(l,x);rr=Math.max(rr,x);t=Math.min(t,y);b=Math.max(b,y);
         }
         if(count<1000) throw new Error('Missing pose '+id+' '+r+','+c);
-        cells.push([l,t,rr-l+1,b-t+1,anchors[id][4*r+c]]);
+        cells.push([l,t,rr-l+1,b-t+1,.5]);
       }
     }
     out[id]=cells;

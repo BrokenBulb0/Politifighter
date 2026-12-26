@@ -32,3 +32,9 @@
 - La sesión sin ventana informa de que no accede a los certificados del sistema. El validador conserva ese diagnóstico concreto como advertencia y falla ante los demás errores del motor.
 - Se generaron paquetes de Windows x86_64, Linux x86_64 y Web de un hilo. El primer intento universal macOS pidió activar ETC2/ASTC, se habilitó y se exportó el ZIP. Falta validar el render gráfico en las plataformas físicas.
 - Android APK con Java 17, plataforma y herramientas 34. La firma de depuración pasó apksigner v1, v2 y v3. El manifiesto incluye vibración y las arquitecturas arm64-v8a y armeabi-v7a. No hay dispositivo accesible por ADB.
+
+## Primer despliegue y cambio de presentación
+
+- La ejecución 51956831834 encontró seis diferencias de contenedor WAV entre versiones de Python. Todas las duraciones divergentes correspondían a cantidades impares de muestras de 8 bits. Se cambió la comparación por la verificación de todo el PCM, canales, frecuencia y longitud. Los 15 archivos pasaron localmente.
+- Se retiraron los autómatas y se revisaron la pantalla inicial, la selección con cuatro retratos y el duelo de Ecuador en el render portátil. Se validaron 21 pruebas, captura aérea con descarga y agarre desfasado incluidos. Se repitió la comparación nativa de las 16 partidas con éxito.
+- La aplicación universal exportada por Godot pasó la comprobación de firma local. Al lanzarla sin ventana la sesión restringida de macOS abortó en el registro del proceso de AppKit. Sí se ejecutaron el editor de Godot en modo headless y las reglas compartidas dentro de JavaScriptCore.

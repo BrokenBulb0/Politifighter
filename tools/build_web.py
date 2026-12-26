@@ -7,8 +7,8 @@ import shutil
 import wave
 from portable import ROOT, compile_game
 
-ART = {key: "assets/automata/" + key + ".png" for key in ("fanfarria", "filo", "quorum", "bastion")}
-ART.update({k+"-plus":"assets/automata/"+k+"-plus.png" for k in list(ART)})
+FIGHTERS = json.loads((ROOT / "data/league.json").read_text(encoding="utf8"))["kits"]
+ART = {kit["id"]: f"assets/fighters/{kit['roster_id']}/portrait.png" for kit in FIGHTERS}
 ART["sparks"] = "assets/fx/sparks.png"
 ART["plaza-life"] = "assets/stages/plaza-life.png"
 ART.update(quito="assets/stages/ecu/quito.png", mayo="assets/stages/arg/mayo.png",

@@ -5,14 +5,10 @@ const Touch = preload("res://src/input/touch.gd")
 const ASSETS = {
 	"sparks":"res://assets/fx/sparks.png",
 	"plaza-life":"res://assets/stages/plaza-life.png",
-	"fanfarria-plus":"res://assets/automata/fanfarria-plus.png",
-	"filo-plus":"res://assets/automata/filo-plus.png",
-	"quorum-plus":"res://assets/automata/quorum-plus.png",
-	"bastion-plus":"res://assets/automata/bastion-plus.png",
-	"fanfarria":"res://assets/automata/fanfarria.png",
-	"filo":"res://assets/automata/filo.png",
-	"quorum":"res://assets/automata/quorum.png",
-	"bastion":"res://assets/automata/bastion.png",
+	"bucaram":"res://assets/fighters/ecu-1/portrait.png",
+	"milei":"res://assets/fighters/arg-1/portrait.png",
+	"correa":"res://assets/fighters/ecu-2/portrait.png",
+	"moreno":"res://assets/fighters/ecu-3/portrait.png",
 	"quito":"res://assets/stages/ecu/quito.png",
 	"mayo":"res://assets/stages/arg/mayo.png",
 	"logo":"res://assets/ui/logo.png"

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvxw5tavr42fs"
-path="res://.godot/imported/quorum.png-2e5a64e8efa62a3fed628704c9d4f32c.ctex"
+uid="uid://dg6vwhbb8lggv"
+path="res://.godot/imported/portrait.png-a36a181134fe8e45e169eb6bf3c41bd7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/automata/quorum.png"
-dest_files=["res://.godot/imported/quorum.png-2e5a64e8efa62a3fed628704c9d4f32c.ctex"]
+source_file="res://assets/fighters/ecu-1/portrait.png"
+dest_files=["res://.godot/imported/portrait.png-a36a181134fe8e45e169eb6bf3c41bd7.ctex"]
 
 [params]
 

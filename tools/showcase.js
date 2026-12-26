@@ -21,9 +21,9 @@ function scene(name){
       for(let i=0;i<29;i++) Game.tick(g,Buttons.R,Buttons.L);
       for(let i=0;i<10;i++) Game.tick(g,Buttons.MP,Buttons.G);
     }
-  }else if(['wave','mind','storm','platform','boxes','touch'].includes(name)){
+  }else if(['wave','mind','discharge','storm','platform','boxes','touch'].includes(name)){
     g.mode='training';g.stage=['storm','platform','touch'].includes(name)?0:1;
-    g.pick={wave:[0,1],mind:[2,3],storm:[1,2],platform:[3,0],boxes:[3,1],touch:[1,0]}[name];
+    g.pick={wave:[0,1],mind:[2,3],discharge:[2,3],storm:[1,2],platform:[3,0],boxes:[3,1],touch:[1,0]}[name];
     Game.start(g);
     for(let i=0;i<100;i++)Game.tick(g,0,0);
     if(name==='touch'){
@@ -35,7 +35,7 @@ function scene(name){
       for(let i=0;i<9;i++)Game.tick(g,Buttons.MP,0);
     } else {
       if(name==='platform')for(let i=0;i<31;i++)Game.tick(g,Buttons.R,0);
-      for(let i=0;i<({mind:45,wave:29,platform:31,storm:24})[name];i++)Game.tick(g,Buttons.X,0);
+      for(let i=0;i<({mind:45,discharge:70,wave:29,platform:31,storm:24})[name];i++)Game.tick(g,Buttons.X,0);
     }
   }else if(name==='tutorial'){
     g.mode='tutorial';Game.start(g);

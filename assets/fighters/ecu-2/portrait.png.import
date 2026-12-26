@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7cksyibndqym"
-path="res://.godot/imported/fanfarria.png-681e2b12ae97a7f9ee82c286a8c2e5f7.ctex"
+uid="uid://ceg4wxajf4pqi"
+path="res://.godot/imported/portrait.png-99debf212f7a3e262ab795558a499131.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/automata/fanfarria.png"
-dest_files=["res://.godot/imported/fanfarria.png-681e2b12ae97a7f9ee82c286a8c2e5f7.ctex"]
+source_file="res://assets/fighters/ecu-2/portrait.png"
+dest_files=["res://.godot/imported/portrait.png-99debf212f7a3e262ab795558a499131.ctex"]
 
 [params]
 

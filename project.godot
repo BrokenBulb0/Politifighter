@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="POLITIFIGHTER"
-config/description="Sesión extraordinaria • Laboratorio de combate"
+config/description="Sesión extraordinaria • Sátira política panamericana"
 config/version="0.3.0"
 run/main_scene="res://scenes/boot.tscn"
 config/icon="res://assets/ui/icon.png"
