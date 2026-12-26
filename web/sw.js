@@ -14,7 +14,7 @@ self.addEventListener("fetch",event=>{
     const cache=await caches.open(current);
     const match=await cache.match(req,{ignoreSearch:true});
     if(match)return match;
-    if(req.mode==="navigate")return (await cache.match("./index.html"))||fetch(req);
+    if(req.mode==="navigate"&&new URL(req.url).pathname===new URL(self.registration.scope).pathname)return (await cache.match("./index.html"))||fetch(req);
     return fetch(req);
   })());
 });

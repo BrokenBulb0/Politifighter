@@ -1,0 +1,94 @@
+extends SceneTree
+# Captures the actual compatibility renderer. Must run with a display driver.
+const Boot = preload("res://src/platform/boot.gd")
+const App = preload("res://src/app.gd")
+const Cmd = preload("res://src/input/commands.gd")
+const OUT = "res://builds/visual/"
+var surface
+var g
+var captures = 0
+var failed = false
+
+func _initialize():
+	run.call_deferred()
+
+func shot(id):
+	surface.queue_redraw()
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var image = root.get_texture().get_image()
+	if image == null or image.is_empty():
+		push_error("No frame available for "+id)
+		failed = true
+		return
+	var size = image.get_size()
+	var colours = {}
+	for y in range(8,size.y,13):
+		for x in range(8,size.x,13):
+			colours[image.get_pixel(x,y).to_rgba32()] = true
+	if colours.size() < 100 or size != Vector2i(1280,720):
+		push_error("Bad frame "+id+" size "+str(size)+" colors "+str(colours.size()))
+		failed = true
+	if image.save_png(OUT+"godot-"+id+".png") != OK:
+		push_error("Could not save "+id)
+		failed = true
+	captures += 1
+	print("PF_FRAME ",id," ",size," ",colours.size())
+
+func tick(n, left=0, right=0):
+	for i in range(n):
+		App.tick(g,left,right)
+	g.sounds.clear()
+
+func run():
+	if DisplayServer.get_name() == "headless":
+		push_error("Rendering test requires a real display driver or Xvfb")
+		quit(1)
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	root.size = Vector2i(1280,720)
+	surface = Boot.new()
+	root.add_child(surface)
+	surface.set_physics_process(false)
+	surface.set_process_input(false)
+	g = surface.game
+	g.cfg = App.defaults(true)
+	g.cfg.quality = 3
+	g.mobile = true
+	await process_frame
+	surface._resize_canvas()
+	await shot("home")
+	App.action(g,"mode","local")
+	g.focus = 1
+	await shot("select")
+	App.action(g,"fighter",0)
+	App.action(g,"fighter",1)
+	App.action(g,"stage",0)
+	tick(130)
+	await shot("fight")
+	var names = ["wave","storm","mind","platform"]
+	for i in range(4):
+		g.mode = "training"
+		g.pick = [i,(i+1)%4]
+		g.stage = [1,0,1,0][i]
+		App.start(g)
+		tick(100)
+		if i in [1,3]:
+			tick(34,Cmd.R)
+		tick([27,28,42,31][i],Cmd.X)
+		await shot(names[i])
+		if i == 2:
+			tick(25)
+			await shot("discharge")
+	App.action(g,"position")
+	App.action(g,"lab")
+	g.boxes = true
+	tick(9,Cmd.MP)
+	await shot("lab")
+	App.go(g,"gallery")
+	g.guide = 2
+	await shot("gallery")
+	if captures != 10:
+		push_error("Incomplete visual test")
+		failed = true
+	quit(1 if failed else 0)
