@@ -1,0 +1,131 @@
+extends RefCounted
+const C = preload("res://src/input/commands.gd")
+const IDS = ["stick","P","K","S","G","X","pause","MP","MK","HP","HK"]
+const MASK = [0,16,32,64,128,256,0,512,1024,2048,4096]
+const CASUAL = [[86,273,53],[588,292,28],[526,311,26],[531,252,25],[468,288,24],[592,226,25],[320,69,17]]
+const CLASSIC = [[82,276,51],[458,249,23],[458,305,23],[401,238,22],[401,296,23],[577,184,22],[320,69,17],[516,244,23],[516,300,23],[574,239,23],[574,295,23]]
+
+static func settings():
+	return {"profile":0,"mirror":false,"floating":false,"dead":23,"sense":100,"space":100,
+		"opacity":67,"vibration":35,"coords":{},"size":{},"alpha":{},"touch":true,"assist":true}
+
+static func state():
+	return {"digits":{},"origin":[0,0],"knob":[0,0],"stick":0,"latched":0,"pressed":0,"visible":false}
+
+static func reset(t):
+	t.digits = {}
+	t.stick = 0
+	t.pressed = 0
+	t.latched = 0
+	t.knob = [0,0]
+
+static func layout(cfg, margin=0):
+	var out = []
+	var layout_data = CLASSIC if cfg.profile == 1 else CASUAL
+	for i in range(layout_data.size()):
+		var item = layout_data[i]
+		var id = IDS[i]
+		var pos = cfg.coords.get(id,[item[0],item[1]])
+		var x = pos[0]
+		var y = pos[1]
+		var r = int(item[2]*cfg.size.get(id,100)/100.0)
+		if i != 0 and i != 6 and not cfg.coords.has(id):
+			x = 533+(x-533)*cfg.space/100.0
+			y = 270+(y-270)*cfg.space/100.0
+		if i != 6:
+			x += margin if i != 0 else -margin
+		if cfg.mirror:
+			x = 640-x
+		out.append([clampi(roundi(x),r+5-margin,635+margin-r),clampi(roundi(y),r+5,355-r),r])
+	return out
+
+static func set_pos(cfg, i, x, y, margin=0):
+	if cfg.mirror:
+		x = 640-x
+	if i != 6:
+		x -= margin if i != 0 else -margin
+	cfg.coords[IDS[i]] = [roundi(x),roundi(y)]
+
+static func dist2(x, y, p):
+	return (x-p[0])*(x-p[0]) + (y-p[1])*(y-p[1])
+
+static func nearest(points, x, y):
+	var best = -1
+	var score = 1.0
+	for i in range(points.size()):
+		var p = points[i]
+		var normalized = dist2(x,y,p)/float((p[2]+3)*(p[2]+3))
+		if normalized <= score:
+			score = normalized
+			best = i
+	return best
+
+static func thumb(t, cfg, p, x, y):
+	var dx = x-t.origin[0]
+	var dy = y-t.origin[1]
+	var size = sqrt(dx*dx+dy*dy)
+	var scale = minf(1.0,p[2]*0.64/maxf(size,0.01))
+	t.knob = [roundi(dx*scale),roundi(dy*scale)]
+	t.stick = 0
+	if size < maxf(3.0,p[2]*cfg.dead/float(cfg.sense)):
+		return
+	if absf(dx) >= absf(dy)*0.41421356:
+		t.stick |= C.R if dx > 0 else C.L
+	if absf(dy) >= absf(dx)*0.41421356:
+		t.stick |= C.D if dy > 0 else C.U
+
+static func refresh(t):
+	t.pressed = 0
+	for k in t.digits.keys():
+		var i = t.digits[k]
+		t.pressed |= t.stick if i == 0 else MASK[i]
+
+static func held_by(t, i):
+	for key in t.digits.keys():
+		if t.digits[key] == i:
+			return true
+	return false
+
+# phase 0 release, 1 press, 2 motion, 3 cancellation. Ownership is by pointer ID.
+static func pointer(t, cfg, points, phase, finger, x, y):
+	var key = str(finger)
+	if phase == 0 or phase == 3:
+		if t.digits.has(key):
+			if t.digits[key] == 0:
+				t.stick = 0
+				t.knob = [0,0]
+			t.digits.erase(key)
+			refresh(t)
+		if phase == 3:
+			t.latched = 0
+		return -1
+	if phase == 2:
+		if t.digits.has(key):
+			var owned = t.digits[key]
+			if owned == 0:
+				thumb(t,cfg,points[0],x,y)
+			elif dist2(x,y,points[owned]) > pow(points[owned][2]*1.65,2):
+				t.digits.erase(key)
+			refresh(t)
+		return -1
+	if t.digits.has(key):
+		return -1
+	var i = nearest(points,x,y)
+	if i == 6:
+		return 6
+	if cfg.floating and y > 147 and (x > 412 if cfg.mirror else x < 228) and i <= 0:
+		i = 0
+	if i < 0 or held_by(t,i):
+		return -1
+	if i == 0:
+		t.origin = [x,y] if cfg.floating else [points[0][0],points[0][1]]
+		thumb(t,cfg,points[0],x,y)
+	t.digits[key] = i
+	refresh(t)
+	t.latched |= MASK[i] if i != 0 else t.stick
+	return i
+
+static func read(t):
+	var value = t.pressed | t.latched
+	t.latched = 0
+	return value

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "fields": ["start","active","recover","damage","reach","bottom","top","stun","lock","push","power","level","tag","pose"],
+  "normals": {
+    "lp": [5,3,9,48,58,56,91,15,9,4,1,"mid","jab",9],
+    "mp": [8,3,12,72,72,48,94,19,12,6,2,"mid","cross",9],
+    "hp": [12,4,18,116,83,50,118,23,14,12,3,"mid","drive",10],
+    "lk": [5,3,10,44,61,12,39,15,9,4,1,"low","toe",12],
+    "mk": [9,4,13,76,79,29,78,19,11,7,2,"mid","kick",11],
+    "hk": [13,4,19,122,89,65,117,24,13,15,3,"high","axe",11],
+    "cp": [6,4,11,52,61,25,66,17,10,4,1,"mid","lowjab",9],
+    "ck": [10,5,17,89,83,2,29,24,12,9,2,"low","sweep",12],
+    "ap": [5,6,9,63,60,9,82,18,10,6,1,"high","air",9],
+    "ak": [7,7,13,88,82,0,75,22,13,8,2,"high","air",11],
+    "throw": [4,2,22,133,38,10,90,30,0,15,4,"throw","throw",14],
+    "show": [16,12,14,0,0,0,0,0,0,0,0,"none","taunt",15]
+  },
+  "kits": [
+    {
+      "id":"fanfarria","name":"FANFARRIA","role":"RITMO Y ENGAÑO","accent":"#ff6044","light":"#ffce58",
+      "height":128,"wide":23,"walk":10,"dash":25,"jump":49,"bonus":0,
+      "titles":["Paso de gala","Redoble rasante","Bis de espejo","Fanfarria aérea","¡Y AHORA!"],
+      "specials":{
+        "s0":[10,6,16,95,81,36,95,21,12,11,4,"mid","dance",14],
+        "s1":[15,6,21,116,105,0,30,28,13,14,4,"low","slide",12],
+        "s2":[3,10,23,98,88,0,119,22,12,12,5,"none","reprise",6],
+        "s3":[7,8,23,110,63,39,158,25,14,14,4,"mid","lift",10],
+        "super":[27,12,33,295,425,28,114,40,24,26,6,"mid","wave",14]
+      }
+    },
+    {
+      "id":"filo","name":"FILO","role":"PRESIÓN VELOZ","accent":"#55f2ac","light":"#c4ff5a",
+      "height":135,"wide":20,"walk":13,"dash":31,"jump":52,"bonus":-4,
+      "titles":["Sierra iónica","Corte de caja","Salto de tasa","Alza vertical","TORMENTA DE SIERRAS"],
+      "specials":{
+        "s0":[8,12,20,119,82,35,94,24,15,9,4,"mid","saw",9],
+        "s1":[11,5,20,97,75,11,100,21,13,13,4,"mid","rush",3],
+        "s2":[13,6,18,114,88,57,126,24,14,13,4,"high","vault",11],
+        "s3":[6,7,25,105,54,21,166,24,15,14,4,"mid","rake",10],
+        "super":[18,18,34,310,130,13,132,44,23,22,6,"mid","storm",9]
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+extends RefCounted
+const C = preload("res://src/input/commands.gd")
+
+static func roll(s, n):
+	s.seed = int((s.seed * 48271) % 2147483647)
+	return s.seed % n
+
+static func init():
+	return {"wait":0, "held":0, "last":0}
+
+# Both sides use the public command channel, with a reaction cadence, no future inputs.
+static func choose(bot, s, db, seat, level):
+	if s.phase != "fight":
+		bot.wait = 0
+		return 0
+	if s.freeze > 0:
+		return bot.held
+	if bot.wait > 0:
+		bot.wait -= 1
+		return bot.held
+	var a = s.fighters[seat]
+	var b = s.fighters[1-seat]
+	var gap = int(absi(a.x-b.x)/4.0)
+	var front = C.R if a.face == 1 else C.L
+	var back = C.L if a.face == 1 else C.R
+	var roll_by = roll(s,100)
+	var style = db[a.id].kit.id
+	bot.wait = [16,9,5][level]+roll(s,6)
+	bot.held = 0
+	var danger = b.mode == "startup" or b.mode == "active" or s.shots.size() > 0
+	if danger and roll_by < [18,48,74][level] and (gap < 142 or b.move == "super" or s.shots.size() > 0):
+		bot.held = C.G
+		if b.move != "" and db[b.id].book[b.move].level == "low":
+			bot.held |= C.D
+		return bot.held
+	if a.stun > 0:
+		return 0
+	if a.meter == 100 and gap < (230 if style in ["fanfarria","quorum"] else 120) and roll_by < 47:
+		return C.X
+	if a.y > 0 and gap < 116:
+		return C.K
+	if b.y > 80 and gap < 107 and roll_by < 70:
+		return C.D | C.S
+	if a.chain > 0 and roll_by < [24,52,81][level]:
+		return C.P if a.chain == 1 else C.HK
+	if gap > 108:
+		if style == "quorum" and gap > 151 and roll_by < 37 and s.shots.size() == 0:
+			return C.S
+		if style == "filo" and gap < 195 and roll_by < 29:
+			return front | C.S
+		if style == "bastion" and gap < 185 and roll_by < 30:
+			return C.S
+		bot.held = front
+		return front | C.U if roll_by >= 84 else front
+	if gap > 74:
+		if roll_by < 25:
+			bot.held = front
+			return front
+		if roll_by < 48:
+			return C.MK
+		if roll_by < 76:
+			return C.S | front
+		return C.S
+	if roll_by < [22,12,6][level]:
+		bot.held = back
+		return back
+	if gap <= 61 and (b.mode == "guard" or roll_by < 20):
+		return C.THROW
+	if roll_by < 35:
+		bot.held = C.G
+		return C.G
+	if roll_by < 48:
+		return C.S | back
+	if roll_by < 59:
+		return C.D | C.K
+	if roll_by < 74:
+		return C.P
+	if roll_by < 84:
+		return C.HP
+	return C.S if style != "quorum" else C.D | C.S
