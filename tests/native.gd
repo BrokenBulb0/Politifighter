@@ -70,6 +70,13 @@ func check_screens(g):
 				test_game.section = profile
 				render_frame(test_game)
 	App.go(test_game,"home")
+	press(test_game,"help")
+	for j in range(4):
+		for chapter in range(3):
+			press(test_game,"guide_tab",chapter)
+			render_frame(test_game)
+		press(test_game,"book",1)
+	press(test_game,"back")
 	press(test_game,"gallery")
 	press(test_game,"test_art")
 	for j in range(4):
@@ -152,10 +159,54 @@ func check(ok, reason):
 		failures += 1
 		push_error(reason)
 
+func check_replay(g):
+	var vm = g.duplicate(true)
+	vm.pick = [0,1]
+	vm.mode = "cpu"
+	App.start(vm)
+	var a = Opponent.init()
+	for n in range(16000):
+		if vm.screen != "fight":
+			break
+		if n == 210:
+			App.interrupt(vm)
+			press(vm,"settings")
+			press(vm,"adjust",["profile",1])
+			press(vm,"back")
+			press(vm,"pause")
+		App.tick(vm,Opponent.choose(a,vm.s,vm.db,0,2),0)
+	check(vm.screen == "result","Replay needs completed match")
+	if vm.screen != "result":
+		return
+	var last = Combat.snapshot(vm.s)
+	check(App.restore(vm,Boot.unpack(JSON.parse_string(JSON.stringify(vm.cfg)))),"Restore preference format")
+	press(vm,"watch",0)
+	if vm.screen != "replay":
+		check(false,"Replay not available")
+		return
+	press(vm,"play_speed")
+	for n in range(9000):
+		if vm.replay.ended:
+			break
+		if n == 300:
+			App.interrupt(vm)
+			var frozen = Combat.snapshot(vm.s)
+			App.tick(vm,Cmd.P,0)
+			check(vm.s == frozen,"Paused replay advanced")
+			press(vm,"playback")
+		App.tick(vm,Cmd.HK|Cmd.U,0)
+	check(vm.replay.ok,"Replayed native results diverged")
+	press(vm,"back")
+	check(vm.screen == "result" and vm.s == last and vm.cfg.history.size() == 1,"Restore after replay")
+
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
 	check(g.db.size() == 4,"Four independent kits")
 	check_screens(g)
+	check_replay(g)
+	var damaged = g.duplicate(true)
+	check(App.restore(damaged,{"version":1,"quality":"x","history":[0,{}],"pad":{"coords":{"P":[526,311]}}}),"Damaged preferences")
+	check(damaged.cfg.history.size() == 0 and damaged.cfg.quality == 1 and damaged.cfg.pad.coords.is_empty(),"Fallback after damaged input")
 	var s = Combat.create(0,1,false,false)
 	s.fighters[0].x = 1400
 	s.fighters[1].x = 1620

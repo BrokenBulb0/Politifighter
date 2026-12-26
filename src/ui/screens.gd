@@ -17,9 +17,9 @@ const MODES = {"cpu":"Contra CPU","local":"Versus local","training":"Entrenamien
 const LESSONS = ["Mueve tu energía","Salta con tu energía","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
 const HINTS = ["Lleva tu aura a un lado con la palanca","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
 const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
-const TALES = ["Una urna parlante exige su propio turno de réplica. La comisión propone resolverlo en la plaza.",
-	"El acta sale volando. Alguien aprobó por error una moción para derogar la gravedad.",
-	"El reloj pide horas extra. Solo queda un duelo antes de levantar la sesión."]
+const BASIC = ["Ligero","Medio","Fuerte","Agarre o escape","Defensa baja","Desplazamiento"]
+const CASUAL = ["P / K","Adelante + P / K","Atrás + P / K","P + K","Abajo + G","Doble dirección"]
+const CLASSIC = ["P / K","MP / MK","HP / HK","P + K","Abajo + G","Doble dirección"]
 
 static func hot(g, x, y, w, h, act, arg: Variant=0):
 	g.hot.append([x,y,w,h,act,arg])
@@ -181,8 +181,10 @@ static func results(v, g):
 	A.illustration(v,g,kit.id,186,295,173)
 	button(v,g,299,120,232,40,"Siguiente duelo" if again else "Revancha","continue" if again else "retry",0,true)
 	button(v,g,299,170,232,36,"Cambiar selección","mode",g.mode)
-	button(v,g,299,216,232,36,"Menú principal","home")
-	v.label("El acta queda aprobada por aclamación mecánica.",320,324,13,W,0,552,2)
+	if g.cfg.history.size() > 0 and g.cfg.history[g.cfg.history.size()-1].has("tape"):
+		button(v,g,299,216,232,36,"Ver repetición","watch",g.cfg.history.size()-1)
+	button(v,g,299,262,232,36,"Menú principal","home")
+	v.label(kit.closing,320,324,13,W,0,565,2)
 
 static func story(v, g):
 	A.stage(v,g,0,true)
@@ -191,16 +193,8 @@ static func story(v, g):
 	A.illustration(v,g,rival.id,510,278,193,true)
 	A.slant(v,20,102,359,135,18,INK,0.95)
 	v.label(SLATE[g.series],54,132,20,GOLD,-1,313,1)
-	var words = TALES[g.series].split(" ")
-	var line = ""
-	var j = 0
-	for word in words:
-		if line.length()+word.length() > 41:
-			v.label(line,54,164+j*19,14,W,-1,309)
-			line = ""
-			j += 1
-		line += word+" "
-	v.label(line,54,164+j*19,14,W,-1,309)
+	var text = g.db[g.pick[0]].kit.episodes[g.series]
+	paragraph(v,text,54,163,307,40,W)
 	button(v,g,48,263,244,42,"Combatir con "+rival.name,"start",0,true)
 	button(v,g,443,300,129,32,"Salir","home")
 
@@ -300,18 +294,39 @@ static func guide(v, g):
 	A.illustration(v,g,kit.id,100,240,161)
 	button(v,g,24,266,67,36,"‹","book",-1)
 	button(v,g,104,266,67,36,"›","book",1)
-	v.label("CASUAL",205,80,12,SKY,-1,94,1)
-	v.label("CLÁSICO",318,80,12,SKY,-1,107,1)
-	v.label("MOVIMIENTO",425,80,12,SKY,-1,179,1)
-	for i in range(5):
-		var yy = 95+i*32
-		v.box(195,yy,423,28,NAVY,0.89)
-		v.label(["S","Adelante + S","Atrás + S","Abajo + S","X   /   MAX"][i],205,yy+14,12,W,-1,105)
-		v.label(["236 P","214 P","214 K","623 P","236236 P"][i],318,yy+14,12,LI,-1,104)
-		v.label(kit.titles[i],425,yy+14,13,kit.light,-1,184,1)
-	v.label("2 abajo   •   4 atrás   •   6 adelante   •   1 y 3 diagonales bajas",198,274,12,LI,-1,415)
-	v.label("P + K  agarre     G  guardia     G + abajo  defensa baja",198,297,12,W,-1,411)
-	button(v,g,490,310,116,34,"Volver","back")
+	if g.guide_tab == 2:
+		A.slant(v,196,65,413,220,10,INK,0.87)
+		v.label(kit.strategy[0],219,87,20,kit.accent,-1,368,1)
+		paragraph(v,kit.strategy[1],219,122,371,51,W)
+		v.box(219,174,369,1,kit.accent)
+		paragraph(v,kit.strategy[2],219,196,371,51,LI)
+		v.label("SÚPER    /    "+kit.titles[4],219,263,13,GOLD,-1,369,1)
+	else:
+		var basic = g.guide_tab == 1
+		v.label("CASUAL",205,80,12,SKY,-1,94,1)
+		v.label("CLÁSICO",332,80,12,SKY,-1,101,1)
+		v.label("MOVIMIENTO",441,80,12,SKY,-1,163,1)
+		for i in range(6 if basic else 5):
+			var yy = 95+i*(29 if basic else 32)
+			var hh = 25 if basic else 28
+			v.box(195,yy,423,hh,NAVY,0.89)
+			var simple = CASUAL[i] if basic else ["S","Adelante + S","Atrás + S","Abajo + S","X   /   MAX"][i]
+			var motion = CLASSIC[i] if basic else ["236 P","214 P","214 K","623 P","236236 P"][i]
+			v.label(simple,205,yy+hh*0.5,12,W,-1,121)
+			v.label(motion,332,yy+hh*0.5,12,LI,-1,99)
+			if not basic and i == 4 and kit.id == "milei":
+				v.label("TORMENTA DE",441,yy+7,11,kit.light,-1,167,1)
+				v.label("MOTOSIERRA ENERGÉTICA",441,yy+20,11,kit.light,-1,167,1)
+			else:
+				v.label(BASIC[i] if basic else kit.titles[i],441,yy+hh*0.5,13,kit.light,-1,167,1)
+		if basic:
+			v.label("G justo al impacto   /   bloqueo preciso",199,285,12,GOLD,-1,415)
+		else:
+			v.label("2 abajo   •   4 atrás   •   6 adelante   •   1 y 3 diagonales bajas",198,270,12,LI,-1,415)
+			v.label("Los comandos siguen la orientación de tu poder.",198,289,12,W,-1,411)
+	for i in range(3):
+		button(v,g,192+i*105,310,97,34,["Poderes","Básicos","Táctica"][i],"guide_tab",i,i == g.guide_tab)
+	button(v,g,507,310,99,34,"Volver","back")
 
 static func paragraph(v, text, x, y, width, limit, col):
 	var line = ""
@@ -380,7 +395,7 @@ static func recognition(v, g):
 	button(v,g,488,291,116,38,"Galería","back")
 
 static func history(v, g):
-	header(v,g,"Historial","ÚLTIMOS 32 COMBATES")
+	header(v,g,"Historial","32 RESULTADOS  /  3 REPETICIONES")
 	var logbook = g.cfg.history
 	if logbook.size() == 0:
 		v.label("Aún no hay resultados.",320,172,17,W,0,500)
@@ -394,11 +409,33 @@ static func history(v, g):
 		v.label(g.db[rec.a].kit.name,38,y+17,14,GOLD if rec.win == 0 else LI,-1,107,1)
 		v.label(str(rec.p[0])+" – "+str(rec.p[1]),159,y+17,15,W,0,40,1)
 		v.label(g.db[rec.b].kit.name,191,y+17,14,GOLD if rec.win == 1 else LI,-1,111,1)
-		v.label(MODES[rec.mode],317,y+17,13,W,-1,135)
-		v.label(A.NAMES[rec.arena],593,y+17,11,SKY,1,145)
+		v.label(MODES[rec.mode],315,y+17,12,W,-1,88)
+		v.label(A.NAMES[rec.arena],512,y+17,11,SKY,1,101)
+		if rec.has("tape"):
+			button(v,g,534,y,69,31,"Ver","watch",idx)
 	if logbook.size() > 6:
 		button(v,g,27,309,144,33,"Más resultados","older")
 	button(v,g,492,309,114,33,"Volver","back")
+
+static func replay(v, g):
+	A.draw(v,g)
+	var r = g.replay
+	var tape = r.record.tape
+	var label = "REPETICIÓN"
+	if r.ended:
+		label = "FIN  /  "+str(g.s.points[0])+" – "+str(g.s.points[1]) if r.ok else "REPETICIÓN INCOMPATIBLE"
+	elif r.paused:
+		label = "REPETICIÓN EN PAUSA"
+	v.box(-g.border,285,640+g.border*2,75,INK,0.94)
+	v.box(0,284,640,4,"#383b5a")
+	v.box(0,284,roundi(640*g.s.ticks/float(tape.ticks)),4,SKY)
+	v.label(label,20,310,13,GOLD,-1,200,1)
+	v.label(str(int(g.s.ticks/60.0))+" s  /  "+str(int(tape.ticks/60.0))+" s",20,334,13,W,-1,156)
+	var first = "Reiniciar" if r.ended else ("Seguir" if r.paused else "Pausa")
+	button(v,g,215,304,110,38,first,"playback")
+	button(v,g,337,304,74,38,["1×","2×","4×"][r.speed],"play_speed")
+	button(v,g,423,304,76,38,"+1 F","play_step")
+	button(v,g,511,304,101,38,"Volver","back")
 
 static func lab_strip(v, g):
 	var lab = g.lab
@@ -496,5 +533,7 @@ static func draw(v, g):
 		blind(v,g)
 	elif screen == "recognition":
 		recognition(v,g)
+	elif screen == "replay":
+		replay(v,g)
 	elif screen == "history":
 		history(v,g)

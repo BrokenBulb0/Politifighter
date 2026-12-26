@@ -73,18 +73,15 @@ func _ready():
 		add_child(player)
 	title_font.base_font = ThemeDB.fallback_font
 	title_font.variation_embolden = 1.22
-	title_font.variation_transform = Transform2D(Vector2(0.93,-0.11),Vector2(0,1),Vector2.ZERO)
+	title_font.variation_transform = Transform2D(Vector2(0.93,0.11),Vector2(0,1),Vector2.ZERO)
 	body_font.base_font = ThemeDB.fallback_font
 	body_font.variation_embolden = 0.45
 	game = Game.create(read_json("res://data/league.json"),read_json("res://data/atlas.json"),DisplayServer.is_touchscreen_available())
 	game.has_music = not tracks.is_empty()
 	if FileAccess.file_exists(SAVE):
-		var old = read_json(SAVE)
-		if old is Dictionary and old.get("version",0) == 1 and old.get("pad") is Dictionary:
-			var pad = game.cfg.pad
-			pad.merge(old.pad,true)
-			game.cfg.merge(old,true)
-			game.cfg.pad = pad
+		var stored = JSON.new()
+		if stored.parse(FileAccess.get_file_as_string(SAVE)) != OK or not Game.restore(game,unpack(stored.data)):
+			Game.note(game,"Se usarán los ajustes iniciales")
 	Input.joy_connection_changed.connect(_on_device)
 	get_viewport().size_changed.connect(_resize_canvas)
 	_resize_canvas()
@@ -262,11 +259,15 @@ func sync_devices():
 		game.haptic = 0
 	if game.dirty and game.drag < 0:
 		game.dirty = false
-		var out = FileAccess.open(SAVE,FileAccess.WRITE)
+		var temp = SAVE+".tmp"
+		var out = FileAccess.open(temp,FileAccess.WRITE)
+		var ok = false
 		if out != null:
 			out.store_string(JSON.stringify(game.cfg))
+			out.flush()
+			ok = out.get_error() == OK
 			out.close()
-		else:
+		if not ok or DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(SAVE)) != OK:
 			Game.note(game,"No se pudieron guardar los ajustes")
 
 func _physics_process(_delta):

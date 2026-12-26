@@ -51,10 +51,14 @@ function scene(name){
     Game.action(g,'frame');Game.tick(g,0,0);
   }else if(name==='tutorial'){
     g.mode='tutorial';Game.start(g);
-  }else if(name==='result'){
+  }else if(name==='result'||name==='replay'){
     Game.start(g);
     const challenger=Opponent.init();
     for(let i=0;i<10000&&g.screen==='fight';i++) Game.tick(g,Opponent.choose(challenger,g.s,g.db,0,1),0);
+    if(name==='replay'){
+      Game.action(g,'watch',0);
+      for(let n=0;n<243;n++)Game.tick(g,0,0);
+    }
   }else{
     g.screen=name;
     if(name==='classic'){g.screen='edit';g.cfg.pad.profile=1}
@@ -64,7 +68,9 @@ function scene(name){
     if(name==='blind')g.order=[2,0,1,3];
     if(name==='settings')g.section=1;
     if(name==='select')g.focus=2;
-    if(name==='guide')g.guide=3;
+    if(name==='guide')g.guide=1;
+    if(name==='tactics'){g.screen='guide';g.guide_tab=2;g.guide=2}
+    if(name==='basics'){g.screen='guide';g.guide_tab=1;g.guide=3}
     if(name==='history')g.cfg.history=[{a:0,b:1,arena:1,mode:"cpu",p:[2,1],win:0}];
     if(name==='pause'){Game.start(g);for(let i=0;i<124;i++)Game.tick(g,0,0);Game.pause(g)}
   }

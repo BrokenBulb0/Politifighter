@@ -7,9 +7,13 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("input/commands", "combat/bout", "combat/training", "ai/cpu", "input/touch", "view/arena",
+MODULES = ("input/commands", "combat/bout", "combat/training", "playback/journal", "ai/cpu", "input/touch", "platform/preferences", "view/arena",
            "ui/screens", "app")
 PREAMBLE = """'use strict';
+const TYPE_NIL=0,TYPE_BOOL=1,TYPE_INT=2,TYPE_FLOAT=3,TYPE_STRING=4,TYPE_DICTIONARY=27,TYPE_ARRAY=28;
+const __typeof=v=>v==null?TYPE_NIL:Array.isArray(v)?TYPE_ARRAY:
+    typeof v==="string"?TYPE_STRING:typeof v==="boolean"?TYPE_BOOL:
+    Number.isSafeInteger(v)?TYPE_INT:typeof v==="number"?TYPE_FLOAT:TYPE_DICTIONARY;
 const int=Math.trunc,float=Number,str=String,abs=Math.abs,absi=Math.abs,absf=Math.abs,
     mini=Math.min,maxi=Math.max,minf=Math.min,maxf=Math.max,signi=Math.sign,
     sin=Math.sin,cos=Math.cos,sqrt=Math.sqrt,pow=Math.pow,PI=Math.PI,TAU=2*Math.PI,
@@ -119,6 +123,8 @@ class Module:
         if isinstance(n, ast.Call) and not n.keywords:
             args = ",".join(map(e,n.args))
             fn = e(n.func)
+            if fn == "typeof":
+                return "__typeof("+args+")"
             if fn == "preload":
                 return Path(n.args[0].value).stem
             if isinstance(n.func, ast.Attribute):

@@ -56,6 +56,22 @@ static func layout(cfg, margin=0):
 		out.append([clampi(roundi(x),r+5-margin,635+margin-r),clampi(roundi(y),r+5,355-r),r])
 	return out
 
+static func placement_issue(pad):
+	# Validate narrow and expanded screens before a preference is persisted.
+	for extra in [0,20,40,60,80]:
+		var pts = layout(pad,extra)
+		for i in range(pts.size()):
+			var p = pts[i]
+			if p[1]-p[2] < 41:
+				return "Deja libre la parte superior"
+			if p[1] >= 116 and p[1] <= 163 and p[0] >= 20 and p[0] <= 618:
+				return "Deja libre el panel del editor"
+			for j in range(i):
+				var r = p[2]+pts[j][2]+2
+				if dist2(p[0],p[1],pts[j]) < r*r:
+					return "Separa los controles superpuestos"
+	return ""
+
 static func set_pos(cfg, i, x, y, margin=0):
 	if cfg.mirror:
 		x = 640-x

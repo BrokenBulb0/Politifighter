@@ -46,3 +46,9 @@ Las versiones de trabajo tienen efectos de sonido. Quedan pendientes la música 
 En la pausa activa **Ver datos** y opcionalmente **Ver cajas**. **Acercar** devuelve ambos poderes al centro a distancia de golpe. Pulsa **+1 F** para congelar el combate y avanzar un fotograma cada vez. **Ritmo** alterna la velocidad normal, media, un cuarto y pausa. Con teclado, F2 muestra el panel, F3 cambia el ritmo, F4 avanza y F6 acerca los poderes. La franja amarilla indica el inicio, la roja el contacto y la celeste la recuperación. La ventaja indica cuántos fotogramas antes puedes actuar si dejas terminar el golpe sin cancelar.
 
 En macOS, `bash tools/capture.sh` genera un [vídeo reproducible](tools/showcase.js) con Swift, JavaScriptCore, Node, Python y FFmpeg en `builds/media/duelos.mp4`. Las capturas de `docs/qa` usan la misma lista de dibujo.
+
+## Repeticiones
+
+Elige **Ver repetición** tras el resultado o **Ver** en el historial. Puedes pausar, avanzar un fotograma, acelerar a 2× y 4× o reiniciar. Se guardan hasta 32 resultados y las entradas de los tres últimos combates, solo en el dispositivo. La versión del simulador se comprueba antes de reproducir y el resultado se contrasta al final. Las partidas que superen los límites de almacenamiento conservan su marcador.
+
+Las fichas de **Técnicas** incluyen botones básicos y tácticas individuales. Los episodios y cierres de arcade son ficción satírica escrita para el juego.

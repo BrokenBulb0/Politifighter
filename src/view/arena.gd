@@ -467,16 +467,19 @@ static func hud(v, g):
 		if f.meter >= 100 and g.mode != "tutorial":
 			slant(v,pic_x,56,54,14,4,kit.accent)
 			v.label("MAX",pic_x+28,63,11,INK,0,48,1)
-		if f.combo > 1 and f.stun > 0:
-			var cx = 640-origin-d*72
-			v.label(str(f.combo)+" HIT",cx,109,26,GOLD,0,112,2)
+		if f.combo > 1 and f.stun > 0 and not (g.mode == "training" and g.lab.open):
+			var cx = 640-origin-d*170
+			slant(v,cx-34,54,66,22,4,INK,0.91)
+			v.label(str(f.combo)+" HIT",cx,65,16,GOLD,0,61,1)
 		if f.counter > 0:
-			v.label("CONTRA",origin+d*76,132,15,SKY,0,111,2)
+			var cx = origin+d*101
+			slant(v,cx-30,56,57,17,4,INK,0.94)
+			v.label("CONTRA",cx,64,11,SKY,0,55,1)
 	v.poly([281,6,359,6,350,49,320,62,290,49],INK)
 	v.poly([286,10,354,10,346,45,320,56,294,45],"#343359")
 	var secs = int((s.clock+59)/60.0)
 	v.label("--" if s.practice else str(secs),320,29,31,RED if secs <= 10 else W,0,57,2)
-	if s.phase == "fight" and not g.cfg.pad.touch and g.mode != "tutorial":
+	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode != "tutorial":
 		v.label(NAMES[g.stage]+"   /   R"+str(s.round),320,339,12,W,0,270,2)
 	if s.phase == "intro" or s.phase == "round_end":
 		var top = "RONDA "+str(s.round) if s.phase == "intro" else ("TIEMPO" if s.clock == 0 else "K.O.")

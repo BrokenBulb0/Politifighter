@@ -94,3 +94,11 @@ test('keyboard preserves sub-frame taps, pause clears inputs and preferences per
   pad.axes=[0,0];pad.buttons[2].pressed=true;b.frames(3);assert.equal(b.state().held,16);
   b.gamepads.pop();b.window.emit('gamepaddisconnected');b.frames(2);assert.equal(b.state().screen,'pause');
 });
+
+test('a damaged localStorage entry cannot trap the player on the splash screen',async()=>{
+  for(const value of ['{bad',JSON.stringify({version:1,pad:{profile:9},keys:[null,0],pads:[true,null],history:12})]){
+    const ui=await shell(667,375,true,{'politifighter.1':value});
+    assert.equal(ui.state().screen,'home');assert.equal(ui.state().profile,0);
+    ui.frames(2);ui.tap(488,278);assert.equal(ui.state().screen,'settings');
+  }
+});

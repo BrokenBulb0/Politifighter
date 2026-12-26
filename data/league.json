@@ -18,6 +18,9 @@
   "kits": [
     {
       "term":"ECUADOR  /  1996–1997","fact":"En 1996, durante su presidencia, también subió al escenario a cantar.","fiction":"Un micrófono pide la palabra. El bis devuelve el golpe al rival y el último acorde barre la plaza.",
+      "closing":"El pleno pide un receso. El micrófono entiende que piden un bis.",
+      "episodes":["El micrófono impugna el orden del día. La urna le concede tres minutos y dos coros.","El eco presenta una moción de réplica. Se aprueba dos veces antes de llegar a la plaza.","El reloj se declara instrumento de percusión. Si suena la última campanada, empieza el bis."],
+      "strategy":["Rompe el ritmo","Paso de tarima finta hacia atrás antes de avanzar. Alterna con Redoble rasante para vencer la guardia alta.","Bis de espejo responde de cerca. Si lo anticipan, el agarre atraviesa tu contraataque."],
       "id":"bucaram","roster_id":"ecu-1","name":"ABDALÁ BUCARAM","short":"BUCARAM","alias":"El Loco","country":"Ecuador","role":"RITMO Y ENGAÑO","accent":"#ff6044","light":"#ffce58",
       "height":128,"wide":23,"walk":10,"dash":25,"jump":49,"bonus":0,
       "titles":["Paso de tarima","Redoble rasante","Bis de espejo","Micrófono al cielo","¡Y AHORA!"],
@@ -31,6 +34,9 @@
     },
     {
       "term":"ARGENTINA  /  ASUNCIÓN EN 2023","fact":"Economista de profesión, en 2019 se presentó disfrazado del General Ancap.","fiction":"Una motosierra de luz recorta distancias. Si falla el corte, la recuperación le sale cara.",
+      "closing":"Se recorta el orden del día. Sobre la mesa solo queda la palabra «fin».",
+      "episodes":["La urna presenta un presupuesto de cien minutos. La motosierra propone dejarlo en noventa y nueve segundos.","Se recorta el peso del expediente. También el de la plaza, que empieza a flotar.","El reloj cotiza cada segundo al doble. La motosierra exige cerrar la sesión antes del próximo cambio."],
+      "strategy":["Cierra el espacio","Entra con Corte de caja cuando el rival retroceda. A corta distancia, alterna el agarre con Motosierra iónica.","La motosierra tarda en recuperarse si falla. Reserva Alza vertical para frenar un salto."],
       "id":"milei","roster_id":"arg-1","name":"JAVIER MILEI","short":"MILEI","alias":"General Ancap","country":"Argentina","role":"PRESIÓN VELOZ","accent":"#55f2ac","light":"#c4ff5a",
       "height":135,"wide":20,"walk":13,"dash":31,"jump":52,"bonus":-4,
       "titles":["Motosierra iónica","Corte de caja","Salto de tasa","Alza vertical","TORMENTA DE MOTOSIERRA ENERGÉTICA"],
@@ -44,6 +50,9 @@
     },
     {
       "term":"ECUADOR  /  2007–2017","fact":"Su programa Enlace Ciudadano se emitía los sábados. Las camisas bordadas eran un sello personal.","fiction":"Hasta la gravedad pide turno para hablar. El influjo suspende la energía rival antes de la descarga.",
+      "closing":"El acta ya está escrita. Ahora falta que vuelva a bajar del techo.",
+      "episodes":["La urna se conecta a una transmisión del sábado. De la pantalla sale una pregunta con derecho a réplica.","El micrófono capta un pensamiento fuera de turno. El acta entera queda suspendida sobre la plaza.","La última pregunta se niega a terminar. Hay que devolverla al micrófono antes de que se cierre la señal."],
+      "strategy":["Controla la distancia","Onda Sabatina viaja por la plaza. Enlace Mental acerca al rival para encadenar golpes cortos.","Si saltan la onda, usa Megáfono Astral. Guarda el influjo para un rival que haya fallado un ataque."],
       "id":"correa","roster_id":"ecu-2","name":"RAFAEL CORREA","short":"CORREA","alias":"El Sabatino","country":"Ecuador","role":"CONTROL PSÍQUICO","accent":"#c084ff","light":"#63faff",
       "height":140,"wide":19,"walk":9,"dash":24,"jump":51,"bonus":2,
       "titles":["Onda Sabatina","Enlace Mental","Réplica Psíquica","Megáfono Astral","INFLUJO PSÍQUICO"],
@@ -57,6 +66,9 @@
     },
     {
       "term":"ECUADOR  /  2017–2021","fact":"Antes de ocupar la presidencia fue enviado especial de la ONU sobre discapacidad y accesibilidad.","fiction":"Su silla activa una plataforma con turbinas. El escudo gana tiempo para responder con un giro.",
+      "closing":"El escudo ha filtrado todos los discursos. El acta cabe en una postal.",
+      "episodes":["La urna convoca una mesa redonda. La plataforma lee el plano al revés y pone la mesa a girar.","Una comisión pierde el interruptor de gravedad. Las turbinas mantienen en su sitio los escaños.","El protocolo exige un aterrizaje por unanimidad. Queda una plaza en el aire y un único voto pendiente."],
+      "strategy":["Defiende y responde","Escudo de Diálogo absorbe el impacto y refuerza el siguiente avance. Usa Giro de Gabinete contra guardias altas.","El súper mejora durante seis segundos el alcance de los golpes normales. Aprovecha el turbo para acercarte."],
       "id":"moreno","roster_id":"ecu-3","name":"LENÍN MORENO","short":"MORENO","alias":"El Estratega","country":"Ecuador","role":"DEFENSA MÓVIL","accent":"#56b5ff","light":"#ff934f",
       "height":109,"wide":26,"walk":11,"dash":33,"jump":49,"bonus":5,
       "titles":["Turbo Presidencial","Giro de Gabinete","Escudo de Diálogo","Impulso Hidráulico","PROTOCOLO PRESIDENCIAL X"],

@@ -1,5 +1,7 @@
 extends RefCounted
 const B = preload("res://src/combat/bout.gd")
+const Prefs = preload("res://src/platform/preferences.gd")
+const J = preload("res://src/playback/journal.gd")
 const Lab = preload("res://src/combat/training.gd")
 const C = preload("res://src/input/commands.gd")
 const T = preload("res://src/input/touch.gd")
@@ -21,10 +23,17 @@ static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
 		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
-		"lab":Lab.init(),"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
+		"tape":J.empty(),"replay":{},"original":{},"lab":Lab.init(),"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
-		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"has_music":false,"generation":0,"archive":0,
+		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"blind":0,"revealed":false,"answers":[0,0,0,0]}
+
+static func restore(g,saved):
+	var clean = defaults(g.mobile)
+	if not Prefs.restore(clean,saved):
+		return false
+	g.cfg = clean
+	return true
 
 static func layout(g, extra, usable):
 	g.border = maxi(0,extra)
@@ -38,6 +47,7 @@ static func note(g, message):
 	g.notice = 105
 
 static func clear_input(g):
+	g.tape.reset = true
 	Lab.reset_sample(g.lab)
 	T.reset(g.touch)
 	cancel_drag(g)
@@ -64,11 +74,18 @@ static func pause(g):
 		sound(g,"menu")
 
 static func interrupt(g):
+	if g.screen == "replay":
+		g.replay.paused = true
+		g.replay.step = false
+		g.generation += 1
+		T.reset(g.touch)
+		return
 	clear_input(g)
 	if g.screen == "fight":
 		pause(g)
 
 static func start(g):
+	g.tape = J.empty()
 	g.s = B.create(g.pick[0],g.pick[1],g.mode in ["training","tutorial"],g.mode != "tutorial")
 	g.s.seed = 13+g.series*431+g.stage*11+g.pick[1]*31+g.pick[0]
 	g.cpu = AI.init()
@@ -179,14 +196,82 @@ static func update_fx(g):
 
 static func record(g):
 	var s = g.s
-	g.cfg.history.append({"a":g.pick[0],"b":g.pick[1],"arena":g.stage,"mode":g.mode,"win":s.winner,"p":s.points.duplicate(),"seconds":int(s.ticks/60.0)})
+	var entry = {"a":g.pick[0],"b":g.pick[1],"arena":g.stage,"mode":g.mode,"win":s.winner,"p":s.points.duplicate(),"seconds":int(s.ticks/60.0)}
+	if not g.tape.full:
+		g.tape.summary = J.summary(s)
+		if J.valid(g.tape):
+			entry["tape"] = g.tape
+	g.cfg.history.append(entry)
+	g.tape = J.empty()
+	if g.cfg.history.size() > J.KEEP:
+		g.cfg.history[g.cfg.history.size()-J.KEEP-1].erase("tape")
 	if g.cfg.history.size() > 32:
 		g.cfg.history.pop_front()
 	g.dirty = true
 
+static func restart_replay(g,row):
+	g.replay = J.start(row)
+	g.s = B.create(row.a,row.b)
+	g.pick = [row.a,row.b]
+	g.mode = row.mode
+	g.stage = row.arena
+	g.motion = 0
+	g.pan = 0
+	g.shake = 0
+	g.film = 0
+	g.fx = []
+	g.boxes = false
+	go(g,"replay")
+	sound(g,"start",g.stage)
+
+static func review(g, index):
+	if index < 0 or index >= g.cfg.history.size() or g.screen not in ["history","result"]:
+		return
+	var entry = g.cfg.history[index]
+	if not J.valid(entry.get("tape",{})):
+		note(g,"Repetición incompatible")
+		return
+	g.original = {}
+	for k in ["screen","mode","s","stage","pick","motion","pan","shake","film","caster","fx","focus","boxes"]:
+		g.original[k] = g[k]
+	restart_replay(g,entry)
+
+static func end_review(g):
+	g.generation += 1
+	g.hot.clear()
+	g.replay = {}
+	for k in g.original.keys():
+		g[k] = g.original[k]
+	g.original = {}
+
+static func update_view(g):
+	var s = g.s
+	var goal = clampf((s.fighters[0].x+s.fighters[1].x)/8.0-384.0,-60.0,60.0)
+	g.pan = lerpf(g.pan,goal,0.18)
+	update_fx(g)
+
+static func review_tick(g):
+	var r = g.replay
+	if r.ended or (r.paused and not r.step):
+		return
+	var steps = 1 if r.step else [1,2,4][r.speed]
+	r.step = false
+	for i in range(steps):
+		if r.ended:
+			break
+		if g.s.freeze == 0:
+			g.motion += 1
+		if J.resume_round(r,g.s,g.db):
+			update_view(g)
+	if r.ended and r.ok:
+		sound(g,"win")
+
 static func tick(g, p1, p2):
 	g.time += 1
 	g.notice = maxi(0,g.notice-1)
+	if g.screen == "replay":
+		review_tick(g)
+		return
 	if not g.screen in ["fight","pause","result"]:
 		g.motion += 1
 	if g.screen != "fight":
@@ -211,13 +296,13 @@ static func tick(g, p1, p2):
 		right = [0,C.G,C.G|C.D,C.P if s.ticks%60 == 0 else 0][g.dummy]
 	elif g.mode != "local":
 		right = AI.choose(g.cpu,s,g.db,1,g.cfg.level)
+	if not s.practice:
+		J.sample(g.tape,s,left,right)
 	var prior_hp = s.fighters[1].hp
 	B.step(s,g.db,left,right)
 	if g.mode == "training":
 		Lab.log_step(g.lab,s,g.db,left,prior_hp)
-	var goal = clampf((s.fighters[0].x+s.fighters[1].x)/8.0-384.0,-60.0,60.0)
-	g.pan = lerpf(g.pan,goal,0.18)
-	update_fx(g)
+	update_view(g)
 	if g.mode == "tutorial":
 		lesson_step(g)
 	if s.phase == "done":
@@ -319,9 +404,12 @@ static func action(g, act, arg: Variant=0):
 	elif act == "page":
 		g.bind_page = 1-g.bind_page
 	elif act == "help":
+		g.guide_tab = 0
 		g.guide = g.pick[0]
 		g.back_to = g.screen
 		go(g,"guide")
+	elif act == "guide_tab":
+		g.guide_tab = arg
 	elif act == "book":
 		g.guide = (g.guide+arg+4)%4
 	elif act == "gallery":
@@ -361,6 +449,18 @@ static func action(g, act, arg: Variant=0):
 	elif act == "history":
 		g.archive = 0
 		go(g,"history")
+	elif act == "watch":
+		review(g,arg)
+	elif act == "playback":
+		if g.replay.ended:
+			restart_replay(g,g.replay.record)
+		else:
+			g.replay.paused = not g.replay.paused
+	elif act == "play_speed":
+		g.replay.speed = (g.replay.speed+1)%3
+	elif act == "play_step" and not g.replay.ended:
+		g.replay.paused = true
+		g.replay.step = true
 	elif act == "older":
 		g.archive = 0 if g.archive+6 >= cfg.history.size() else g.archive+6
 	elif act == "boxes":
@@ -463,20 +563,7 @@ static func cancel_drag(g):
 		g.drag = -1
 
 static func placement_issue(pad):
-	# Validate narrow and expanded screens before a preference is persisted.
-	for extra in [0,20,40,60,80]:
-		var pts = T.layout(pad,extra)
-		for i in range(pts.size()):
-			var p = pts[i]
-			if p[1]-p[2] < 41:
-				return "Deja libre la parte superior"
-			if p[1] >= 116 and p[1] <= 163 and p[0] >= 20 and p[0] <= 618:
-				return "Deja libre el panel del editor"
-			for j in range(i):
-				var r = p[2]+pts[j][2]+2
-				if T.dist2(p[0],p[1],pts[j]) < r*r:
-					return "Separa los controles superpuestos"
-	return ""
+	return T.placement_issue(pad)
 
 static func crowded(pad):
 	return placement_issue(pad) != ""
@@ -484,6 +571,8 @@ static func crowded(pad):
 static func back(g):
 	if g.capture >= 0:
 		g.capture = -1
+	elif g.screen == "replay":
+		end_review(g)
 	elif g.screen in ["fight","pause"]:
 		pause(g)
 	elif g.screen in ["settings","guide"]:

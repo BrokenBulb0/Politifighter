@@ -296,3 +296,105 @@ test('the training overlay never steals a touch from a default control, static o
     assert.equal(g.s.fighters[0].move,'lp');
   }
 });
+
+test('input replays reproduce every simulated frame, including pauses and device changes, without rewriting history',()=>{
+  const g=make();
+  for(const mode of ['local','cpu','arcade','cpu']){
+    fight(g,mode,2,3);
+    const bots=[CPU.init(),CPU.init()],states=[];
+    while(g.screen==='fight'&&g.s.ticks<15000){
+      if(g.s.ticks===187||g.s.ticks===449){
+        A.interrupt(g);press(g,'settings');
+        press(g,'adjust',['profile',1]);press(g,'back');press(g,'pause');
+        wait(g,35);
+      }
+      A.tick(g,CPU.choose(bots[0],g.s,g.db,0,2),CPU.choose(bots[1],g.s,g.db,1,1));
+      states.push(PF.journal.summary(g.s));
+    }
+    assert.equal(g.screen,'result');
+    const index=g.cfg.history.length-1,record=g.cfg.history[index];
+    assert.ok(PF.journal.valid(record.tape));assert.ok(record.tape.runs.length<g.s.ticks/2);
+    assert.equal(record.tape.runs.filter(r=>r[3]&1).length,3);
+    const saved=JSON.stringify(g.cfg.history),finalState=JSON.stringify(g.s);
+    press(g,'watch',index);
+    assert.equal(g.screen,'replay');
+    for(let tick=0;tick<states.length;tick++){
+      if(tick===202){
+        const snapshot=JSON.stringify(g.s);
+        A.interrupt(g);wait(g,12);
+        assert.equal(snapshot,JSON.stringify(g.s));
+        press(g,'playback');
+      }
+      A.tick(g,C.HK|C.U,C.X);
+      assert.equal(PF.journal.summary(g.s),states[tick]);
+    }
+    assert.ok(g.replay.ok);assert.ok(g.replay.ended);
+    press(g,'playback');press(g,'play_speed');press(g,'play_speed');wait(g,5);
+    assert.equal(g.s.ticks,20);
+    press(g,'play_step');wait(g,3);assert.equal(g.s.ticks,21);
+    press(g,'back');assert.equal(g.screen,'result');assert.equal(JSON.stringify(g.s),finalState);
+    press(g,'home');press(g,'history');press(g,'watch',index);
+    press(g,'back');assert.equal(g.screen,'history');
+    assert.equal(JSON.stringify(g.cfg.history),saved);
+    press(g,'back');
+  }
+  assert.ok(!g.cfg.history[0].tape);
+  assert.equal(g.cfg.history.filter(row=>row.tape).length,3);
+});
+
+test('invalid and truncated replays are rejected or stop with a visible incompatibility',()=>{
+  const g=make();fight(g,'local');
+  const bots=[CPU.init(),CPU.init()];
+  while(g.screen==='fight'&&g.s.ticks<15000)A.tick(g,...bots.map((bot,i)=>CPU.choose(bot,g.s,g.db,i,2)));
+  const tape=g.cfg.history[0].tape;
+  for(const v of [null,1,'bad',{},[],{...tape,ver:2},{...tape,ticks:tape.ticks+1},{...tape,runs:[[5,-1,0,1,13]]}]){
+    assert.equal(PF.journal.valid(v),false);
+  }
+  tape.summary='old ruleset';press(g,'watch',0);press(g,'play_speed');press(g,'play_speed');
+  wait(g,tape.ticks);assert.ok(g.replay.ended&&!g.replay.ok);
+  assert.ok(draw(g).some(z=>z[0]==='label'&&z[1].includes('INCOMPATIBLE')));
+});
+
+test('save decoder retains valid settings, counters and scores while isolating damaged controls and tapes',()=>{
+  const g=make();
+  assert.equal(A.restore(g,null),false);
+  assert.equal(A.restore(g,{version:42}),false);
+  const saved=JSON.parse(JSON.stringify(g.cfg));
+  saved.keys[1]=[null];
+  saved.pads[0][1]=saved.pads[0][0];
+  saved.pad.alpha={P:41,K:205,unknown:63};
+  saved.pad.coords={P:[526,311]};
+  saved.pad.stored={six:{alpha:{MP:56},coords:{P:'bad'},space:105}};
+  saved.pad.sense=101;saved.pad.dead=-2;saved.pad.size={P:4500};saved.pad.mirror=true;
+  saved.level=8;saved.calm=true;saved.music=41;saved.quality={'value':3};
+  saved.recognition=[[4,3],[1,3],{},[0,-1]];
+  const record={a:0,b:2,arena:1,p:[1,2],mode:'cpu',win:1,seconds:36};
+  saved.history=[null,0,{},'bad',{...record,a:50},{...record,win:0},{...record,tape:{ver:1,ticks:3,runs:['?']}}];
+  assert.ok(A.restore(g,saved));
+  assert.deepEqual(g.cfg.history,[record]);
+  assert.deepEqual(g.cfg.recognition,[[0,0],[1,3],[0,0],[0,0]]);
+  assert.equal(g.cfg.level,1);assert.equal(g.cfg.quality,1);assert.ok(g.cfg.calm);assert.equal(g.cfg.music,41);
+  assert.equal(g.cfg.pad.dead,23);assert.equal(g.cfg.pad.sense,101);assert.ok(g.cfg.pad.mirror);
+  assert.deepEqual(g.cfg.pad.coords,{});assert.deepEqual(g.cfg.pad.alpha,{P:41});
+  assert.deepEqual(g.cfg.pads[0],A.DEFAULT_PAD);assert.deepEqual(g.cfg.keys[1],A.DEFAULT_KEYS[1]);
+  T.use_profile(g.cfg.pad,1,false);assert.equal(g.cfg.pad.alpha.MP,56);
+  assert.ok(!A.crowded(g.cfg.pad));press(g,'history');draw(g);
+});
+
+test('each arcade route and guide uses kit-specific tactics, powers, episodes and closing text',()=>{
+  const g=make(),seen=new Set();
+  press(g,'help');
+  for(let i=0;i<4;i++){
+    const k=g.db[i].kit;
+    for(let j=0;j<3;j++){
+      press(g,'guide_tab',j);const ops=draw(g);
+      assert.ok(ops.some(o=>o[1]===k.name));
+      if(j===2)assert.ok(ops.some(o=>o[1]===k.strategy[0]));
+      seen.add(k.episodes[j]);
+    }
+    seen.add(k.closing);press(g,'book',1);
+  }
+  assert.equal(seen.size,16);
+  press(g,'back');fight(g,'arcade');
+  A.pause(g);press(g,'help');press(g,'guide_tab',1);press(g,'back');assert.equal(g.screen,'pause');
+});

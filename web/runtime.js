@@ -12,11 +12,11 @@
   let volatileStorage=false;
   try {
     const old=JSON.parse(localStorage.getItem(key));
-    if (old && old.version===1 && old.pad && old.keys?.length===2 && old.pads?.length===2) {
-      const pad={...g.cfg.pad,...old.pad};
-      g.cfg={...g.cfg,...old,pad};
-    } else if (matchMedia('(prefers-reduced-motion: reduce)').matches) g.cfg.calm=true;
-  } catch {volatileStorage=true}
+    if(!A.restore(g,old)&&matchMedia('(prefers-reduced-motion: reduce)').matches)g.cfg.calm=true;
+  } catch(error){
+    if(error instanceof SyntaxError)A.note(g,'Se usarán los ajustes iniciales');
+    else volatileStorage=true;
+  }
   const images={}, audio={}, keys=new Set(), held=new Set();
   const lastButtons=[0,0], latched=[0,0], locks=[0,0];
   let gen=g.generation, ratio=1, logicalWidth=640, offset=0, portrait=false;
