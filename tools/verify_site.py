@@ -48,8 +48,11 @@ if __name__=="__main__":
     else:
         raise SystemExit("Published revision unavailable")
     files = release["files"]
+    art = release.get("art","png")
+    if art not in ("png", "webp"):
+        raise SystemExit("Unknown image type")
     required = ["index.html","app.webmanifest","sw.js","runtime.js","bundle.js",
-                *["assets/fighters/"+code+"/portrait.png" for code in ("arg-1","ecu-1","ecu-2","ecu-3")]]
+                *["assets/fighters/"+code+"/portrait."+art for code in ("arg-1","ecu-1","ecu-2","ecu-3")]]
     if not all(s in files for s in required):
         raise SystemExit("Incomplete release")
     with ThreadPoolExecutor(max_workers=4) as pool:

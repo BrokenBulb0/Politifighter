@@ -7,8 +7,9 @@ const playwright=require('playwright-core');
 const root=path.resolve(__dirname,'../builds/web');
 const capture=path.resolve(__dirname,'../builds/browser');
 fs.mkdirSync(capture,{recursive:true});
-const mime={'.ttf':'font/ttf','.png':'image/png','.js':'text/javascript','.webmanifest':'application/manifest+json','.html':'text/html','.mp3':'audio/mpeg','.wav':'audio/wav'};
-let updateSerial=0;
+const mime={'.webp':'image/webp','.ttf':'font/ttf','.png':'image/png','.js':'text/javascript','.webmanifest':'application/manifest+json','.html':'text/html','.mp3':'audio/mpeg','.wav':'audio/wav'};
+let updateSerial=0,artRequests=0;
+const timings=[];
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   const prefix='/Politifighter/';
@@ -16,11 +17,60 @@ const server=http.createServer((req,res)=>{
   if (!url.pathname.startsWith(prefix)||!local.startsWith(root+path.sep)||!fs.existsSync(local)||!fs.statSync(local).isFile()){
     res.writeHead(404).end();return;
   }
+  if(local.endsWith('.webp')||local.endsWith('/portrait.png'))artRequests++;
   res.writeHead(200,{'Content-Type':mime[path.extname(local)]||'application/octet-stream'});
   if(local.endsWith('/sw.js')&&updateSerial){
     res.end(fs.readFileSync(local,'utf8').replace(/(const current=base\+"[^"]+)/,'$1-v'+updateSerial));
   }else fs.createReadStream(local).pipe(res);
 });
+async function multiTouch(context,page,state){
+  // Trusted touch streams go through Chromium's input stack, hit testing and capture.
+  const cdp=await context.newCDPSession(page);
+  const b=await page.locator('#game').boundingBox();
+  const w=(await state()).w;
+  const contact=(id,x,y)=>({id,x:b.x+x*b.width/w,y:b.y+y*b.height/360,radiusX:6,radiusY:6,force:.55});
+  const stick=contact(7,119,273),punch=contact(9,w-52,292),kick=contact(10,w-114,311);
+  const push=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+  await page.evaluate(()=>{
+    globalThis.pfTrusted=new Set();
+    document.querySelector('#game').addEventListener('pointerdown',ev=>{
+      if(ev.pointerType==='touch'&&ev.isTrusted)pfTrusted.add(ev.pointerId);
+    });
+  });
+  await push('touchStart',stick);
+  await push('touchStart',stick,punch);
+  await page.waitForFunction(()=>pfInspect().pressed===18&&pfInspect().held===18);
+  await push('touchStart',stick,punch,kick);
+  await page.waitForFunction(()=>pfInspect().pressed===50);
+  assert.equal(await page.evaluate(()=>pfTrusted.size),3);
+  await push('touchMove',contact(7,86,312),punch,kick);
+  await page.waitForFunction(()=>pfInspect().pressed===56);
+  await push('touchCancel');
+  await page.waitForFunction(()=>pfInspect().pressed===0&&pfInspect().held===0);
+  await push('touchStart',contact(8,w-172,288));
+  await page.waitForFunction(()=>pfInspect().pressed===128);
+  await push('touchEnd');
+  await page.waitForFunction(()=>pfInspect().pressed===0&&pfInspect().held===0);
+  await cdp.detach();
+}
+async function samplePacing(page,name,w,h){
+  // This measures callbacks on a hosted runner, never a physical display.
+  const metric=await page.evaluate(async()=>{
+    const next=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const start=await next(),first=pfInspect().tick,intervals=[];
+    let t=start;
+    for(let n=0;n<45;n++){
+      const now=await next();
+      intervals.push(now-t);t=now;
+    }
+    intervals.sort((a,b)=>a-b);
+    return {samples:intervals.length,ms:Math.round(t-start),steps:pfInspect().tick-first,
+      medianMs:+intervals[22].toFixed(2),p95Ms:+intervals[42].toFixed(2)};
+  });
+  assert.ok(metric.steps>0&&metric.ms>0);
+  timings.push({engine:name,width:w,height:h,...metric});
+  console.log('PF_FRAME_TIMING',name,w,JSON.stringify(metric));
+}
 async function verify(name){
   const browser=await playwright[name].launch({
     headless:true,...(process.env.PF_BROWSER?{executablePath:process.env.PF_BROWSER}:{})
@@ -80,6 +130,8 @@ async function verify(name){
         await page.keyboard.up('d');
       }
       await page.screenshot({path:path.join(capture,name+'-'+w+'.png')});
+      if(phone&&name==='chromium')await multiTouch(context,page,state);
+      await samplePacing(page,name,w,h);
       await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await wait('pause');
       const t=(await state()).tick;
       await page.waitForTimeout(80);assert.equal((await state()).tick,t);
@@ -89,9 +141,11 @@ async function verify(name){
       await page.setViewportSize({width:w,height:h});await page.locator('#turn').waitFor({state:'hidden'});
       if(name==='chromium'&&w===844){
         await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+        const previousCount=artRequests;
         updateSerial++;
         await page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;await reg.update()});
         await page.waitForFunction(async()=>!!(await navigator.serviceWorker.ready).waiting);
+        assert.equal(artRequests,previousCount,'unchanged art must not be downloaded again');
         assert.ok(await page.locator('#upgrade').isHidden(),'update must not overlay pause');
         await tap(310,326);await wait('home');
         await page.locator('#upgrade').waitFor({state:'visible'});
@@ -112,6 +166,6 @@ async function verify(name){
 server.listen(0,'127.0.0.1',async()=>{
   try{for(const browser of (process.env.PF_ENGINES||'chromium,webkit').split(','))await verify(browser)}
   catch(err){console.error(err);process.exitCode=1}
-  finally{server.close()}
+  finally{fs.writeFileSync(path.join(capture,'timing.json'),JSON.stringify(timings,null,2)+'\n');server.close()}
 });
 server.on('error',e=>{console.error(e.message);process.exitCode=1});

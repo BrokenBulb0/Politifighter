@@ -79,3 +79,9 @@
 
 - En la versión de desarrollo se inspeccionaron el pulso de Bucaram, el giro de Milei, la suspensión y descarga de Correa y la plataforma de Moreno. Las capturas están en [la carpeta de revisión](qa/). Se dibujan sobre las plazas, con las cuatro ilustraciones editoriales fijas.
 - La prueba de ataque ejecutó cada súper durante 130 pasos. Aparecieron exactamente los cuatro dibujos de su propia fila del atlas en cada secuencia. Pasaron las 33 pruebas portátiles, el registro de Godot indicó cero fallos y los 16 enfrentamientos coincidieron. El host macOS aislado informó de que el llavero no estaba disponible para las funciones de red de Godot.
+
+## Distribución web y memoria
+
+- [Ejecución 51996007851](https://github.com/BrokenBulb0/Politifighter/actions/runs/51996007851) de `7c19b2c`. Los cuatro trabajos terminaron correctamente. Se abrieron las capturas que produjo Godot en Linux de la tormenta y la descarga. Ambas respondieron HTTP 200 en Pages.
+- La codificación sin pérdida con Sharp 0.34.5 redujo los doce PNG de distribución de 22.916.010 a 18.059.104 bytes. Se compararon 18.874.696 píxeles decodificados, incluidos todos los valores alfa y los colores con alfa distinto de cero. Las texturas RGBA completas siguen necesitando unos 72 MiB. El ahorro corresponde a la transferencia y al almacenamiento.
+- El destino comprimido pasó 35 pruebas portátiles. Las pruebas de caché simularon una respuesta desactualizada, una actualización que reutiliza todo el arte y otra incompleta. En el último caso se descartó la caché nueva sin borrar la anterior.

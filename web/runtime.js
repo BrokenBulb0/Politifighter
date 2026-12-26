@@ -153,7 +153,7 @@
   const sampleCache=new Map();
   function sound(name,id){
     if (!ac||ac.state!=='running'||!g.cfg.sound||!bundle.effects[name])return;
-    const idKey=name+'.'+id;
+    const idKey=name;
     if(!sampleCache.has(idKey)){
       const src=atob(bundle.effects[name]);
       const buffer=ac.createBuffer(1,src.length,22050);
@@ -295,9 +295,19 @@
     const progress=document.querySelector('#progress');
     progress.max=Object.keys(bundle.images).length;
     const font=loadFont();
-    await Promise.all(Object.entries(bundle.images).map(async([key,url])=>{
-      const im=new Image();im.src=url;await im.decode();images[key]=im;progress.value++;
-    }));
+    // Decode a limited number of full-resolution atlases at a time. In particular,
+    // avoid retaining all the intermediate RGBA buffers at once on phones.
+    const pending=Object.entries(bundle.images);
+    async function decodeNext(){
+      while(pending.length){
+        const [key,url]=pending.shift();
+        const im=new Image();
+        im.decoding='async';im.src=url;
+        await im.decode();
+        images[key]=im;progress.value++;
+      }
+    }
+    await Promise.all(Array.from({length:mobile?2:4},decodeNext));
     await font;
     for(const [k,url] of Object.entries(bundle.tracks)){
       const track=new Audio(url);track.preload='none';track.loop=true;audio[k]=track;

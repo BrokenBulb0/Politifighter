@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import wave
 from portable import ROOT, compile_game
 
@@ -23,9 +24,21 @@ BUILD = ROOT / "builds"
 DEST = BUILD / "web"
 
 
+def distribution_art():
+    if os.environ.get("PF_WEBP") != "1":
+        return ART
+    subprocess.run(["node", str(ROOT/"tools/pack_art.cjs")],
+                   input=json.dumps(list(ART.values())), text=True, check=True)
+    return {name: str(Path(file).with_suffix(".webp")) for name, file in ART.items()}
+
+
+def source(path):
+    return (BUILD/"packed" if path.endswith(".webp") else ROOT) / path
+
+
 def embed(path):
-    mime = {"png":"image/png","mp3":"audio/mpeg","wav":"audio/wav","ttf":"font/ttf"}[path.split(".")[-1]]
-    return "data:"+mime+";base64,"+base64.b64encode((ROOT / path).read_bytes()).decode()
+    mime = {"webp":"image/webp","png":"image/png","mp3":"audio/mpeg","wav":"audio/wav","ttf":"font/ttf"}[path.split(".")[-1]]
+    return "data:"+mime+";base64,"+base64.b64encode(source(path).read_bytes()).decode()
 
 
 def feedback():
@@ -38,10 +51,10 @@ def feedback():
     return cues
 
 
-def bundle(script, tracks, offline=False):
+def bundle(script, tracks, art, offline=False):
     def asset(path):
         return embed(path) if offline else path
-    package = {"typeface": asset(FONT), "images": {k:asset(p) for k,p in ART.items()},
+    package = {"typeface": asset(FONT), "images": {k:asset(p) for k,p in art.items()},
                "tracks": {k:asset(p) for k,p in tracks.items()}, "effects": feedback()}
     for name in ("league","atlas"):
         package[name] = json.loads((ROOT / f"data/{name}.json").read_text(encoding="utf8"))
@@ -58,27 +71,35 @@ def build():
                 tracks[num] = asset
                 break
     DEST.mkdir(parents=True,exist_ok=True)
-    for path in list(ART.values())+list(tracks.values())+ICONS+[FONT]:
+    art = distribution_art()
+    # Remove only the known alternate encodings from a previous local build.
+    for name, png in ART.items():
+        webp = str(Path(png).with_suffix(".webp"))
+        (DEST / (webp if art[name] == png else png)).unlink(missing_ok=True)
+    for path in list(art.values())+list(tracks.values())+ICONS+[FONT]:
         (DEST/path).parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(ROOT/path, DEST/path)
+        shutil.copyfile(source(path), DEST/path)
     for path in ("index.html","runtime.js","app.webmanifest"):
         shutil.copyfile(ROOT/"web"/path,DEST/path)
-    (DEST/"bundle.js").write_text(bundle(script,tracks),encoding="utf8")
+    (DEST/"bundle.js").write_text(bundle(script,tracks,art),encoding="utf8")
     (DEST/".nojekyll").touch()
-    paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",FONT,*ICONS,*ART.values(),*tracks.values()])
-    checksum = hashlib.sha256()
-    for path in paths:
-        checksum.update((DEST/path).read_bytes())
+    paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",FONT,*ICONS,*art.values(),*tracks.values()])
+    hashes = {p:hashlib.sha256((DEST/p).read_bytes()).hexdigest() for p in paths}
+    encoded = json.dumps(hashes, separators=(",", ":"))
+    checksum = hashlib.sha256(encoded.encode())
     service = (ROOT/"web/sw.js").read_text(encoding="utf8")
     checksum.update(service.encode())
     service = service.replace("__BUILD__",checksum.hexdigest()[:16]).replace("__FILES__",json.dumps(paths))
+    service = service.replace("__HASHES__", encoded)
     (DEST/"sw.js").write_text(service,encoding="utf8")
+    hashes["sw.js"] = hashlib.sha256(service.encode()).hexdigest()
     release = {"commit":os.environ.get("GITHUB_SHA","local"),
-               "files":{p:hashlib.sha256((DEST/p).read_bytes()).hexdigest() for p in paths+["sw.js"]}}
+               "art":Path(art["logo"]).suffix.lstrip("."),
+               "files":hashes}
     (DEST/"release.json").write_text(json.dumps(release,indent=2)+"\n",encoding="utf8")
     html = (DEST/"index.html").read_text(encoding="utf8")
     html = "\n".join(line for line in html.splitlines() if "<link rel=" not in line)
-    for name, text in [("bundle.js",bundle(script,tracks,True)),("runtime.js",(DEST/"runtime.js").read_text(encoding="utf8"))]:
+    for name, text in [("bundle.js",bundle(script,tracks,art,True)),("runtime.js",(DEST/"runtime.js").read_text(encoding="utf8"))]:
         html = html.replace(f'<script src="{name}"></script>',"<script>"+text.replace("</script","<\\/script")+"</script>")
     artifact = BUILD/"Politifighter.html"
     artifact.write_text(html,encoding="utf8")

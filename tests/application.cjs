@@ -204,7 +204,9 @@ test('the public roster, static portraits, energy fields and hit data stay indep
     const entry=rows.find(row=>row.id===kit.roster_id);
     assert.equal(kit.name,entry.name.toUpperCase());
     assert.equal(kit.alias,entry.alias);names.add(entry.name);
-    assert.equal(PF_ASSETS.images[kit.id],'assets/fighters/'+entry.id+'/portrait.png');
+    const {art}=JSON.parse(fs.readFileSync('builds/web/release.json','utf8'));
+    assert.ok(['png','webp'].includes(art));
+    assert.equal(PF_ASSETS.images[kit.id],'assets/fighters/'+entry.id+'/portrait.'+art);
     g.mode='training';g.pick=[i,(i+1)%4];A.start(g);
     const portraits=ops=>ops.filter(op=>op[0]==='image'&&g.db.some(({kit:k})=>op[1]===k.id));
     const initial=portraits(draw(g));
