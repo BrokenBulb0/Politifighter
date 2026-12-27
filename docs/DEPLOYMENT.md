@@ -64,3 +64,15 @@ El trabajo de Pages espera el éxito de la PWA, Godot, Android y Apple. Una demo
 El trabajo publica la PWA probada con sus [capturas y vídeo](https://brokenbulb0.github.io/Politifighter/capturas/). Se copian únicamente los PNG previstos, sin los registros de los emuladores. Chromium abre el HTML autónomo con `file:`. El ejecutor WebKit de Linux recibe el mismo contenido de disco mediante `setContent`, porque la navegación a `file:` se bloquea en ese entorno. Ambos deben llegar a la selección sin red, cargar la fuente y evitar toda solicitud HTTP. La [descarga pública](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) conserva ese mismo archivo. Después contrasta la revisión y las sumas SHA-256 del [manifiesto público](https://brokenbulb0.github.io/Politifighter/release.json). La caché del juego excluye esos medios y el ZIP. Las actualizaciones compatibles se ofrecen desde el menú al detectar una versión nueva. Si se detecta un problema, corregirlo en un commit o revertir el cambio afectado y enviar la revisión a main. Comprobar los [registros del flujo](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) y el manifiesto al terminar.
 
 Para saber qué se probó de hecho, consultar [el registro de pruebas](TEST_LOG.md). Cada artefacto de Actions pertenece a una ejecución concreta y tiene retención limitada.
+
+## Colección local de escritorio y móvil
+
+En un Mac con los exportadores configurados, reúne los binarios de la misma revisión ejecutando las instrucciones anteriores para Godot, Android, macOS, el simulador y el dispositivo iOS. Al final genera la web y la colección local desde la raíz de Git.
+
+```sh
+GITHUB_SHA="$(git rev-parse HEAD)" python3 tools/build_web.py
+python3 tools/package.py
+python3 tools/package.py --check
+```
+
+Para usar la copia web comprimida, establece también `PF_WEBP=1` con Sharp disponible en Node. El script comprueba la revisión de la PWA, cambios pendientes, antigüedad de los binarios nativos, los módulos portátiles incluidos en las aplicaciones Apple y la integridad de los archivos comprimidos. Produce `builds/index.html` y `builds/packages.json` con los tamaños y sumas SHA-256. Los enlaces son locales. La lista incluye el HTML autónomo, los destinos de plataforma, el archivo fuente y un paquete Git de la rama principal verificable con `git bundle verify builds/Politifighter.bundle`. Una compilación posterior puede sustituir la salida. Repite el empaquetado para renovar las sumas.
