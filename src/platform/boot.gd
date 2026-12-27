@@ -45,6 +45,7 @@ var generation = 0
 var canvas_origin = Vector2.ZERO
 var canvas_scale = 1.0
 var smoke_state = ""
+var smoke_mask = -1
 var mouse_down = false
 var vertical = false
 var display_font = load("res://assets/ui/Cabildo.ttf")
@@ -154,6 +155,7 @@ func _notification(what):
 		if OS.has_feature("pf_smoke") and not game.is_empty():
 			print("PF_LIFECYCLE ",what," ",game.screen," ",game.s.ticks," ",game.touch.pressed)
 			smoke_state = ""
+			smoke_mask = -1
 		queue_redraw()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and not game.is_empty():
 		Game.back(game)
@@ -324,6 +326,11 @@ func _physics_process(_delta):
 	if game.metrics.pending >= 0:
 		Pace.before_step(game,Time.get_ticks_usec())
 	Game.tick(game,read_controls(0)|latched[0],read_controls(1)|latched[1])
+	if OS.has_feature("pf_smoke") and OS.is_debug_build() and game.screen == "fight":
+		var sample = game.s.fighters[0].pad.held
+		if sample != smoke_mask:
+			smoke_mask = sample
+			print("PF_SAMPLE ",sample," ",game.s.ticks," ",game.s.fighters[0].move)
 	latched = [0,0]
 	sync_devices()
 	game.frame_rate = Engine.get_frames_per_second()

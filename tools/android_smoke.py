@@ -30,6 +30,34 @@ def expect(tag, timeout=35):
     raise RuntimeError("Android did not reach "+tag)
 
 
+def expect_latest(prefix, expected, timeout=25):
+    # A historic zero before DOWN must not satisfy the release check.
+    end=time.monotonic()+timeout
+    latest=""
+    while time.monotonic()<end:
+        matching=[line for line in logs().splitlines() if prefix in line]
+        if matching:
+            latest=matching[-1].split(prefix,1)[1]
+            if latest.startswith(expected):
+                print(prefix+latest,flush=True)
+                return
+        time.sleep(.25)
+    raise RuntimeError(f"Expected {prefix}{expected}, last was {latest}")
+
+
+def exercise_attack(pos):
+    # Rendering on the software GPU and the fixed simulation run on separate
+    # clocks. Keep contact until both have actually observed the button.
+    adb("shell","input","touchscreen","motionevent","DOWN",*pos)
+    try:
+        expect_latest("PF_DEVICE ","fight.1.fight.64 training")
+        expect_latest("PF_SAMPLE ","64 ")
+    finally:
+        adb("shell","input","touchscreen","motionevent","UP",*pos)
+    expect_latest("PF_DEVICE ","fight.1.fight.0 training")
+    expect_latest("PF_SAMPLE ","0 ")
+
+
 def capture(name):
     # Surface creation can precede shader compilation on a cold device.
     for attempt in range(15):
@@ -63,11 +91,9 @@ def main():
         adb("shell","input","tap",*point(x,y))
         expect(target)
     capture("fight")
-    # A short stationary swipe keeps the touch held long enough for a rendered frame.
     pad_x = 531+max(0,min(80,int((w/scale-640)/2)))
     pos=point(pad_x,252)
-    adb("shell","input","swipe",*pos,*pos,"420")
-    expect("fight.1.fight.64 training")
+    exercise_attack(pos)
     adb("shell","input","tap",*point(320,69))
     expect("pause.1.fight")
     time.sleep(0.5)
@@ -110,14 +136,7 @@ def main():
         raise RuntimeError("Expected automatic pause after return")
     adb("shell","input","tap",*point(308,118))
     expect("fight.1.fight.0 training")
-    adb("shell","input","swipe",*pos,*pos,"420")
-    expect("fight.1.fight.64 training")
-    for _ in range(20):
-        if "fight.1.fight.0 training" in logs().rsplit("PF_DEVICE ",1)[-1]:
-            break
-        time.sleep(.25)
-    else:
-        raise RuntimeError("Attack remained pressed after background restoration")
+    exercise_attack(pos)
     if any(marker in logs() for marker in ["SCRIPT ERROR","CanvasShaderGLES3: Program linking failed"]):
         raise RuntimeError("Android script or shader diagnostics")
     print("Android activity, tap, hold, release, pause, resume and interruption OK")
