@@ -209,3 +209,9 @@
 
 - El primer aviso se superponía al pelo de Milei. Se corrigió la profundidad y se encuadró la segunda tira para excluir una imperfección en el borde derecho del PNG. Las dos mitades se encuentran en el centro. Las pruebas cubren las cuatro tiras, la salida, las victorias de ambos lados, el empate, el tiempo agotado y el modo de movimiento reducido.
 - 69 pruebas portátiles correctas y Godot sin fallos de simulación. Al incluir la hoja hay 19 imágenes de juego. La suma de sus superficies en RGBA es de 28,5 MiB en bajo, 46,5 MiB en medio y 114 MiB en alto y ultra con la reducción web disponible. El número de imágenes para abrir la portada y la previa sigue en seis y cinco.
+
+## Actualización de capturas y sincronización de iPhone
+
+- Se volvió a capturar el vídeo con los rótulos del juego. FFmpeg decodificó los 900 fotogramas a 1280×720 y 30 FPS, durante 30 segundos. 11 265 804 bytes, 150 señales del juego, AAC mono a 44,1 kHz.
+- [La revisión 43dc61d](https://github.com/BrokenBulb0/Politifighter/actions/runs/52123668856) superó las comprobaciones web, Godot y Android. El simulador de iPhone agotó la espera inicial con la pantalla en home, en horizontal y sin la primera captura. La subida de los datos de diagnóstico también falló por resolución de red. Pages conservó la versión anterior.
+- Se eliminó la dependencia de esperas fijas entre tomas. El guion vuelve a comprobar la pantalla después de que WebKit ceda el control y requiere confirmación de la escritura del PNG antes de cambiar de pantalla. La compilación local verificó los dos ZIP de iOS, la firma de prueba del simulador y las arquitecturas. Queda por comprobar en el simulador de CI.

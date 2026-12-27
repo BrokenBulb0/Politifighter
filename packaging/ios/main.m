@@ -52,7 +52,10 @@
         if ([@[@"home",@"fight",@"pause"] containsObject:state]) {
             NSURL *file = [dir URLByAppendingPathComponent:[state stringByAppendingString:@".png"]];
             [self.browser takeSnapshotWithConfiguration:nil completionHandler:^(UIImage *img, NSError *err) {
-                if (img) [UIImagePNGRepresentation(img) writeToURL:file atomically:YES];
+                BOOL written = img && [UIImagePNGRepresentation(img) writeToURL:file atomically:YES];
+                // Only the three known state names can enter this branch.
+                NSString *ack = [NSString stringWithFormat:@"window.pfShotStatus='%@'", written ? state : @"failed"];
+                [self.browser evaluateJavaScript:ack completionHandler:nil];
             }];
         }
     }

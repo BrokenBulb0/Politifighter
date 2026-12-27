@@ -40,9 +40,11 @@ xcrun simctl install "$udid" "$work/Politifighter.app"
 data=$(xcrun simctl get_app_container "$udid" "$app" data)
 xcrun simctl launch "$udid" "$app" --pf-smoke
 state=loading
-for round in {1..95}; do
+for round in {1..260}; do
     if [[ -s "$data/Documents/smoke.txt" ]]; then
-        state=$(cat "$data/Documents/smoke.txt")
+        current=$(cat "$data/Documents/smoke.txt")
+        if [[ "$state" != "$current" ]]; then printf 'PF_SIMULATOR %s\n' "$current"; fi
+        state=$current
         if [[ "$state" == ok || "$state" == error* ]]; then break; fi
     fi
     sleep 1
@@ -53,7 +55,10 @@ for name in home fight pause; do
         cp "$data/Documents/$name.png" "$out/ios-$name.png"
     fi
 done
-[[ "$state" == ok ]]
+if [[ "$state" != ok ]]; then
+    echo "The simulator did not confirm all snapshots and the resumed fight" >&2
+    exit 1
+fi
 python3 - <<'PY'
 from pathlib import Path
 import struct
