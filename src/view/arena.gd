@@ -304,21 +304,40 @@ static func special(v, g, f, m, x, y, age, slot):
 				v.edge(cx-face*dist,sy,cx-face*(dist+31),sy,2,c,0.74*alpha)
 		technique(v,g,f.id,slot,cx,cy+arc,span,face,alpha)
 
+static func contact_flash(v, g, fx, x, y, u):
+	var row = 3
+	if fx.kind == "hit":
+		row = 0
+	elif fx.kind == "block":
+		row = 1
+	elif fx.kind in ["parry","tech"]:
+		row = 2
+	var calm = g.cfg.calm
+	if calm and row == 3:
+		return
+	var phase = 0 if calm else (0 if fx.age < 2 else (1 if fx.age < 6 else (2 if fx.age < 11 else 3)))
+	var rect = g.atlas.impact[4*row+phase]
+	var scale = (33.0/maxi(rect[2],rect[3])) if calm else fx.span/310.0
+	var w = maxi(1,roundi(rect[2]*scale))
+	var h = maxi(1,roundi(rect[3]*scale))
+	var opacity = 0.8*(1-u) if calm else minf(1.0,(1-u)*2.6)
+	var flip = fx.face < 0 if row != 1 else fx.face > 0
+	var top = roundi(y-h*0.5)
+	if row == 3:
+		top = BASELINE+1-h
+		opacity *= 0.74
+	v.image("impact",rect,roundi(x-w*0.5),top,w,h,flip,opacity)
+
 static func effect(v, g, fx, pan, quality):
 	var u = fx.age/float(fx.life)
 	var x = fx.x/4.0-64-pan
 	var y = 281-fx.y/4.0
-	var r = (1.0-u)*fx.radius
 	var color = fx.col
 	if g.cfg.calm:
-		# The hit still has a visible point of contact. Avoid screen-wide rays,
-		# strobing sparks, rapid size changes and shooting particles.
 		if fx.kind == "discharge":
 			finale(v,g,2,x,y,104,2 if u < 0.47 else 3,1,(1.0-u)*0.78)
-		elif fx.kind == "hit":
-			star(v,x,y,16,6,0.4,color,(1.0-u)*0.87)
-		elif fx.kind in ["block","parry","tech"]:
-			v.ring(x,y,19,3,SKY,1.0-u)
+		else:
+			contact_flash(v,g,fx,x,y,u)
 		return
 	if fx.kind == "discharge":
 		energy(v,g,2,x,y,99+90*u,(1.0-u)*0.85)
@@ -336,17 +355,10 @@ static func effect(v, g, fx, pan, quality):
 				v.edge(last_x,last_y,sx,sy,1.5,W,1-u)
 				last_x = sx
 				last_y = sy
-	elif fx.kind == "hit":
-		star(v,x,y,r*1.4,9,0.5+u*0.3,RED,1.0-u)
-		star(v,x,y,r,7,u,GOLD,1.0-u)
-		star(v,x,y,r*0.65,5,0.4,W)
-	elif fx.kind in ["block","parry","tech"]:
-		v.ring(x,y,7+u*29,3,SKY,1.0-u)
-		star(v,x,y,r*0.58,4,0.6,W,1.0-u)
 	else:
-		for i in range(4):
-			v.oval(x+(i-1.5)*u*24,y-u*5,r*(0.7+i*0.1),r*0.34,W,0.45*(1.0-u))
-		return
+		contact_flash(v,g,fx,x,y,u)
+		if fx.kind in ["land","jump","dash"]:
+			return
 	for j in range(3+quality*4):
 		var a = j*2.399+fx.x*0.3
 		var dx = cos(a)*(8+u*(29+j*2))

@@ -608,3 +608,38 @@ test('touch shortcuts keep a distinct saved layout per style, reject conflicts a
   assert.equal(p.extras,false);assert.ok(g.notice>0);assert.deepEqual(p.coords.P,[365,249]);
   assert.equal(A.placement_issue(p),'');
 });
+
+test('two-sided contact, parry, block and takeoff expose four distinct timing cells at any quality',()=>{
+  for(const quality of [0,1,2,3])for(const [row,kind] of ['hit','block','parry','jump'].entries())for(const side of [0,1]){
+    const g=make();g.mode='local';g.cfg.quality=quality;A.start(g);
+    wait(g,91);wait(g,29,C.R,C.L);
+    const seen=new Set();
+    for(let tick=0;tick<26;tick++){
+      const inputs=[kind==='jump'?C.U:C.MP,kind==='block'||(kind==='parry'&&tick>=7)?C.G:0];
+      A.tick(g,...(side?inputs.reverse():inputs));
+      const fx=g.fx.find(e=>e.kind===kind);
+      if(!fx||![0,2,6,11,15].includes(fx.age))continue;
+      const cells=draw(g).filter(op=>op[1]==='impact');
+      assert.equal(cells.length,1);
+      const [, ,cut,,top,width,height,flipped,opacity]=cells[0];
+      assert.equal(flipped,kind==='parry'?!side:!!side);
+      assert.ok(width>0&&height>0&&opacity>0&&opacity<=1);
+      if(kind==='jump')assert.equal(top+height,PF.arena.BASELINE+1);
+      const frame=[0,2,6,11].filter(t=>t<=fx.age).length-1;
+      seen.add(frame);
+      assert.deepEqual(cut,PF_ASSETS.atlas.impact[row*4+frame]);
+      if(quality===1){
+        g.cfg.calm=true;
+        const stills=draw(g).filter(op=>op[1]==='impact');
+        assert.equal(stills.length,row===3?0:1);
+        if(row!==3){
+          assert.deepEqual(stills[0][2],PF_ASSETS.atlas.impact[row*4]);
+          assert.ok(Math.max(stills[0][5],stills[0][6])<=33);
+        }
+        g.cfg.calm=false;
+      }
+    }
+    assert.equal(seen.size,4);
+    assert.equal(draw(g).filter(op=>op[1]==='impact').length,0);
+  }
+});

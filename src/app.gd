@@ -182,7 +182,12 @@ static func update_fx(g):
 			g.film = 15
 			g.fx.append({"age":0,"life":21,"kind":e.kind,"x":e.x,"y":e.y,"radius":65,"col":col})
 		if e.kind in ["hit","block","parry","tech","dash","land","jump"]:
-			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":e.x,"y":e.y,"radius":34 if e.kind in ["hit","tech"] else 19,"col":col})
+			var f = g.s.fighters[maxi(e.side,0)]
+			var weight = 2
+			if e.kind == "hit" and f.move != "":
+				weight = B.move_data(g.db,f).power
+			var span = 53+7*weight if e.kind == "hit" else (58 if e.kind == "block" else 68)
+			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":e.x,"y":e.y,"span":span,"face":f.face,"col":col})
 		if e.kind == "start":
 			if e.detail in ["dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","shield","spin","hydro"]:
 				sound(g,"power",id)

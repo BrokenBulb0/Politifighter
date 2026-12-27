@@ -51,6 +51,15 @@ function scene(name){
     const m=g.db[id].book['s'+slot];
     const command=Buttons.S|[0,Buttons.R,Buttons.L,Buttons.D][slot];
     for(let i=0;i<m.start+(m.tag==='orb'?15:Math.ceil(m.active/2));i++)Game.tick(g,i?0:command,0);
+  }else if(['impact','perfect','jumpdust','impactmirror'].includes(name)){
+    g.mode='local';Game.start(g);
+    for(let i=0;i<91;i++)Game.tick(g,0,0);
+    if(name==='jumpdust'){
+      for(let i=0;i<6;i++)Game.tick(g,Buttons.U,0);
+    }else{
+      for(let i=0;i<29;i++)Game.tick(g,Buttons.R,Buttons.L);
+      for(let i=0;i<13;i++)Game.tick(g,name==='impactmirror'?0:Buttons.MP,name==='impactmirror'?Buttons.MP:name==='perfect'&&i>=7?Buttons.G:0);
+    }
   }else if(name==='thumbs'||name==='southpaw'){
     g.mode='training';g.cfg.pad.profile=name==='southpaw'?1:0;
     g.cfg.pad.extras=true;g.cfg.pad.mirror=name==='southpaw';Game.start(g);
