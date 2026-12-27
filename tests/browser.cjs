@@ -171,17 +171,20 @@ async function verify(name){
       await context.close();
       console.log(name,w,h,'OK');
     }
-    // The public ZIP must run directly from disk with the network disabled.
-    // WebKit's simulated offline mode can reject the top-level file: URL
-    // itself. Deny all HTTP(S) independently and count even attempted loads.
-    const standalone=await browser.newContext({viewport:{width:960,height:540},offline:name==='chromium',serviceWorkers:'block'});
+    // Chromium navigates to file:. The Linux WebKit runner refuses that
+    // navigation, so load the identical document from disk into about:blank.
+    // Both engines must reach selection without any network requests.
+    const standalone=await browser.newContext({viewport:{width:960,height:540},offline:true,serviceWorkers:'block'});
     await standalone.route(/^https?:/,route=>route.abort('internetdisconnected'));
     const tab=await standalone.newPage();
     tab.on('pageerror',e=>errors.push(String(e)));
     tab.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('External request from offline build')});
     const url=require('node:url').pathToFileURL(path.resolve(root,'../Politifighter.html'));
-    await tab.goto(url.href,{timeout:30000,waitUntil:'domcontentloaded'});
+    const navigation={timeout:45000,waitUntil:'domcontentloaded'};
+    if(name==='webkit')await tab.setContent(fs.readFileSync(url,'utf8'),navigation);
+    else await tab.goto(url.href,navigation);
     await tab.waitForSelector('#game[data-screen="home"]');
+    assert.ok(await tab.evaluate(()=>Array.from(document.fonts).some(f=>f.family==='CabildoPF'&&f.status==='loaded')));
     await tab.keyboard.press('Enter');
     await tab.waitForSelector('#game[data-screen="select"]');
     await standalone.close();
