@@ -145,3 +145,16 @@ test('gamepad taps between simulation ticks are sampled once at high refresh rat
   assert.equal(ui.state().held,16);
   ui.frames(3,144);assert.equal(ui.state().held,0);
 });
+
+test('training accepts touch and shift shortcuts to revisit and replace a frame',async()=>{
+  const {state,window,frames,tap,key}=await shell(844,390);
+  tap(481,199);tap(304,109);tap(489,116);tap(168,144);
+  frames(130);key('F2');frames(42);
+  const tick=state().tick;
+  const shift=code=>{window.emit('keydown',{code,shiftKey:true});window.emit('keyup',{code,shiftKey:true})};
+  shift('F3');frames(3);assert.equal(state().tick,tick-30);
+  shift('F4');frames(3);assert.equal(state().tick,tick-31);
+  key('F4');frames(3);assert.equal(state().tick,tick-30);
+  tap(260,72);frames(3);assert.equal(state().tick,tick-31);
+  tap(375,72);frames(3);assert.equal(state().tick,tick-30);
+});

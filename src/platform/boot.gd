@@ -170,7 +170,10 @@ func _key_event(event):
 		if game.device < 2:
 			Game.remap(game,name_code)
 	elif game.screen == "fight" and game.mode == "training" and name_code in ["F2","F3","F4","F6"]:
-		Game.action(game,{"F2":"lab","F3":"speed","F4":"frame","F6":"position"}[name_code])
+		if event.shift_pressed and name_code in ["F3","F4"]:
+			Game.action(game,"rewind",1 if name_code == "F4" else 30)
+		else:
+			Game.action(game,{"F2":"lab","F3":"speed","F4":"frame","F6":"position"}[name_code])
 	elif game.screen == "fight":
 		keys[name_code] = true
 		latch()

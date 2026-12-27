@@ -157,3 +157,13 @@
 ## Estados intermedios
 
 - Godot 4.4.1 y JavaScript coincidieron en 3.002 comparaciones de estado completo sobre 39.695 pasos de simulación de 16 partidas CPU. Se compararon todas las emisiones de eventos, cambios de fase y cada paso múltiplo de 60, incluidos los controles de ambos puestos. Esta ejecución es local.
+
+## Publicación de las ilustraciones de combate
+
+- [Flujo de la revisión 12b7b50](https://github.com/BrokenBulb0/Politifighter/actions/runs/52064457104). Pasaron los cinco trabajos, incluidos Android 14 y un iPhone 17 Pro simulado con iOS 26.2 en macOS Intel. WebKit cargó el HTML a través de `setContent` y Chromium mediante `file:`. Se verificaron 51 archivos publicados. Hubo 23 capturas de juego.
+- Se descargaron y contrastaron diez respuestas públicas frente al manifiesto, incluidas las dos rutas de entrenamiento, el vídeo, el ZIP y cinco imágenes. El HTML extraído del ZIP midió 30.649.987 bytes y llevaba los dos scripts y las figuras del duelo. Se inspeccionaron las imágenes de los dos sistemas móviles, Godot y WebKit a 667 px. En la toma de Influjo Psíquico el anillo tapa buena parte de la cara del oponente.
+
+## Retroceso de entrenamiento
+
+- 51 pruebas de Node y Godot sin fallos. Al volver 120 pasos y avanzar con las mismas órdenes coincidieron estados, entradas, cámara, efectos, señales sonoras y respuesta de la CPU en los cuatro cruces con rival quieto y activo. Se cambió un puñetazo por una patada desde un paso anterior. Se verificó el control táctil y con Mayús+F3 y Mayús+F4. La prueba nativa también retrocedió 30 pasos con la CPU activa.
+- La captura de desarrollo posterior se decodificó completa a 1280×720, 900 fotogramas a 30 Hz y audio AAC mono a 44,1 kHz. El vídeo ocupa 11.164.482 bytes.

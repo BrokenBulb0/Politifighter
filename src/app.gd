@@ -25,7 +25,7 @@ static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
 		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
-		"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
+		"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"blind":0,"revealed":false,"answers":[0,0,0,0]}
@@ -60,6 +60,8 @@ static func clear_input(g):
 
 static func go(g, screen, focus=0):
 	g.screen = screen
+	if screen in ["home","select"]:
+		g.rewind.clear()
 	g.hot.clear()
 	g.focus = focus
 	g.capture = -1
@@ -101,6 +103,7 @@ static func start(g):
 	g.passed = 0
 	g.hits = 0
 	g.lab = Lab.init()
+	g.rewind.clear()
 	g.boxes = false
 	g.cfg.played = true
 	g.dirty = true
@@ -309,6 +312,7 @@ static func tick(g, p1, p2):
 		p1 = g.lab.pending[0]
 		p2 = g.lab.pending[1]
 		g.lab.pending = [0,0]
+		Lab.remember(g)
 	if s.freeze == 0:
 		g.motion += 1
 	var left = p1 | T.read(g.touch)
@@ -512,6 +516,7 @@ static func action(g, act, arg: Variant=0):
 	elif act == "lab" and g.mode == "training":
 		g.lab.open = not g.lab.open
 		if not g.lab.open:
+			g.rewind.clear()
 			g.lab.rate = 0
 			Lab.reset_sample(g.lab)
 	elif act == "speed" and g.mode == "training":
@@ -524,7 +529,19 @@ static func action(g, act, arg: Variant=0):
 		g.lab.rate = 3
 		g.lab.step = mini(g.lab.step+1,8)
 		g.resume = 0
+	elif act == "rewind" and g.mode == "training" and g.screen == "fight":
+		if Lab.rewind(g,arg):
+			# Discard live contacts but keep the restored command buffer.
+			T.reset(g.touch)
+			g.generation += 1
+			g.haptic = 0
+			g.notice = 0
+			g.sounds.clear()
+			sound(g,"menu")
+		else:
+			note(g,"Sin cuadros anteriores")
 	elif act == "position" and g.mode == "training":
+		g.rewind.clear()
 		var rate = g.lab.rate
 		var show = g.lab.open
 		g.lab = Lab.init()
@@ -541,6 +558,7 @@ static func action(g, act, arg: Variant=0):
 		g.resume = 0
 		clear_input(g)
 	elif act == "dummy":
+		g.rewind.clear()
 		g.dummy = (g.dummy+1)%5
 	elif act == "cycle":
 		g.control = (g.control+1)%T.layout(pad).size()
@@ -561,6 +579,7 @@ static func action(g, act, arg: Variant=0):
 		elif what == "level":
 			cfg.level = (cfg.level+dir+3)%3
 		elif what == "profile":
+			g.rewind.clear()
 			T.use_profile(pad,(pad.profile+dir+3)%3,pad.assist)
 		elif what in ["dead","sense","opacity","vibration","space"]:
 			var minimum = {"dead":5,"sense":50,"opacity":20,"vibration":0,"space":85}
@@ -585,6 +604,7 @@ static func action(g, act, arg: Variant=0):
 				note(g,issue)
 				return
 		elif arg == "assist":
+			g.rewind.clear()
 			T.use_profile(pad,2,T.classic(pad))
 		else:
 			pad[arg] = not pad[arg]

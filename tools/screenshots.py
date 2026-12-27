@@ -86,7 +86,8 @@ def main():
     release["files"]["descargas/"+standalone.name] = digest
     lines.append(f"""<nav aria-label="Jugar">
 <a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
-<a href="../?galeria">Galería</a><a href="../?prueba=rostros">Prueba sin nombres</a></nav>
+<a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
+<a href="../?galeria">Galería</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
 <details><summary>Cómo abrir el ZIP en tu ordenador</summary>
 <p>Descomprime el ZIP y abre Politifighter.html con el navegador. Las imágenes, las reglas y los efectos están incluidos.
 En móvil puedes abrir el juego en línea una vez y añadirlo a tu pantalla de inicio.</p>

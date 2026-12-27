@@ -262,12 +262,34 @@ func check_drills(game):
 	press(g,"back")
 	check(g.screen == "home" and g.cfg.history.is_empty(),"Drill left records in match history")
 
+func check_rewind(game):
+	var g = game.duplicate(true)
+	g.mode = "training"
+	g.pick = [2,3]
+	App.start(g)
+	App.action(g,"position")
+	App.action(g,"lab")
+	g.dummy = 4
+	for i in range(52):
+		App.tick(g,Cmd.X if i == 0 else 0,0)
+	var past = [g.s,g.cpu,g.fx,g.lab.total,g.pan,g.motion].duplicate(true)
+	for i in range(30):
+		App.tick(g,Cmd.P if i%8 == 0 else 0,0)
+	var later = [g.s,g.cpu,g.fx,g.lab.total,g.pan,g.motion].duplicate(true)
+	press(g,"rewind",30)
+	check(g.lab.rate == 3 and past == [g.s,g.cpu,g.fx,g.lab.total,g.pan,g.motion],"Native rewind lost state")
+	for i in range(30):
+		App.action(g,"frame")
+		App.tick(g,Cmd.P if i%8 == 0 else 0,0)
+	check(later == [g.s,g.cpu,g.fx,g.lab.total,g.pan,g.motion],"Restored frame sequence diverged")
+
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
 	check(g.db.size() == 4,"Four independent kits")
 	check_screens(g)
 	check_drills(g)
 	check_optional_touches(g)
+	check_rewind(g)
 	check_replay(g)
 	var damaged = g.duplicate(true)
 	check(App.restore(damaged,{"version":1,"quality":"x","history":[0,{}],"pad":{"coords":{"P":[526,311]}}}),"Damaged preferences")

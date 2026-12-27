@@ -742,3 +742,49 @@ test('duel profiles have a separate anonymous test with independent saved result
   assert.ok(A.restore(g,{version:1,profiles:[[1,0],[-1,2],[0,1000001],[2,2]]}));
   assert.deepEqual(g.cfg.profiles,[[0,0],[0,0],[0,0],[2,2]]);
 });
+
+test('training rewind restores the last 120 ticks, then branches without stale effects, buttons or sounds',()=>{
+  const state=g=>JSON.parse(JSON.stringify([g.s,g.cpu,g.fx,g.lab.inputs,g.lab.total,g.lab.damage,g.lab.gap,g.lab.combo,g.lab.key,g.lab.age,g.motion,g.pan,g.shake,g.film,g.caster]));
+  for(let actor=0;actor<4;actor++)for(const dummy of [0,4]){
+    const g=make();g.mode='training';g.pick=[actor,(actor+1)%4];A.start(g);
+    g.dummy=dummy;A.action(g,'position');wait(g,12);
+    assert.equal(g.rewind.length,0);
+    A.action(g,'lab');
+    const input=Array.from({length:165},(_,i)=>[C.X,C.R,C.P,C.HK,C.G,C.L,C.D,C.S,C.MP,0][Math.floor(i/7)%10]);
+    const past=[state(g)],events=[];
+    for(const mask of input){
+      g.sounds.length=0;A.tick(g,mask,0);
+      past.push(state(g));events.push(structuredClone(g.sounds));
+    }
+    assert.equal(g.rewind.length,120);
+    const [x,y]=T.layout(g.cfg.pad,g.margin)[1];
+    A.pointer(g,1,45,x,y,true);
+    assert.equal(g.touch.pressed,C.P);
+    press(g,'rewind',1);
+    assert.equal(g.touch.pressed,0);assert.equal(g.haptic,0);
+    assert.deepEqual(state(g),past[164]);
+    assert.deepEqual(g.sounds.map(s=>s[0]),['menu']);
+    wait(g,35);assert.equal(g.s.ticks,past[164][0].ticks);
+    for(const step of [134,104,74,45]){
+      press(g,'rewind',30);
+      assert.deepEqual(state(g),past[step]);
+      assert.equal(g.lab.rate,3);
+    }
+    assert.equal(g.rewind.length,0);
+    press(g,'rewind',30);
+    assert.deepEqual(state(g),past[45]);
+    for(let i=45;i<input.length;i++){
+      A.action(g,'frame');g.sounds.length=0;A.tick(g,input[i],0);
+      assert.deepEqual(state(g),past[i+1]);
+      assert.deepEqual(g.sounds,events[i]);
+    }
+    press(g,'position');assert.equal(g.rewind.length,0);
+    press(g,'frame');wait(g,1,C.P);assert.equal(g.s.fighters[0].move,'lp');
+    press(g,'rewind',1);press(g,'frame');wait(g,1,C.K);
+    assert.equal(g.s.fighters[0].move,'lk');
+    press(g,'rewind',1);assert.equal(g.s.fighters[0].move,'');
+    press(g,'frame');wait(g,1,C.S);assert.equal(g.rewind.length,1);
+    A.action(g,'lab');assert.equal(g.rewind.length,0);
+    assert.deepEqual(g.cfg.history,[]);
+  }
+});

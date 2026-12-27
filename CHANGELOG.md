@@ -24,3 +24,8 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Cada acierto, bloqueo, defensa perfecta y nube de polvo muestra cuatro dibujos sucesivos. El modo de movimiento reducido conserva la respuesta al contacto y omite el polvo.
 - Las 20 técnicas tienen señales de preparación y descarga distintas en Godot, navegador y captura de vídeo. Se diferencia un golpe fuerte de uno ligero y se agregó sonido al aterrizar.
 - El alcance visible de los normales y de la plataforma sigue la caja activa. Se añadieron 16 estelas, una prueba anónima de perfiles del duelo y dos recuentos de reconocimiento independientes.
+
+## Laboratorio de entrenamiento
+
+- Se puede retroceder uno o treinta fotogramas en los dos segundos más recientes y repetir la acción con otra entrada. Se restauran la CPU, las cajas, el daño y los efectos del momento seleccionado.
+- Godot y la versión portátil comparan todos los datos del combate en cada evento, al cambiar de fase y cada segundo.

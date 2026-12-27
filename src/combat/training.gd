@@ -1,6 +1,8 @@
 extends RefCounted
 const C = preload("res://src/input/commands.gd")
 const B = preload("res://src/combat/bout.gd")
+const HISTORY = 120
+const VISUAL_CLOCKS = ["motion","pan","shake","film","caster"]
 const SPEEDS = ["1×","1/2×","1/4×","Pausa"]
 const STEP_COUNTS = [1,2,4,0]
 const NAMES = {"lp":"P ligero","lk":"K ligera","mp":"P medio","mk":"K media","hp":"P fuerte","hk":"K fuerte",
@@ -16,6 +18,32 @@ static func reset_sample(lab):
 	lab.pending = [0,0]
 	lab.step = 0
 	lab.wait = 0
+
+# Keep snapshots outside the lab to avoid recursively copying its timeline.
+# This memory is only used while training with the data panel open.
+static func remember(g):
+	if not g.lab.open or g.s.phase != "fight":
+		return
+	var state = {"s":B.snapshot(g.s),"cpu":g.cpu.duplicate(true),"fx":g.fx.duplicate(true),"lab":g.lab.duplicate(true)}
+	for key in VISUAL_CLOCKS:
+		state[key] = g[key]
+	if g.rewind.size() >= HISTORY:
+		g.rewind.pop_front()
+	g.rewind.append(state)
+
+static func rewind(g, count):
+	if g.rewind.is_empty() or count < 1:
+		return false
+	var pos = maxi(0,g.rewind.size()-count)
+	var state = g.rewind[pos]
+	for key in state.keys():
+		g[key] = state[key]
+	while g.rewind.size() > pos:
+		g.rewind.remove_at(g.rewind.size()-1)
+	g.lab.rate = 3
+	reset_sample(g.lab)
+	g.resume = 0
+	return true
 
 static func schedule(lab, left, right):
 	# Preserve short taps during slow motion. Single stepping consumes only

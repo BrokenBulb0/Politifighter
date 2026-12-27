@@ -790,14 +790,14 @@ static func draw_touch(v, g, editing=false):
 static func draw(v, g):
 	var pan = roundi(g.pan)
 	if g.shake > 0 and not g.cfg.calm:
-		pan += [1,-3,2,-1][g.time%4]
+		pan += [1,-3,2,-1][g.s.ticks%4]
 	stage(v,g,pan)
 	v.box(-g.border,0,640+2*g.border,360,"#18112f",0.12)
 	var film = g.film
 	if film > 0:
 		v.box(-g.border,0,640+g.border*2,360,INK,0.4 if g.cfg.calm else 0.68)
 		for i in range(0 if g.cfg.calm else 10+g.cfg.quality*4):
-			var xx = (i*91+g.time*15)%820-140
+			var xx = (i*91+g.s.ticks*15)%820-140
 			var yy = (i*67)%295+27
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
 	face_off(v,g)

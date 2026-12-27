@@ -61,7 +61,7 @@ Las versiones de trabajo tienen efectos de sonido. Quedan pendientes la música 
 
 ## Entrenamiento
 
-En la pausa activa **Ver datos** y opcionalmente **Ver cajas**. **Acercar** devuelve ambos poderes al centro a distancia de golpe. Pulsa **+1 F** para congelar el combate y avanzar un fotograma cada vez. **Ritmo** alterna la velocidad normal, media, un cuarto y pausa. Con teclado, F2 muestra el panel, F3 cambia el ritmo, F4 avanza y F6 acerca los poderes. La franja amarilla indica el inicio, la roja el contacto y la celeste la recuperación. La ventaja indica cuántos fotogramas antes puedes actuar si dejas terminar el golpe sin cancelar.
+En la pausa activa **Ver datos** y opcionalmente **Ver cajas**. **Acercar** devuelve ambos poderes al centro a distancia de golpe. Pulsa **+1 F** para congelar el combate y avanzar un fotograma cada vez. **−1 F** y **−30 F** permiten retroceder uno o treinta fotogramas y probar otra acción. El panel abierto conserva los últimos dos segundos de simulación. Cada avance desde el pasado sustituye la secuencia anterior. **Ritmo** alterna la velocidad normal, media, un cuarto y pausa. Con teclado, F2 muestra el panel, F3 cambia el ritmo, F4 avanza y F6 acerca los poderes. Mayús+F4 retrocede un fotograma y Mayús+F3 retrocede medio segundo. [Ver el panel](docs/qa/lab.png). La franja amarilla indica el inicio, la roja el contacto y la celeste la recuperación. La ventaja indica cuántos fotogramas antes puedes actuar si dejas terminar el golpe sin cancelar.
 
 En macOS, `bash tools/capture.sh` genera un [vídeo reproducible](tools/showcase.js) con Swift, JavaScriptCore, Node, Python y FFmpeg en `builds/media/duelos.mp4`. Las capturas de `docs/qa` usan la misma lista de dibujo.
 

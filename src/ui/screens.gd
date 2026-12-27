@@ -494,7 +494,9 @@ static func lab_strip(v, g):
 	var x = 158 if classic else (207 if g.cfg.pad.mirror else 157)
 	var width = 194 if classic else 276
 	# Place speed controls clear of the pause button and the life meters.
-	button(v,g,184,59,101,30,"Ritmo  "+Lab.SPEEDS[lab.rate],"speed")
+	button(v,g,85,59,90,30,"Ritmo  "+Lab.SPEEDS[lab.rate],"speed")
+	button(v,g,184,59,51,30,"-30 F","rewind",30)
+	button(v,g,244,59,45,30,"-1 F","rewind",1)
 	button(v,g,349,59,63,30,"+1 F","frame")
 	button(v,g,422,59,87,30,"Acercar","position")
 	if g.s.phase != "fight":
