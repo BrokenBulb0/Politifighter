@@ -551,7 +551,7 @@ static func action(g, act, arg: Variant=0):
 		var prior_space = pad.space
 		var what = arg[0]
 		var dir = arg[1]
-		var id = T.IDS[g.control]
+		var id = T.IDS[T.slot(pad,g.control)] if what in ["size","alpha"] else ""
 		if what == "size":
 			pad.size[id] = clampi(pad.size.get(id,100)+5*dir,75,140)
 		elif what == "alpha":
@@ -579,6 +579,13 @@ static func action(g, act, arg: Variant=0):
 	elif act == "toggle":
 		if arg in ["calm","fps","subtitles"]:
 			cfg[arg] = not cfg[arg]
+		elif arg == "extras":
+			pad.extras = not pad.extras
+			var issue = placement_issue(pad)
+			if issue != "":
+				pad.extras = not pad.extras
+				note(g,issue)
+				return
 		elif arg == "assist":
 			T.use_profile(pad,2,T.classic(pad))
 		else:

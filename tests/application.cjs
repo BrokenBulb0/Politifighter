@@ -560,3 +560,51 @@ test('reduced motion removes ambient movement and rapid sweeps without changing 
     assert.ok(light<full*0.9,'reduced motion still rendering too many effects');
   }
 });
+
+test('optional throw and taunt controls work with one thumb, movement and either handedness',()=>{
+  for(const profile of [0,1,2])for(const mirror of [false,true])for(const margin of [0,20,37,60,80]){
+    const g=make(),pad=g.cfg.pad;A.layout(g,margin,margin);
+    pad.profile=profile;pad.mirror=mirror;
+    const n=profile===1?11:7;
+    assert.equal(T.layout(pad,margin).length,n);
+    press(g,'settings');press(g,'toggle','extras');assert.equal(pad.extras,true);
+    assert.equal(A.placement_issue(pad),'');
+    const pts=T.layout(pad,margin);
+    assert.equal(pts.length,n+2);
+    for(let i=0;i<pts.length;i++){
+      const [x,y,r]=pts[i];assert.equal(T.nearest(pts,x,y),i);
+      assert.ok(x-r>=-margin&&x+r<=640+margin&&y-r>=0&&y+r<=360);
+    }
+    press(g,'back');fight(g,'training',0,2);A.action(g,'lab');draw(g);
+    for(const [x,y,w,h] of g.hot)for(const [px,py,r] of pts){
+      assert.ok(Math.hypot(Math.max(0,x-px,px-x-w),Math.max(0,y-py,py-y-h))>r+3);
+    }
+    for(const [idx,move,mask] of [[n,'throw',C.THROW],[n+1,'show',C.SHOW]]){
+      A.action(g,'position');draw(g);
+      A.pointer(g,1,21,pts[0][0]+32,pts[0][1],true);
+      A.pointer(g,1,39,pts[idx][0],pts[idx][1],true);
+      assert.equal(g.touch.pressed,C.R|mask);
+      A.tick(g,0,0);assert.equal(g.s.fighters[0].move,move);
+      A.pointer(g,0,39,-100,-100,true);assert.equal(g.touch.pressed,C.R);
+      A.pointer(g,3,21,-100,-100,true);assert.equal(g.touch.pressed,0);
+    }
+    const clone=make();assert.equal(A.restore(clone,structuredClone(g.cfg)),true);
+    assert.deepEqual(T.layout(clone.cfg.pad,margin),pts);
+  }
+});
+
+test('touch shortcuts keep a distinct saved layout per style, reject conflicts and preserve the normal controls',()=>{
+  const g=make(),p=g.cfg.pad;
+  press(g,'settings');press(g,'toggle','extras');press(g,'edit');
+  const at=T.layout(p)[7];
+  A.pointer(g,1,19,at[0],at[1],true);A.pointer(g,2,19,365,249,true);A.pointer(g,0,19,365,249,true);
+  press(g,'adjust',['alpha',-1]);press(g,'adjust',['size',1]);press(g,'save_layout');
+  assert.equal(p.alpha.A,62);assert.equal(p.size.A,105);assert.deepEqual(p.coords.A,[365,249]);
+  press(g,'adjust',['profile',1]);assert.equal(T.layout(p).length,11);
+  press(g,'toggle','extras');assert.equal(T.layout(p).length,13);
+  press(g,'adjust',['profile',-1]);assert.deepEqual(T.layout(p)[7].slice(0,2),[365,249]);
+  press(g,'toggle','extras');assert.equal(T.layout(p).length,7);
+  p.coords.P=[365,249];press(g,'toggle','extras');
+  assert.equal(p.extras,false);assert.ok(g.notice>0);assert.deepEqual(p.coords.P,[365,249]);
+  assert.equal(A.placement_issue(p),'');
+});

@@ -1,13 +1,16 @@
 extends RefCounted
 const C = preload("res://src/input/commands.gd")
-const IDS = ["stick","P","K","S","G","X","pause","MP","MK","HP","HK"]
-const MASK = [0,16,32,64,128,256,0,512,1024,2048,4096]
+const IDS = ["stick","P","K","S","G","X","pause","MP","MK","HP","HK","A","T"]
+const MASK = [0,16,32,64,128,256,0,512,1024,2048,4096,C.THROW,C.SHOW]
 const CASUAL = [[86,273,53],[588,292,28],[526,311,26],[531,252,25],[468,288,24],[592,226,25],[320,69,17]]
 const CLASSIC = [[82,276,51],[458,249,23],[458,305,23],[401,238,22],[401,296,23],[577,184,22],[320,69,17],[516,244,23],[516,300,23],[574,239,23],[574,295,23]]
 
+const EXTRAS = [[468,229,23],[526,196,21]]
+const SIX_EXTRAS = [[517,187,22],[458,191,20]]
+
 static func settings():
 	return {"profile":0,"mirror":false,"floating":false,"dead":23,"sense":100,"space":100,
-		"opacity":67,"vibration":35,"coords":{},"size":{},"alpha":{},"touch":true,"assist":true,"stored":{}}
+		"opacity":67,"vibration":35,"coords":{},"size":{},"alpha":{},"touch":true,"extras":false,"assist":true,"stored":{}}
 
 static func classic(cfg):
 	return cfg.profile == 1 or (cfg.profile == 2 and not cfg.assist)
@@ -19,12 +22,13 @@ static func use_profile(cfg, profile, assist):
 	var next_key = "six" if classic(cfg) else "two"
 	if old == next_key:
 		return
-	cfg.stored[old] = {"coords":cfg.coords,"size":cfg.size,"alpha":cfg.alpha,"space":cfg.space}
+	cfg.stored[old] = {"coords":cfg.coords,"size":cfg.size,"alpha":cfg.alpha,"space":cfg.space,"extras":cfg.extras}
 	var saved = cfg.stored.get(next_key,settings())
 	cfg.coords = saved.coords
 	cfg.size = saved.size
 	cfg.alpha = saved.alpha
 	cfg.space = saved.space
+	cfg.extras = saved.extras
 
 static func state():
 	return {"digits":{},"origin":[0,0],"knob":[0,0],"stick":0,"latched":0,"pressed":0,"visible":false}
@@ -36,12 +40,18 @@ static func reset(t):
 	t.latched = 0
 	t.knob = [0,0]
 
+# Keep the same IDs for saved controls across the 2- and 6-button layouts.
+static func slot(cfg, i):
+	return i+4 if i >= 7 and not classic(cfg) else i
+
 static func layout(cfg, margin=0):
 	var out = []
 	var layout_data = CLASSIC if classic(cfg) else CASUAL
-	for i in range(layout_data.size()):
-		var item = layout_data[i]
-		var id = IDS[i]
+	var extra_data = SIX_EXTRAS if classic(cfg) else EXTRAS
+	var count = layout_data.size()
+	for i in range(count+(2 if cfg.extras else 0)):
+		var item = layout_data[i] if i < count else extra_data[i-count]
+		var id = IDS[slot(cfg,i)]
 		var pos = cfg.coords.get(id,[item[0],item[1]])
 		var x = pos[0]
 		var y = pos[1]
@@ -77,7 +87,7 @@ static func set_pos(cfg, i, x, y, margin=0):
 		x = 640-x
 	if i != 6:
 		x -= margin if i != 0 else -margin
-	cfg.coords[IDS[i]] = [roundi(x),roundi(y)]
+	cfg.coords[IDS[slot(cfg,i)]] = [roundi(x),roundi(y)]
 
 static func dist2(x, y, p):
 	return (x-p[0])*(x-p[0]) + (y-p[1])*(y-p[1])
@@ -107,11 +117,11 @@ static func thumb(t, cfg, p, x, y):
 	if absf(dy) >= absf(dx)*0.41421356:
 		t.stick |= C.D if dy > 0 else C.U
 
-static func refresh(t):
+static func refresh(t,cfg):
 	t.pressed = 0
 	for k in t.digits.keys():
 		var i = t.digits[k]
-		t.pressed |= t.stick if i == 0 else MASK[i]
+		t.pressed |= t.stick if i == 0 else MASK[slot(cfg,i)]
 
 static func held_by(t, i):
 	for key in t.digits.keys():
@@ -125,12 +135,12 @@ static func pointer(t, cfg, points, phase, finger, x, y):
 	if phase == 0 or phase == 3:
 		if t.digits.has(key):
 			if phase == 3:
-				t.latched &= ~(15 if t.digits[key] == 0 else MASK[t.digits[key]])
+				t.latched &= ~(15 if t.digits[key] == 0 else MASK[slot(cfg,t.digits[key])])
 			if t.digits[key] == 0:
 				t.stick = 0
 				t.knob = [0,0]
 			t.digits.erase(key)
-			refresh(t)
+			refresh(t,cfg)
 		return -1
 	if phase == 2:
 		if t.digits.has(key):
@@ -140,7 +150,7 @@ static func pointer(t, cfg, points, phase, finger, x, y):
 				thumb(t,cfg,points[0],x,y)
 			elif dist2(x,y,points[owned]) > pow(points[owned][2]*1.65,2):
 				t.digits.erase(key)
-			refresh(t)
+			refresh(t,cfg)
 		return -1
 	if t.digits.has(key):
 		return -1
@@ -155,8 +165,8 @@ static func pointer(t, cfg, points, phase, finger, x, y):
 		t.origin = [x,y] if cfg.floating else [points[0][0],points[0][1]]
 		thumb(t,cfg,points[0],x,y)
 	t.digits[key] = i
-	refresh(t)
-	t.latched |= MASK[i] if i != 0 else t.stick
+	refresh(t,cfg)
+	t.latched |= MASK[slot(cfg,i)] if i != 0 else t.stick
 	return i
 
 static func read(t):

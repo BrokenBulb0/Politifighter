@@ -1,6 +1,7 @@
 extends RefCounted
 const B = preload("res://src/combat/bout.gd")
 const T = preload("res://src/input/touch.gd")
+const Lab = preload("res://src/combat/training.gd")
 const INK = "#0d1028"
 const W = "#fff8df"
 const GOLD = "#ffda44"
@@ -580,7 +581,34 @@ static func draw_pressure(v, g, f, pan):
 			energy(v,g,2,x+cos(orbit)*47,mid+sin(orbit)*47,17,0.91,j)
 	return [x,y]
 
+static func label_position(x, y, g, points, previous):
+	# The marker follows the current target. Prefer a tiny horizontal nudge
+	# before changing height, especially around the thumb on the control side.
+	for dy in [0,-33,-58,-83,-111,29,60]:
+		var yy = y+dy
+		if yy < 157 or yy > 318:
+			continue
+		for dx in [0,-10,10,-20,20,-34,34]:
+			var xx = x+dx
+			if xx < 18-g.border or xx > 622+g.border:
+				continue
+			if previous.size() > 0 and absf(xx-previous[0]) < 36 and absf(yy-previous[1]) < 19:
+				continue
+			var safe = true
+			for pt in points:
+				var mx = maxi(0,absi(xx-pt[0])-18)
+				var my = maxi(0,absi(yy-pt[1])-11)
+				var r = pt[2]+3
+				if mx*mx+my*my < r*r:
+					safe = false
+					break
+			if safe:
+				return [xx,yy]
+	return [x,y]
+
 static func indicators(v, g, positions, pan):
+	var points = T.layout(g.cfg.pad,g.margin) if g.cfg.pad.touch and g.screen == "fight" else []
+	var previous = []
 	for f in g.s.fighters:
 		if f.mode == "ko":
 			continue
@@ -593,14 +621,11 @@ static func indicators(v, g, positions, pan):
 			var side = -1 if dx < 0 or dx == 0 and f.seat == 0 else 1
 			x += side*int((39-absi(dx))/2.0)
 		x = clampi(x,19-g.border,621+g.border)
-		if g.cfg.pad.touch and label_y > 274:
-			var bound = (359 if T.classic(g.cfg.pad) else 424)+g.margin
-			var limit_x = 640-bound if g.cfg.pad.mirror else bound
-			var beyond = (limit_x-x) if g.cfg.pad.mirror else (x-limit_x)
-			if beyond > 0 and beyond <= 14:
-				x = limit_x
-			elif beyond > 14:
-				label_y = 192 if T.classic(g.cfg.pad) else 259
+		if g.mode == "training" and g.lab.open and label_y > 280:
+			label_y = 266
+		previous = label_position(x,label_y,g,points,previous)
+		x = previous[0]
+		label_y = previous[1]
 		var mark = "J1" if f.seat == 0 else ("J2" if g.mode == "local" else "CPU")
 		var color = GOLD if f.seat == 0 else SKY
 		if g.boxes:
@@ -694,23 +719,24 @@ static func draw_touch(v, g, editing=false):
 	for i in range(points.size()):
 		if not cfg.touch and not editing and i != 6:
 			continue
+		var slot = T.slot(cfg,i)
 		var selected = editing and g.control == i
 		var active = T.held_by(t,i)
 		var demonstrating = not editing and g.mode == "drill" and g.drill.demo
 		if demonstrating:
-			active = (g.drill.input & (15 if i == 0 else T.MASK[i])) != 0
+			active = (g.drill.input & (15 if i == 0 else T.MASK[slot])) != 0
 		var p = points[i]
 		var x = p[0]
 		var y = p[1]
 		var r = p[2]
-		var a = cfg.alpha.get(T.IDS[i],cfg.opacity)/100.0
+		var a = cfg.alpha.get(T.IDS[slot],cfg.opacity)/100.0
 		if not editing and i != 6 and not active:
 			for f in g.s.fighters:
 				var dx = absf(x-(f.x/4.0-64-g.pan))
 				if dx < r+44 and y < 282+r and y > 136-r:
 					a *= 0.53
 		var ready = i == 5 and g.s.fighters[0].meter == 100
-		var col = [W,GOLD,SKY,"#ff8afa","#cbd9ef",GOLD,W,GOLD,SKY,GOLD,SKY][i]
+		var col = [W,GOLD,SKY,"#ff8afa","#cbd9ef",GOLD,W,GOLD,SKY,GOLD,SKY,"#ff987b","#c4a9ff"][slot]
 		if i == 0 and active and not demonstrating:
 			x = t.origin[0]
 			y = t.origin[1]
@@ -738,8 +764,8 @@ static func draw_touch(v, g, editing=false):
 			for n in [-1,1]:
 				v.box(x+n*3-1.5,y-6,3,12,W)
 		else:
-			var labels = ["","P","K","S","G","X","","MP","MK","HP","HK"]
-			v.label(labels[i],x,y,r*0.84,INK if active else col,0,r*1.6,1)
+			var labels = ["","P","K","S","G","X","","MP","MK","HP","HK","A","T"]
+			v.label(labels[slot],x,y,r*0.84,INK if active else col,0,r*1.6,1)
 		if editing and selected:
 			v.label("◆",x,y-r-10,11,GOLD)
 
@@ -779,7 +805,7 @@ static func draw(v, g):
 		v.label(title,cx,318,16,GOLD,0,span-10,1)
 	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open:
 		var a = g.s.fighters[0]
-		var name = a.mode.to_upper()
+		var name = Lab.STATES.get(a.mode,"En guardia").to_upper()
 		if a.move != "":
 			var m = B.move_data(g.db,a)
 			name = a.move.to_upper()+"  "+str(a.age)+"F    "+str(m.start)+" / "+str(m.active)+" / "+str(m.recover)

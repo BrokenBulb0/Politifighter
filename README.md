@@ -39,6 +39,8 @@ En móvil juega en horizontal. La palanca permite ocho direcciones. Toca dos vec
 | Agarre y escape | P + K | Y | Intro numérico |
 | Pausa | Botón de pausa | Esc | Esc |
 
+Para agarrar o provocar con el pulgar de ataque, activa **Ajustes → Controles → Agarre y gesto**. A ejecuta el agarre o el escape y T la provocación. Se pueden mover, cambiar de tamaño y ocultar. El juego conserva los botones extra por separado para la distribución simple y la clásica. [Distribución simple](docs/qa/thumbs.png) · [Clásica para zurdos](docs/qa/southpaw.png).
+
 Usa **Técnicas** para ver comandos clásicos y simplificados. En los menús se usan flechas y Enter o cruceta y el botón inferior del mando. En versus móvil con un solo mando ese mando se asigna al segundo jugador.
 
 ## Desarrollo local

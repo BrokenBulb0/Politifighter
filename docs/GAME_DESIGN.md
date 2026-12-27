@@ -23,7 +23,8 @@ Una urna parlante pide la palabra y consigue que se suspenda la gravedad. Los do
 | Especial de retroceso | Atrás + S | 214K |
 | Antiaéreo | Abajo + S | 623P |
 | Definitivo | X con medidor lleno | 236236P o X |
-| Agarre o escape | P + K | P + K o entrada de agarre |
+| Agarre o escape | P + K o botón A opcional | P + K o entrada de agarre |
+| Provocación | T opcional | T o botón de gesto |
 | Defensa | G o atrás | G o atrás |
 
 La notación numérica mira al rival. 2 es abajo, 6 adelante, 4 atrás, 1 y 3 las diagonales inferiores. Los botones S y X siguen disponibles en clásico. El perfil personalizado guarda mapa de teclas, mando y distribución táctil. Los perfiles convergen en la misma tabla de daño, tiempos y costes.

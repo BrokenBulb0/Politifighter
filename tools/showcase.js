@@ -51,6 +51,10 @@ function scene(name){
     const m=g.db[id].book['s'+slot];
     const command=Buttons.S|[0,Buttons.R,Buttons.L,Buttons.D][slot];
     for(let i=0;i<m.start+(m.tag==='orb'?15:Math.ceil(m.active/2));i++)Game.tick(g,i?0:command,0);
+  }else if(name==='thumbs'||name==='southpaw'){
+    g.mode='training';g.cfg.pad.profile=name==='southpaw'?1:0;
+    g.cfg.pad.extras=true;g.cfg.pad.mirror=name==='southpaw';Game.start(g);
+    for(let i=0;i<100;i++)Game.tick(g,0,0);
   }else if(name==='lab'||name==='labmirror'||name==='labclassic'){
     g.mode='training';g.cfg.pad.profile=name==='lab'?0:1;g.cfg.pad.mirror=name==='labmirror';
     Game.start(g);

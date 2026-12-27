@@ -36,6 +36,8 @@ static func valid_bindings(row,keyboard):
 static func geometry(src,classic):
 	var pad = T.settings()
 	pad.profile = 1 if classic else 0
+	if typeof(src.get("extras",false)) == TYPE_BOOL:
+		pad.extras = src.get("extras",false)
 	if J.bounded(src.get("space",0),85,120):
 		pad.space = src.space
 	for kind in ["size","alpha","coords"]:
@@ -56,7 +58,7 @@ static func geometry(src,classic):
 		pad.coords = {}
 		pad.size = {}
 		pad.space = 100
-	return {"size":pad.size,"alpha":pad.alpha,"space":pad.space,"coords":pad.coords}
+	return {"size":pad.size,"alpha":pad.alpha,"space":pad.space,"coords":pad.coords,"extras":pad.extras}
 
 static func history(dest,rows):
 	if typeof(rows) != TYPE_ARRAY:

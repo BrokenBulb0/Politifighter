@@ -199,6 +199,34 @@ func check_replay(g):
 	press(vm,"back")
 	check(vm.screen == "result" and vm.s == last and vm.cfg.history.size() == 1,"Restore after replay")
 
+func check_optional_touches(game):
+	for profile in range(3):
+		for hand in [false,true]:
+			var g = game.duplicate(true)
+			g.cfg.pad.profile = profile
+			g.cfg.pad.mirror = hand
+			press(g,"settings")
+			press(g,"toggle","extras")
+			var n = 11 if profile == 1 else 7
+			var layout = Pad.layout(g.cfg.pad)
+			check(layout.size() == n+2,"Extra controls missing")
+			press(g,"back")
+			g.mode = "training"
+			App.start(g)
+			for index in range(2):
+				App.action(g,"position")
+				var button = layout[n+index]
+				App.pointer(g,1,10,layout[0][0]+30,layout[0][1],true)
+				App.pointer(g,1,11,button[0],button[1],true)
+				App.tick(g,0,0)
+				check(g.s.fighters[0].move == ["throw","show"][index],"Shortcut action")
+				App.pointer(g,0,11,0,0,true)
+				check(g.touch.pressed == Cmd.R,"Shortcut cleared the stick")
+				App.pointer(g,3,10,0,0,true)
+				render_frame(g)
+			var saved = Boot.unpack(JSON.parse_string(JSON.stringify(g.cfg)))
+			check(App.restore(g,saved) and g.cfg.pad.extras and Pad.layout(g.cfg.pad) == layout,"Shortcut persistence")
+
 func check_drills(game):
 	var g = game.duplicate(true)
 	App.go(g,"home")
@@ -230,6 +258,7 @@ func _initialize():
 	check(g.db.size() == 4,"Four independent kits")
 	check_screens(g)
 	check_drills(g)
+	check_optional_touches(g)
 	check_replay(g)
 	var damaged = g.duplicate(true)
 	check(App.restore(damaged,{"version":1,"quality":"x","history":[0,{}],"pad":{"coords":{"P":[526,311]}}}),"Damaged preferences")

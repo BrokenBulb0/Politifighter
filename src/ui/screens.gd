@@ -231,9 +231,9 @@ static func settings(v, g):
 		row(v,g,25,252,"Mostrar botones",onoff(pad.touch),"touch",true)
 		button(v,g,330,114,277,36,"Teclado y mandos","bind")
 		button(v,g,330,160,277,36,"Mover botones táctiles","edit")
-		v.label("P + K    Agarre y escape",335,226,13,SKY,-1,262,1)
-		v.label("Doble dirección    Impulso",335,248,13,W,-1,262)
-		v.label("Atrás o G    Defensa",335,270,13,W,-1,262)
+		row(v,g,330,206,"Agarre y gesto",onoff(pad.extras),"extras",true)
+		v.label("A   Agarre y escape     T   Gesto" if pad.extras else "P + K    Agarre y escape",335,258,13,SKY,-1,262,1)
+		v.label("Doble dirección    Impulso     G    Defensa",335,278,12,W,-1,262)
 	elif g.section == 1:
 		row(v,g,25,114,"Zona muerta",str(pad.dead)+"%","dead")
 		row(v,g,25,160,"Sensibilidad",str(pad.sense)+"%","sense")
@@ -280,12 +280,13 @@ static func credits(v, g):
 static func edit(v, g):
 	A.stage(v,g,0,true)
 	var pad = g.cfg.pad
-	var id = T.IDS[g.control]
+	var slot = T.slot(pad,g.control)
+	var id = T.IDS[slot]
 	v.label("Arrastra un control",17,22,18,W,-1,228,2)
 	button(v,g,261,6,119,31,"Siguiente","cycle")
 	button(v,g,389,6,111,31,"Restaurar","preset")
 	button(v,g,509,6,106,31,"Guardar","save_layout",0,true)
-	var title = ["Palanca","Puño","Patada","Especial","Guardia","Súper","Pausa","Puño medio","Patada media","Puño fuerte","Patada fuerte"][g.control]
+	var title = ["Palanca","Puño","Patada","Especial","Guardia","Súper","Pausa","Puño medio","Patada media","Puño fuerte","Patada fuerte","Agarre y escape","Gesto"][slot]
 	v.label(title,320,109,15,GOLD,0,170,2)
 	row(v,g,25,124,"Tamaño",str(pad.size.get(id,100))+"%","size")
 	row(v,g,330,124,"Opacidad",str(pad.alpha.get(id,pad.opacity))+"%","alpha")
