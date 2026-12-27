@@ -64,6 +64,17 @@ def bundle(script, tracks, art, offline=False):
     return script + "\nglobalThis.PF_ASSETS=" + json.dumps(package,ensure_ascii=False,separators=(",",":")) + ";\n"
 
 
+def publish_text(dest, text):
+    # Native packaging and the offline QA reader can overlap on a worktree.
+    # Never expose a truncated script or a half-written standalone document.
+    temp = dest.with_name(f".{dest.name}.{os.getpid()}.tmp")
+    try:
+        temp.write_text(text, encoding="utf8")
+        os.replace(temp, dest)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 def build():
     script = compile_game()
     tracks = {}
@@ -84,7 +95,7 @@ def build():
         shutil.copyfile(source(path), DEST/path)
     for path in ("index.html","runtime.js","app.webmanifest"):
         shutil.copyfile(ROOT/"web"/path,DEST/path)
-    (DEST/"bundle.js").write_text(bundle(script,tracks,art),encoding="utf8")
+    publish_text(DEST/"bundle.js", bundle(script,tracks,art))
     (DEST/".nojekyll").touch()
     paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",FONT,*ICONS,*art.values(),*tracks.values()])
     hashes = {p:hashlib.sha256((DEST/p).read_bytes()).hexdigest() for p in paths}
@@ -94,18 +105,18 @@ def build():
     checksum.update(service.encode())
     service = service.replace("__BUILD__",checksum.hexdigest()[:16]).replace("__FILES__",json.dumps(paths))
     service = service.replace("__HASHES__", encoded)
-    (DEST/"sw.js").write_text(service,encoding="utf8")
+    publish_text(DEST/"sw.js", service)
     hashes["sw.js"] = hashlib.sha256(service.encode()).hexdigest()
     release = {"commit":os.environ.get("GITHUB_SHA","local"),
                "art":Path(art["logo"]).suffix.lstrip("."),
                "files":hashes}
-    (DEST/"release.json").write_text(json.dumps(release,indent=2)+"\n",encoding="utf8")
+    publish_text(DEST/"release.json", json.dumps(release,indent=2)+"\n")
     html = (DEST/"index.html").read_text(encoding="utf8")
     html = "\n".join(line for line in html.splitlines() if "<link rel=" not in line)
     for name, text in [("bundle.js",bundle(script,tracks,art,True)),("runtime.js",(DEST/"runtime.js").read_text(encoding="utf8"))]:
         html = html.replace(f'<script src="{name}"></script>',"<script>"+text.replace("</script","<\\/script")+"</script>")
     artifact = BUILD/"Politifighter.html"
-    artifact.write_text(html,encoding="utf8")
+    publish_text(artifact, html)
     print("Web", checksum.hexdigest()[:16], f"{len(paths)} recursos · {len(tracks)} pistas · {artifact.stat().st_size:,} bytes HTML")
 
 
