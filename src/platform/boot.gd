@@ -131,8 +131,16 @@ func _stop_input():
 		music_player.stream_paused = true
 
 func _notification(what):
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+	var losing = what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]
+	var returning = what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN] and OS.has_feature("mobile")
+	if losing or returning:
+		# Some Android surfaces stop drawing before the last pause is observed.
+		# Revalidate held inputs and keep a suspended match paused on return.
 		_stop_input()
+		if OS.has_feature("pf_smoke") and not game.is_empty():
+			print("PF_LIFECYCLE ",what," ",game.screen," ",game.s.ticks," ",game.touch.pressed)
+			smoke_state = ""
+		queue_redraw()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and not game.is_empty():
 		Game.back(game)
 

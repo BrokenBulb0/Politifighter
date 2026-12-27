@@ -76,14 +76,32 @@ def main():
     time.sleep(1.3)
     if "fight.1.fight.0 training" not in logs().rsplit("PF_DEVICE ",1)[-1]:
         raise RuntimeError("Input remained held or the fight did not resume")
+    before=logs()
+    if any(marker in before for marker in ["SCRIPT ERROR","CanvasShaderGLES3: Program linking failed"]):
+        raise RuntimeError("Android script or shader diagnostics")
+    (OUT/"before-interrupt.log").write_text("\n".join(line for line in before.splitlines() if "godot" in line.lower()))
+    # Clear old pause markers so the check cannot pass on a previous screen.
+    adb("logcat","-c")
     adb("shell","input","keyevent","KEYCODE_HOME")
-    time.sleep(1)
-    if "pause.1." not in logs().rsplit("PF_DEVICE ",1)[-1]:
-        # Background surfaces stop drawing until the Activity is foregrounded.
-        adb("shell","monkey","-p",PACKAGE,"-c","android.intent.category.LAUNCHER","1")
-        time.sleep(2)
-        if "pause.1." not in logs().rsplit("PF_DEVICE ",1)[-1]:
-            raise RuntimeError("Expected automatic pause on loss of focus")
+    for _ in range(25):
+        if "OnPause:" in logs():
+            break
+        time.sleep(.5)
+    else:
+        raise RuntimeError("The OS never suspended the activity")
+    activity=adb("shell","cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN",
+                 "-c","android.intent.category.LAUNCHER",PACKAGE).decode().strip().splitlines()[-1]
+    if not activity.startswith(PACKAGE+"/"):
+        raise RuntimeError("Cannot resolve "+PACKAGE)
+    print(adb("shell","am","start","-W","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER",
+              "-f","0x10200000","-n",activity).decode())
+    expect("pause.1.fight training",45)
+    time.sleep(1.0)
+    capture("restored")
+    if "pause.1.fight training" not in logs().rsplit("PF_DEVICE ",1)[-1]:
+        raise RuntimeError("Expected automatic pause after return")
+    adb("shell","input","tap",*point(308,118))
+    expect("fight.1.fight.0 training")
     if any(marker in logs() for marker in ["SCRIPT ERROR","CanvasShaderGLES3: Program linking failed"]):
         raise RuntimeError("Android script or shader diagnostics")
     print("Android activity, tap, hold, release, pause, resume and interruption OK")
