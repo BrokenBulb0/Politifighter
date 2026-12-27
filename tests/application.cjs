@@ -532,3 +532,27 @@ test('the first and last highlighted training inputs match the engine for all ti
     }
   }
 });
+
+test('reduced motion removes ambient movement and rapid sweeps without changing combat or its cues',()=>{
+  const g=make();g.cfg.calm=true;
+  const home=draw(g);
+  wait(g,97);assert.deepEqual(draw(g),home);
+  for(let id=0;id<4;id++){
+    const normal=make();normal.mode='training';normal.pick=[id,(id+1)%4];A.start(normal);wait(normal,91);
+    normal.s.fighters[0].x=1400;normal.s.fighters[1].x=1640;
+    const calm=structuredClone(normal);calm.cfg.calm=true;
+    const frozen=draw(calm);calm.motion+=94;
+    assert.deepEqual(draw(calm),frozen);
+    let light=0,full=0,called=false,illustrated=false;
+    for(let i=0;i<120;i++){
+      for(const v of [calm,normal])A.tick(v,i===0?C.X:0,0);
+      assert.deepEqual(calm.s,normal.s);
+      const ops=draw(calm);
+      light+=ops.length;full+=draw(normal).length;
+      if(ops.some(o=>o[0]==='label'&&o[1]===calm.db[id].kit.titles[4]))called=true;
+      if(ops.some(o=>o[0]==='image'&&o[1]==='finales'))illustrated=true;
+    }
+    assert.ok(called&&illustrated);
+    assert.ok(light<full*0.9,'reduced motion still rendering too many effects');
+  }
+});

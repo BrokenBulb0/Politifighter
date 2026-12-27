@@ -57,7 +57,8 @@
     }
   };
   function reset(){
-    keys.clear();latched.fill(0);locks.fill(0xffffffff);
+    keys.clear();latched.fill(0);
+    for(let slot=0;slot<2;slot++)locks[slot]=lastButtons[slot];
     for(const id of held){try{canvas.releasePointerCapture(id)}catch{}}
     held.clear();T.reset(g.touch);A.cancel_drag(g);
     elapsed=0;last=0;
@@ -243,14 +244,20 @@
     let available;
     try {available=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);}
     catch {lastButtons.fill(0);locks.fill(0);return out}
-    for(let p=0;p<2;p++){
-      const controller=g.mode==='local'&&g.screen==='fight'&&mobile&&g.cfg.pad.touch&&available.length===1?p-1:p;
-      const pad=available[controller];
-      if(!pad){lastButtons[p]=0;locks[p]=0;continue}
+    // A physical device keeps its edge history in menus as well as in a fight.
+    // Only the target seat changes when a single mobile controller plays P2.
+    const solo=available.length===1;
+    const guest=solo&&g.mode==='local'&&g.screen==='fight'&&mobile&&g.cfg.pad.touch;
+    const before=g.generation;
+    for(let slot=0;slot<2;slot++){
+      const pad=available[slot];
+      if(!pad){lastButtons[slot]=0;locks[slot]=0;continue}
+      const p=solo&&g.capture>=0&&g.device>=2?g.device-2:guest?1:slot;
       let buttons=0;
       for(let j=0;j<Math.min(31,pad.buttons.length);j++)if(pad.buttons[j].pressed)buttons|=1<<j;
-      const edge=buttons&~lastButtons[p];
-      lastButtons[p]=buttons;locks[p]&=buttons;
+      const edge=buttons&~lastButtons[slot];
+      lastButtons[slot]=buttons;locks[slot]&=buttons;
+      if(before!==g.generation)continue;
       if(edge)wake();
       if(edge&512)A.back(g);
       else if(g.capture>=0){
@@ -262,7 +269,12 @@
         else if(edge&((1<<13)|(1<<15)))A.navigate(g,1);
       } else {
         const map=g.cfg.pads[p];
-        for(let i=0;i<map.length;i++)if((buttons&~locks[p])&(1<<map[i]))out[p]|=A.BITS[i];
+        const enabled=buttons&~locks[slot];
+        for(let i=0;i<map.length;i++){
+          const bit=1<<map[i];
+          if(enabled&bit)out[p]|=A.BITS[i];
+          if(enabled&edge&bit)latched[p]|=A.BITS[i];
+        }
         const [x=0,y=0]=pad.axes;
         const dead=Math.max(0.15,g.cfg.pad.dead/100);
         if(Math.hypot(x,y)>dead){
@@ -291,7 +303,7 @@
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:360});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:360});
     }
     const progress=document.querySelector('#progress');
     progress.max=Object.keys(bundle.images).length;

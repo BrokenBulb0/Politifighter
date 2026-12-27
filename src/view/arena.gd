@@ -60,7 +60,7 @@ static func bystander(v, g, first, frame, x, foot, height, flip=false):
 	v.image("plaza-life",rect,px,foot-h,w,h,flip,0.95)
 
 static func plaza_news(v, g, pan, seam):
-	var t = g.motion
+	var t = 0 if g.cfg.calm else g.motion
 	var q = g.cfg.quality
 	var sheet = g.atlas.broadcast
 	var local = g.stage
@@ -107,14 +107,14 @@ static func plaza_news(v, g, pan, seam):
 	v.image("broadcast",cut,dx-18,dy-10,36,22,reverse,0.87)
 
 static func crowd(v, g, pan, seam):
-	var t = g.motion
+	var t = 0 if g.cfg.calm else g.motion
 	var q = g.cfg.quality
 	var inverse = g.stage == 1
 	var near = 564 if inverse else 76
 	var far = 640-near
 	plaza_news(v,g,pan,seam)
 	# A courier travels farther behind the front row of spectators.
-	if q >= 2:
+	if q >= 2 and not g.cfg.calm:
 		var courier = (t*2+319*g.stage)%1460-204
 		bystander(v,g,12,int(t/7.0)%4,(640-courier if inverse else courier)-pan*0.66,seam-8,34,inverse)
 	var snap = (t+g.stage*83)%259
@@ -141,7 +141,7 @@ static func crowd(v, g, pan, seam):
 
 static func stage(v, g, pan, faded=false):
 	var scene = STAGES[g.stage]
-	var t = g.motion
+	var t = 0 if g.cfg.calm else g.motion
 	var pad = g.border
 	# Far facade, paving and nearest spectators move at three different camera speeds.
 	var span = 720+2*pad
@@ -164,7 +164,7 @@ static func stage(v, g, pan, faded=false):
 			lx = bg+(lx-bg)*span/720.0
 			var ly = 152 if g.stage == 0 else 181
 			v.oval(lx,ly,15,20,"#ffe38b",0.09+0.04*sin(j+t*0.055))
-	if g.cfg.quality > 1:
+	if g.cfg.quality > 1 and not g.cfg.calm:
 		for i in range(14):
 			var px = int(t*0.48+i*113)%812-86-pan*0.7
 			var py = int(t*0.6+i*66)%300
@@ -176,7 +176,7 @@ static func stage(v, g, pan, faded=false):
 		v.box(-pad,0,640+2*pad,360,"#090c24",0.55)
 
 static func energy(v, g, kind, x, y, diameter, alpha=1.0, shift=0):
-	var slot = (int(g.motion/3.0)+shift)%4
+	var slot = shift%4 if g.cfg.calm else (int(g.motion/3.0)+shift)%4
 	var cell = g.atlas.sparks[kind*4+slot]
 	var wide = maxi(1,roundi(diameter))
 	var high = roundi(wide*float(cell[3])/cell[2])
@@ -213,7 +213,7 @@ static func special(v, g, f, m, x, y, age, slot):
 	# Match the visual edge to the actual reach. Only the sound wave travels
 	# independently. The reflection stances keep a steady, readable silhouette.
 	var face = f.face
-	var t = g.motion
+	var t = 0 if g.cfg.calm else g.motion
 	var c = g.db[f.id].kit.light
 	var cy = y-(m.top+m.bottom)*0.5
 	if age <= 0:
@@ -269,7 +269,7 @@ static func special(v, g, f, m, x, y, age, slot):
 		elif m.tag == "saw":
 			span = 55+sin(t*1.1)*4
 			energy(v,g,f.id,cx,cy,span*1.6,alpha*0.72)
-		if m.tag in ["rush","slide","dance"] and g.cfg.quality > 0:
+		if m.tag in ["rush","slide","dance"] and g.cfg.quality > 0 and not g.cfg.calm:
 			for i in range(3):
 				var sy = cy+arc+(i-1)*11
 				var dist = 20+(i*17+age*6)%56
@@ -282,6 +282,16 @@ static func effect(v, g, fx, pan, quality):
 	var y = 281-fx.y/4.0
 	var r = (1.0-u)*fx.radius
 	var color = fx.col
+	if g.cfg.calm:
+		# The hit still has a visible point of contact. Avoid screen-wide rays,
+		# strobing sparks, rapid size changes and shooting particles.
+		if fx.kind == "discharge":
+			finale(v,g,2,x,y,104,2 if u < 0.47 else 3,1,(1.0-u)*0.78)
+		elif fx.kind == "hit":
+			star(v,x,y,16,6,0.4,color,(1.0-u)*0.87)
+		elif fx.kind in ["block","parry","tech"]:
+			v.ring(x,y,19,3,SKY,1.0-u)
+		return
 	if fx.kind == "discharge":
 		energy(v,g,2,x,y,99+90*u,(1.0-u)*0.85)
 		finale(v,g,2,x,y,146+108*u,2 if u < 0.47 else 3,1,1.0-u*u)
@@ -320,7 +330,7 @@ static func power(v, g, f, m, x, y, kit):
 	var hand = x+face*49
 	var mid = y-69
 	var age = f.age-m.start
-	var t = g.motion
+	var t = 0 if g.cfg.calm else g.motion
 	var c = kit.light
 	var k = kit.accent
 	if f.move in ["s0","s1","s2","s3"]:
@@ -336,7 +346,7 @@ static func power(v, g, f, m, x, y, kit):
 				if f.id != 3:
 					var buildup = f.age/float(m.start)
 					finale(v,g,f.id,x+face*(27+buildup*16),mid-10,45+buildup*44,0 if buildup < 0.62 else 1,face,0.45+0.53*buildup)
-				for i in range(10):
+				for i in range(0 if g.cfg.calm else 10):
 					var a = i*0.628+t*0.09
 					var rad = 26+(i*31+t*4)%68
 					v.edge(hand+cos(a)*rad,mid+sin(a)*rad,hand+cos(a)*(rad-8),mid+sin(a)*(rad-8),2,c)
@@ -365,15 +375,15 @@ static func power(v, g, f, m, x, y, kit):
 			for j in range(lower.size()-2,-1,-2):
 				upper.append(lower[j])
 				upper.append(lower[j+1])
-			v.poly(upper,[RED,GOLD,W][layer],alpha*0.9)
+			v.poly(upper,[RED,GOLD,W][layer],alpha*(0.47 if g.cfg.calm else 0.9))
 		energy(v,g,0,hand,mid,64,alpha)
 		energy(v,g,0,end_x,mid,100,alpha,2)
-		var fronts = 2 if g.cfg.quality < 2 else 3
+		var fronts = 2 if g.cfg.quality < 2 or g.cfg.calm else 3
 		for j in range(fronts):
-			var shift = (age*9+j*106)%298
+			var shift = 55+130*j if g.cfg.calm else (age*9+j*106)%298
 			var pulse = 2 if j == 0 else (3 if j == 1 else 1)
 			finale(v,g,0,hand+face*(64+shift),mid+sin(j*2.19+t*0.2)*4,139+j*8,pulse,face,alpha*(0.92 if j == 0 else 0.75))
-		for i in range(4+g.cfg.quality):
+		for i in range(0 if g.cfg.calm else 4+g.cfg.quality):
 			var px = hand+face*((t*17+i*61)%335)
 			var py = mid+sin(t*0.16+i*1.6)*(r+11)
 			v.edge(px,py,px+face*25,py-3,3,W,alpha)
@@ -388,9 +398,9 @@ static func power(v, g, f, m, x, y, kit):
 			for d in [-1,1]:
 				var ty = mid+6-(tx-x)*face*0.11+d*7
 				v.poly([tx,ty,tx+face*7,ty+d*11,tx+face*9,ty],c,alpha)
-		var spin = [1,2,3,2][int(t/2.0)%4]
+		var spin = (2 if u < 0.62 else 3) if g.cfg.calm else [1,2,3,2][int(t/2.0)%4]
 		finale(v,g,1,x+face*70,mid,136+sin(t*0.4)*9,spin,face,alpha)
-		if g.cfg.quality > 0:
+		if g.cfg.quality > 0 and not g.cfg.calm:
 			for i in range(2):
 				var theta = i*PI+t*0.29
 				var dx = face*(71+cos(theta)*55)
@@ -429,7 +439,7 @@ static func draw_energy(v, g, f, pan):
 	var x = roundi(f.x/4.0)-64-pan
 	var y = 282-roundi(f.y/4.0)
 	var face = f.face
-	var t = g.motion
+	var t = 0 if g.cfg.calm else g.motion
 	var low = f.mode == "crouch" or f.move in ["cp","ck"] or (f.mode == "blockstun" and (f.pad.held & 8) != 0)
 	var middle = y-(31 if low else (48 if f.id == 3 else 59))
 	var radius = 26 if low else 31
@@ -447,14 +457,14 @@ static func draw_energy(v, g, f, pan):
 	var r = 41-f.y*0.04
 	v.oval(x,282,r+5,7,INK,0.35)
 	v.oval(x,282,r*0.72,4,kit.accent,0.66)
-	if g.cfg.quality > 0 and f.mode != "ko":
+	if g.cfg.quality > 0 and not g.cfg.calm and f.mode != "ko":
 		# The trailing motes show movement and the low edge of the field.
 		for j in range(4+2*g.cfg.quality):
 			var rise = (j*13+t*2)%48
 			var dist = sin(t*0.08+j*7)*19
 			var sy = y-(y-middle)*rise/48.0
 			v.edge(x+dist,sy,x+dist*0.81,sy-6,1+j%2,kit.light,0.8)
-	if f.mode == "dash" and g.cfg.quality > 0:
+	if f.mode == "dash" and g.cfg.quality > 0 and not g.cfg.calm:
 		energy(v,g,f.id,x-32*f.dash_x,middle,41,0.42,1)
 		energy(v,g,f.id,x-53*f.dash_x,middle,31,0.21,2)
 	if f.buff > 0:
@@ -495,7 +505,7 @@ static func draw_energy(v, g, f, pan):
 	if f.id == 3 and f.mode != "ko" and (f.buff > 0 or f.move == "super" and f.age > 4):
 		var deployment = 0 if f.age < 12 else 1
 		if f.buff > 0:
-			deployment = 2+int(t/4.0)%2
+			deployment = (2 if f.buff > 350 else 3) if g.cfg.calm else 2+int(t/4.0)%2
 		var span = [77,98,137,124][deployment]
 		if f.buff > 0 and f.mode != "active":
 			span = roundi(span*0.76)
@@ -687,7 +697,7 @@ static func draw(v, g):
 	var film = g.film
 	if film > 0:
 		v.box(-g.border,0,640+g.border*2,360,INK,0.4 if g.cfg.calm else 0.68)
-		for i in range(10+g.cfg.quality*4):
+		for i in range(0 if g.cfg.calm else 10+g.cfg.quality*4):
 			var xx = (i*91+g.time*15)%820-140
 			var yy = (i*67)%295+27
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)

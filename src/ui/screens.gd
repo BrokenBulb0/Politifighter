@@ -41,7 +41,7 @@ static func background(v, g):
 	v.box(-ext,-110,640+ext*2,600,INK)
 	v.poly([-ext,0,340,0,40,360,-ext,360],"#1b2047")
 	for j in range(14):
-		var x = (j*91+int(g.motion*0.26))%1350-350
+		var x = (j*91+(0 if g.cfg.calm else int(g.motion*0.26)))%1350-350
 		A.slant(v,x,-2,30 if j%4 == 0 else 4,366,-220,"#485390",0.13)
 	v.poly([401,360,640+ext,61,640+ext,360],"#431e48",0.53)
 	for i in range(10):
@@ -57,7 +57,7 @@ static func header(v, g, title, side=""):
 	v.box(0,50,640,2,RED)
 
 static func home(v, g):
-	var t = g.motion
+	var t = 0 if g.cfg.calm else g.motion
 	A.stage(v,g,sin(t*0.008)*26)
 	v.box(-g.border,0,640+g.border*2,360,INK,0.3)
 	v.poly([-g.border,0,255,0,43,360,-g.border,360],INK,0.44)

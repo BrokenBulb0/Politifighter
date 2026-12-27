@@ -177,8 +177,11 @@ func _key_event(event):
 func _joy_event(event):
 	var devices = Input.get_connected_joypads()
 	var device = devices.find(event.device)
-	if device == 0 and devices.size() == 1 and game.mode == "local" and game.screen == "fight" and game.mobile and game.cfg.pad.touch:
-		device = 1
+	if device == 0 and devices.size() == 1:
+		if game.capture >= 0 and game.device >= 2:
+			device = game.device-2
+		elif game.mode == "local" and game.screen == "fight" and game.mobile and game.cfg.pad.touch:
+			device = 1
 	if device < 0 or device > 1:
 		return
 	if event is InputEventJoypadMotion:

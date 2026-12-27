@@ -43,7 +43,7 @@ async function shell(w,h,mobile=true,saved={}){
   assert.ok(nodes['#boot'].hidden,nodes['#status'].textContent);
   const state=()=>ctx.pfInspect();
   let now=0;
-  const frames=n=>{for(let i=0;i<n;i++){now+=1000/60;raf(now)}};
+  const frames=(n,rate=60)=>{for(let i=0;i<n;i++){now+=1000/rate;raf(now)}};
   const point=(type,id,x,y)=>{
     const rect=canvas.getBoundingClientRect();
     canvas.emit(type,{pointerId:id,button:0,pointerType:mobile?'touch':'mouse',
@@ -101,4 +101,47 @@ test('a damaged localStorage entry cannot trap the player on the splash screen',
     assert.equal(ui.state().screen,'home');assert.equal(ui.state().profile,0);
     ui.frames(2);ui.tap(488,278);assert.equal(ui.state().screen,'settings');
   }
+});
+
+function gamepad(){
+  return {buttons:Array.from({length:16},()=>({pressed:false})),axes:[0,0]};
+}
+test('mobile versus keeps one controller on P2 and one Start edge through a seat change',async()=>{
+  const ui=await shell(844,390);
+  const pad=gamepad();
+  ui.gamepads.push(pad);ui.frames(2);
+  ui.tap(488,160);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+  assert.equal(ui.state().mode,'local');ui.frames(104);
+  pad.buttons[2].pressed=true;ui.frames(3);
+  assert.equal(ui.state().held,0);assert.equal(ui.state().otherHeld,16);
+  pad.buttons[2].pressed=false;ui.frames(2);
+  pad.buttons[9].pressed=true;ui.frames(1);assert.equal(ui.state().screen,'pause');
+  const stop=ui.state().tick;
+  for(let i=0;i<18;i++){
+    ui.frames(1);assert.equal(ui.state().screen,'pause','holding Start must not toggle the pause repeatedly');
+  }
+  assert.equal(ui.state().tick,stop);
+  pad.buttons[9].pressed=false;ui.frames(1);
+  pad.buttons[9].pressed=true;
+  for(let i=0;i<48;i++){ui.frames(1);assert.equal(ui.state().screen,'fight')}
+  assert.ok(ui.state().tick>stop);
+  assert.equal(ui.state().otherHeld,0);
+});
+
+test('gamepad taps between simulation ticks are sampled once at high refresh rates',async()=>{
+  const ui=await shell(1280,720,false);
+  const pad=gamepad();ui.gamepads.push(pad);
+  ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+  ui.frames(253,144);
+  // Locate the first render after a tick for a deterministic sub-frame press.
+  const start=ui.state().tick;
+  for(let i=0;ui.state().tick===start&&i<4;i++)ui.frames(1,144);
+  assert.ok(ui.state().tick>start);
+  const t=ui.state().tick;
+  pad.buttons[2].pressed=true;ui.frames(1,144);
+  assert.equal(ui.state().tick,t);
+  pad.buttons[2].pressed=false;
+  for(let i=0;ui.state().tick===t&&i<4;i++)ui.frames(1,144);
+  assert.equal(ui.state().held,16);
+  ui.frames(3,144);assert.equal(ui.state().held,0);
 });
