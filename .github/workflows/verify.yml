@@ -179,7 +179,7 @@ jobs:
   publish:
     name: Publicar en GitHub Pages
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [web, godot]
+    needs: [web, godot, mac, emulator]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -207,7 +207,19 @@ jobs:
           pattern: capturas-*
           path: builds/frames
           merge-multiple: true
-      - name: Incluir capturas gráficas fuera de la caché del juego
+      - uses: actions/download-artifact@v8
+        with:
+          name: control-Android
+          path: builds/frames/android
+      - uses: actions/download-artifact@v8
+        with:
+          name: control-iOS
+          path: builds/frames/ios
+      - uses: actions/download-artifact@v8
+        with:
+          name: Politifighter-offline
+          path: builds
+      - name: Incluir las capturas verificadas y la descarga sin conexión
         run: python3 tools/screenshots.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

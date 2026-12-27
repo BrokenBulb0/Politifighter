@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import struct
+import zipfile
 
 WEB = Path("builds/web")
 SHOTS = WEB / "capturas"
@@ -22,6 +23,15 @@ LABELS = {
     "godot-discharge": "Influjo psíquico · descarga",
     "godot-platform": "Protocolo Presidencial X",
 }
+LABELS.update({
+    "android-home": "Android · Inicio",
+    "ios-home": "iOS · Inicio",
+    "android-fight": "Android · Entrenamiento en Godot",
+    "ios-fight": "iOS · Entrenamiento en WebKit",
+    "android-pause": "Android · Pausa",
+    "ios-pause": "iOS · Pausa",
+    "android-restored": "Android · Regreso desde la pantalla de inicio",
+})
 for engine in ("chromium", "webkit"):
     for w in (844, 667, 1280):
         LABELS[f"{engine}-{w}"] = ("WebKit" if engine == "webkit" else "Chromium") + " · Entrenamiento"
@@ -36,7 +46,11 @@ HEADER = """<!doctype html>
 a{color:#74f7ed;text-underline-offset:.22em}h1,h2{font-weight:1000;font-style:italic;letter-spacing:-.035em;line-height:1}
 h1{color:#ffda44;font-size:clamp(2rem,6vw,5rem);margin:.4em 0}
 header{border-bottom:4px solid #ff4933;padding-bottom:1rem}
-header p,small{color:#c8cee5}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px}
+header p,small{color:#c8cee5}nav{display:flex;flex-wrap:wrap;gap:10px;margin:1em 0}
+nav a{display:inline-block;color:#0d1028;background:#74f7ed;padding:.65em 1em;text-decoration:none;border-radius:.2em}
+nav a:first-child{background:#ffda44}nav a:hover,nav a:focus-visible{background:#fff9e4}
+code{overflow-wrap:anywhere;font-size:.92em}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px}
 video{max-width:100%;width:960px;background:#111736;border-radius:.4rem}
 figcaption,summary{font-weight:750}summary{cursor:pointer;padding:14px 0;color:#74f7ed}
 table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(.7rem,2vw,1rem)}
@@ -46,7 +60,7 @@ figure{margin:0}img{display:block;width:100%;border:1px solid #38416d}figcaption
 </style>
 <header><a href="../">‹ Volver al juego</a><h1>POLITIFIGHTER</h1>
 <p>Capturas de la versión publicada. Abre una imagen para verla en su resolución original.
-Los navegadores se probaron en ventanas de distintos tamaños. Falta validar el juego en teléfonos físicos.</p>
+Los controles se probaron en el emulador de Android 14, el simulador de iPhone y ventanas de distintos tamaños. Falta validar el juego en teléfonos físicos.</p>
 """
 
 def main():
@@ -56,6 +70,30 @@ def main():
         raise ValueError("Captures and runtime must match")
     SHOTS.mkdir(exist_ok=True)
     lines = [HEADER, f'<a href="https://github.com/BrokenBulb0/Politifighter/commit/{revision}">Versión {revision[:7]}</a></header>']
+    # Never publish the instrumentation, ADB traces or app containers.
+    public = WEB / "descargas"
+    public.mkdir(exist_ok=True)
+    src = Path("builds/Politifighter.html")
+    if src.stat().st_size < 10_000_000:
+        raise ValueError("Expected the complete self-contained game")
+    standalone = public / "Politifighter-offline.zip"
+    with zipfile.ZipFile(standalone, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        archive.write(src, src.name)
+    with zipfile.ZipFile(standalone) as archive:
+        if archive.namelist() != [src.name] or archive.read(src.name) != src.read_bytes():
+            raise ValueError("Bad standalone build")
+    digest = hashlib.sha256(standalone.read_bytes()).hexdigest()
+    release["files"]["descargas/"+standalone.name] = digest
+    lines.append(f"""<nav aria-label="Jugar">
+<a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
+<a href="../?galeria">Galería</a><a href="../?prueba=rostros">Prueba sin nombres</a></nav>
+<details><summary>Cómo abrir el ZIP en tu ordenador</summary>
+<p>Descomprime el ZIP y abre Politifighter.html con el navegador. Las imágenes, las reglas y los efectos están incluidos.
+En móvil puedes abrir el juego en línea una vez y añadirlo a tu pantalla de inicio.</p>
+<p>SHA-256 del ZIP<br><code>{digest}</code></p></details>
+<h2>Ensayar un ataque definitivo</h2><nav aria-label="Ensayos">
+<a href="../?ensayo=bucaram-5">Bucaram</a><a href="../?ensayo=milei-5">Milei</a>
+<a href="../?ensayo=correa-5">Correa</a><a href="../?ensayo=moreno-5">Moreno</a></nav>""")
     video = Path("docs/media/duelos.mp4")
     if video.stat().st_size < 1000000:
         raise ValueError("Missing showcase")
@@ -83,27 +121,35 @@ El rendimiento en teléfonos puede variar.</p>
                      f'<td>{int(row["ms"])} ms</td><td>{int(row["steps"])}</td>'
                      f'<td>{float(row["medianMs"]):g} ms</td><td>{float(row["p95Ms"]):g} ms</td></tr>')
     lines.append("</tbody></table></details>")
-    for native, title in [(True, "Godot 4.4.1 · Linux"), (False, "Navegadores")]:
+    for engines, title in [(("android", "ios"), "Android 14 e iPhone · entornos virtuales"),
+                           (("godot",), "Godot 4.4.1 · Linux"), (("chromium","webkit"), "Navegadores")]:
         lines.append(f"<h2>{title}</h2><section>")
         for key, caption in LABELS.items():
-            if key.startswith("godot-") != native:
+            engine, suffix = key.split("-",1)
+            if engine not in engines:
                 continue
             name = key+".png"
-            path = SOURCE / name
+            path = SOURCE / engine / name if engine in ("android","ios") else SOURCE / name
             with path.open("rb") as source:
                 header = source.read(24)
             if header[:8] != b"\x89PNG\r\n\x1a\n" or path.stat().st_size < 10000:
                 raise ValueError(f"Missing image {name}")
             w,h = struct.unpack(">II",header[16:24])
-            if native and (w,h) != (1280,720) or not native and w != int(key.split("-")[1]):
+            if engine in ("android", "ios"):
+                valid = w > h and h >= 360
+            elif engine == "godot":
+                valid = (w,h) == (1280,720)
+            else:
+                valid = int(suffix) == w and {667:375,844:390,1280:720}[w] == h
+            if not valid:
                 raise ValueError(f"Unexpected resolution of {name}")
             shutil.copyfile(path, SHOTS / name)
             cap = html.escape(caption)
             lines.append(f'<figure><a href="{name}"><img src="{name}" alt="{cap}" width="{w}" height="{h}" style="height:auto" loading="lazy"></a><figcaption>{cap}<small>{w}×{h}</small></figcaption></figure>')
         lines.append("</section>")
     (SHOTS/"index.html").write_text("\n".join(lines)+"\n</html>\n",encoding="utf8")
-    # Validate the page and two representative captures during promotion.
-    for name in ("index.html","godot-fight.png","webkit-844.png","duelos.mp4"):
+    # Verify every published frame against the artifact from this run.
+    for name in ("index.html", "duelos.mp4", *(key+".png" for key in LABELS)):
         release["files"]["capturas/"+name] = hashlib.sha256((SHOTS / name).read_bytes()).hexdigest()
     (WEB / "release.json").write_text(json.dumps(release,indent=2)+"\n",encoding="utf8")
     print(f"{len(LABELS)} screenshots for {revision[:7]}")

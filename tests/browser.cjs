@@ -171,6 +171,18 @@ async function verify(name){
       await context.close();
       console.log(name,w,h,'OK');
     }
+    // The public ZIP must run directly from disk with the network disabled.
+    const standalone=await browser.newContext({viewport:{width:960,height:540},offline:true});
+    const tab=await standalone.newPage();
+    tab.on('pageerror',e=>errors.push(String(e)));
+    tab.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('External request from offline build')});
+    const url=require('node:url').pathToFileURL(path.resolve(root,'../Politifighter.html'));
+    await tab.goto(url.href,{timeout:30000});
+    await tab.waitForSelector('#game[data-screen="home"]');
+    await tab.keyboard.press('Enter');
+    await tab.waitForSelector('#game[data-screen="select"]');
+    await standalone.close();
+    console.log(name,'standalone HTML without network OK');
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 }
