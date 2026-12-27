@@ -483,6 +483,31 @@ static func power(v, g, f, m, x, y, kit):
 		var sx = x+face*m.reach
 		v.poly([sx-face*37,sy-7,sx+face*4,sy,sx-face*32,sy+4],c,alpha*0.88)
 
+# The front edge lands on the same x as the strike or the guard. All four
+# energy textures keep their native aspect ratio including mirrored play.
+static func trail(v, g, id, kind, tip, mid, span, face, opacity):
+	var cut = g.atlas.strokes[id*4+kind]
+	var scale = span/float(cut[3] if kind == 2 else cut[2])
+	var w = maxi(1,roundi(cut[2]*scale))
+	var h = maxi(1,roundi(cut[3]*scale))
+	var left = roundi(tip)-w if face > 0 else roundi(tip)
+	var top = roundi(mid-h*0.5)
+	if kind == 2 and top < 193:
+		# A jumping field can cross a portrait. Keep the face recognizable,
+		# leaving the foot marker and the actual attack completely readable.
+		for other in g.s.fighters:
+			var art = g.atlas[STANCES[other.id]]
+			var size = HEIGHTS[other.id]
+			var ratio = size/float(art.duel[2])
+			var x0 = station(other.seat)-roundi(size*0.5)
+			var crop = art.profile
+			var fx = x0+ratio*(crop[0] if other.seat == 0 else art.duel[2]-crop[0]-crop[2])
+			var fy = BASELINE-size
+			if top < fy+crop[3]*ratio*0.78 and top+h > fy and left < fx+crop[2]*ratio and left+w > fx:
+				opacity *= 0.28
+				break
+	v.image("strokes",cut,left,top,w,h,face < 0,opacity)
+
 static func draw_pressure(v, g, f, pan):
 	var kit = g.db[f.id].kit
 	var x = roundi(f.x/4.0)-64-pan
@@ -490,8 +515,8 @@ static func draw_pressure(v, g, f, pan):
 	var face = f.face
 	var t = 0 if g.cfg.calm else g.motion
 	var low = f.mode == "crouch" or f.move in ["cp","ck"] or (f.mode == "blockstun" and (f.pad.held & 8) != 0)
-	var h = 55 if low else (91 if f.id == 3 else 104)
-	var mid = y-roundi(h*0.54)
+	var h = roundi((B.hurt(g.db,f)[0][3]-f.y)/4.0)
+	var mid = y-roundi(h*0.5)
 	var lead = source(f)
 	var foot = source(f,true)
 	var direction = 1-2*f.seat
@@ -508,26 +533,11 @@ static func draw_pressure(v, g, f, pan):
 	if f.y > 0:
 		v.oval(x,y,24,3,color,0.79)
 		v.edge(x-10,y,x+10,y,2,W,0.82)
+	var guard = f.mode in ["guard","blockstun"] or low and (f.pad.held & 128) != 0
+	var at = x+face*kit.wide
 	if not home or low or lit:
-		var k = 0.69 if lit else 0.44
-		var forward = x+face*kit.wide
-		var bot = y-3
-		var top = y-h
-		var start = x-face*14
-		var bend = forward+face*4
-		var crest = x+face*9
-		var stroke = [start,bot,forward,bot-16,bend,mid,crest,top+11,x-face*9,top-4]
-		var last_x = stroke[0]
-		var last_y = stroke[1]
-		for i in range(2,stroke.size(),2):
-			var xx = stroke[i]
-			var yy = stroke[i+1]
-			if not g.cfg.calm:
-				v.edge(last_x,last_y,xx,yy,8,glow,k*0.58)
-				v.edge(last_x,last_y,xx,yy,1,W,k)
-			v.edge(last_x,last_y,xx,yy,3,color,k)
-			last_x = xx
-			last_y = yy
+		var k = 0.68 if lit else 0.46
+		trail(v,g,f.id,2,at,mid,h,face,0.94 if guard else k)
 		if not home:
 			surge(v,foot,x,y-5,5,glow,k*0.72)
 			if not g.cfg.calm and g.cfg.quality > 0:
@@ -535,11 +545,12 @@ static func draw_pressure(v, g, f, pan):
 					var rise = (t*3+j*19)%h
 					var trail = x+face*(13+sin(j+t*0.08)*12)
 					v.edge(trail,y-rise,trail-face*3,y-rise-7,2,color,0.67)
-	if f.mode in ["guard","blockstun"] or low and (f.pad.held & 128) != 0:
-		var at = x+face*(kit.wide+4)
-		surge(v,lead,at,mid,6,SKY,0.57)
-		v.oval(at,mid,12,h*0.49,SKY,0.42)
-		v.edge(at+face*4,mid-h*0.38,at+face*4,mid+h*0.38,3,W,0.9)
+	if guard:
+		surge(v,lead,at,mid,6,SKY,0.48)
+		if not g.cfg.calm:
+			trail(v,g,f.id,2,at+face*5,mid,h+6,face,0.29)
+	if f.mode == "dash":
+		trail(v,g,f.id,3,x+kit.wide*f.dash_x,mid,71+mini(f.dash,10)*2,f.dash_x,0.91)
 	if f.move != "":
 		var m = B.move_data(g.db,f)
 		var footwork = f.move in ["lk","mk","hk","ck","ak"]
@@ -547,7 +558,8 @@ static func draw_pressure(v, g, f, pan):
 		if f.mode in ["startup","active"]:
 			var strength = 1.0 if f.mode == "active" else f.age/float(m.start)
 			var ty = y-(m.top+m.bottom)*0.5
-			var tx = x+face*maxi(24,m.reach)
+			var length = B.reach(f,m)*(0.23+0.77*strength*strength)
+			var tx = x+face*length
 			if m.power >= 4:
 				tx = x+face*29
 				ty = y-63
@@ -555,13 +567,7 @@ static func draw_pressure(v, g, f, pan):
 				surge(v,origin,tx,ty,3+6*strength,glow,0.32+0.55*strength)
 			energy(v,g,f.id,origin[0],origin[1],18+strength*24,0.48+0.36*strength)
 			if m.power <= 3 and m.power > 0:
-				var span = (m.reach-12)*strength
-				var rear = tx-face*span
-				var sy = ty+(15 if footwork else -10)
-				var width = 3+m.power*3
-				v.poly([rear,sy-width,tx+face*5,ty,rear,sy+width,rear+face*9,sy],glow,0.79)
-				v.edge(rear,sy,tx,ty,3,W,0.86)
-				energy(v,g,f.id,tx,ty,13+m.power*7,0.99,1)
+				trail(v,g,f.id,1 if footwork else 0,tx,ty,length,face,0.43+0.57*strength)
 		if m.level == "throw" and f.mode == "active":
 			v.ring(x+face*39,mid,28,4,color)
 			v.ring(x+face*39,mid,22,2,W)

@@ -20,3 +20,7 @@ Las hojas de gente, prensa, fauna y vehículos se leen por regiones. La animaci�
 Se solicitaron a Sound dos instrumentales originales para las plazas, con referencias de pasillo y tango. La transferencia al disco quedó bloqueada. Los temas no están en los paquetes ni en el vídeo. Los adaptadores admiten `assets/audio/music/quito` y `assets/audio/music/mayo` con extensión MP3 o WAV. Antes de incluirlos, registrar procedencia, comprobar el formato y reproducir un ciclo completo en cada destino. Los volúmenes deben permitir distinguir al oído una guardia, un agarre y un ataque especial.
 
 [Registro de producción de imágenes](../references/ART.md) · [Fuentes de investigación](SOURCES.md) · [Licencias](../LICENSE_NOTES.md)
+
+## Estelas
+
+La hoja de [estelas](../assets/fx/strokes.png) aporta cuatro trazos por participante, para el puño, la patada, la guardia y el desplazamiento rápido. Se conserva la proporción de cada recorte. La longitud de los ataques sigue el alcance de las cajas, incluido el bono de plataforma. El arco se atenúa al pasar por los ojos de una figura durante el salto.

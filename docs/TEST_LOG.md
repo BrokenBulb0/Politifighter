@@ -144,3 +144,7 @@
 
 - Pasaron 47 pruebas de Node y la comparación de los 16 duelos de Godot. Se ejecutaron los veinte comandos especiales y definitivos desde entrenamiento y se verificó que cada par de preparación y descarga sea distinto y llegue en el paso de activación real.
 - Al mezclar las señales PCM de 900 cuadros de vídeo se obtuvieron 150 eventos, pico de 0,860 y nivel cuadrático medio de 0,049 a 44.100 Hz, sin muestras saturadas. Queda por comprobar la respuesta en altavoces de teléfonos reales.
+
+## Alcance, guardia y movimiento
+
+- Cien configuraciones de ataque normal cubren los cuatro participantes, diez movimientos, ambos lados y el alcance extra de la plataforma. La punta de la estela coincide con el extremo de la caja ofensiva activa. Las pruebas de salto encontraron que la protección visual de los rostros también atenuaba dos guardias en tierra. Se ajustó al área de los ojos y se verificaron por separado salto, guardia en suelo y doble toque en los cuatro participantes.

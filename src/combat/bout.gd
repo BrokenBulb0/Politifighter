@@ -265,13 +265,16 @@ static func hurt(db, f):
 			boxes.append([mini(f.x,end_x),f.y+4*m.bottom,maxi(f.x,end_x),f.y+4*m.top])
 	return boxes
 
+static func reach(f, m):
+	return m.reach + (12 if f.buff > 0 and m.power < 4 else 0)
+
 static func strike(db, f, inspect=false):
 	if f.move == "" or f.mode != "active" or (f.hit and not inspect):
 		return []
 	var m = move_data(db,f)
 	if m.level == "none" or m.tag == "orb":
 		return []
-	var width = 4*(m.reach + (12 if f.buff > 0 and m.power < 4 else 0))
+	var width = 4*reach(f,m)
 	var near = -width if m.tag == "spin" else 0
 	var x1 = f.x + f.face*near
 	var x2 = f.x + f.face*width

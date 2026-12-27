@@ -669,3 +669,32 @@ test('the twenty real inputs each release a distinct two-stage sound at the acti
   }
   assert.equal(unique.size,20);
 });
+
+test('the leading pixel of each regular attack follows the collision data from either side, including a deployed platform',()=>{
+  for(let id=0;id<4;id++)for(let seat=0;seat<2;seat++)for(const move of ['lp','mp','hp','lk','mk','hk','cp','ck','ap','ak'])for(const buff of id===3?[0,60]:[0]){
+    const g=make();g.mode='local';g.pick=[id,id];A.start(g);
+    const f=g.s.fighters[seat],m=g.db[id].book[move];
+    f.move=move;f.age=m.start+1;f.mode='active';f.buff=buff;
+    if(move[0]==='a')f.y=112;
+    g.pan=seat?13.4:-23.1;
+    const box=B.strike(g.db,f);
+    const cut=PF_ASSETS.atlas.strokes[id*4+(move[1]==='k'?1:0)];
+    const shots=draw(g).filter(op=>op[1]==='strokes'&&op[2]===cut);
+    assert.equal(shots.length,1,id+'/'+seat+'/'+move);
+    const [, , ,x,y,w,h,flip,opacity]=shots[0];
+    assert.equal(flip,seat===1);assert.equal(opacity,1);
+    assert.equal((flip?x:x+w),box[flip?0:2]/4-64-Math.round(g.pan));
+    assert.ok(Math.abs(y+h/2-(PF.arena.BASELINE-(box[1]+box[3])/8))<=.5);
+  }
+  for(let id=0;id<4;id++){
+    const g=make();g.mode='local';g.pick=[id,0];A.start(g);wait(g,91);
+    wait(g,6,C.U);
+    const eye=draw(g).find(op=>op[1]==='strokes'&&op[2]===PF_ASSETS.atlas.strokes[4*id+2]);
+    assert.ok(eye&&eye[8]<.2);
+    wait(g,60);
+    wait(g,1,C.G);
+    assert.ok(draw(g).some(op=>op[1]==='strokes'&&op[2]===PF_ASSETS.atlas.strokes[4*id+2]&&op[8]>.9));
+    A.tick(g,C.R,0);A.tick(g,0,0);A.tick(g,C.R,0);
+    assert.ok(draw(g).some(op=>op[1]==='strokes'&&op[2]===PF_ASSETS.atlas.strokes[4*id+3]));
+  }
+});
