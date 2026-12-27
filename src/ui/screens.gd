@@ -3,6 +3,7 @@ const A = preload("res://src/view/arena.gd")
 const Drill = preload("res://src/combat/drill.gd")
 const Lab = preload("res://src/combat/training.gd")
 const TestPad = preload("res://src/input/calibration.gd")
+const Pace = preload("res://src/platform/pacing.gd")
 const T = preload("res://src/input/touch.gd")
 const INK = "#0d1028"
 const NAVY = "#202449"
@@ -175,8 +176,27 @@ static func overlay(v, g, title, sub):
 	v.label(title,324,44,25,W,0,336,1)
 	v.label(sub,324,68,12,GOLD,0,340,1)
 
+static func performance_panel(v,g):
+	var frame = g.report[0]
+	var presses = g.report[1]
+	if frame[0] == 0:
+		return
+	v.box(9,103,149,196,NAVY,0.95)
+	v.label(str(frame[4])+" FPS",21,120,17,GOLD,-1,126,1)
+	v.label(str(frame[5])+" pasos/s",21,140,12,W,-1,126)
+	v.label(str(frame[0])+" intervalos",21,158,12,LI,-1,126)
+	v.label("P50   "+Pace.ms(frame[1]),21,178,12,W,-1,126)
+	v.label("P95   "+Pace.ms(frame[2]),21,196,12,W,-1,126)
+	v.label(">25 ms   "+str(frame[3]),21,214,12,W,-1,126)
+	v.box(19,229,128,1,SKY)
+	v.label("Entrada a paso",21,244,12,SKY,-1,126,1)
+	v.label(str(presses[0])+" muestras",21,263,12,LI,-1,126)
+	v.label(("P95   "+Pace.ms(presses[2])) if presses[0] > 0 else "Sin muestras",21,281,12,W,-1,126)
+
 static func paused(v, g):
 	overlay(v,g,"PAUSA",MODES[g.mode]+"   /   "+A.NAMES[g.stage])
+	if g.cfg.fps and g.report.size() == 2 and g.mode not in ["drill","tutorial"]:
+		performance_panel(v,g)
 	button(v,g,171,102,294,36,"Continuar","pause",0,true)
 	if g.mode == "drill":
 		button(v,g,171,145,294,36,"Ver demostración","demo")
@@ -272,7 +292,7 @@ static func settings(v, g):
 	else:
 		row(v,g,25,114,"Gráficos",QUALITY[cfg.quality],"quality")
 		row(v,g,25,160,"Reducir efectos",onoff(cfg.calm),"calm",true)
-		row(v,g,25,206,"Ver FPS",onoff(cfg.fps),"fps",true)
+		row(v,g,25,206,"FPS y tiempos",onoff(cfg.fps),"fps",true)
 		row(v,g,330,114,"Efectos",str(cfg.sound)+"%","sound")
 		if g.has_music:
 			row(v,g,330,160,"Música",str(cfg.music)+"%","music")

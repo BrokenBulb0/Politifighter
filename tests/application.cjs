@@ -976,3 +976,31 @@ test('a paused match survives touch calibration, including the layout editor',()
   assert.equal(g.screen,'pause');assert.deepEqual(g.s,frozen);
   press(g,'pause');wait(g,42);assert.ok(g.s.ticks>frozen.ticks);assert.equal(g.s.fighters[0].pad.held,0);
 });
+
+test('the pause panel measures irregular frame intervals and inputs separately without changing combat',()=>{
+  const g=make(),reference=make(),M=PF.pacing;
+  g.cfg.fps=true;A.matchup(g,2,true);A.matchup(reference,2,true);
+  wait(g,91);wait(reference,91);
+  let now=1e6;M.frame(g,now);
+  for(let n=0;n<250;n++){
+    const key=n%10===0?C.S:0;
+    if(key){M.press(g,now);M.press(g,now+500)}
+    now+=n%10===0?39000:14000;
+    M.before_step(g,now);
+    wait(g,1,key);wait(reference,1,key);
+    M.frame(g,now);
+  }
+  assert.deepEqual(g.s,reference.s);
+  A.pause(g);
+  const rate=Math.round(240e6/(24*39000+216*14000));
+  assert.deepEqual(g.report[0],[240,140,390,24,rate,rate]);
+  assert.deepEqual(g.report[1].slice(0,4),[25,390,390,25]);
+  assert.ok(draw(g).some(op=>op[0]==='label'&&op[1]==='P95   39.0 ms'));
+  M.frame(g,now+10e6);assert.equal(g.metrics.clock,-1);
+  A.pause(g);wait(g,45);M.frame(g,now+13e6);
+  assert.deepEqual(M.summary(g.metrics.frames),g.report[0]);
+  A.action(g,'lab');A.action(g,'speed');M.press(g,now+14e6);
+  M.frame(g,now+16e6);assert.equal(g.metrics.clock,-1);assert.equal(g.metrics.pending,-1);
+  A.action(g,'adjust',['quality',1]);assert.equal(g.metrics.frames.length,0);
+  assert.equal(M.summary([[10000,1],[7000,1],[20000,1]])[1],100);
+});

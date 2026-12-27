@@ -1,6 +1,7 @@
 extends Node2D
 ## Platform adapter. Rules, menus and scene composition are shared with the portable build.
 const Game = preload("res://src/app.gd")
+const Pace = preload("res://src/platform/pacing.gd")
 const Touch = preload("res://src/input/touch.gd")
 const ASSETS = {
 	"strokes":"res://assets/fx/strokes.png",
@@ -121,6 +122,7 @@ func _resize_canvas():
 	reset_devices()
 
 func reset_devices():
+	Pace.disconnect_clock(game.metrics)
 	keys.clear()
 	axes.clear()
 	pads.clear()
@@ -181,6 +183,8 @@ func _key_event(event):
 		else:
 			Game.action(game,{"F2":"lab","F3":"speed","F4":"frame","F6":"position"}[name_code])
 	elif game.screen == "fight":
+		if game.cfg.fps and (name_code in game.cfg.keys[0] or name_code in game.cfg.keys[1]):
+			Pace.press(game,Time.get_ticks_usec())
 		keys[name_code] = true
 		latch()
 	elif name_code in ["Space","Enter","EnterPad"]:
@@ -234,6 +238,8 @@ func _button(device, index, pressed):
 		if game.device == device+2:
 			Game.remap(game,index)
 	elif game.screen == "fight":
+		if game.cfg.fps:
+			Pace.press(game,Time.get_ticks_usec())
 		latch()
 	elif index == 0:
 		Game.activate(game)
@@ -272,7 +278,10 @@ func _input(event):
 		var phase = 2
 		if event is InputEventScreenTouch:
 			phase = 3 if event.canceled else (1 if event.pressed else 0)
+		var was = game.touch.pressed
 		Game.pointer(game,phase,event.index,pt.x,pt.y,true)
+		if game.cfg.fps and (game.touch.pressed & ~was) != 0:
+			Pace.press(game,Time.get_ticks_usec())
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		mouse_down = event.pressed
 		var pt = (event.position-canvas_origin)/canvas_scale
@@ -311,6 +320,8 @@ func sync_devices():
 func _physics_process(_delta):
 	if game.is_empty() or vertical:
 		return
+	if game.metrics.pending >= 0:
+		Pace.before_step(game,Time.get_ticks_usec())
 	Game.tick(game,read_controls(0)|latched[0],read_controls(1)|latched[1])
 	latched = [0,0]
 	sync_devices()
@@ -341,6 +352,8 @@ func _draw():
 	if vertical:
 		label("Gira el dispositivo",320,180,28,"#fff7e4")
 		return
+	if game.cfg.fps:
+		Pace.frame(game,Time.get_ticks_usec())
 	Game.draw(self,game)
 	if OS.has_feature("pf_smoke") and OS.is_debug_build():
 		var tag = game.screen+"."+str(game.seat)+"."+game.s.phase

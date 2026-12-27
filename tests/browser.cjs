@@ -119,6 +119,10 @@ async function verify(name){
         if(phone)await page.touchscreen.tap(xx,yy);else await page.mouse.click(xx,yy);
       };
       if(name==='chromium'&&w===844)await calibration(context,page,state,wait,tap);
+      if(w===1280){
+        await tap(483,279);await wait('settings');
+        await tap(512,81);await tap(226,221);await tap(539,322);await wait('home');
+      }
       if(w===667){
         await tap(382,319);await wait('guide');
         await tap(431,111);await wait('fight');
@@ -191,6 +195,12 @@ async function verify(name){
       }
       await samplePacing(page,name,w,h);
       await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await wait('pause');
+      if(w===1280){
+        const [frames,inputs]=(await state()).metrics;
+        assert.ok(frames[0]>=40&&frames[2]>=frames[1]&&frames[5]>0);
+        assert.ok(inputs[0]>=1&&inputs[2]>=0);
+        console.log('PF_PLAYER_TIMING',name,JSON.stringify({frames,inputs}));
+      }
       const t=(await state()).tick;
       await page.waitForTimeout(80);assert.equal((await state()).tick,t);
       await tap(308,118);await wait('fight');

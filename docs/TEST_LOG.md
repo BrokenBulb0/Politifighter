@@ -199,3 +199,8 @@
 
 - Godot 4.4.1 registró los ocho sectores, las pulsaciones individuales, dos contactos simultáneos, interrupción y salida sin guardar la sesión. 66 pruebas portátiles correctas. La prueba de la palanca se repitió en 48 variantes de perfil, lateralidad, ancho, origen y atajos. Se comprobó que dos pulsaciones sucesivas no validan el agarre, que una prueba parcial conduce al editor y que la pantalla de ajustes no altera el estado del duelo pausado.
 - La revisión en JavaScriptCore muestra el aviso «Pulsa P + K a la vez» y los dos controles iluminados después de las trece primeras comprobaciones. Prueba física y mediciones de fatiga pendientes.
+
+## Medición local opcional
+
+- 68 pruebas en Node y Godot 4.4.1 sin fallos. Las pruebas del reloj usan series sintéticas para verificar frecuencia, percentiles, límite de 240 intervalos, agrupación de entradas, cámara lenta e interrupciones. Los resultados de la simulación coincidieron con el panel desactivado. La primera prueba esperaba 60 FPS con un intervalo medio de 16,5 ms. Se corrigió el cálculo de la expectativa para redondear la frecuencia observada.
+- Los eventos de movimiento del puntero durante el combate actualizan la entrada al recibirlos y se dibujan en el siguiente cuadro. Las pulsaciones y liberaciones mantienen la respuesta visual inmediata. El panel permite anotar una sesión real en la pausa sin enviar ni guardar mediciones.

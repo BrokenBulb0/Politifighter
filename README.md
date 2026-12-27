@@ -76,3 +76,7 @@ En macOS, `bash tools/capture.sh` genera un [vídeo reproducible](tools/showcase
 Elige **Ver repetición** tras el resultado o **Ver** en el historial. Puedes pausar, avanzar un fotograma, acelerar a 2× y 4× o reiniciar. Se guardan hasta 32 resultados y las entradas de los tres últimos combates, solo en el dispositivo. La versión del simulador se comprueba antes de reproducir y el resultado se contrasta al final. Las partidas que superen los límites de almacenamiento conservan su marcador.
 
 Las fichas de **Técnicas** incluyen botones básicos y tácticas individuales. Los episodios y cierres de arcade son ficción satírica escrita para el juego.
+
+## Rendimiento en tu equipo
+
+Activa **Ajustes → Imagen y audio → FPS y tiempos**. Durante una partida o entrenamiento a velocidad normal, abre la pausa. El panel resume hasta 240 intervalos de dibujo y 240 muestras de entrada. P50 es la mediana y P95 el límite que abarca el 95 % de las muestras. La medida de entrada va desde el primer aviso recibido por la aplicación hasta el siguiente paso de simulación. Quedan fuera el tiempo físico del dispositivo, la pantalla y la espera de un movimiento por reglas del combate. Las muestras se quedan en memoria.

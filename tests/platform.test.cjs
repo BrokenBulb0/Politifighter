@@ -272,3 +272,18 @@ test('unsupported resize options retain playable full-size originals',async()=>{
     ui.frames(111);assert.equal(ui.state().mode,'training');
   }
 });
+
+test('a first touch is measured up to the next step and a focus interruption never bridges intervals',async()=>{
+  let us=0;
+  const ui=await shell(1280,720,true,{'politifighter.1':JSON.stringify({version:1,fps:true})},{},{performance:{now:()=>us/1000}});
+  const simulate=n=>{while(n-->0){us+=16667;ui.frames(1)}};
+  ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+  simulate(161);us+=10000;ui.point('pointerdown',43,588,292);
+  us+=4000;ui.point('pointerdown',44,526,311);us-=10000;simulate(2);
+  ui.window.emit('blur');
+  const [render,press]=ui.state().metrics;
+  assert.ok(render[0]>=60);assert.ok(render[4]>=59&&render[4]<=61);
+  assert.equal(press[0],1);assert.equal(press[2],107);
+  us+=6e6;ui.tap(310,122);simulate(70);ui.key('Escape');
+  assert.equal(ui.state().metrics[0][3],0);
+});

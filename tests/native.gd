@@ -283,6 +283,25 @@ func check_rewind(game):
 		App.tick(g,Cmd.P if i%8 == 0 else 0,0)
 	check(later == [g.s,g.cpu,g.fx,g.lab.total,g.pan,g.motion],"Restored frame sequence diverged")
 
+func check_pacing(g):
+	var vm = g.duplicate(true)
+	vm.cfg.fps = true
+	App.matchup(vm,1,true)
+	for step in range(100):
+		App.tick(vm,0,0)
+	var clock = 1000000
+	for step in range(241):
+		App.Pace.frame(vm,clock)
+		clock += 16667
+		if step == 120:
+			App.Pace.press(vm,clock-7210)
+			App.Pace.before_step(vm,clock)
+		App.tick(vm,0,0)
+	App.pause(vm)
+	check(vm.report[0] == [240,167,167,0,60,60],"Native frame interval summary")
+	check(vm.report[1][0] == 1 and vm.report[1][2] == 72,"Native input interval")
+	render_frame(vm)
+
 func check_calibration(g):
 	var vm = g.duplicate(true)
 	press(vm,"settings")
@@ -345,6 +364,7 @@ func _initialize():
 	check_screens(g)
 	check_menus(g)
 	check_calibration(g)
+	check_pacing(g)
 	check_drills(g)
 	check_optional_touches(g)
 	check_rewind(g)

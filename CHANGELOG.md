@@ -39,3 +39,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - La web carga primero la portada o la previa. El combate espera al resto de recursos sin gastar tiempo de ronda. Bajo y medio pueden usar texturas más pequeñas en memoria.
 
 - Prueba táctil adaptada a la distribución actual. Mide direcciones, botones, combinaciones simultáneas y contactos sin asignar. Los resultados permiten ir al editor sin alterar una partida pausada.
+
+- Panel opcional en pausa con FPS, pasos por segundo, tiempos de cuadro y espera entre una pulsación y el siguiente paso de combate.

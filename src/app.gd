@@ -1,6 +1,7 @@
 extends RefCounted
 const Cues = preload("res://src/audio/cues.gd")
 const B = preload("res://src/combat/bout.gd")
+const Pace = preload("res://src/platform/pacing.gd")
 const Prefs = preload("res://src/platform/preferences.gd")
 const J = preload("res://src/playback/journal.gd")
 const Drill = preload("res://src/combat/drill.gd")
@@ -24,7 +25,7 @@ static func defaults(mobile):
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
-		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
+		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
@@ -67,6 +68,7 @@ static func note(g, message):
 	g.notice = 105
 
 static func clear_input(g):
+	Pace.disconnect_clock(g.metrics)
 	g.tape.reset = true
 	Lab.reset_sample(g.lab)
 	T.reset(g.touch)
@@ -80,6 +82,8 @@ static func go(g, screen, focus=0):
 	if g.screen in ["calibrate","pad_report"] and screen not in ["calibrate","pad_report"]:
 		g.trial = {}
 	g.screen = screen
+	if screen == "pause" and g.cfg.fps:
+		g.report = [Pace.summary(g.metrics.frames),Pace.summary(g.metrics.arrivals)]
 	if screen in ["home","select"]:
 		g.rewind.clear()
 	g.hot.clear()
@@ -129,6 +133,8 @@ static func matchup(g, leader, training=false):
 		go(g,"ready")
 
 static func start(g):
+	g.metrics = Pace.create()
+	g.report = []
 	g.tape = J.empty()
 	g.s = B.create(g.pick[0],g.pick[1],g.mode in ["training","tutorial"],g.mode != "tutorial")
 	g.s.seed = 13+g.series*431+g.stage*11+g.pick[1]*31+g.pick[0]
@@ -682,6 +688,7 @@ static func action(g, act, arg: Variant=0):
 			cfg[what] = clampi(cfg[what]+10*dir,0,100)
 		elif what == "quality":
 			cfg.quality = (cfg.quality+dir+4)%4
+			g.metrics = Pace.create()
 		elif what == "level":
 			cfg.level = (cfg.level+dir+3)%3
 		elif what == "profile":
@@ -702,6 +709,8 @@ static func action(g, act, arg: Variant=0):
 	elif act == "toggle":
 		if arg in ["calm","fps","subtitles"]:
 			cfg[arg] = not cfg[arg]
+			if arg in ["fps","calm"]:
+				g.metrics = Pace.create()
 		elif arg == "extras":
 			pad.extras = not pad.extras
 			var issue = placement_issue(pad)

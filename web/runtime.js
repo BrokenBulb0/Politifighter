@@ -1,7 +1,8 @@
 /* Browser shell. All combat, game flow and scene composition live in GDScript. */
 (() => {
   'use strict';
-  const {app:A, touch:T} = globalThis.PF;
+  const {app:A, touch:T, pacing:Pace} = globalThis.PF;
+  const micros=()=>Math.round(performance.now()*1000);
   const bundle = globalThis.PF_ASSETS;
   const canvas=document.querySelector('#game'), frame=document.querySelector('#field');
   const ctx=canvas.getContext('2d',{alpha:false});
@@ -58,6 +59,7 @@
     }
   };
   function reset(){
+    Pace.disconnect_clock(g.metrics);
     keys.clear();latched.fill(0);
     for(let slot=0;slot<2;slot++)locks[slot]=lastButtons[slot];
     for(const id of held){try{canvas.releasePointerCapture(id)}catch{}}
@@ -226,6 +228,7 @@
       if(e.shiftKey&&(name==='F3'||name==='F4'))A.action(g,'rewind',name==='F4'?1:30);
       else A.action(g,{F2:'lab',F3:'speed',F4:'frame',F6:'position'}[name]);
     }else if(g.screen==='fight'){
+      if(g.cfg.fps&&g.cfg.keys.some(row=>row.includes(name)))Pace.press(g,micros());
       keys.add(name);
       for(let i=0;i<2;i++)latched[i]|=maskFor(g.cfg.keys[i]);
     } else if(['Enter','EnterPad','Space'].includes(name))A.activate(g);
@@ -255,8 +258,12 @@
     }else if(!held.has(id))return;
     if(phase===0||phase===3)held.delete(id);
     if(e.cancelable)e.preventDefault();
+    const was=g.touch.pressed;
     A.pointer(g,phase,id,x,y,e.pointerType!=='mouse');
-    service();draw();
+    if(g.cfg.fps&&(g.touch.pressed&~was))Pace.press(g,micros());
+    service();
+    // Coalesce high-frequency motion events into the next display frame.
+    if(phase!==2||g.screen!=='fight')draw();
   }
   function gamepadInput(){
     const out=[0,0];
@@ -292,6 +299,7 @@
       } else {
         const map=g.cfg.pads[p];
         const enabled=buttons&~locks[slot];
+        if(g.cfg.fps&&(enabled&edge))Pace.press(g,micros());
         for(let i=0;i<map.length;i++){
           const bit=1<<map[i];
           if(enabled&bit)out[p]|=A.BITS[i];
@@ -314,18 +322,21 @@
     const a=maskFor(g.cfg.keys[0])|pads[0],b=maskFor(g.cfg.keys[1])|pads[1];
     let steps=0;
     while(elapsed>=1000/60 && steps<8){
+      if(g.metrics.pending>=0)Pace.before_step(g,micros());
       A.tick(g,a|latched[0],b|latched[1]);latched.fill(0);
       elapsed-=1000/60;steps++;
     }
     if(now-fpsStart>=1000){g.frame_rate=Math.round(frames*1000/(now-fpsStart));frames=0;fpsStart=now}
-    service();draw();frames++;
+    service();
+    if(g.cfg.fps)Pace.frame(g,micros());
+    draw();frames++;
     requestAnimationFrame(loop);
   }
   async function start(){
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,art:textures.stats(),waiting,tier,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,art:textures.stats(),waiting,tier,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
     }
     const progress=document.querySelector('#progress');
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
