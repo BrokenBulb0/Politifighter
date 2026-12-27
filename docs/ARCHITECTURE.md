@@ -25,4 +25,4 @@ La escena [boot.tscn](../scenes/boot.tscn) carga GDScript directamente. El desti
 
 ## Límites de determinismo
 
-Las pruebas comparan resultados de 16 duelos y la reproducción paso a paso dentro de cada entorno. Para una futura sesión remota hay que incluir los estados de CPU y de entrada en las instantáneas necesarias, reconciliar eventos al repetir un intervalo y comprobar estado intermedio entre plataformas con entradas tardías. No existe todavía una conexión multijugador.
+Godot escribe `builds/logs/states.ndjson` cada segundo de simulación, en cada evento y al cambiar de fase. [La comparación](../tests/parity.cjs) vuelve a ejecutar cada duelo con el destino portátil. Coteja las dos órdenes, el estado de ambas CPU, temporizadores, entradas en espera, eventos, proyectiles y demás campos, además del resultado de los 16 cruces. Para una futura sesión remota falta reconciliar eventos al repetir un intervalo y validar entradas tardías entre máquinas. No existe todavía una conexión multijugador.

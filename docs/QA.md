@@ -15,7 +15,7 @@ node tools/balance.cjs 96 500
 ```
 
 - El catálogo debe conservar los 35 códigos ISO, 71 identidades distintas, tres entradas de Ecuador y correspondencia de nombres, técnicas y comandos con el primer lote.
-- Las pruebas del simulador incluyen cambio de lado, contactos simultáneos, prioridad, agarres, defensa, antiaéreos, congelación, cancelación, reloj, KO, tiempo y repetición. La ejecución de Godot debe salir con cero fallos. Comparar sus 16 cruces con el destino portátil cada vez que cambien los datos o el traductor.
+- Las pruebas del simulador incluyen cambio de lado, contactos simultáneos, prioridad, agarres, defensa, antiaéreos, congelación, cancelación, reloj, KO, tiempo y repetición. La ejecución de Godot debe salir con cero fallos. Comparar sus 16 cruces con el destino portátil cada vez que cambien los datos o el traductor. El guion nativo compara los estados intermedios de los dos adaptadores y debe rechazar diferencias aun con idéntico resultado.
 - En [Actions](../.github/workflows/verify.yml), Chromium y WebKit recorren el juego bajo un subdirectorio con Playwright. El caso de tres contactos usa el canal de entrada de Chromium. El adaptador de pruebas aisladas simula DOM, teclado y mando. El guion de iOS utiliza eventos sintéticos dentro de WebKit. Android recibe los toques por el sistema operativo del emulador.
 - Comparar capturas de Godot con las de navegador. Comprobar que los retratos permanecen fijos, que las técnicas se diferencian por forma además de color, que los indicadores no quedan ocultos por el nombre o el destello del súper y que se puede leer el HUD a 667×375.
 - Para los retratos seguir [el protocolo sin nombres](CHARACTER_LIKENESS.md). Un test del código de navegación no acredita el parecido.

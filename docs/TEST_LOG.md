@@ -153,3 +153,7 @@
 
 - Se revisaron los cuatro recortes anónimos de los dibujos del duelo y se ajustó el marco para ocultar las pistas del micrófono y los adornos del uniforme. Las pruebas recorren 24 permutaciones por conjunto y verifican ausencia de nombre, país y alias, conservación por separado, salida incompleta y rechazo de datos inválidos. Son pruebas de interfaz. No demuestran reconocimiento humano.
 - Al reconstruir el HTML mientras lo abría una prueba, el lector encontró cero bloques de script. El documento terminado pasó la misma prueba. La nueva escritura reemplaza el destino después de terminar el archivo temporal. Se solaparon de nuevo las tareas y pasaron las 49 pruebas de Node y los 16 cruces de Godot.
+
+## Estados intermedios
+
+- Godot 4.4.1 y JavaScript coincidieron en 3.002 comparaciones de estado completo sobre 39.695 pasos de simulación de 16 partidas CPU. Se compararon todas las emisiones de eventos, cambios de fase y cada paso múltiplo de 60, incluidos los controles de ambos puestos. Esta ejecución es local.

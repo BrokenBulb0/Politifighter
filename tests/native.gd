@@ -295,6 +295,13 @@ func _initialize():
 	Pad.reset(t)
 	check(Pad.read(t) == 0,"Reset")
 	var journal = []
+	var path = ProjectSettings.globalize_path("res://builds/logs")
+	DirAccess.make_dir_recursive_absolute(path)
+	var trace = FileAccess.open(path.path_join("states.ndjson"),FileAccess.WRITE)
+	if trace == null:
+		push_error("Cannot write state checkpoints")
+		quit(1)
+		return
 	for i in range(4):
 		for j in range(4):
 			var fight = Combat.create(i,j)
@@ -304,9 +311,13 @@ func _initialize():
 			while fight.phase != "done" and fight.ticks < 36000:
 				var left = Opponent.choose(a,fight,g.db,0,1)
 				var right = Opponent.choose(b,fight,g.db,1,2)
+				var phase_before = fight.phase
 				Combat.step(fight,g.db,left,right)
+				if fight.ticks%60 == 0 or not fight.events.is_empty() or fight.phase != phase_before:
+					trace.store_line(JSON.stringify([i,j,fight,a,b,left,right]))
 			check(fight.phase == "done","CPU stalled")
 			journal.append([fight.ticks,fight.winner,fight.points,fight.fighters[0].hp,fight.fighters[1].hp])
+	trace.close()
 	print("PF_TRACE ",JSON.stringify(journal))
 	print("PF_NATIVE failures=",failures)
 	quit(1 if failures > 0 else 0)
