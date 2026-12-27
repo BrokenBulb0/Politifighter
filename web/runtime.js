@@ -18,7 +18,7 @@
     else volatileStorage=true;
   }
   const images={}, audio={}, keys=new Set(), held=new Set();
-  const lastButtons=[0,0], latched=[0,0], locks=[0,0];
+  const lastButtons=[0,0], latched=[0,0], locks=[0,0], menuAxes=[-1,-1];
   let gen=g.generation, ratio=1, logicalWidth=640, logicalHeight=360, offset=0, portrait=false;
   let last=0,elapsed=0,frames=0,fpsStart=0,quality=-1,started=false,ac=null,playing='';
   const fontStack='"Helvetica Neue", "Arial", sans-serif';
@@ -207,14 +207,10 @@
     }else if(g.screen==='fight'){
       keys.add(name);
       for(let i=0;i<2;i++)latched[i]|=maskFor(g.cfg.keys[i]);
-    } else if(name==='Enter'||name==='Space')A.activate(g);
-    else if(['Left','Up','Right','Down','Tab'].includes(name)){
-      let dir=['Left','Up'].includes(name)||e.shiftKey?-1:1;
-      if(g.screen==='select'&&['Up','Down'].includes(name)&&g.focus<4){
-        if(name==='Up'&&g.focus<2)g.focus=4;
-        else g.focus=Math.min(4,g.focus+dir*2);
-      }else A.navigate(g,dir);
-    } else if(name==='Backspace')A.back(g);
+    } else if(['Enter','EnterPad','Space'].includes(name))A.activate(g);
+    else if(name==='Tab')A.navigate(g,e.shiftKey?-1:1);
+    else if(['Left','Up','Right','Down'].includes(name))A.steer(g,{Up:12,Down:13,Left:14,Right:15}[name]);
+    else if(name==='Backspace')A.back(g);
     service();draw();
   }
   function pointer(e){
@@ -253,7 +249,10 @@
     const before=g.generation;
     for(let slot=0;slot<2;slot++){
       const pad=available[slot];
-      if(!pad){lastButtons[slot]=0;locks[slot]=0;continue}
+      if(!pad){lastButtons[slot]=0;locks[slot]=0;menuAxes[slot]=-1;continue}
+      const [x=0,y=0]=pad.axes;
+      const previous=menuAxes[slot];
+      const stick=menuAxes[slot]=A.menu_stick(x,y,previous);
       const p=solo&&g.capture>=0&&g.device>=2?g.device-2:guest?1:slot;
       let buttons=0;
       for(let j=0;j<Math.min(31,pad.buttons.length);j++)if(pad.buttons[j].pressed)buttons|=1<<j;
@@ -267,8 +266,8 @@
       }else if(g.screen!=='fight'){
         if(edge&(1<<0))A.activate(g);
         else if(edge&(1<<1))A.back(g);
-        else if(edge&((1<<12)|(1<<14)))A.navigate(g,-1);
-        else if(edge&((1<<13)|(1<<15)))A.navigate(g,1);
+        else if(edge&0xf000)A.steer(g,31-Math.clz32(edge&0xf000));
+        else if(stick!==previous&&stick>=0)A.steer(g,stick);
       } else {
         const map=g.cfg.pads[p];
         const enabled=buttons&~locks[slot];
@@ -277,7 +276,6 @@
           if(enabled&bit)out[p]|=A.BITS[i];
           if(enabled&edge&bit)latched[p]|=A.BITS[i];
         }
-        const [x=0,y=0]=pad.axes;
         const dead=Math.max(0.15,g.cfg.pad.dead/100);
         if(Math.hypot(x,y)>dead){
           if(Math.abs(x)>=Math.abs(y)*.4142)out[p]|=x<0?1:2;
@@ -305,7 +303,7 @@
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
     }
     const progress=document.querySelector('#progress');
     progress.max=Object.keys(bundle.images).length;

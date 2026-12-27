@@ -31,3 +31,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Godot y la versión portátil comparan todos los datos del combate en cada evento, al cambiar de fase y cada segundo.
 - En móviles, las dos plazas aprovechan la superficie bajo los bordes del teléfono y el mando queda en la zona segura. Se reforzó la prueba de regreso al juego en Android y la cobertura de cámara frontal en iOS y web.
 - Influjo Psíquico muestra la descarga detrás de los participantes y el enlace entre la palma y la guardia. Los dos perfiles se mantienen visibles.
+
+- Navegación por filas y columnas con palanca, cruceta y teclado. Las teclas repetidas entre jugadores se intercambian y los perfiles antiguos se corrigen al cargar.

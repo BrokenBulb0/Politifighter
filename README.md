@@ -41,7 +41,7 @@ En móvil juega en horizontal. La palanca permite ocho direcciones. Toca dos vec
 
 Para agarrar o provocar con el pulgar de ataque, activa **Ajustes → Controles → Agarre y gesto**. A ejecuta el agarre o el escape y T la provocación. Se pueden mover, cambiar de tamaño y ocultar. El juego conserva los botones extra por separado para la distribución simple y la clásica. [Distribución simple](docs/qa/thumbs.png) · [Clásica para zurdos](docs/qa/southpaw.png).
 
-Usa **Técnicas** para ver comandos clásicos y simplificados. En los menús se usan flechas y Enter o cruceta y el botón inferior del mando. En versus móvil con un solo mando ese mando se asigna al segundo jugador.
+Usa **Técnicas** para ver comandos clásicos y simplificados. Recorre los menús con las flechas, la cruceta o la palanca izquierda. Suelta la palanca para avanzar otra casilla. Confirma con Intro o el botón inferior del mando. Tab y Mayús+Tab recorren los botones en orden. Al asignar una tecla que usa el otro jugador se intercambian las dos teclas. En versus móvil con un solo mando ese mando se asigna al segundo jugador.
 
 ## Desarrollo local
 

@@ -177,3 +177,37 @@ test('notched landscape fills the screen while the touch deck stays inside each 
     frames(2);assert.equal(state().held,0);
   }
 });
+
+test('keyboard, stick and D-pad retain selection columns and suppress repeated deflections',async()=>{
+  const ui=await shell(1280,720,false);
+  const pad=gamepad();ui.gamepads.push(pad);
+  const press=i=>{pad.buttons[i].pressed=true;ui.frames(2);pad.buttons[i].pressed=false;ui.frames(2)};
+  const axis=(x,y,n=3)=>{pad.axes=[x,y];ui.frames(n)};
+  axis(0.3,0.45);assert.equal(ui.state().focus,0);
+  axis(0.3,0.81,20);assert.equal(ui.state().focus,1);
+  axis(0.1,0.39);axis(0,0.91,15);assert.equal(ui.state().focus,1);
+  axis(0,0);press(12);assert.equal(ui.state().focus,0);
+  press(0);assert.equal(ui.state().screen,'select');
+  ui.key('ArrowDown');assert.equal(ui.state().focus,2);
+  press(15);assert.equal(ui.state().focus,3);
+  axis(0,-0.98);assert.equal(ui.state().focus,1);
+  press(0);ui.frames(6);assert.equal(ui.state().focus,1);
+  axis(0,0);axis(0,0.94);assert.equal(ui.state().focus,3);
+  axis(0,0);axis(-0.81,0.07);assert.equal(ui.state().focus,2);
+  axis(0,0);ui.key('NumpadEnter');assert.equal(ui.state().screen,'stage');
+  assert.deepEqual([...ui.state().pick],[1,2]);
+  ui.key('Tab');assert.equal(ui.state().focus,1);
+  ui.window.emit('keydown',{code:'Tab',shiftKey:true});assert.equal(ui.state().focus,0);
+});
+
+test('a remapped key remains unique in a real versus input sample after reload',async()=>{
+  const edit=await shell(1280,720,false);
+  edit.tap(488,278);edit.tap(398,129);assert.equal(edit.state().screen,'bind');
+  edit.tap(504,130);edit.key('Digit1');edit.frames(2);
+  const ui=await shell(1280,720,false,edit.saved);
+  ui.tap(488,160);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+  ui.frames(110);ui.key('Digit1');ui.frames(1);
+  assert.equal(ui.state().held,16);assert.equal(ui.state().otherHeld,0);
+  ui.frames(3);ui.key('KeyJ');ui.frames(1);
+  assert.equal(ui.state().held,0);assert.equal(ui.state().otherHeld,16);
+});

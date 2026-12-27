@@ -283,10 +283,28 @@ func check_rewind(game):
 		App.tick(g,Cmd.P if i%8 == 0 else 0,0)
 	check(later == [g.s,g.cpu,g.fx,g.lab.total,g.pan,g.motion],"Restored frame sequence diverged")
 
+func check_menus(g):
+	var sample = g.duplicate(true)
+	App.go(sample,"select",1)
+	render_frame(sample)
+	App.steer(sample,13)
+	check(sample.focus == 3,"D-pad should retain the selection column")
+	App.steer(sample,14)
+	check(sample.focus == 2,"Left across a row")
+	check(App.menu_stick(0.8,-0.11,-1) == 15 and App.menu_stick(0.45,0.0,15) == 15,"Stick hysteresis")
+	check(App.menu_stick(-0.1,0.2,15) == -1,"Stick neutral")
+	sample.capture = 4
+	App.remap(sample,"1")
+	check(sample.cfg.keys[0][4] == "1" and sample.cfg.keys[1][4] == "J","Swap between seats")
+	var legacy = App.DEFAULT_KEYS.duplicate(true)
+	legacy[0][4] = "1"
+	check(App.restore(sample,{"version":1,"keys":legacy}) and sample.cfg.keys[1][4] == "J","Repair shared keyboard keys")
+
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
 	check(g.db.size() == 4,"Four independent kits")
 	check_screens(g)
+	check_menus(g)
 	check_drills(g)
 	check_optional_touches(g)
 	check_rewind(g)

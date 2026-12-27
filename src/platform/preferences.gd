@@ -33,6 +33,19 @@ static func valid_bindings(row,keyboard):
 		used.append(item)
 	return true
 
+# Old saves allowed two actions on one physical key. Preserve both lists
+# wherever possible, assigning only the collisions to free defaults.
+static func separate_keys(rows,initial):
+	for i in range(rows[1].size()):
+		if rows[1][i] in rows[0]:
+			for defaults in [initial[1],initial[0]]:
+				for candidate in defaults:
+					if candidate not in rows[0] and candidate not in rows[1]:
+						rows[1][i] = candidate
+						break
+				if rows[1][i] not in rows[0]:
+					break
+
 static func geometry(src,classic):
 	var pad = T.settings()
 	pad.profile = 1 if classic else 0
@@ -96,11 +109,13 @@ static func restore(cfg,saved):
 			for name in ["six","two"]:
 				if typeof(p.stored.get(name,0)) == TYPE_DICTIONARY:
 					cfg.pad.stored[name] = geometry(p.stored[name],name == "six")
+	var initial_keys = cfg.keys.duplicate(true)
 	for kind in ["keys","pads"]:
 		if vector(saved.get(kind,0),2):
 			for i in range(2):
 				if valid_bindings(saved[kind][i],kind == "keys"):
 					cfg[kind][i] = saved[kind][i].duplicate()
+	separate_keys(cfg.keys,initial_keys)
 	if vector(saved.get("drills",0),4):
 		for i in range(4):
 			if J.bounded(saved.drills[i],0,31):

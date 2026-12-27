@@ -36,6 +36,8 @@ var speaker = 0
 var keys = {}
 var pads = {}
 var axes = {}
+var menu_vectors = {}
+var menu_axes = {}
 var latched = [0,0]
 var generation = 0
 var canvas_origin = Vector2.ZERO
@@ -128,6 +130,8 @@ func reset_devices():
 	Game.cancel_drag(game)
 
 func _on_device(_device, connected):
+	menu_vectors.erase(_device)
+	menu_axes.erase(_device)
 	if not connected:
 		_stop_input()
 
@@ -181,8 +185,10 @@ func _key_event(event):
 		latch()
 	elif name_code in ["Space","Enter","EnterPad"]:
 		Game.activate(game)
-	elif name_code in ["Left","Up","Right","Down","Tab"]:
-		Game.navigate(game,-1 if name_code in ["Left","Up"] else 1)
+	elif name_code == "Tab":
+		Game.navigate(game,-1 if event.shift_pressed else 1)
+	elif name_code in ["Left","Up","Right","Down"]:
+		Game.steer(game,{"Up":12,"Down":13,"Left":14,"Right":15}[name_code])
 
 func _joy_event(event):
 	var devices = Input.get_connected_joypads()
@@ -199,6 +205,14 @@ func _joy_event(event):
 			var vec = axes.get(device,Vector2.ZERO)
 			vec[event.axis] = event.axis_value
 			axes[device] = vec
+			var raw = menu_vectors.get(event.device,Vector2.ZERO)
+			raw[event.axis] = event.axis_value
+			menu_vectors[event.device] = raw
+			var previous = menu_axes.get(event.device,-1)
+			var direction = Game.menu_stick(raw.x,raw.y,previous)
+			menu_axes[event.device] = direction
+			if game.screen != "fight" and direction != -1 and direction != previous:
+				Game.steer(game,direction)
 		elif event.axis in [JOY_AXIS_TRIGGER_LEFT,JOY_AXIS_TRIGGER_RIGHT]:
 			var index = 6 if event.axis == JOY_AXIS_TRIGGER_LEFT else 7
 			_button(device,index,event.axis_value >= 0.5)
@@ -226,7 +240,7 @@ func _button(device, index, pressed):
 	elif index == 1:
 		Game.back(game)
 	elif index in [12,13,14,15]:
-		Game.navigate(game,-1 if index in [12,14] else 1)
+		Game.steer(game,index)
 
 func latch():
 	for i in range(2):

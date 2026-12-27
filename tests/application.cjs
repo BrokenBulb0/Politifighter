@@ -825,3 +825,41 @@ test('sky and pavement cover new safe-area margins through both camera extremes'
     for(const op of ops.filter(op=>op[0]==='image'&&op[1].startsWith('duel-')))assert.equal(op[5],op[6]);
   }
 });
+
+test('all menu targets can be reached with directional navigation from any other target',()=>{
+  const g=make();
+  for(const screen of ['home','select','stage','settings','guide','bind','pause','gallery','edit','history']){
+    for(let page=0;page<(['settings','guide'].includes(screen)?3:screen==='bind'?2:1);page++){
+      A.go(g,screen);
+      g.section=g.guide_tab=g.bind_page=page;draw(g);
+      const graph=g.hot.map((b,i)=>[12,13,14,15].map(code=>{
+        g.focus=i;A.steer(g,code);
+        return g.focus;
+      }));
+      for(let i=0;i<graph.length;i++){
+        const visited=new Set([i]);
+        for(const start of visited)graph[start].forEach(n=>visited.add(n));
+        assert.equal(visited.size,graph.length,screen+' page '+page+' origin '+i);
+      }
+    }
+  }
+  A.go(g,'select',1);draw(g);A.steer(g,12);assert.equal(g.focus,4);
+  A.steer(g,12);assert.equal(g.focus,3);
+  g.capture=3;A.steer(g,14);assert.equal(g.focus,3);
+});
+
+test('one shared keyboard never fires both players after remapping or loading an old layout',()=>{
+  const g=make();
+  g.capture=4;A.remap(g,'1');assert.equal(g.cfg.keys[1][4],'J');
+  g.device=1;g.capture=10;A.remap(g,'N');assert.equal(g.cfg.keys[0][12],'7');
+  assert.equal(new Set(g.cfg.keys.flat()).size,30);
+  const saved=structuredClone(g.cfg);
+  assert.ok(A.restore(g,saved));assert.deepEqual(g.cfg.keys,saved.keys);
+  const layout=structuredClone(A.DEFAULT_KEYS);
+  layout[0][4]='1';layout[0][5]='3';layout[0][7]='0';
+  assert.ok(A.restore(g,{version:1,keys:layout}));
+  assert.deepEqual(g.cfg.keys[0],layout[0]);assert.equal(new Set(g.cfg.keys.flat()).size,30);
+  assert.deepEqual(g.cfg.pads[0],g.cfg.pads[1]);
+  assert.ok(A.restore(g,{version:1,keys:[layout[0],layout[0]]}));
+  assert.equal(new Set(g.cfg.keys.flat()).size,30);
+});

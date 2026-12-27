@@ -365,6 +365,13 @@ static func remap(g, code):
 	for i in range(list.size()):
 		if list[i] == code:
 			list[i] = old
+	if not pad:
+		var other = g.cfg.keys[1-g.device]
+		for i in range(other.size()):
+			if other[i] == code:
+				other[i] = old
+				note(g,"J"+str(2-g.device)+"  /  "+LABELS[i]+"   →   "+old)
+				break
 	list[g.capture] = code
 	g.capture = -1
 	T.use_profile(g.cfg.pad,2,not T.classic(g.cfg.pad))
@@ -377,6 +384,52 @@ static func navigate(g, direction):
 		return
 	g.focus = (g.focus+direction+count)%count
 	sound(g,"menu")
+
+# Use the same cardinal codes as a standard gamepad. A held stick must
+# cross the inner threshold before the next menu step, even after a scene change.
+static func menu_stick(x, y, previous):
+	var strength = maxf(absf(x),absf(y))
+	if strength <= 0.32:
+		return -1
+	if previous != -1 or strength < 0.60:
+		return previous
+	if absf(x) > absf(y):
+		return 14 if x < 0 else 15
+	return 12 if y < 0 else 13
+
+# Resolve directions against the actual touch targets. Within a row or
+# column, prefer overlapping targets before moving to a diagonal neighbor.
+static func steer(g, code):
+	var count = g.hot.size()
+	if count == 0 or g.capture >= 0 or code not in [12,13,14,15]:
+		return
+	g.focus = clampi(g.focus,0,count-1)
+	var origin = g.hot[g.focus]
+	var forward = 1 if code < 14 else 0
+	var side = 1-forward
+	var direction = -1 if code in [12,14] else 1
+	var best = -1
+	var cost = 100000
+	for i in range(count):
+		var target = g.hot[i]
+		var ahead = direction*(2*(target[forward]-origin[forward])+target[2+forward]-origin[2+forward])
+		if ahead < 12:
+			continue
+		var cross = absi(2*(target[side]-origin[side])+target[2+side]-origin[2+side])
+		var gap = maxi(0,cross-origin[2+side]-target[2+side])
+		if gap > ahead:
+			continue
+		var score = ahead+cross+gap*3
+		if score < cost:
+			best = i
+			cost = score
+	if best < 0 and g.screen == "select" and code == 12 and g.focus < 2:
+		best = count-1
+	if best < 0:
+		navigate(g,direction)
+	else:
+		g.focus = best
+		sound(g,"menu")
 
 static func hit_index(g, x, y):
 	for i in range(g.hot.size()-1,-1,-1):
