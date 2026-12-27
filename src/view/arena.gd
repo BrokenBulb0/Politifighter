@@ -668,7 +668,7 @@ static func indicators(v, g, positions, pan):
 		previous = label_position(x,label_y,g,points,previous)
 		x = previous[0]
 		label_y = previous[1]
-		var mark = "J1" if f.seat == 0 else ("J2" if g.mode == "local" else "CPU")
+		var mark = "J1" if f.seat == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
 		var color = GOLD if f.seat == 0 else SKY
 		if g.boxes:
 			boxes(v,g,f,pan)
@@ -726,7 +726,9 @@ static func hud(v, g):
 		v.box(pic_x,10,42,42,kit.accent)
 		portrait(v,g,kit.id,pic_x,10,42,i == 1)
 		v.label(kit.name,edge,20,15,W,-d,137,1)
-		var tag = "J1" if i == 0 else ("J2" if g.mode == "local" else "CPU")
+		var tag = "J1" if i == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
+		if g.live and i == g.seat:
+			tag = "TÚ "+tag
 		v.label(tag,origin+264*d,20,11,col,d,39,1)
 		var hp = f.hp/1000.0
 		var meter = f.meter/100.0
@@ -755,6 +757,9 @@ static func hud(v, g):
 	v.poly([286,10,354,10,346,45,320,56,294,45],"#343359")
 	var secs = int((s.clock+59)/60.0)
 	v.label("--" if s.practice else str(secs),320,29,31,RED if secs <= 10 else W,0,57,2)
+	if g.live and (g.room.net.stalled or s.phase == "done"):
+		slant(v,216,90,203,22,6,INK,0.97)
+		v.label("Confirmando resultado" if s.phase == "done" else "Esperando conexión…",320,101,13,GOLD,0,191,1)
 	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode not in ["tutorial","drill","training"]:
 		v.label(NAMES[g.stage]+"   /   R"+str(s.round),320,339,12,W,0,270,2)
 
@@ -774,11 +779,14 @@ static func round_banner(v,g):
 		elif s.winner >= 0 and s.pause_ticks <= 65:
 			index = 3
 			age = 65-s.pause_ticks
-			top = "GANA "+("J1" if s.winner == 0 else ("J2" if g.mode == "local" else "CPU"))
+			top = "GANA "+("J1" if s.winner == 0 else ("J2" if g.mode in ["local","online"] else "CPU"))
 		announcement(v,g,top,index,age)
 		if s.phase == "intro" and s.round == 1 and s.pause_ticks >= 27:
 			slant(v,208,310,218,22,6,INK,0.96)
-			v.label("Avanza, bloquea y busca la apertura",320,321,12,W,0,205,1)
+			var tip = "Avanza, bloquea y busca la apertura"
+			if g.live:
+				tip = "Tu lado es "+("J1  /  Izquierda" if g.seat == 0 else "J2  /  Derecha")
+			v.label(tip,320,321,12,W,0,205,1)
 
 static func draw_touch(v, g, editing=false):
 	var t = g.touch

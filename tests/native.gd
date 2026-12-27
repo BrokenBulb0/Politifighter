@@ -306,6 +306,33 @@ func check_rollback(g):
 		Rollback.advance(peer,g.db,Cmd.P,tape)
 	check(peer.stalled and peer.local.size() == Rollback.WINDOW,"Stalled guest must bound prediction")
 
+	var peers = [g.duplicate(true),g.duplicate(true)]
+	for i in range(2):
+		check(App.join(peers[i],i,0,1,0,true,false),"Open network match")
+	for tick in range(375):
+		if tick == 134:
+			App.interrupt(peers[1])
+		if tick == 139:
+			for p in peers:
+				check(p.screen == "pause","Both peers must wait")
+				render_frame(p)
+				App.pause(p)
+		for p in peers:
+			App.tick(p,Cmd.R if p.seat == 0 else Cmd.L,0)
+		for i in range(2):
+			for packet in peers[i].room.out:
+				check(App.receive(peers[1-i],packet),"Ordered network packet")
+			peers[i].room.out.clear()
+		if tick == 234:
+			render_frame(peers[1])
+	# J2 paused before frame 134, J1 paused upon receiving that message.
+	# Flush the sample in transit before comparing the same confirmed tick.
+	check(peers[0].room.net.known.ticks+1 == peers[1].room.net.known.ticks,"One in-flight sample when pausing")
+	App.tick(peers[0],Cmd.R,0)
+	check(peers[0].room.net.known == peers[1].room.net.known,"Both peers reached the same step")
+	check(peers[0].room.checked == 240 and peers[1].room.checked == 240,"Checkpoints agree")
+	check(peers[0].tape == peers[1].tape,"Both players record the same tape")
+
 func check_pacing(g):
 	var vm = g.duplicate(true)
 	vm.cfg.fps = true

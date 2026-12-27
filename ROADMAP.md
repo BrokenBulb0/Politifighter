@@ -7,6 +7,6 @@ La [versión jugable](https://brokenbulb0.github.io/Politifighter/) está en la 
 | 1. Primera versión | Cuatro políticos con ilustraciones fijas, poderes controlables, dos plazas, cinco formas de jugar, entradas y guardado | Parecido revisado por personas, material para animación humana, música integrada y pruebas en teléfonos |
 | 2. Refinamiento | Registro de entradas, comparación entre motores de ejecución, capturas, balance por semillas y pruebas de interfaz | Sesiones de juego con contrincantes humanos y medidas sostenidas de latencia, memoria y estabilidad |
 | 3. Expansión | 71 fichas y 35 países inventariados, incluido el primer lote | Completar los 67 participantes y 33 escenarios restantes por lotes aprobados |
-| 4. Producto | Exportaciones de prueba, controles configurables, galería, historial y distribución web | Campaña, supervivencia, torneo, localización completa, sesiones en red, distribución y accesibilidad verificadas |
+| 4. Producto | Exportaciones de prueba, controles configurables, galería, historial, salas web por invitación y distribución web | Campaña, supervivencia, torneo, localización completa, pruebas de red entre dispositivos, distribución y accesibilidad verificadas |
 
 [Plan detallado](docs/ROADMAP.md) · [Criterios de calidad](docs/QA.md) · [Pruebas realizadas](docs/TEST_LOG.md) · [Registro de cambios](CHANGELOG.md)

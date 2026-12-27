@@ -61,6 +61,9 @@ def bundle(script, tracks, art, offline=False):
                "tracks": {k:asset(p) for k,p in tracks.items()}, "effects": feedback()}
     for name in ("league","atlas"):
         package[name] = json.loads((ROOT / f"data/{name}.json").read_text(encoding="utf8"))
+    # A room is only meaningful if the rules and move book agree exactly.
+    rules = script.encode() + (ROOT/"data/league.json").read_bytes()
+    package["rules"] = hashlib.sha256(rules).hexdigest()[:16]
     return script + "\nglobalThis.PF_ASSETS=" + json.dumps(package,ensure_ascii=False,separators=(",",":")) + ";\n"
 
 
@@ -95,7 +98,7 @@ def build():
         shutil.copyfile(source(path), DEST/path)
     for path in ("index.html","app.webmanifest"):
         shutil.copyfile(ROOT/"web"/path,DEST/path)
-    runtime = "\n".join((ROOT/"web"/file).read_text(encoding="utf8") for file in ("textures.js","runtime.js"))
+    runtime = "\n".join((ROOT/"web"/file).read_text(encoding="utf8") for file in ("textures.js","rooms.js","runtime.js"))
     publish_text(DEST/"runtime.js", runtime)
     publish_text(DEST/"bundle.js", bundle(script,tracks,art))
     (DEST/".nojekyll").touch()

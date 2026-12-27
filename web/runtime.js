@@ -10,7 +10,7 @@
   const g=A.create(bundle.league,bundle.atlas,mobile);
   g.has_music=Object.keys(bundle.tracks).length>0;
   const key='politifighter.1';
-  let volatileStorage=false;
+  let volatileStorage=false,rooms=null;
   try {
     const old=JSON.parse(localStorage.getItem(key));
     if(!A.restore(g,old)&&matchMedia('(prefers-reduced-motion: reduce)').matches)g.cfg.calm=true;
@@ -67,7 +67,7 @@
     elapsed=0;last=0;
   }
   function interrupt(){
-    if(started){A.interrupt(g);gen=g.generation;draw()}
+    if(started){A.interrupt(g);rooms?.service();gen=g.generation;draw()}
     reset();if(ac?.state==='running')ac.suspend().catch(()=>{});
     for(const m of Object.values(audio))m.pause();
     playing='';
@@ -188,6 +188,7 @@
   }
   function service(){
     if(loadingGate())return;
+    rooms?.service();
     if(gen!==g.generation){gen=g.generation;reset()}
     if(g.cfg.quality!==quality){
       resize();
@@ -216,6 +217,7 @@
     return m;
   }
   function keyEvent(e){
+    if(rooms?.open())return;
     const name=keyName(e.code);
     if(e.type==='keyup'){keys.delete(name);return}
     if(!started||waiting||portrait||e.altKey||e.metaKey||e.ctrlKey)return;
@@ -238,7 +240,7 @@
     service();draw();
   }
   function pointer(e){
-    if(!started||waiting||portrait)return;
+    if(!started||waiting||portrait||rooms?.open())return;
     const rect=canvas.getBoundingClientRect();
     const x=(e.clientX-rect.left)*logicalWidth/rect.width-offset,y=(e.clientY-rect.top)*logicalHeight/rect.height-g.above;
     const id=e.pointerId;
@@ -315,7 +317,7 @@
     return out;
   }
   function loop(now){
-    if(document.hidden||portrait){last=0;requestAnimationFrame(loop);return}
+    if(document.hidden||portrait||rooms?.open()){last=0;requestAnimationFrame(loop);return}
     const pads=gamepadInput();
     if(loadingGate()){requestAnimationFrame(loop);return}
     const delta=last===0?0:Math.min(125,now-last);last=now;elapsed+=delta;
@@ -336,7 +338,7 @@
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,art:textures.stats(),waiting,tier,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,canLink:g.can_link,net:g.live?{seat:g.seat,tick:g.room.net.known.ticks,checked:g.room.checked,ready:g.room.ready,partner:g.room.partner,stalled:g.room.net.stalled}:null,art:textures.stats(),waiting,tier,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
     }
     const progress=document.querySelector('#progress');
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
@@ -392,6 +394,7 @@
       await textures.load(textures.keys.filter(key=>!textures.has(key)),quality,progress);
       tier=2;
     }
+    rooms=PFRooms(g,bundle,{wake,reset,blocked:()=>portrait,focus:()=>canvas.focus({preventScroll:true})});
     configureUpdates().catch(()=>{});
   }
   start().catch(err=>{

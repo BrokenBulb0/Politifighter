@@ -230,3 +230,9 @@
 
 - [El simulador de iOS en 2ef3b8b](https://github.com/BrokenBulb0/Politifighter/actions/runs/52126300333/job/161183708641) confirmó la portada, entrenamiento, pulsaciones, pausa y reanudación. Guardó tres capturas de 2622×1206. La publicación se omitió por la prueba de Android.
 - Godot 4.4.1 sin errores de prueba y 74 pruebas de Node correctas. [Cinco de ellas](../tests/rollback.test.cjs) ejercitan las entradas remotas ordenadas, datos inválidos, corrección de impacto a bloqueo y dos partidas con retraso variable y pausas de red superiores a ocho pasos. Se comprobó cada estado confirmado contra un combate local y cada secuencia de sonidos y repetición contra el otro par. Entorno de red simulado, sin medir aún el transporte entre navegadores.
+
+## Sesiones con dos puestos
+
+- [Android 14 en d9ded61](https://github.com/BrokenBulb0/Politifighter/actions/runs/52166529790/job/161312185007) completó las pulsaciones y la vuelta desde segundo plano. Tras la reanudación mostró y procesó el especial en el paso 155 y lo liberó en el 163.
+- Godot 4.4.1, 16 cruces y 3002 estados de comparación. Al interrumpir desde J2 la primera prueba comparaba el paso 333 de J1 con el 334 de J2. Se añadió una comprobación de la orden en tránsito. Al procesarla coincidieron los estados y las repeticiones en el mismo paso. La segunda ejecución pasó.
+- 80 pruebas en Node. Se incluyeron etiquetas de versión, respuesta para otra sala, caducidad, rechazo de ofertas con medios, pausa simultánea, retirada de la confirmación, resultado discrepante, abandono sin victoria, acuses y lectura del historial. El adaptador de sala en Node usa un canal simulado. Chromium local terminó al arrancar, con un aviso de registro térmico. La ejecución con WebRTC entre dos sesiones del navegador se ha incorporado a CI.

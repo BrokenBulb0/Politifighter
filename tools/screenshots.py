@@ -26,6 +26,8 @@ LABELS = {
     "godot-platform": "Protocolo Presidencial X",
 }
 LABELS.update({
+    "chromium-lobby": "Sala privada · Selección en el navegador",
+    "chromium-room": "Sala privada · Correa frente a Moreno en dos navegadores",
     "android-home": "Android · Inicio",
     "ios-home": "iOS · Inicio",
     "android-fight": "Android · Entrenamiento en Godot",
@@ -89,6 +91,7 @@ def main():
     lines.append(f"""<nav aria-label="Jugar">
 <a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
 <a href="../?combate=quito">Combatir en Quito</a><a href="../?combate=mayo">Combatir en Buenos Aires</a>
+<a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
 <a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
 <a href="../?galeria">Galería</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
 <details><summary>Cómo abrir el ZIP en tu ordenador</summary>
@@ -143,6 +146,8 @@ El rendimiento en teléfonos puede variar.</p>
                 valid = w > h and h >= 360
             elif engine == "godot":
                 valid = (w,h) == (1280,720)
+            elif suffix in ("lobby","room"):
+                valid = (w,h) == ((844,390) if suffix == "lobby" else (667,375))
             else:
                 valid = int(suffix) == w and {667:375,844:390,1280:720}[w] == h
             if not valid:

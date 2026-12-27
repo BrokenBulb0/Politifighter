@@ -9,6 +9,7 @@ const Lab = preload("res://src/combat/training.gd")
 const C = preload("res://src/input/commands.gd")
 const T = preload("res://src/input/touch.gd")
 const AI = preload("res://src/ai/cpu.gd")
+const Link = preload("res://src/net/session.gd")
 const TestPad = preload("res://src/input/calibration.gd")
 const UI = preload("res://src/ui/screens.gd")
 const BITS = [1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384]
@@ -27,7 +28,7 @@ static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
-		"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
+		"can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"blind":0,"revealed":false,"answers":[0,0,0,0]}
@@ -69,11 +70,14 @@ static func note(g, message):
 
 static func clear_input(g):
 	Pace.disconnect_clock(g.metrics)
-	g.tape.reset = true
+	if not g.live:
+		g.tape.reset = true
 	Lab.reset_sample(g.lab)
 	T.reset(g.touch)
 	cancel_drag(g)
 	g.generation += 1
+	if g.live:
+		return
 	for f in g.s.fighters:
 		f.pad = C.fresh()
 		f.pad.assisted = g.cfg.pad.profile == 0 or (g.cfg.pad.profile == 2 and g.cfg.pad.assist)
@@ -81,6 +85,11 @@ static func clear_input(g):
 static func go(g, screen, focus=0):
 	if g.screen in ["calibrate","pad_report"] and screen not in ["calibrate","pad_report"]:
 		g.trial = {}
+	if screen == "home" and g.live:
+		g.live = false
+		g.tape = J.empty()
+		g.room = {}
+		g.mode = "cpu"
 	g.screen = screen
 	if screen == "pause" and g.cfg.fps:
 		g.report = [Pace.summary(g.metrics.frames),Pace.summary(g.metrics.arrivals)]
@@ -93,6 +102,13 @@ static func go(g, screen, focus=0):
 	clear_input(g)
 
 static func pause(g):
+	if g.live:
+		if g.screen == "fight":
+			Link.request_pause(g.room)
+		elif g.screen == "pause":
+			Link.decide(g.room,true)
+		link_state(g)
+		return
 	if g.screen == "fight":
 		go(g,"pause")
 		sound(g,"pause")
@@ -111,6 +127,8 @@ static func interrupt(g):
 		g.generation += 1
 		T.reset(g.touch)
 		return
+	if g.live and g.screen == "pause":
+		Link.decide(g.room,false)
 	clear_input(g)
 	if g.screen == "fight":
 		pause(g)
@@ -337,6 +355,68 @@ static func drill_tick(g, player):
 		go(g,"mastered")
 		sound(g,"win")
 
+# The two machines each read their first keyboard, pad or touchscreen.
+# Seat assignment only changes whose commands are sent to the match.
+static func join(g,seat,left,right,stage,assist_left,assist_right):
+	if g.live or not J.bounded(seat,0,1) or not J.bounded(left,0,g.db.size()-1) or not J.bounded(right,0,g.db.size()-1):
+		return false
+	if not J.bounded(stage,0,1) or typeof(assist_left) != TYPE_BOOL or typeof(assist_right) != TYPE_BOOL:
+		return false
+	g.invite = false
+	g.mode = "online"
+	g.seat = seat
+	g.series = 0
+	g.lesson = 0
+	g.stage = stage
+	g.pick = [left,right]
+	start(g)
+	g.s.fighters[0].pad.assisted = assist_left
+	g.s.fighters[1].pad.assisted = assist_right
+	g.room = Link.create(g.s,seat)
+	g.live = true
+	return true
+
+static func drop(g,message):
+	if g.live:
+		go(g,"home")
+		note(g,message)
+
+static func link_state(g):
+	var room = g.room
+	if room.failed:
+		drop(g,"Se perdió la sincronización")
+	elif room.finished:
+		g.s = B.snapshot(room.net.known)
+		g.live = false
+		record(g)
+		go(g,"result")
+		sound(g,"win")
+	elif room.paused and g.screen != "pause":
+		go(g,"pause")
+		sound(g,"pause")
+	elif not room.paused and g.screen == "pause":
+		go(g,"fight")
+		g.resume = 35
+		sound(g,"menu")
+
+static func receive(g,packet):
+	if not g.live:
+		return false
+	var accepted = Link.receive(g.room,packet)
+	link_state(g)
+	return accepted
+
+static func linked_tick(g,mask):
+	var room = g.room
+	Link.step(room,g.db,mask,g.tape)
+	for frame in room.net.commits:
+		g.s = frame
+		if frame.freeze == 0:
+			g.motion += 1
+		update_view(g)
+	g.s = room.net.view
+	link_state(g)
+
 static func tick(g, p1, p2):
 	g.time += 1
 	g.notice = maxi(0,g.notice-1)
@@ -349,6 +429,9 @@ static func tick(g, p1, p2):
 		return
 	if g.resume > 0:
 		g.resume -= 1
+		return
+	if g.live:
+		linked_tick(g,p1|T.read(g.touch))
 		return
 	if g.mode == "drill":
 		drill_tick(g,p1|T.read(g.touch))
@@ -471,7 +554,9 @@ static func action(g, act, arg: Variant=0):
 	var cfg = g.cfg
 	var pad = cfg.pad
 	sound(g,"menu")
-	if act == "mode":
+	if act == "invite" and g.can_link:
+		g.invite = true
+	elif act == "mode":
 		g.mode = arg
 		g.seat = 0
 		g.series = 0
@@ -511,6 +596,8 @@ static func action(g, act, arg: Variant=0):
 	elif act == "retry":
 		g.lesson = 0
 		start(g)
+	elif act == "wait_partner" and g.live:
+		Link.decide(g.room,false)
 	elif act == "pause":
 		pause(g)
 	elif act == "settings":

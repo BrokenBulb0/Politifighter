@@ -80,7 +80,7 @@ static func history(dest,rows):
 		var src = rows[i]
 		if typeof(src) != TYPE_DICTIONARY or typeof(src.get("mode",0)) != TYPE_STRING:
 			continue
-		if src.mode not in ["local","cpu","arcade"] or not J.bounded(src.get("win",-1),0,1):
+		if src.mode not in ["local","cpu","arcade","online"] or not J.bounded(src.get("win",-1),0,1):
 			continue
 		if not J.bounded(src.get("a",-1),0,3) or not J.bounded(src.get("b",-1),0,3) or not J.bounded(src.get("arena",-1),0,1):
 			continue

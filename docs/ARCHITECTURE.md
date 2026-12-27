@@ -33,3 +33,7 @@ Godot escribe `builds/logs/states.ndjson` cada segundo de simulación, en cada e
 [El módulo de texturas](../web/textures.js) se incorpora al adaptador web al compilar. En la portada se decodifican primero la plaza, dos hojas de ambiente, dos ilustraciones de duelo y el logotipo. La previa de un reto prescinde de este último. La selección se habilita al completar las ilustraciones y las dos plazas. Se congelan las entradas y el reloj hasta que estén disponibles todos los recursos de combate.
 
 Para calidad baja se usa la mitad del ancho y alto de cada textura si la implementación de [createImageBitmap](https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap) lo permite. El nivel medio conserva a tamaño completo las técnicas, los ataques definitivos y los dos fondos. Alto y ultra conservan todos los originales. Cada recorte aplica por separado las dos razones de escala, incluida la altura impar de los escenarios. Los cambios se procesan en serie. El adaptador [libera la superficie sustituida](https://developer.mozilla.org/en-US/docs/Web/API/ImageBitmap/close) después de obtener la nueva y conserva el original si el navegador no admite el ajuste. Los archivos en el servidor conservan su resolución.
+
+## Sesiones compartidas
+
+[Las salas privadas](ROOMS.md) encapsulan la señalización en la plataforma web. El botón aparece en la selección local cuando el navegador ofrece WebRTC. La sesión en GDScript verifica órdenes y resultados y conserva la autoridad local sobre las reglas. El modo de repetición lee el historial sin abrir conexiones.

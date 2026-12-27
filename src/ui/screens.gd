@@ -16,7 +16,7 @@ const SKY = "#66f4f4"
 const LEVELS = ["Suave","Media","Intensa"]
 const PROFILES = ["Casual","Clásico","Personalizado"]
 const QUALITY = ["Bajo","Medio","Alto","Ultra"]
-const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade"}
+const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","online":"Sala privada","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade"}
 const LESSONS = ["Avanza con la guardia","Eleva tu guardia","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
 const HINTS = ["Desliza la palanca a un lado","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
 const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
@@ -126,7 +126,10 @@ static func select_screen(v, g):
 	v.label("SÚPER   /   "+selected.titles[4],252,275,14,GOLD,-1,357,1)
 	v.label(selected.titles[0]+"   •   "+selected.titles[1],252,297,12,LI,-1,360)
 	button(v,g,493,316,116,31,"Volver","back")
-	v.label("Selecciona un retrato",252,331,12,LI,-1,220)
+	if g.can_link and g.mode == "local" and g.seat == 0:
+		button(v,g,248,314,221,34,"Sala privada en línea","invite",0,true)
+	else:
+		v.label("Selecciona un retrato",252,331,12,LI,-1,220)
 
 static func ready(v,g):
 	A.stage(v,g,0)
@@ -197,6 +200,16 @@ static func paused(v, g):
 	overlay(v,g,"PAUSA",MODES[g.mode]+"   /   "+A.NAMES[g.stage])
 	if g.cfg.fps and g.report.size() == 2 and g.mode not in ["drill","tutorial"]:
 		performance_panel(v,g)
+	if g.live:
+		var msg = "Tu rival está listo" if g.room.partner else "Los dos deben confirmar para seguir"
+		v.label("Esperando al rival…" if g.room.ready else msg,320,117,14,LI,0,329,1)
+		if g.room.ready:
+			button(v,g,171,145,294,39,"Cancelar espera","wait_partner")
+			button(v,g,171,207,294,39,"Abandonar sala","home")
+		else:
+			button(v,g,171,145,294,39,"Listo para seguir","pause",0,true)
+			button(v,g,171,207,294,39,"Abandonar sala","home")
+		return
 	button(v,g,171,102,294,36,"Continuar","pause",0,true)
 	if g.mode == "drill":
 		button(v,g,171,145,294,36,"Ver demostración","demo")
@@ -232,8 +245,13 @@ static func results(v, g):
 		text = "¡SESIÓN CERRADA!"
 	overlay(v,g,text,str(s.points[0])+"    /    "+str(s.points[1])+"       •       "+MODES[g.mode])
 	A.illustration(v,g,kit.id,186,295,173)
-	button(v,g,299,120,232,40,"Siguiente duelo" if again else "Revancha","continue" if again else "retry",0,true)
-	button(v,g,299,170,232,36,"Cambiar selección","mode",g.mode)
+	if g.mode == "online":
+		if g.can_link:
+			button(v,g,299,120,232,40,"Nueva sala","invite",0,true)
+		v.label("Resultado confirmado",415,188,14,SKY,0,228,1)
+	else:
+		button(v,g,299,120,232,40,"Siguiente duelo" if again else "Revancha","continue" if again else "retry",0,true)
+		button(v,g,299,170,232,36,"Cambiar selección","mode",g.mode)
 	if g.cfg.history.size() > 0 and g.cfg.history[g.cfg.history.size()-1].has("tape"):
 		button(v,g,299,216,232,36,"Ver repetición","watch",g.cfg.history.size()-1)
 	button(v,g,299,262,232,36,"Menú principal","home")

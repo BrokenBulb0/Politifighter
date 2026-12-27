@@ -120,3 +120,99 @@ for(const [a,b] of [[0,1],[2,3]])test('Asymmetric jitter, >8 tick stalls, canoni
   assert.deepEqual(peers[0].g.sounds,peers[1].g.sounds);
   assert.deepEqual(peers[0].t,peers[1].t);
 });
+
+function connected(){
+  const peers=[0,1].map(()=>A.create(league,atlas,true));
+  for(const [seat,g] of peers.entries())assert.ok(A.join(g,seat,2,3,1,false,true));
+  const flush=()=>{
+    for(const [seat,g] of peers.entries()){
+      for(const msg of g.room.out.splice(0)){
+        assert.ok(A.receive(peers[1-seat],msg),'unexpected message '+JSON.stringify(msg));
+      }
+    }
+  };
+  return {peers,flush};
+}
+
+test('Pause interrupts both players, consent can be withdrawn and abandonment does not award a win',()=>{
+  const {peers:[a,b],flush}=connected();
+  for(let i=0;i<110;i++){A.tick(a,C.R,0);A.tick(b,C.L,0);flush()}
+  assert.equal(a.room.net.known.fighters[0].pad.held,C.R);
+  assert.equal(b.room.net.known.fighters[1].pad.held,C.L);
+  A.pause(a);A.interrupt(b);flush();
+  assert.equal(a.screen,'pause');assert.equal(b.screen,'pause');
+  A.pause(a);A.pause(b);A.interrupt(a);flush();
+  assert.equal(a.screen,'pause');assert.equal(b.screen,'pause');
+  const saved=B.snapshot(a.room.net.known);
+  for(let i=0;i<15;i++){A.tick(a,C.HK,0);A.tick(b,C.S,0)}
+  assert.deepEqual(a.room.net.known,saved);
+  A.pause(a);flush();
+  assert.equal(a.screen,'fight');assert.equal(b.screen,'fight');
+  assert.equal(a.resume,35);assert.equal(b.resume,35);
+  for(let i=0;i<60;i++){A.tick(a,0,0);A.tick(b,0,0);flush()}
+  assert.equal(a.room.checked,120);assert.equal(b.room.checked,120);
+  A.back(b);flush();A.action(a,'home');A.drop(b,'Conexión cerrada');
+  for(const g of [a,b]){
+    assert.equal(g.cfg.history.length,0);assert.equal(g.live,false);
+    assert.equal(g.screen,'home');
+  }
+});
+
+test('An invalid invitation, forged command, premature acknowledgement or disagreement fails closed',()=>{
+  const first=A.create(league,atlas);
+  for(const invite of [[0,4,2,0,true,true],[2,0,1,0,true,true],[1,0,1,2,true,true],[0,0,1,1,true,0]]){
+    assert.equal(A.join(first,...invite),false);
+  }
+  for(const packet of [false,{},null,['i',1.5,4],['i',1,C.ALL+1],['ack',13],['check',120,'?'],['ready',1],['hold',0],['ready',null],['end',1,'abc']]){
+    const {peers:[a]}=connected();
+    assert.equal(A.receive(a,packet),false);
+    assert.equal(a.screen,'home');
+    assert.equal(a.cfg.history.length,0);
+  }
+  const {peers:[a,b],flush}=connected();
+  for(let i=0;i<120;i++){A.tick(a,0,0);A.tick(b,0,0);flush()}
+  A.tick(a,0,0);A.tick(b,0,0);
+  assert.ok(A.receive(b,a.room.out.shift()));
+  const row=a.room.out.shift();assert.equal(row[0],'check');
+  row[2]='invalid';
+  assert.equal(A.receive(b,row),false);
+  assert.equal(b.cfg.history.length,0);
+});
+
+test('Both applications confirm the finish, sounds, replay and saved history after variable network delay',()=>{
+  const {peers}=connected();
+  const stream=script(2,3);
+  const pending=[[],[]],recorded=[];
+  for(let i=0;i<30000&&peers.some(p=>p.live);i++){
+    for(const [seat,g] of peers.entries()){
+      const q=pending[seat];
+      while(q.length&&q[0][0]<=i){
+        const msg=q.shift()[1];
+        if(msg[0]==='ack')assert.equal(g.cfg.history.length,0);
+        assert.ok(A.receive(g,msg),msg[0]+' to '+seat);
+      }
+      if(!g.live)continue;
+      const n=g.room.net;
+      A.tick(g,!n.stalled||n.remote.length?stream[n.sent]?.[seat]||0:0,C.ALL);
+      if(g.s.phase==='done'&&g.live)assert.equal(g.cfg.history.length,0);
+      for(const msg of g.room.out.splice(0)){
+        if(msg[0]==='ack')recorded.push(seat);
+        pending[1-seat].push([i+1+(i%239===5?19:seat+(i%4)),msg]);
+      }
+    }
+  }
+  assert.deepEqual(recorded.sort(),[0,1]);
+  assert.deepEqual(peers[0].cfg.history,peers[1].cfg.history);
+  assert.deepEqual(peers[0].sounds,peers[1].sounds);
+  for(const g of peers){
+    assert.equal(g.screen,'result');
+    assert.equal(g.cfg.history[0].mode,'online');
+    const visitor=A.create(league,atlas);
+    assert.ok(A.restore(visitor,JSON.parse(JSON.stringify(g.cfg))));
+    assert.deepEqual(visitor.cfg.history[0],g.cfg.history[0]);
+    A.review(g,0);
+    for(let f=0;f<25000&&!g.replay.ended;f++)A.tick(g,0,0);
+    assert.equal(g.replay.ok,true);
+    A.end_review(g);assert.equal(g.screen,'result');
+  }
+});

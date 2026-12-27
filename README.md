@@ -14,6 +14,17 @@ Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU
 
 En **Galería** hay cuatro ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La prueba sin nombres permite elegir los [perfiles del duelo](https://brokenbulb0.github.io/Politifighter/?prueba=duelo) o los [retratos de galería](https://brokenbulb0.github.io/Politifighter/?prueba=rostros). Cada jugador piensa en un nombre, lo revela e indica si acertó. Solo se guardan las rondas completas en ese dispositivo. Cada conjunto de dibujos tiene su propio recuento.
 
+## Sala privada en el navegador
+
+Abre [**Sala privada**](https://brokenbulb0.github.io/Politifighter/?sala) o entra por **Versus local → Sala privada en línea**. Ambos jugadores usan su propia pantalla, primer mando o teclas de J1. El anfitrión controla el lado izquierdo. La persona invitada controla el derecho.
+
+1. J1 elige luchador y plaza, crea la invitación y envía el enlace por privado. Deja la sala abierta.
+2. J2 abre el enlace, elige luchador y pulsa **Conectar y crear respuesta**. Devuelve el código a J1.
+3. J1 pega la respuesta y pulsa **Conectar**. Ambos comprueban el duelo y eligen **Estoy listo**.
+4. Cualquiera puede pausar. Ambos deben aceptar para continuar. Si la conexión se rompe antes del resultado, se descarta la partida.
+
+La opción inicial sirve para la misma red. Para jugar entre redes distintas, ambos pueden activar **Jugar por Internet** antes de generar los códigos. Esa opción consulta un servidor STUN de Google. Algunas redes impiden la conexión directa. Los códigos caducan a los 15 minutos y pueden contener direcciones de red. Comparte el enlace solo con el otro jugador. [Cómo funciona y qué se guarda](docs/ROOMS.md).
+
 ## Ensaya un poder
 
 Abre **Técnicas → Poderes** y elige una fila. El juego ejecuta un ejemplo y te cede el control en la misma situación. La banda turquesa indica el momento para usar un contraataque o detener un salto. El progreso se guarda en este dispositivo. Si entraste desde la pausa puedes regresar a tu duelo.

@@ -43,3 +43,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Panel opcional en pausa con FPS, pasos por segundo, tiempos de cuadro y espera entre una pulsación y el siguiente paso de combate.
 
 - Cuatro rótulos ilustrados para el inicio, la salida, el final y el resultado de cada ronda. Los perfiles se dibujan por delante y el movimiento del aviso se puede reducir.
+
+- Salas web mediante invitación y respuesta. Cada jugador elige su luchador y el anfitrión el escenario. Se han incorporado predicción limitada a ocho pasos, pausa compartida, comprobaciones de sincronización y repeticiones con perfiles independientes.

@@ -25,6 +25,42 @@
     #upgrade[hidden]{display:none}
     #upgrade button{font:inherit;border:0;cursor:pointer;min-height:36px;background:#ffda44;color:#0d1028;padding:4px 10px}
     #upgrade button:last-child{background:#28335b;color:#fff9e4}
+    #room{--gold:#ffda44;--mint:#66f4f4;width:min(655px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;background:#111631;color:#fff9e4;border:none;border-top:4px solid var(--gold);box-shadow:0 5px #ff4837,0 10px 48px #04071b9e;padding:0 22px 14px;overflow:auto;font-size:14px;line-height:1.35;overscroll-behavior:contain}
+    #room::backdrop{background:#090c20eb}
+    #room,#room *{touch-action:pan-y}
+    #room [hidden]{display:none!important}
+    #room h1,#room h2,#room p{margin:0}
+    #room header,#room .line{display:flex;align-items:center;gap:10px}
+    #room header{justify-content:space-between;padding:10px 0 7px;border-bottom:1px solid #465086}
+    #room h1{font:italic 950 clamp(19px,3.8vw,26px)/1.1 "Arial Black",system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.05em}
+    #room h2{color:var(--gold);font-size:16px}
+    #room button,#room input,#room select{border:0;background:#303b68;color:inherit;font:inherit;min-height:43px;padding:7px 13px;border-radius:3px}
+    #room button,#room select{cursor:pointer;touch-action:manipulation}
+    #room button{font-weight:800}
+    #room button.gold{background:var(--gold);color:#101631}
+    #room button:disabled{opacity:.63;cursor:wait}
+    #room :focus-visible{outline:3px solid var(--mint);outline-offset:1px}
+    #room input[type=text]{display:block;margin:0;min-width:54px;flex:1;color:#fff;background:#090e26;border:1px solid #58649a;font:16px ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
+    #room input::placeholder{color:#95a4d3;font:14px system-ui}
+    #room input[type=checkbox]{min-height:19px;width:19px;margin:0;accent-color:var(--gold)}
+    #room .choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    #room .choice label,#room .stack{display:grid;gap:6px}
+    #room .stack{margin-top:12px}
+    #room select{width:100%;font-size:16px}
+    #room .small{font-weight:500;color:#c5cee6;font-size:13px}
+    #room #roomState{color:var(--mint);margin-top:9px;min-height:1.3em}
+    #room .face-off{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center;background:linear-gradient(110deg,#582a48,#1b2249,#104059);padding:10px}
+    #room .face-off img{image-rendering:pixelated;object-fit:contain;display:block;height:clamp(70px,29vh,145px);width:100%;margin:0 auto}
+    #room .face-off img#rightFace{transform:scaleX(-1)}
+    #room .face-off b{font-size:18px;font-style:italic;color:var(--gold)}
+    #room .face-off strong{display:block;margin-top:3px}
+    #room .wide{width:100%}
+    #room .grow{flex:1}
+    #room .tabs{display:flex;gap:8px;margin-top:10px}
+    #room .tabs button{flex:1}
+    #room .tabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold);color:var(--gold);background:#252c51}
+    @media (max-height:430px){#room{padding:0 14px 8px;max-height:calc(100% - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#room header{padding:5px 0}#room .stack,#room .tabs,#room #roomState{margin-top:6px}#room button,#room select{min-height:38px}#room .stack{gap:4px}#room .small{font-size:12px}}
+    @media (max-width:500px){#room .choice{grid-template-columns:1fr}#room{padding:0 12px 12px}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
 </head>
@@ -33,6 +69,37 @@
   <div id="boot" role="status"><strong id="status">POLITIFIGHTER</strong><progress id="progress" value="0" max="10"></progress><button id="retry" hidden>Reintentar</button></div>
   <div id="turn" hidden><div class="symbol"></div><strong>GIRA EL DISPOSITIVO</strong><span>Juega en horizontal con ambos pulgares.</span></div>
   <aside id="upgrade" hidden aria-live="polite"><span>Nueva versión</span><button id="refresh">Actualizar</button><button id="later">Luego</button></aside>
+  <dialog id="room" aria-labelledby="roomTitle">
+    <header><h1 id="roomTitle">Sala privada</h1><button id="roomExit">Salir</button></header>
+    <p id="roomState" role="status" aria-live="polite"></p>
+    <div id="setupRoom">
+      <div class="tabs"><button id="hosting" aria-pressed="true">Crear sala</button><button id="joining" aria-pressed="false">Tengo invitación</button></div>
+      <div class="stack">
+        <div class="choice">
+          <label>Tu luchador<select id="myFighter"></select></label>
+          <label id="placeChoice">Escenario<select id="myPlace"><option value="0">Plaza Grande</option><option value="1">Plaza de Mayo</option></select></label>
+          <label id="theirOffer" hidden>Enlace o código<input id="offerIn" type="text" maxlength="25600" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Pega la invitación"></label>
+        </div>
+        <label class="line"><input type="checkbox" id="useStun"> Jugar por Internet <span class="small">Usa STUN de Google</span></label>
+        <p class="small">Por defecto, conecta en la misma red. El rival puede conocer tu dirección IP. Comparte los códigos solo con alguien de confianza. No se usa cámara ni micrófono.</p>
+        <button id="makeCode" class="gold wide">Crear invitación</button>
+      </div>
+    </div>
+    <div id="exchangeRoom" class="stack" hidden>
+      <h2 id="outTitle">Envía la invitación</h2>
+      <div class="line"><input id="shareOut" type="text" readonly spellcheck="false" aria-labelledby="outTitle"><button id="copyOut" class="gold">Copiar</button><button id="shareCode" hidden>Compartir</button></div>
+      <p class="small" id="nextStep"></p>
+      <div id="returnStep" class="stack">
+        <label for="answerIn">Recibe la respuesta de J2</label>
+        <div class="line"><input id="answerIn" type="text" maxlength="25600" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Pega la respuesta"><button id="connectGuest" class="gold">Conectar</button></div>
+      </div>
+      <button id="resetCode">Empezar de nuevo</button>
+    </div>
+    <div id="confirmedRoom" class="stack" hidden>
+      <div class="face-off"><div><img alt="" id="leftFace"><strong id="leftName"></strong></div><b>VS</b><div><img alt="" id="rightFace"><strong id="rightName"></strong></div></div>
+      <div class="line"><p id="whoAmI" class="grow"></p><button id="readyToFight" class="gold">Estoy listo</button></div>
+    </div>
+  </dialog>
   <noscript>Este juego necesita JavaScript.</noscript>
   <script src="bundle.js"></script>
   <script src="runtime.js"></script>
