@@ -1,27 +1,49 @@
 extends RefCounted
-## All percentages are integral. A cue is [sample, playback rate, gain].
+## Each cue stores sample, rate, gain and optional stereo position in percent.
 ## Only the presentation layer receives it. Combat and replays store no audio.
-const SAMPLES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win"]
+const SAMPLES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win",
+	"dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","spin","shield","hydro","wave","storm","mind","platform",
+	"discharge","shutter","wings","scooter","crowd","quito_air","mayo_air"]
 const TONE = [100,114,132,81]
 # [attack charge rate, release transient, rate, level]. Timings come from
 # start and active ticks, including the variable startup of each technique.
 const TECHNIQUES = {
-	"dance":[110,"jump",125,65], "slide":[89,"dash",76,85],
-	"reprise":[126,"parry",89,55], "lift":[133,"tech",108,63],
-	"saw":[154,"block",76,84], "rush":[121,"dash",130,86],
-	"vault":[95,"jump",85,80], "rake":[143,"tech",141,79],
-	"orb":[120,"parry",136,48], "pull":[81,"jump",62,86],
-	"reflect":[151,"parry",110,62], "megaphone":[108,"fight",148,66],
-	"turbo":[74,"dash",64,92], "spin":[91,"tech",71,77],
-	"shield":[62,"block",69,86], "hydro":[72,"fight",115,84],
-	"wave":[96,"fight",88,100], "storm":[114,"tech",134,100],
-	"mind":[130,"parry",75,82], "platform":[72,"block",57,100]
+	"dance":[110,"dance",101,80],
+	"slide":[89,"slide",97,84],
+	"reprise":[126,"reprise",102,63],
+	"lift":[133,"lift",99,79],
+	"saw":[154,"saw",101,85],
+	"rush":[121,"rush",105,78],
+	"vault":[95,"vault",102,83],
+	"rake":[143,"rake",108,82],
+	"orb":[120,"orb",98,71],
+	"pull":[81,"pull",100,87],
+	"reflect":[151,"reflect",100,65],
+	"megaphone":[108,"megaphone",104,84],
+	"turbo":[74,"turbo",102,89],
+	"spin":[91,"spin",102,91],
+	"shield":[62,"shield",99,80],
+	"hydro":[72,"hydro",98,87],
+	"wave":[96,"wave",100,100],
+	"storm":[114,"storm",100,93],
+	"mind":[130,"mind",100,88],
+	"platform":[72,"platform",100,99]
 }
 
 static func queue(g, name, tone=0):
 	g.sounds.append([name,TONE[tone],100])
 
 static func event(g, e, actor, weight):
+	var pos = 0
+	if e.x > 0:
+		var delta = e.x/4.0-384-g.pan
+		pos = 25*clampi(roundi(delta/97.0),-2,2)
+	var start = g.sounds.size()
+	signal_event(g,e,actor,weight)
+	for i in range(start,g.sounds.size()):
+		g.sounds[i].append(pos)
+
+static func signal_event(g, e, actor, weight):
 	var pitch = TONE[actor]
 	if e.kind == "start" or e.kind == "active":
 		if e.detail == "throw":
@@ -46,7 +68,7 @@ static func event(g, e, actor, weight):
 		g.sounds.append(["super",TECHNIQUES[["wave","storm","mind","platform"][actor]][0],94])
 	elif e.kind == "discharge":
 		g.sounds.append(["hit",72,100])
-		g.sounds.append(["parry",132,72])
+		g.sounds.append(["discharge",100,96])
 	elif e.kind == "land":
 		g.sounds.append(["dash",pitch-22,32])
 	elif e.kind == "hit":
@@ -55,3 +77,32 @@ static func event(g, e, actor, weight):
 			g.sounds.append([["fight","block","parry","tech"][actor],[128,87,144,65][actor],41])
 	elif e.kind in ["jump","dash","parry","block","tech","fight","round_end"]:
 		queue(g,e.kind,actor)
+
+static func atmosphere(g,sample,rate,gain,position):
+	var amount = roundi(gain*g.cfg.ambience/100.0)
+	if amount > 0:
+		g.sounds.append([sample,rate,amount,position])
+
+# Only the confirmed presentation clock drives scenery. Never play a shutter
+# once per video frame, during hitstop, or on speculative rollback passes.
+static func scene(g):
+	if g.cfg.ambience == 0 or g.mode in ["tutorial","drill"]:
+		return
+	for e in g.s.events:
+		if e.kind == "round_end":
+			atmosphere(g,"crowd",103 if g.stage == 0 else 93,60,0)
+	if g.s.freeze > 0 or g.s.phase not in ["fight","intro"]:
+		return
+	var t = g.motion
+	var side = 1 if g.stage == 0 else -1
+	if t%521 == 8:
+		atmosphere(g,"quito_air" if g.stage == 0 else "mayo_air",97 if t%1042 == 8 else 105,31,0)
+	if g.cfg.calm:
+		return
+	if g.cfg.quality >= 2:
+		if (t+g.stage*83)%259 == 150:
+			atmosphere(g,"shutter",103,32,-50*side)
+		if (t*2+319*g.stage)%1460 in [408,409]:
+			atmosphere(g,"scooter",97+g.stage*7,23,-25*side)
+	if g.cfg.quality >= 1 and (t+140*g.stage)%623 == 480:
+		atmosphere(g,"wings",114-g.stage*11,37,-25)

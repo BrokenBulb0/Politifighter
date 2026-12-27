@@ -32,6 +32,7 @@ var game = {}
 var textures = {}
 var audio = {}
 var speakers = []
+var routes = {}
 var music_player = AudioStreamPlayer.new()
 var tracks = {}
 var stage_audio = -1
@@ -81,7 +82,20 @@ func _ready():
 				break
 	add_child(music_player)
 	music_player.finished.connect(music_player.play.bind(0.0))
-	for i in range(10):
+	for position in [-50,-25,0,25,50]:
+		var route = "PF " + str(position)
+		var bus = AudioServer.get_bus_index(route)
+		if bus == -1:
+			AudioServer.add_bus()
+			bus = AudioServer.bus_count-1
+			AudioServer.set_bus_name(bus,route)
+			AudioServer.set_bus_send(bus,"Master")
+			if position != 0:
+				var stereo = AudioEffectPanner.new()
+				stereo.pan = position/100.0
+				AudioServer.add_bus_effect(bus,stereo)
+		routes[position] = route
+	for i in range(12):
 		var player = AudioStreamPlayer.new()
 		speakers.append(player)
 		add_child(player)
@@ -145,6 +159,8 @@ func _stop_input():
 		Game.interrupt(game)
 		reset_devices()
 		music_player.stream_paused = true
+		for voice in speakers:
+			voice.stop()
 
 func _notification(what):
 	var losing = what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]
@@ -337,10 +353,15 @@ func _physics_process(_delta):
 	game.frame_rate = Engine.get_frames_per_second()
 	for e in game.sounds:
 		if game.cfg.sound > 0 and audio.has(e[0]):
+			for scan in range(speakers.size()):
+				if not speakers[speaker].playing:
+					break
+				speaker = (speaker+1)%speakers.size()
 			var player = speakers[speaker]
+			player.bus = routes.get(e[3] if e.size() > 3 else 0,"Master")
 			player.stream = audio[e[0]]
 			player.pitch_scale = e[1]/100.0
-			player.volume_db = linear_to_db(0.42*game.cfg.sound*e[2]/10000.0)
+			player.volume_db = linear_to_db(0.36*game.cfg.sound*e[2]/10000.0)
 			player.play()
 			speaker = (speaker+1)%speakers.size()
 	game.sounds.clear()

@@ -49,9 +49,15 @@ def feedback():
     cues = {}
     for sound in sorted((ROOT / "assets/audio/sfx").glob("*.wav")):
         with wave.open(str(sound)) as f:
-            assert f.getnchannels() == f.getsampwidth() == 1 and f.getframerate() == 22050
-            cues[sound.stem] = base64.b64encode(f.readframes(f.getnframes())).decode()
-    assert len(cues) >= 15
+            assert f.getnchannels() == 1 and f.getsampwidth() in (1,2) and f.getframerate() == 22050
+            data = f.readframes(f.getnframes())
+            if f.getsampwidth() == 1:
+                # Shift unsigned PCM8 to signed PCM16 little endian.
+                converted = bytearray(2*len(data))
+                converted[1::2] = bytes(b ^ 128 for b in data)
+                data = bytes(converted)
+            cues[sound.stem] = base64.b64encode(data).decode()
+    assert len(cues) == 42
     return cues
 
 

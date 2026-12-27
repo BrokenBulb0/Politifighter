@@ -3,7 +3,7 @@ extends RefCounted
 # opening the game, or destroy unrelated scores and bindings.
 const J = preload("res://src/playback/journal.gd")
 const T = preload("res://src/input/touch.gd")
-const CFG_RANGE = {"level":[0,2],"quality":[0,3],"sound":[0,100],"music":[0,100]}
+const CFG_RANGE = {"level":[0,2],"quality":[0,3],"sound":[0,100],"music":[0,100],"ambience":[0,100]}
 const PAD_RANGE = {"profile":[0,2],"dead":[5,50],"sense":[50,180],"opacity":[20,100],"vibration":[0,100]}
 
 static func vector(seq,n):

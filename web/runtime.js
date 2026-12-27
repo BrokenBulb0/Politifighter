@@ -68,7 +68,10 @@
   }
   function interrupt(){
     if(started){A.interrupt(g);rooms?.service();gen=g.generation;draw()}
-    reset();if(ac?.state==='running')ac.suspend().catch(()=>{});
+    reset();
+    for(const voice of voices)voice.stop();
+    voices.clear();
+    if(ac?.state==='running')ac.suspend().catch(()=>{});
     for(const m of Object.values(audio))m.pause();
     playing='';
   }
@@ -171,20 +174,39 @@
     }
     track.volume=g.cfg.music/100*(g.screen==='fight'?0.64:0.26);
   }
-  const sampleCache=new Map();
-  function sound(name,speed,level){
+  const sampleCache=new Map(),routes=new Map(),voices=new Set();
+  function sound(name,speed,level,position=0){
     if (!ac||ac.state!=='running'||!g.cfg.sound||!bundle.effects[name])return;
     const idKey=name;
     if(!sampleCache.has(idKey)){
       const src=atob(bundle.effects[name]);
-      const buffer=ac.createBuffer(1,src.length,22050);
+      const buffer=ac.createBuffer(1,src.length/2,22050);
       const channel=buffer.getChannelData(0);
-      for(let n=0;n<src.length;n++)channel[n]=src.charCodeAt(n)/128-1;
+      for(let n=0;n<channel.length;n++){
+        const word=src.charCodeAt(2*n)|(src.charCodeAt(2*n+1)<<8);
+        channel[n]=((word<<16)>>16)/32768;
+      }
       sampleCache.set(idKey,buffer);
     }
     const node=ac.createBufferSource(),volume=ac.createGain();
     node.buffer=sampleCache.get(idKey);node.playbackRate.value=speed/100;
-    volume.gain.value=0.42*g.cfg.sound*level/10000;node.connect(volume);volume.connect(ac.destination);node.start();
+    if(!routes.has(position)){
+      let output=ac.destination;
+      if(typeof ac.createStereoPanner==='function'){
+        const panner=ac.createStereoPanner();panner.pan.value=position/100;
+        panner.connect(output);output=panner;
+      }
+      routes.set(position,output);
+    }
+    // Cap polyphony on mobile and unload temporary nodes when a voice ends.
+    if(voices.size>=12){
+      const old=voices.values().next().value;
+      old.stop();voices.delete(old);
+    }
+    volume.gain.value=0.36*g.cfg.sound*level/10000;
+    node.connect(volume);volume.connect(routes.get(position));
+    node.onended=()=>{voices.delete(node);node.disconnect();volume.disconnect()};
+    voices.add(node);node.start();
   }
   function service(){
     if(loadingGate())return;
@@ -194,7 +216,7 @@
       resize();
       textures.quality(quality).catch(()=>A.note(g,'Se conservaron las texturas disponibles'));
     }
-    for(const [name,speed,level] of g.sounds)sound(name,speed,level);
+    for(const [name,speed,level,pan] of g.sounds)sound(name,speed,level,pan);
     g.sounds.length=0;
     if(g.haptic){
       try {

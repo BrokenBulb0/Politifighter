@@ -10,7 +10,7 @@ El titular del proyecto todavía no ha establecido una licencia general para reu
 | Retratos fijos, [ilustraciones de duelo](references/DUEL.md), plazas, icono, logotipo y efectos | Creación original con ImageGen. [Registro de imágenes e instrucciones](references/ART.md). Se conservan los PNG de producción y las coordenadas de recorte |
 | Fotografías y documentos de referencia | [Fichas y atribuciones](references/ROSTROS.md). Exclusivamente consulta. No se distribuyen como texturas ni dentro de los paquetes |
 | Títulos y marcador | Cabildo, familia dibujada para el juego con [su generador](tools/cabildo.py). Las fuentes de sistema y la de reserva del motor dependen del destino |
-| Efectos | Quince señales PCM propias. [Procedimiento de generación y comprobación](tools/feedback.py). No hay voces ni música de terceros |
+| Efectos | 42 sonidos propios a 22.050 Hz. Se generan 15 [señales de juego](tools/feedback.py) y 27 [efectos de técnicas y ambiente](tools/foley.py) con síntesis determinista y ruido filtrado. Sin muestras externas ni voces |
 | Vídeo y capturas | Grabaciones del proyecto. En el vídeo se mezclan los eventos sonoros de dos duelos simulados. No hay metraje de otros juegos |
 
 ## Motor y construcción

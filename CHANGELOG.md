@@ -48,3 +48,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 
 - Cuatro efectos de agarre con sonido, impulso y elevación propios. Atrás más agarre invierte los lados. Se mantienen las repeticiones de la primera versión.
 - Doce prácticas nuevas en Técnicas → Básicos. Los 32 ejercicios admiten una demostración y un intento jugable con las reglas del duelo.
+
+- Veinte sonidos para los especiales y definitivos, descarga de energía y seis señales de plaza. El sonido sigue la posición del contacto. El nivel de ambiente se guarda en el dispositivo. El vídeo de los dos duelos tiene sonido estéreo.

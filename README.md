@@ -85,7 +85,7 @@ node tools/balance.cjs 24
 
 Abre `builds/Politifighter.html` para jugar sin servidor. El contenido de `builds/web/` incluye el manifiesto instalable y el caché sin conexión para HTTPS. Con Godot y las plantillas de exportación instaladas, usa `bash tools/native.sh --test` para comparar ambos destinos o `bash tools/native.sh` para exportar.
 
-Las versiones de trabajo tienen efectos de sonido. Quedan pendientes la música integrada, las voces y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
+Los 20 especiales y definitivos suenan distintos. En **Ajustes → Imagen y audio** puedes bajar el ambiente de las plazas y mantener el sonido de los golpes. El volumen de efectos controla el conjunto. Quedan pendientes la música integrada, las voces y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
 
 ## Entrenamiento
 

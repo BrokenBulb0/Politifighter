@@ -21,7 +21,7 @@ static func defaults(mobile):
 	var pad = T.settings()
 	pad.touch = mobile
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
-		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"subtitles":true,"level":1,
+		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"ambience":50,"subtitles":true,"level":1,
 		"fps":false,"history":[],"drills":[0,0,0,0],"recognition":[[0,0],[0,0],[0,0],[0,0]],"profiles":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
@@ -259,6 +259,7 @@ static func update_fx(g):
 			var span = 53+7*weight if e.kind == "hit" else (58 if e.kind == "block" else 68)
 			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":e.x,"y":e.y,"span":span,"face":f.face,"col":col})
 		Cues.event(g,e,id,weight)
+	Cues.scene(g)
 
 static func record(g):
 	var s = g.s
@@ -776,7 +777,7 @@ static func action(g, act, arg: Variant=0):
 			pad.size[id] = clampi(pad.size.get(id,100)+5*dir,75,140)
 		elif what == "alpha":
 			pad.alpha[id] = clampi(pad.alpha.get(id,pad.opacity)+5*dir,20,100)
-		elif what in ["sound","music"]:
+		elif what in ["sound","music","ambience"]:
 			cfg[what] = clampi(cfg[what]+10*dir,0,100)
 		elif what == "quality":
 			cfg.quality = (cfg.quality+dir+4)%4

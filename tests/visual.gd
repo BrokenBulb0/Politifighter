@@ -51,6 +51,18 @@ func run():
 	root.add_child(surface)
 	surface.set_physics_process(false)
 	surface.set_process_input(false)
+	if surface.speakers.size() != 12 or surface.routes.size() != 5 or surface.audio.size() != 42:
+		push_error("Missing audio channel or stream")
+		failed = true
+	for hint in surface.audio:
+		if surface.audio[hint] == null or surface.audio[hint].get_length() <= 0:
+			push_error("Unreadable cue "+hint)
+			failed = true
+	for position in [-50,-25,25,50]:
+		var bus = AudioServer.get_bus_index(surface.routes[position])
+		if bus < 0 or AudioServer.get_bus_effect_count(bus) != 1 or not is_equal_approx(AudioServer.get_bus_effect(bus,0).pan, position/100.0):
+			push_error("Invalid stereo position "+str(position))
+			failed = true
 	g = surface.game
 	g.cfg = App.defaults(true)
 	g.cfg.quality = 3

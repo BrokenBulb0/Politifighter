@@ -658,7 +658,8 @@ test('the twenty real inputs each release a distinct two-stage sound at the acti
     assert.equal(g.sounds.length,1,m.tag);
     A.tick(g,0,0);
     const release=g.sounds[1];
-    assert.deepEqual(release,PF.cues.TECHNIQUES[m.tag].slice(1));
+    assert.deepEqual(release.slice(0,3),PF.cues.TECHNIQUES[m.tag].slice(1));
+    assert.equal(release[0],m.tag);assert.ok(Math.abs(release[3])<=50);
     assert.ok(g.s.events.some(e=>e.kind==='active'&&e.detail===m.tag));
     unique.add(JSON.stringify(g.sounds.slice(0,2)));
     wait(g,120);

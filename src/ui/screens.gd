@@ -312,12 +312,11 @@ static func settings(v, g):
 		row(v,g,25,160,"Reducir efectos",onoff(cfg.calm),"calm",true)
 		row(v,g,25,206,"FPS y tiempos",onoff(cfg.fps),"fps",true)
 		row(v,g,330,114,"Efectos",str(cfg.sound)+"%","sound")
+		row(v,g,330,160,"Ambiente",str(cfg.ambience)+"%","ambience")
 		if g.has_music:
-			row(v,g,330,160,"Música",str(cfg.music)+"%","music")
-		else:
-			v.label("Música pendiente de integrar",339,177,13,LI,-1,254)
+			row(v,g,330,252,"Música",str(cfg.music)+"%","music")
 		row(v,g,330,206,"Subtítulos",onoff(cfg.subtitles),"subtitles",true)
-		v.label("Reducir efectos desactiva destellos y vibración de cámara.",30,271,13,LI,-1,553)
+		v.label("Reducir efectos limita los destellos y la vibración.",30,271,13,LI,-1,266 if g.has_music else 553)
 	if g.section == 1:
 		button(v,g,204,306,244,34,"Probar controles","test_pad")
 	button(v,g,28,306,148,34,"Créditos","credits")

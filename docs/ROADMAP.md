@@ -23,5 +23,5 @@ Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](.
 
 - Ampliar la ficción de arcade a una campaña. Incorporar supervivencia y cuadro de torneo con historial y recuperación tras interrupciones.
 - Completar la localización en español, inglés, portugués, francés y neerlandés. Comprobar diacríticos, longitud de títulos y ayudas de mando.
-- Incorporar simulación retrospectiva de entradas remotas, reconciliación de efectos y pruebas de desincronización antes de conectar clientes. Faltan transporte, servicio de invitaciones y salas privadas.
+- Probar las salas privadas WebRTC entre redes y dispositivos distintos, medir la predicción y evaluar un relé para las redes que impiden la conexión directa. La conexión actual usa invitación y respuesta manuales.
 - Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.

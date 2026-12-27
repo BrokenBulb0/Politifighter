@@ -287,3 +287,48 @@ test('a first touch is measured up to the next step and a focus interruption nev
   us+=6e6;ui.tap(310,122);simulate(70);ui.key('Escape');
   assert.equal(ui.state().metrics[0][3],0);
 });
+
+test('Web Audio decodes actual PCM16, reuses stereo routes, caps voices and stops on blur',async()=>{
+  for(const stereo of [true,false]){
+    const nodes=[],routes=[],speakers={};
+    let playing=0,suspended=0;
+    class Context {
+      constructor(){this.state='running';this.destination=speakers;if(!stereo)this.createStereoPanner=undefined}
+      createBuffer(channels,size,frequency){
+        assert.equal(channels,1);assert.equal(frequency,22050);
+        const samples=new Float32Array(size);
+        return {getChannelData:k=>{assert.equal(k,0);return samples}};
+      }
+      createGain(){return {gain:{},connect(to){this.route=to},disconnect(){this.detached=true}}}
+      createStereoPanner(){
+        const p={pan:{},connect(to){assert.equal(to,speakers)}};routes.push(p);return p;
+      }
+      createBufferSource(){
+        return {playbackRate:{},connect(to){this.volume=to},disconnect(){this.detached=true},
+          start(){nodes.push(this);assert.ok(++playing<=12)},
+          stop(){assert.ok(!this.stopped);this.stopped=true;playing--;this.onended()}};
+      }
+      suspend(){suspended++;this.state='suspended';return Promise.resolve()}
+      resume(){this.state='running';return Promise.resolve()}
+    }
+    const ui=await shell(1280,720,false,{}, {},{AudioContext:Context});
+    ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);ui.frames(110);
+    for(let k=0;k<7;k++){ui.key('KeyL');ui.frames(68)}
+    const dance=nodes.filter(s=>s.playbackRate.value===1.01);
+    assert.ok(dance.length>=2,'missing special cue, rates '+nodes.map(s=>s.playbackRate.value));
+    const wav=fs.readFileSync('assets/audio/sfx/dance.wav');
+    const pcm=wav.subarray(wav.indexOf('data')+8);
+    const samples=dance[0].buffer.getChannelData(0);
+    assert.equal(samples.length,pcm.length/2);
+    for(let i=0;i<samples.length;i++)if(samples[i]!==pcm.readInt16LE(2*i)/32768)assert.fail('PCM sample '+i);
+    assert.equal(dance[0].buffer,dance[1].buffer);
+    assert.equal(dance[0].volume.gain.value,0.36*72*80/10000);
+    if(stereo){
+      assert.ok(dance[0].volume.route.pan.value<0);
+      assert.equal(new Set(routes.map(r=>r.pan.value)).size,routes.length);assert.ok(routes.length<=5);
+    }else assert.equal(dance[0].volume.route,speakers);
+    assert.equal(playing,12);assert.ok(nodes[0].stopped);
+    ui.window.emit('blur');assert.equal(playing,0);assert.equal(suspended,1);
+    assert.ok(nodes.every(v=>v.detached&&v.volume.detached));
+  }
+});
