@@ -21,6 +21,7 @@ const ASSETS = {
 	"moreno":"res://assets/fighters/ecu-3/portrait.png",
 	"quito":"res://assets/stages/ecu/quito.png",
 	"mayo":"res://assets/stages/arg/mayo.png",
+	"ribbons":"res://assets/ui/ribbons.png",
 	"logo":"res://assets/ui/logo.png"
 }
 const CUES = preload("res://src/audio/cues.gd").SAMPLES

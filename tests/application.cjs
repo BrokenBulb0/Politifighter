@@ -1004,3 +1004,26 @@ test('the pause panel measures irregular frame intervals and inputs separately w
   A.action(g,'adjust',['quality',1]);assert.equal(g.metrics.frames.length,0);
   assert.equal(M.summary([[10000,1],[7000,1],[20000,1]])[1],100);
 });
+
+test('round cues remain behind the duel, follow the timer and honour reduced motion',()=>{
+  const g=make();g.mode='local';A.start(g);
+  const capture=(line,row)=>{
+    const ops=draw(g),strips=ops.filter(o=>o[1]==='ribbons');
+    assert.equal(strips.length,2);assert.deepEqual(strips.map(o=>!!o[7]),[false,true]);
+    assert.equal(strips[0][3]+strips[0][5],320);assert.equal(strips[1][3],320);
+    assert.ok(strips.every(o=>o[2]===g.atlas.ribbons[row]));
+    assert.ok(ops.findIndex(o=>o[0]==='label'&&o[1]===line)>-1,line);
+    assert.ok(ops.indexOf(strips[1])<ops.findIndex(o=>o[0]==='image'&&o[1].startsWith('duel-')));
+    return strips[0][5];
+  };
+  const small=capture('RONDA 1',0);wait(g,4);assert.ok(capture('RONDA 1',0)>small);
+  g.cfg.calm=true;const fixed=capture('RONDA 1',0);wait(g,19);assert.equal(capture('RONDA 1',0),fixed);
+  wait(g,42);capture('¡ACCIÓN!',1);
+  wait(g,30);assert.ok(!draw(g).some(o=>o[1]==='ribbons'));
+  g.s.fighters[1].hp=0;wait(g,1);capture('K.O.',2);
+  wait(g,52);capture('GANA J1',3);wait(g,65);capture('RONDA 2',0);
+  wait(g,82);g.s.clock=1;wait(g,1);capture('EMPATE',2);
+  wait(g,60);capture('EMPATE',2);
+  wait(g,139);g.s.clock=1;g.s.fighters[0].hp=999;wait(g,1);capture('TIEMPO',2);
+  wait(g,52);capture('GANA J2',3);
+});

@@ -204,3 +204,8 @@
 
 - 68 pruebas en Node y Godot 4.4.1 sin fallos. Las pruebas del reloj usan series sintéticas para verificar frecuencia, percentiles, límite de 240 intervalos, agrupación de entradas, cámara lenta e interrupciones. Los resultados de la simulación coincidieron con el panel desactivado. La primera prueba esperaba 60 FPS con un intervalo medio de 16,5 ms. Se corrigió el cálculo de la expectativa para redondear la frecuencia observada.
 - Los eventos de movimiento del puntero durante el combate actualizan la entrada al recibirlos y se dibujan en el siguiente cuadro. Las pulsaciones y liberaciones mantienen la respuesta visual inmediata. El panel permite anotar una sesión real en la pausa sin enviar ni guardar mediciones.
+
+## Rótulos de combate
+
+- El primer aviso se superponía al pelo de Milei. Se corrigió la profundidad y se encuadró la segunda tira para excluir una imperfección en el borde derecho del PNG. Las dos mitades se encuentran en el centro. Las pruebas cubren las cuatro tiras, la salida, las victorias de ambos lados, el empate, el tiempo agotado y el modo de movimiento reducido.
+- 69 pruebas portátiles correctas y Godot sin fallos de simulación. Al incluir la hoja hay 19 imágenes de juego. La suma de sus superficies en RGBA es de 28,5 MiB en bajo, 46,5 MiB en medio y 114 MiB en alto y ultra con la reducción web disponible. El número de imágenes para abrir la portada y la previa sigue en seis y cinco.

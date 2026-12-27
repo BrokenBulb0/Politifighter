@@ -696,6 +696,21 @@ static func debug_box(v, rect, pan, col):
 	v.box(x,y,1,h,col)
 	v.box(x+width,y,1,h,col)
 
+# The frame, text and ornaments share one centre. Mirroring the left
+# half avoids a stray white export edge on the lightning ribbon.
+static func announcement(v,g,title,index,age):
+	var rect = g.atlas.ribbons[index]
+	var pulse = 0
+	if not g.cfg.calm and age < 12:
+		pulse = [-9,-5,0,4,8,7,6,5,4,3,2,1][maxi(age,0)]
+	var half = [90,96,90,96][index]+pulse
+	var height = roundi(half*[0.42,0.42,0.44,0.42][index])
+	var y = 109
+	for i in range(2):
+		v.image("ribbons",rect,320+(i-1)*half,y-roundi(height/2.0),half,height,i == 1)
+	var tint = [GOLD,W,W,SKY][index]
+	v.label(title,320,y-1,19 if index != 2 else 22,tint,0,roundi(half*1.13),1)
+
 static func hud(v, g):
 	var s = g.s
 	for f in s.fighters:
@@ -742,14 +757,25 @@ static func hud(v, g):
 	v.label("--" if s.practice else str(secs),320,29,31,RED if secs <= 10 else W,0,57,2)
 	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode not in ["tutorial","drill","training"]:
 		v.label(NAMES[g.stage]+"   /   R"+str(s.round),320,339,12,W,0,270,2)
+
+static func round_banner(v,g):
+	var s = g.s
 	if s.phase == "intro" or s.phase == "round_end":
 		var top = "RONDA "+str(s.round) if s.phase == "intro" else ("TIEMPO" if s.clock == 0 else "K.O.")
 		if s.phase == "round_end" and s.winner == -1:
 			top = "EMPATE"
 		if s.phase == "intro" and s.pause_ticks < 27:
 			top = "¡ACCIÓN!"
-		slant(v,248,101,136,37,8,INK,0.9)
-		v.label(top,320,119,25,GOLD,0,125,2)
+		var index = 2
+		var age = 116-s.pause_ticks
+		if s.phase == "intro":
+			index = 0 if s.pause_ticks >= 27 else 1
+			age = (90 if s.round == 1 else 80)-s.pause_ticks if index == 0 else 26-s.pause_ticks
+		elif s.winner >= 0 and s.pause_ticks <= 65:
+			index = 3
+			age = 65-s.pause_ticks
+			top = "GANA "+("J1" if s.winner == 0 else ("J2" if g.mode == "local" else "CPU"))
+		announcement(v,g,top,index,age)
 		if s.phase == "intro" and s.round == 1 and s.pause_ticks >= 27:
 			slant(v,208,310,218,22,6,INK,0.96)
 			v.label("Avanza, bloquea y busca la apertura",320,321,12,W,0,205,1)
@@ -908,6 +934,7 @@ static func draw(v, g):
 			var yy = (i*67)%295+27
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
 	psychic_backdrop(v,g,pan)
+	round_banner(v,g)
 	face_off(v,g)
 	var positions = []
 	for f in g.s.fighters:

@@ -20,7 +20,7 @@ ART["finales"] = "assets/fx/finales.png"
 ART["sparks"] = "assets/fx/sparks.png"
 ART["plaza-life"] = "assets/stages/plaza-life.png"
 ART.update(quito="assets/stages/ecu/quito.png", mayo="assets/stages/arg/mayo.png",
-           logo="assets/ui/logo.png")
+           logo="assets/ui/logo.png", ribbons="assets/ui/ribbons.png")
 FONT = "assets/ui/Cabildo.ttf"
 ICONS = [f"assets/ui/install/icon-{size}.png" for size in (180,192,512)]
 BUILD = ROOT / "builds"

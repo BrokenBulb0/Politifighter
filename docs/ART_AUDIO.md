@@ -24,3 +24,7 @@ Se solicitaron a Sound dos instrumentales originales para las plazas, con refere
 ## Estelas
 
 La hoja de [estelas](../assets/fx/strokes.png) aporta cuatro trazos por participante, para el puño, la patada, la guardia y el desplazamiento rápido. Se conserva la proporción de cada recorte. La longitud de los ataques sigue el alcance de las cajas, incluido el bono de plataforma. El arco se atenúa al pasar por los ojos de una figura durante el salto.
+
+## Ronda y resultado
+
+Los [cuatro marcos de anuncio](../assets/ui/ribbons.png) tienen el fondo vacío para componer el texto con Cabildo. Los laureles presentan el número de ronda y los rayos señalan la salida. El sello rojo acompaña el K. O., tiempo agotado o empate. Si la ronda tiene ganador, la cinta de estrellas anuncia el lado ganador durante los últimos 65 pasos. [Muestra de salida](qa/signal.png).

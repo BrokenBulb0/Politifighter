@@ -104,8 +104,13 @@ function scene(name){
     if(name!=='example')Game.action(g,'practice');
     const n={example:41,practice:73,mastered:170}[name];
     for(let i=0;i<n;i++)Game.tick(g,i===74?Buttons.L|Buttons.S:0,0);
-  }else if(name==='intro'){
+  }else if(['intro','signal','ko','takes'].includes(name)){
     Game.start(g);
+    const target={intro:24,signal:74,ko:111,takes:164}[name];
+    for(let i=0;i<target;i++){
+      if(i===90){g.s.fighters[1].hp=25;g.s.fighters[0].x=g.s.fighters[1].x-255}
+      Game.tick(g,i===90?Buttons.P:0,0);
+    }
   }else if(name==='tutorial'){
     g.mode='tutorial';Game.start(g);
   }else if(name==='result'||name==='replay'){

@@ -59,5 +59,9 @@ const profiles={
     out[id]=cells;
     console.log(id,w,h,cells.map(c=>c.slice(2,4).join('x')).join(' '));
   }
+  const plate=await sharp('assets/ui/ribbons.png').metadata();
+  if(!plate.hasAlpha||plate.width!==1254||plate.height!==1254)throw Error('Review ribbon bounds');
+  // Each UI strip is mirrored from its clean left half at draw time.
+  out.ribbons=[[24,80,603,240],[7,394,620,191],[10,652,617,240],[10,946,617,236]];
   fs.writeFileSync('data/atlas.json',JSON.stringify(out,null,1)+'\n');
 })().catch(e=>{console.error(e);process.exitCode=1});

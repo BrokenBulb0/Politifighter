@@ -236,7 +236,7 @@ test('a slow network displays the title, then the selector, without running a hi
   ui.key('Enter');assert.equal(ui.state().screen,'fight');assert.equal(ui.nodes['#boot'].hidden,false);
   ui.key('KeyJ');ui.frames(300);assert.equal(ui.state().tick,0);
   releaseFX();await new Promise(r=>setImmediate(r));ui.frames(4);
-  assert.equal(ui.state().art.ready,18);assert.equal(calls,18);assert.equal(ui.state().waiting,false);
+  assert.equal(ui.state().art.ready,19);assert.equal(calls,19);assert.equal(ui.state().waiting,false);
   assert.ok(ui.state().tick<5);assert.equal(ui.state().held,0);
   ui.frames(110);assert.ok(ui.state().tick>100);
 });
@@ -253,21 +253,21 @@ test('medium and low textures restore original dimensions after a rapid graphics
   const ui=await shell(844,390,true,{}, {},{Image:Atlas,createImageBitmap:resize});
   const settle=async()=>{await new Promise(resolve=>setImmediate(resolve));ui.frames(3)};
   const memory=()=>ui.state().art.pixels*4/1048576;
-  assert.equal(ui.state().art.scaled,14);
-  assert.ok(memory()<46&&memory()>44);
+  assert.equal(ui.state().art.scaled,15);
+  assert.ok(memory()<47&&memory()>46);
   ui.tap(475,278);ui.tap(551,79); // graphics
   ui.tap(183,128);await settle();
-  assert.equal(ui.state().art.scaled,18);assert.ok(memory()<28&&memory()>26);
+  assert.equal(ui.state().art.scaled,19);assert.ok(memory()<29&&memory()>28);
   ui.tap(280,128);ui.tap(280,128);ui.tap(280,128);await settle();
-  assert.equal(ui.state().art.scaled,0);assert.equal(ui.state().art.pixels,28309792);
-  assert.equal(ui.state().art.retuning,false);assert.ok(closes>=18);
+  assert.equal(ui.state().art.scaled,0);assert.equal(ui.state().art.pixels,29882308);
+  assert.equal(ui.state().art.retuning,false);assert.ok(closes>=19);
 });
 
 test('unsupported resize options retain playable full-size originals',async()=>{
   for(const fn of [undefined,async()=>{throw Error('unsupported')},async im=>({width:im.width,height:im.height,close(){}})]){
     const ui=await shell(844,390,true,{}, {},{
       Image:class{async decode(){this.width=1024;this.height=1024}},createImageBitmap:fn});
-    assert.equal(ui.state().art.ready,18);assert.equal(ui.state().art.scaled,0);
+    assert.equal(ui.state().art.ready,19);assert.equal(ui.state().art.scaled,0);
     ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
     ui.frames(111);assert.equal(ui.state().mode,'training');
   }

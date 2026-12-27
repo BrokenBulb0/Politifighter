@@ -41,3 +41,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Prueba táctil adaptada a la distribución actual. Mide direcciones, botones, combinaciones simultáneas y contactos sin asignar. Los resultados permiten ir al editor sin alterar una partida pausada.
 
 - Panel opcional en pausa con FPS, pasos por segundo, tiempos de cuadro y espera entre una pulsación y el siguiente paso de combate.
+
+- Cuatro rótulos ilustrados para el inicio, la salida, el final y el resultado de cada ronda. Los perfiles se dibujan por delante y el movimiento del aviso se puede reducir.

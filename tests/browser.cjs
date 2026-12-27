@@ -150,8 +150,8 @@ async function verify(name){
       await wait('fight');
       const active=await state();
       assert.equal(active.mode,'training');
-      assert.equal(active.tier,2);assert.equal(active.art.ready,18);
-      assert.ok(active.art.pixels>0&&active.art.pixels<=28309792);
+      assert.equal(active.tier,2);assert.equal(active.art.ready,19);
+      assert.ok(active.art.pixels>0&&active.art.pixels<=29882308);
       if(!phone)assert.equal(active.art.scaled,0);
       console.log('PF_ATLAS',name,w,JSON.stringify(active.art));
       await page.waitForFunction(()=>pfInspect().tick>99);
