@@ -99,6 +99,10 @@ static func restore(cfg,saved):
 			for i in range(2):
 				if valid_bindings(saved[kind][i],kind == "keys"):
 					cfg[kind][i] = saved[kind][i].duplicate()
+	if vector(saved.get("drills",0),4):
+		for i in range(4):
+			if J.bounded(saved.drills[i],0,31):
+				cfg.drills[i] = saved.drills[i]
 	if vector(saved.get("recognition",0),4):
 		for i in range(4):
 			var rec = saved.recognition[i]

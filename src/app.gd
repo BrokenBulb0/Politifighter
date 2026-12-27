@@ -2,6 +2,7 @@ extends RefCounted
 const B = preload("res://src/combat/bout.gd")
 const Prefs = preload("res://src/platform/preferences.gd")
 const J = preload("res://src/playback/journal.gd")
+const Drill = preload("res://src/combat/drill.gd")
 const Lab = preload("res://src/combat/training.gd")
 const C = preload("res://src/input/commands.gd")
 const T = preload("res://src/input/touch.gd")
@@ -17,13 +18,13 @@ static func defaults(mobile):
 	pad.touch = mobile
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
 		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"subtitles":true,"level":1,
-		"fps":false,"history":[],"recognition":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
+		"fps":false,"history":[],"drills":[0,0,0,0],"recognition":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
 		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
-		"tape":J.empty(),"replay":{},"original":{},"lab":Lab.init(),"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
+		"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"blind":0,"revealed":false,"answers":[0,0,0,0]}
@@ -266,6 +267,29 @@ static func review_tick(g):
 	if r.ended and r.ok:
 		sound(g,"win")
 
+static func run_drill(g, slot, demo):
+	Drill.reset(g,slot,demo)
+	go(g,"fight")
+
+static func drill_tick(g, player):
+	var pair = Drill.inputs(g,player)
+	if g.s.freeze == 0:
+		g.motion += 1
+	B.step(g.s,g.db,pair[0],pair[1])
+	update_view(g)
+	var result = Drill.observe(g)
+	if result in ["play","reset"]:
+		run_drill(g,g.drill.slot,false)
+		if result == "play":
+			sound(g,"fight")
+	elif result == "contact" and not g.drill.demo:
+		sound(g,"ok")
+		g.cfg.drills[g.guide] |= 1 << g.drill.slot
+		g.dirty = true
+	elif result == "complete":
+		go(g,"mastered")
+		sound(g,"win")
+
 static func tick(g, p1, p2):
 	g.time += 1
 	g.notice = maxi(0,g.notice-1)
@@ -278,6 +302,9 @@ static func tick(g, p1, p2):
 		return
 	if g.resume > 0:
 		g.resume -= 1
+		return
+	if g.mode == "drill":
+		drill_tick(g,p1|T.read(g.touch))
 		return
 	var s = g.s
 	if g.mode == "training":
@@ -410,6 +437,23 @@ static func action(g, act, arg: Variant=0):
 		g.guide = g.pick[0]
 		g.back_to = g.screen
 		go(g,"guide")
+	elif act == "drill" and g.screen == "guide" and arg >= 0 and arg < 5:
+		Drill.enter(g,arg)
+		g.lab = Lab.init()
+		g.tape = J.empty()
+		run_drill(g,arg,true)
+	elif act == "next_style" and g.mode == "drill":
+		Drill.leave(g)
+		g.guide = (g.guide+1)%4
+		g.focus = 2
+	elif act == "drill_back" and g.mode == "drill":
+		Drill.leave(g)
+	elif act == "demo" and g.mode == "drill":
+		run_drill(g,g.drill.slot,true)
+	elif act == "practice" and g.mode == "drill":
+		run_drill(g,g.drill.slot,false)
+	elif act == "next_drill" and g.mode == "drill":
+		run_drill(g,(g.drill.slot+1)%5,true)
 	elif act == "guide_tab":
 		g.guide_tab = arg
 	elif act == "book":
@@ -575,6 +619,8 @@ static func back(g):
 		g.capture = -1
 	elif g.screen == "replay":
 		end_review(g)
+	elif g.screen == "mastered":
+		Drill.leave(g)
 	elif g.screen in ["fight","pause"]:
 		pause(g)
 	elif g.screen in ["settings","guide"]:

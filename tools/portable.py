@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("input/commands", "combat/bout", "combat/training", "playback/journal", "ai/cpu", "input/touch", "platform/preferences", "view/arena",
+MODULES = ("input/commands", "combat/bout", "combat/training", "combat/drill", "playback/journal", "ai/cpu", "input/touch", "platform/preferences", "view/arena",
            "ui/screens", "app")
 PREAMBLE = """'use strict';
 const TYPE_NIL=0,TYPE_BOOL=1,TYPE_INT=2,TYPE_FLOAT=3,TYPE_STRING=4,TYPE_DICTIONARY=27,TYPE_ARRAY=28;
@@ -49,7 +49,7 @@ class Module:
             prepared.append(line)
         program = ast.parse("\n".join(prepared), str(self.file))
         body = self.block(program.body)
-        return f"const {self.file.stem}=(()=>{{\n{body}\nreturn {{{','.join(self.exports)}}};\n}})();\n"
+        return f"const $pf_{self.file.stem}=(()=>{{\n{body}\nreturn {{{','.join(self.exports)}}};\n}})();\n"
 
     def block(self, nodes):
         return "\n".join(self.statement(n) for n in nodes)
@@ -126,7 +126,9 @@ class Module:
             if fn == "typeof":
                 return "__typeof("+args+")"
             if fn == "preload":
-                return Path(n.args[0].value).stem
+                # The dollar sign cannot occur in a GDScript identifier. Avoid
+                # hoisted JS functions that share the basename of a dependency.
+                return "$pf_"+Path(n.args[0].value).stem
             if isinstance(n.func, ast.Attribute):
                 obj, key = e(n.func.value), n.func.attr
                 if key in ("size","length"):
@@ -159,7 +161,7 @@ def compile_game(modules=MODULES):
     source = PREAMBLE
     for name in modules:
         source += Module(ROOT / f"src/{name}.gd").build()
-    return source + "globalThis.PF={" + ",".join(Path(s).name for s in modules) + "};\n"
+    return source + "globalThis.PF={" + ",".join(Path(s).name+":$pf_"+Path(s).name for s in modules) + "};\n"
 
 
 if __name__ == "__main__":

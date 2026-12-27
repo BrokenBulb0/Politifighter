@@ -291,7 +291,7 @@
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,w:logicalWidth,h:360});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:360});
     }
     const progress=document.querySelector('#progress');
     progress.max=Object.keys(bundle.images).length;
@@ -328,6 +328,14 @@
     document.querySelector('#boot').hidden=true;
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
     if(location.search==='?galeria')A.action(g,'gallery');
+    const link=/^\?(ensayo|tecnicas|galeria)=([a-z]+)(?:-([1-5]))?$/.exec(location.search);
+    if(link){
+      const id=g.db.findIndex(d=>d.kit.id===link[2]);
+      if(id>=0){
+        A.action(g,link[1]==='galeria'?'gallery':'help');g.guide=id;
+        if(link[1]==='ensayo'&&link[3])A.action(g,'drill',Number(link[3])-1);
+      }
+    }
     started=true;draw();requestAnimationFrame(loop);
     configureUpdates().catch(()=>{});
   }

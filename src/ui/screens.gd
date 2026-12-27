@@ -1,5 +1,6 @@
 extends RefCounted
 const A = preload("res://src/view/arena.gd")
+const Drill = preload("res://src/combat/drill.gd")
 const Lab = preload("res://src/combat/training.gd")
 const T = preload("res://src/input/touch.gd")
 const INK = "#0d1028"
@@ -13,7 +14,7 @@ const SKY = "#66f4f4"
 const LEVELS = ["Suave","Media","Intensa"]
 const PROFILES = ["Casual","Clásico","Personalizado"]
 const QUALITY = ["Bajo","Medio","Alto","Ultra"]
-const MODES = {"cpu":"Contra CPU","local":"Versus local","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade"}
+const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade"}
 const LESSONS = ["Mueve tu energía","Salta con tu energía","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
 const HINTS = ["Lleva tu aura a un lado con la palanca","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
 const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
@@ -155,6 +156,12 @@ static func overlay(v, g, title, sub):
 static func paused(v, g):
 	overlay(v,g,"PAUSA",MODES[g.mode]+"   /   "+A.NAMES[g.stage])
 	button(v,g,171,102,294,36,"Continuar","pause",0,true)
+	if g.mode == "drill":
+		button(v,g,171,145,294,36,"Ver demostración","demo")
+		button(v,g,171,188,294,36,"Intentar ahora","practice")
+		button(v,g,171,231,294,36,"Ajustes","settings")
+		button(v,g,171,274,294,36,"Volver a técnicas","drill_back")
+		return
 	button(v,g,171,144,140,33,"Técnicas","help")
 	button(v,g,323,144,142,33,"Ajustes","settings")
 	button(v,g,171,184,294,33,"Reiniciar combate","retry")
@@ -330,23 +337,30 @@ static func guide(v, g):
 		for i in range(6 if basic else 5):
 			var yy = 95+i*(29 if basic else 32)
 			var hh = 25 if basic else 28
-			v.box(195,yy,423,hh,NAVY,0.89)
+			var highlight = not basic and hot(g,195,yy-1,423,hh+2,"drill",i)
+			v.box(195,yy,423,hh,"#354179" if highlight else NAVY,0.96)
+			if not basic:
+				var learned = (g.cfg.drills[g.guide] & (1 << i)) != 0
+				v.box(195,yy,3,hh,GOLD if learned else (SKY if highlight else "#444879"))
+				if learned:
+					v.label("OK",311,yy+hh*0.5,10,GOLD,0,21,1)
+				v.label("›",609,yy+hh*0.5,15,GOLD if highlight else LI,0,10,1)
 			var simple = CASUAL[i] if basic else ["S","Adelante + S","Atrás + S","Abajo + S","X   /   MAX"][i]
 			var motion = CLASSIC[i] if basic else ["236 P","214 P","214 K","623 P","236236 P"][i]
-			v.label(simple,205,yy+hh*0.5,12,W,-1,121)
+			v.label(simple,205,yy+hh*0.5,12,W,-1,121 if basic else 94)
 			v.label(motion,332,yy+hh*0.5,12,LI,-1,99 if basic else 68)
 			if not basic:
 				A.technique(v,g,g.guide,i,418,yy+hh*0.5,24,1)
 			if not basic and i == 4 and kit.id == "milei":
-				v.label("TORMENTA DE",441,yy+7,11,kit.light,-1,167,1)
-				v.label("MOTOSIERRA ENERGÉTICA",441,yy+20,11,kit.light,-1,167,1)
+				v.label("TORMENTA DE",441,yy+7,11,kit.light,-1,158,1)
+				v.label("MOTOSIERRA ENERGÉTICA",441,yy+20,11,kit.light,-1,158,1)
 			else:
-				v.label(BASIC[i] if basic else kit.titles[i],441,yy+hh*0.5,13,kit.light,-1,167,1)
+				v.label(BASIC[i] if basic else kit.titles[i],441,yy+hh*0.5,13,kit.light,-1,158,1)
 		if basic:
 			v.label("G justo al impacto   /   bloqueo preciso",199,285,12,GOLD,-1,415)
 		else:
 			v.label("2 abajo   •   4 atrás   •   6 adelante   •   1 y 3 diagonales bajas",198,270,12,LI,-1,415)
-			v.label("Los comandos siguen la orientación de tu poder.",198,289,12,W,-1,411)
+			v.label("Elige un poder para ver el ejemplo y ensayarlo.",198,289,12,GOLD,-1,411,1)
 	for i in range(3):
 		button(v,g,192+i*105,310,97,34,["Poderes","Básicos","Táctica"][i],"guide_tab",i,i == g.guide_tab)
 	button(v,g,507,310,99,34,"Volver","back")
@@ -501,6 +515,48 @@ static func lab_strip(v, g):
 		inputs = "Entradas  /  5 es neutro"
 	v.label(inputs,cx,346,11,LI,0,width-16)
 
+static func drill(v, g):
+	var d = g.drill
+	var kit = g.db[g.guide].kit
+	var slot = d.slot
+	var key = g.cfg.keys[0]
+	var button_id = "S" if g.cfg.pad.touch else key[6]
+	var action = [button_id,"Adelante + "+button_id,"Atrás + "+button_id,"Abajo + "+button_id,"X" if g.cfg.pad.touch else key[8]][slot]
+	var hint = "Prueba   "+action
+	if T.classic(g.cfg.pad):
+		hint += "    /    "+["236 P","214 P","214 K","623 P","236236 P"][slot]
+	if d.demo:
+		hint = "Ejemplo   /   "+action
+	elif d.reply or slot == 3:
+		var now = d.cycle+1 >= d.first and d.cycle+1 <= d.last
+		var window_label = "¡Ahora!" if now else ("Espera el golpe" if d.reply else "Espera el salto")
+		hint = window_label+"    "+action
+	if d.success > 0:
+		hint = "¡Tu turno!" if d.demo else "¡Conectado!"
+	A.slant(v,148,88,337,49,8,INK,0.95)
+	var color = GOLD if d.demo else SKY
+	var name = kit.titles[slot]
+	A.technique(v,g,g.guide,slot,174,112,31,1)
+	v.label(name,329,102,15,W,0,265,1)
+	v.label(hint,329,123,13,color,0,277,1)
+	if not d.demo and (d.reply or slot == 3) and d.success == 0:
+		v.box(208,135,244,4,NAVY)
+		var width = 244.0/Drill.CYCLE
+		v.box(208+(d.first-1)*width,135,(d.last-d.first+1)*width,4,SKY)
+		v.box(206+d.cycle*width,132,4,10,GOLD)
+
+static func mastered(v,g):
+	var kit = g.db[g.guide].kit
+	overlay(v,g,"¡Técnica dominada!",kit.name)
+	A.technique(v,g,g.guide,g.drill.slot,320,131,71,1)
+	v.label(kit.titles[g.drill.slot],320,184,17,kit.light,0,452,1)
+	for i in range(5):
+		var done = (g.cfg.drills[g.guide] & (1 << i)) != 0
+		A.slant(v,229+37*i,203,31,5,3,GOLD if done else NAVY)
+	button(v,g,184,227,268,41,"Siguiente técnica" if g.drill.slot < 4 else "Otro luchador","next_drill" if g.drill.slot < 4 else "next_style",0,true)
+	button(v,g,156,283,151,39,"Repetir","practice")
+	button(v,g,321,283,157,39,"Técnicas","drill_back")
+
 static func lesson(v, g):
 	var i = g.lesson
 	var hint = HINTS[i]
@@ -527,6 +583,8 @@ static func draw(v, g):
 		if screen == "fight":
 			if g.mode == "tutorial":
 				lesson(v,g)
+			if g.mode == "drill":
+				drill(v,g)
 			if g.mode == "training" and g.lab.open:
 				lab_strip(v,g)
 			A.draw_touch(v,g)
@@ -536,6 +594,8 @@ static func draw(v, g):
 			paused(v,g)
 		else:
 			results(v,g)
+	elif screen == "mastered":
+		mastered(v,g)
 	elif screen == "graduate":
 		overlay(v,g,"¡Práctica superada!","7 / 7")
 		button(v,g,197,161,242,41,"Jugar contra CPU","mode","cpu")

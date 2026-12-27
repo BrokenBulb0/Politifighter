@@ -57,6 +57,12 @@ function scene(name){
     Game.action(g,'lab');Game.action(g,'position');g.boxes=true;
     for(let i=0;i<9;i++)Game.tick(g,Buttons.MP,0);
     Game.action(g,'frame');Game.tick(g,0,0);
+  }else if(['practice','example','mastered'].includes(name)){
+    Game.action(g,'help');g.guide=0;
+    Game.action(g,'drill',2);
+    if(name!=='example')Game.action(g,'practice');
+    const n={example:41,practice:73,mastered:170}[name];
+    for(let i=0;i<n;i++)Game.tick(g,i===74?Buttons.L|Buttons.S:0,0);
   }else if(name==='tutorial'){
     g.mode='tutorial';Game.start(g);
   }else if(name==='result'||name==='replay'){

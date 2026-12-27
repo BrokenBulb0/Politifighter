@@ -522,7 +522,7 @@ static func indicators(v, g, positions, pan, caption):
 			continue
 		var center = positions[f.seat]
 		var x = center[0]
-		var lower = 131 if caption else 85
+		var lower = 150 if g.mode in ["drill","tutorial"] else (131 if caption else 85)
 		var pointer = 1
 		var label_y = center[1]-center[2]-16
 		if label_y < lower:
@@ -593,7 +593,7 @@ static func hud(v, g):
 		v.box(start+(0 if i == 0 else 211-211*meter),45,211*meter,5,W if meter >= 1 and g.motion%20 < 10 and not g.cfg.calm else kit.accent)
 		for j in range(2):
 			diamond(v,origin+(207+j*13)*d,20,5,col if s.points[i] > j else "#5a5d79")
-		if f.meter >= 100 and g.mode != "tutorial":
+		if f.meter >= 100 and g.mode not in ["tutorial","drill"]:
 			slant(v,pic_x,56,54,14,4,kit.accent)
 			v.label("MAX",pic_x+28,63,11,INK,0,48,1)
 		if f.combo > 1 and f.stun > 0 and not (g.mode == "training" and g.lab.open):
@@ -631,6 +631,9 @@ static func draw_touch(v, g, editing=false):
 			continue
 		var selected = editing and g.control == i
 		var active = T.held_by(t,i)
+		var demonstrating = not editing and g.mode == "drill" and g.drill.demo
+		if demonstrating:
+			active = (g.drill.input & (15 if i == 0 else T.MASK[i])) != 0
 		var p = points[i]
 		var x = p[0]
 		var y = p[1]
@@ -643,7 +646,7 @@ static func draw_touch(v, g, editing=false):
 					a *= 0.53
 		var ready = i == 5 and g.s.fighters[0].meter == 100
 		var col = [W,GOLD,SKY,"#ff8afa","#cbd9ef",GOLD,W,GOLD,SKY,GOLD,SKY][i]
-		if i == 0 and active:
+		if i == 0 and active and not demonstrating:
 			x = t.origin[0]
 			y = t.origin[1]
 		if selected or ready:
@@ -659,8 +662,13 @@ static func draw_touch(v, g, editing=false):
 				var xx = x+dx*r*0.77
 				var yy = y+dy*r*0.77
 				v.poly([xx+dx*5,yy+dy*5,xx-dy*4-dx*3,yy+dx*4-dy*3,xx+dy*4-dx*3,yy-dx*4-dy*3],INK if active else W,a)
-			v.oval(x+t.knob[0],y+t.knob[1],r*0.44,r*0.44,INK,0.89)
-			v.ring(x+t.knob[0],y+t.knob[1],r*0.42,2,W,a)
+			var knob_x = t.knob[0]
+			var knob_y = t.knob[1]
+			if demonstrating:
+				knob_x = r*0.58*(int((g.drill.input & 2) != 0)-int((g.drill.input & 1) != 0))
+				knob_y = r*0.58*int((g.drill.input & 8) != 0)
+			v.oval(x+knob_x,y+knob_y,r*0.44,r*0.44,INK,0.89)
+			v.ring(x+knob_x,y+knob_y,r*0.42,2,W,a)
 		elif i == 6:
 			for n in [-1,1]:
 				v.box(x+n*3-1.5,y-6,3,12,W)
@@ -694,7 +702,7 @@ static func draw(v, g):
 	for fx in g.fx:
 		effect(v,g,fx,pan,g.cfg.quality)
 	hud(v,g)
-	var caption = film > 0 and g.mode != "tutorial" and g.cfg.subtitles
+	var caption = film > 0 and g.mode not in ["tutorial","drill"] and g.cfg.subtitles
 	indicators(v,g,positions,pan,caption)
 	if caption:
 		slant(v,102,91,418,28,14,INK,0.9)

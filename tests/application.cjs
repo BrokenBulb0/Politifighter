@@ -461,3 +461,74 @@ test('all 16 specials use their own art from both sides at every graphics level'
   }
   assert.equal(distinct.size,16);
 });
+
+test('all 20 guided situations demonstrate the move, then require an actual player input and save per participant',()=>{
+  const g=make();press(g,'help');
+  for(let id=0;id<4;id++){
+    assert.equal(g.guide,id);
+    for(let slot=0;slot<5;slot++){
+      const old=g.cfg.drills[id];
+      press(g,'drill',slot);
+      let demonstrated=false;
+      for(let t=0;t<180&&g.drill.demo;t++){
+        A.tick(g,C.X|C.P|C.R,C.G);
+        if(g.drill.success)demonstrated=true;
+        if(t===42)draw(g);
+      }
+      assert.ok(demonstrated,'missing example '+id+' '+slot);
+      assert.equal(g.drill.demo,false);assert.equal(g.cfg.drills[id],old);
+      assert.equal(g.s.ticks,0);assert.equal(g.s.fighters[1].hp,1000);
+      wait(g,74);
+      const margin=(id%2)*70;
+      const pad=g.cfg.pad;pad.mirror=!!(slot%2);A.layout(g,margin,margin);
+      T.use_profile(pad,(id+slot)%3,slot%2===0);
+      const points=T.layout(pad,margin);
+      if([1,2,3].includes(slot)){
+        const [dx,dy]=[[0,0],[32,0],[-32,0],[0,32]][slot];
+        A.pointer(g,1,18,points[0][0]+dx,points[0][1]+dy,true);
+      }
+      const btn=points[slot===4?5:3];
+      A.pointer(g,1,25,btn[0],btn[1],true);A.tick(g,0,0);
+      A.pointer(g,0,25,0,0,true);A.pointer(g,0,18,0,0,true);
+      wait(g,118);assert.equal(g.screen,'mastered',id+' '+slot);
+      assert.equal(g.cfg.drills[id],old|(1<<slot));
+      press(g,'drill_back');assert.equal(g.screen,'guide');
+    }
+    press(g,'book',1);
+  }
+  assert.deepEqual(g.cfg.drills,[31,31,31,31]);assert.equal(g.cfg.history.length,0);
+  const second=make();A.restore(second,JSON.parse(JSON.stringify(g.cfg)));
+  assert.deepEqual(second.cfg.drills,g.cfg.drills);
+  A.restore(second,{version:1,drills:[-1,32,8,'oops']});assert.deepEqual(second.cfg.drills,[0,0,8,0]);
+});
+
+test('sandboxed drills retain CPU decisions, live scores and all previous recording frames in a paused duel',()=>{
+  const g=make();fight(g,'cpu',3,1);wait(g,359,C.L);
+  A.pause(g);press(g,'help');
+  const original=JSON.stringify([g.s,g.tape,g.cpu,g.pick,g.stage,g.mode,g.cfg.history]);
+  press(g,'drill',2);wait(g,45);
+  A.interrupt(g);assert.equal(g.screen,'pause');
+  press(g,'practice');wait(g,24);A.tick(g,C.P,0);wait(g,101);
+  assert.equal(g.cfg.drills[3],0);assert.equal(g.screen,'fight');
+  A.pause(g);press(g,'demo');wait(g,28);A.pause(g);press(g,'settings');press(g,'back');press(g,'drill_back');
+  assert.equal(g.screen,'guide');assert.equal(g.guide,3);
+  press(g,'back');assert.equal(g.screen,'pause');
+  assert.equal(JSON.stringify([g.s,g.tape,g.cpu,g.pick,g.stage,g.mode,g.cfg.history]),original);
+  const tick=g.s.ticks;press(g,'pause');wait(g,36);assert.equal(g.s.ticks,tick+1);
+});
+
+test('the first and last highlighted training inputs match the engine for all timed drills at 60 Hz',()=>{
+  for(let id=0;id<4;id++)for(const slot of [2,3]){
+    if(slot===2&&id===1)continue;
+    const g=make();press(g,'help');g.guide=id;press(g,'drill',slot);
+    for(let frame=1;frame<=132;frame++){
+      A.action(g,'practice');wait(g,frame-1);
+      const expected=g.drill.first<=frame&&frame<=g.drill.last;
+      if([g.drill.first-1,g.drill.first,g.drill.last,g.drill.last+1].includes(frame))
+        assert.equal(draw(g).some(o=>o[0]==='label'&&o[1].includes('¡Ahora!')),expected);
+      A.tick(g,C.S|(slot===2?C.L:C.D),0);
+      for(let n=0;n<25&&!g.drill.success;n++)A.tick(g,0,0);
+      assert.equal(g.drill.success>0,expected,[id,slot,frame].join('/'));
+    }
+  }
+});

@@ -199,10 +199,37 @@ func check_replay(g):
 	press(vm,"back")
 	check(vm.screen == "result" and vm.s == last and vm.cfg.history.size() == 1,"Restore after replay")
 
+func check_drills(game):
+	var g = game.duplicate(true)
+	App.go(g,"home")
+	press(g,"help")
+	for id in range(4):
+		for slot in range(5):
+			press(g,"drill",slot)
+			var seen = false
+			for tick in range(168):
+				if not g.drill.demo:
+					break
+				App.tick(g,Cmd.HK,0)
+				seen = seen or g.drill.success > 0
+				if tick == 40:
+					render_frame(g)
+			check(seen and not g.drill.demo and g.s.ticks == 0,"No demonstration for "+str([id,slot]))
+			for tick in range(198):
+				var move = [Cmd.S,Cmd.R|Cmd.S,Cmd.L|Cmd.S,Cmd.D|Cmd.S,Cmd.X][slot]
+				App.tick(g,move if tick == 74 else 0,0)
+			check(g.screen == "mastered","Did not finish drill "+str([id,slot]))
+			press(g,"drill_back")
+		check(g.cfg.drills[id] == 31,"Unrecorded drill success")
+		press(g,"book",1)
+	press(g,"back")
+	check(g.screen == "home" and g.cfg.history.is_empty(),"Drill left records in match history")
+
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
 	check(g.db.size() == 4,"Four independent kits")
 	check_screens(g)
+	check_drills(g)
 	check_replay(g)
 	var damaged = g.duplicate(true)
 	check(App.restore(damaged,{"version":1,"quality":"x","history":[0,{}],"pad":{"coords":{"P":[526,311]}}}),"Damaged preferences")

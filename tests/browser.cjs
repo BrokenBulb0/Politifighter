@@ -94,6 +94,13 @@ async function verify(name){
         if(phone)await page.touchscreen.tap(xx,yy);else await page.mouse.click(xx,yy);
       };
       if(w===667){
+        await tap(382,319);await wait('guide');
+        await tap(431,111);await wait('fight');
+        await page.waitForFunction(()=>pfInspect().mode==='drill'&&!pfInspect().demo&&pfInspect().tick>3);
+        assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')||'{}').drills?.[0]||0),0);
+        await tap(531+(await state()).w/2-320,252);await wait('mastered');
+        assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')).drills[0]),1);
+        await tap(389,302);await wait('guide');await tap(553,325);await wait('home');
         await tap(476,319);await wait('gallery');
         await tap(324,320);await tap(422,320);await wait('blind');
         for(let i=0;i<4;i++){await tap(466,198);await tap(464,240)}
@@ -156,6 +163,10 @@ async function verify(name){
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
+        for(const [query,screen] of [['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=nobody-0','home']]){
+          await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
+          await page.waitForSelector('#game[data-screen="'+screen+'"]');
+        }
       }
       await context.close();
       console.log(name,w,h,'OK');
