@@ -27,6 +27,7 @@ jobs:
       - name: Validar y compilar
         run: |
           python3 tools/check_roster.py
+          python3 tools/movebook.py
           python3 tools/feedback.py --check
           npm install --prefix "$RUNNER_TEMP/pf" --ignore-scripts --no-fund --no-audit playwright-core@1.56.1 sharp@0.34.5
           NODE_PATH="$RUNNER_TEMP/pf/node_modules" PF_WEBP=1 python3 tools/build_web.py

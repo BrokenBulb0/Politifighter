@@ -4,6 +4,12 @@ La selección inicial contiene a Abdalá Bucaram, Javier Milei, Rafael Correa y 
 
 La [base editorial](data/roster.json) se cruza con las [técnicas jugables](data/league.json) en cada compilación. El [protocolo visual](docs/CHARACTER_LIKENESS.md) sigue abierto. Ningún personaje tiene aprobación final.
 
+## Primer lote jugable
+
+[Abdalá Bucaram](assets/fighters/ecu-1/README.md) · [Javier Milei](assets/fighters/arg-1/README.md) · [Rafael Correa](assets/fighters/ecu-2/README.md) · [Lenín Moreno](assets/fighters/ecu-3/README.md)
+
+Cada ficha contiene la ilustración, las fuentes de referencia, los comandos simplificados y clásicos y un acceso al ensayo de cada poder. Sus tablas se verifican en cada compilación.
+
 ## Catálogo
 
 - **Argentina — Javier Milei (General Ancap)**: Tormenta de motosierra energética.

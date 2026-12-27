@@ -1,5 +1,27 @@
-# Javier Milei — General Ancap
+# Javier Milei · General Ancap
 
-Especial: Tormenta de motosierra energética.
+[Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=milei) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=milei) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
 
-Crear caricatura original, silueta reconocible, sprites, retrato, audio original y metadatos de licencia. No usar grabaciones ni imágenes sin autorización.
+![Milei en la galería](../../../docs/qa/milei.png)
+
+Se parte del rostro de 2023 y del disfraz público de General Ancap de 2019. El volumen del pelo, las patillas y el mentón se leen incluso sin capa. El uniforme negro con ribetes dorados es una interpretación del juego. La ilustración de cuerpo entero es fija y está pendiente de reconocimiento independiente.
+
+## Cierra el espacio
+
+Entra con Corte de caja cuando el rival retroceda. A corta distancia, alterna el agarre con Motosierra iónica. La motosierra tarda en recuperarse si falla. Reserva Alza vertical para frenar un salto.
+
+Alterna el disco de sierra, una ráfaga horizontal de billetes, el arco de monedas y una flecha de mercado ascendente. La tormenta combina una rueda luminosa con monedas orbitales.
+
+<!-- MOVES -->
+| Técnica y ensayo | Táctil | Clásico | Inicio | Activo | Recuperación | Daño base |
+|---|---|---|---:|---:|---:|---:|
+| [Motosierra iónica](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-1) | S | 236P | 9 | 12 | 24 | 119 |
+| [Corte de caja](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-2) | Adelante + S | 214P | 13 | 5 | 24 | 97 |
+| [Salto de tasa](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-3) | Atrás + S | 214K | 13 | 6 | 22 | 114 |
+| [Alza vertical](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-4) | Abajo + S | 623P | 6 | 7 | 28 | 105 |
+| [Tormenta de motosierra energética](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-5) | X | 236236P | 21 | 18 | 42 | 285 |
+<!-- /MOVES -->
+
+Los tiempos se expresan en fotogramas de simulación a 60 Hz. El daño base puede cambiar por combo o contraataque. Los normales combinan rapidez de desplazamiento con alcance reducido. La tormenta fallida deja 42 pasos de recuperación.
+
+[Ver el remate](../../../docs/qa/storm.png) · [Reglas y controles](../../../docs/GAME_DESIGN.md)
