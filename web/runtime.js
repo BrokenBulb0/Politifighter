@@ -341,14 +341,10 @@
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
     if(location.search==='?prueba=duelo')A.action(g,'test_duel',Math.floor(Math.random()*24));
     if(location.search==='?galeria')A.action(g,'gallery');
-    // Direct entry to the accessible practice ring with the two cover matchups.
-    const duel=/^\?duelo=(quito|mayo)$/.exec(location.search);
+    const duel=/^\?(duelo|combate)=([a-z]+)$/.exec(location.search);
     if(duel){
-      const first=duel[1]==='quito'?0:2;
-      A.action(g,'mode','training');
-      A.action(g,'fighter',first);
-      A.action(g,'fighter',first+1);
-      A.action(g,'stage',first===0?0:1);
+      const lead=duel[2]==='quito'?0:duel[2]==='mayo'?2:g.db.findIndex(d=>d.kit.id===duel[2]);
+      if(lead>=0)A.matchup(g,lead,duel[1]==='duelo');
     }
     const link=/^\?(ensayo|tecnicas|galeria)=([a-z]+)(?:-([1-5]))?$/.exec(location.search);
     if(link){

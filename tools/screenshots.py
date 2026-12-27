@@ -14,6 +14,8 @@ SOURCE = Path("builds/frames")
 LABELS = {
     "godot-fight": "Bucaram y Milei en Quito",
     "godot-mind": "Correa y Moreno en Buenos Aires",
+    "godot-ready": "Milei frente a Bucaram · previa del combate",
+    "godot-coach": "Ayuda de alcance y encadenamiento",
     "godot-select": "Selección",
     "godot-lab": "Datos de entrenamiento",
     "godot-home": "Portada",
@@ -86,6 +88,7 @@ def main():
     release["files"]["descargas/"+standalone.name] = digest
     lines.append(f"""<nav aria-label="Jugar">
 <a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
+<a href="../?combate=quito">Combatir en Quito</a><a href="../?combate=mayo">Combatir en Buenos Aires</a>
 <a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
 <a href="../?galeria">Galería</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
 <details><summary>Cómo abrir el ZIP en tu ordenador</summary>

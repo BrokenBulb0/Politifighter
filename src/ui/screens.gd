@@ -126,6 +126,27 @@ static func select_screen(v, g):
 	button(v,g,493,316,116,31,"Volver","back")
 	v.label("Selecciona un retrato",252,331,12,LI,-1,220)
 
+static func ready(v,g):
+	A.stage(v,g,0)
+	v.box(-g.border,-g.above,640+2*g.border,360+g.above+g.below,INK,0.14)
+	A.face_off(v,g)
+	v.box(-g.border,-g.above,640+2*g.border,51+g.above,INK,0.92)
+	for i in range(2):
+		var kit = g.db[g.pick[i]].kit
+		var x = 140+i*360
+		var color = GOLD if i == 0 else SKY
+		v.label(kit.name,x,17,20,W,0,250,2)
+		v.label(("J1   /   " if i == 0 else "CPU   /   ")+kit.alias,x,38,13,color,0,232,1)
+	A.slant(v,276,6,78,49,10,RED)
+	v.label("VS",321,30,31,W,0,62,2)
+	A.slant(v,158,56,318,22,6,INK,0.92)
+	v.label(A.NAMES[g.stage]+"   /   "+LEVELS[g.cfg.level],320,67,13,W,0,292,1)
+	v.box(-g.border,293,640+2*g.border,67+g.below,INK,0.95)
+	button(v,g,24,306,165,41,"Combatir","challenge",0,true)
+	button(v,g,200,306,143,41,"Entrenar","warmup")
+	button(v,g,354,306,143,41,"Elegir","mode","cpu")
+	button(v,g,508,306,108,41,"Menú","home")
+
 static func stage_screen(v, g):
 	header(v,g,"Escoge la plaza",MODES[g.mode])
 	for i in range(2):
@@ -164,7 +185,11 @@ static func paused(v, g):
 		return
 	button(v,g,171,144,140,33,"Técnicas","help")
 	button(v,g,323,144,142,33,"Ajustes","settings")
-	button(v,g,171,184,294,33,"Reiniciar combate","retry")
+	if g.mode == "training":
+		button(v,g,171,184,140,33,"Reiniciar","retry")
+		button(v,g,323,184,142,33,"Combatir CPU","challenge")
+	else:
+		button(v,g,171,184,294,33,"Reiniciar combate","retry")
 	var yy = 225
 	if g.mode == "training":
 		var dummy = ["Quieto","Guardia alta","Guardia baja","Puño","CPU"][g.dummy]
@@ -591,6 +616,8 @@ static func draw(v, g):
 	background(v,g)
 	if screen == "home":
 		home(v,g)
+	elif screen == "ready":
+		ready(v,g)
 	elif screen == "select":
 		select_screen(v,g)
 	elif screen == "stage":

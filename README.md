@@ -4,6 +4,8 @@
 
 **Sesión extraordinaria** es el primer laboratorio jugable de POLITIFIGHTER, un juego de lucha 2D de sátira panamericana. Una urna parlante reclama su turno y el pleno deroga la gravedad. Elige entre Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno para combatir en Quito o Buenos Aires.
 
+**Combate contra la CPU** con [Bucaram](https://brokenbulb0.github.io/Politifighter/?combate=quito), [Milei](https://brokenbulb0.github.io/Politifighter/?combate=milei), [Correa](https://brokenbulb0.github.io/Politifighter/?combate=mayo) o [Moreno](https://brokenbulb0.github.io/Politifighter/?combate=moreno). Elige **Combatir** para empezar la ronda o **Entrenar** para practicar contra el mismo rival.
+
 [**Entrenar con Bucaram y Milei en Quito**](https://brokenbulb0.github.io/Politifighter/?duelo=quito) · [**Entrenar con Correa y Moreno en Buenos Aires**](https://brokenbulb0.github.io/Politifighter/?duelo=mayo)
 
 ![Duelo en Plaza Grande con interfaz para dos pulgares](docs/qa/fight.png)
@@ -60,6 +62,8 @@ Abre `builds/Politifighter.html` para jugar sin servidor. El contenido de `build
 Las versiones de trabajo tienen efectos de sonido. Quedan pendientes la música integrada, las voces y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
 
 ## Entrenamiento
+
+La franja inferior te indica cuánto debes avanzar para alcanzar al rival con un puño ligero neutral. Suelta la dirección y pulsa el botón indicado. En casual, repite el golpe al ver el aviso turquesa para encadenar. **Pausa → Combatir CPU** inicia una nueva partida con los mismos personajes y plaza.
 
 En la pausa activa **Ver datos** y opcionalmente **Ver cajas**. **Acercar** devuelve ambos poderes al centro a distancia de golpe. Pulsa **+1 F** para congelar el combate y avanzar un fotograma cada vez. **−1 F** y **−30 F** permiten retroceder uno o treinta fotogramas y probar otra acción. El panel abierto conserva los últimos dos segundos de simulación. Cada avance desde el pasado sustituye la secuencia anterior. **Ritmo** alterna la velocidad normal, media, un cuarto y pausa. Con teclado, F2 muestra el panel, F3 cambia el ritmo, F4 avanza y F6 acerca los poderes. Mayús+F4 retrocede un fotograma y Mayús+F3 retrocede medio segundo. [Ver el panel](docs/qa/lab.png). La franja amarilla indica el inicio, la roja el contacto y la celeste la recuperación. La ventaja indica cuántos fotogramas antes puedes actuar si dejas terminar el golpe sin cancelar.
 

@@ -739,7 +739,7 @@ static func hud(v, g):
 	v.poly([286,10,354,10,346,45,320,56,294,45],"#343359")
 	var secs = int((s.clock+59)/60.0)
 	v.label("--" if s.practice else str(secs),320,29,31,RED if secs <= 10 else W,0,57,2)
-	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode != "tutorial":
+	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode not in ["tutorial","drill","training"]:
 		v.label(NAMES[g.stage]+"   /   R"+str(s.round),320,339,12,W,0,270,2)
 	if s.phase == "intro" or s.phase == "round_end":
 		var top = "RONDA "+str(s.round) if s.phase == "intro" else ("TIEMPO" if s.clock == 0 else "K.O.")
@@ -810,6 +810,63 @@ static func draw_touch(v, g, editing=false):
 		if editing and selected:
 			v.label("◆",x,y-r-10,11,GOLD)
 
+static func coach(v,g):
+	var a = g.s.fighters[0]
+	var b = g.s.fighters[1]
+	var pad = g.cfg.pad
+	var punch = "P" if pad.touch else g.cfg.keys[0][4]
+	var power = "X" if pad.touch else g.cfg.keys[0][8]
+	var key = g.cfg.keys[0][1 if a.face > 0 else 0]
+	var lead = ("DERECHA" if a.face > 0 else "IZQUIERDA") if pad.touch else key
+	var title = Lab.STATES.get(a.mode,"En guardia").to_upper()
+	var color = W
+	var tip = ""
+	if a.move != "":
+		title = Lab.describe(g.db,a,a.move).to_upper()
+		var m = B.move_data(g.db,a)
+		tip = Lab.STATES.get(a.mode,"")+"   /   "+str(a.age)+" F"
+		if a.pad.assisted and a.chain in [1,2] and B.can_cancel(g.db,a,"mp" if a.chain == 1 else "hp"):
+			tip = "Repite "+punch+" para encadenar"
+			color = SKY
+		elif a.hit and g.lab.result in ["Bloqueo","Preciso"]:
+			tip = "Bloqueó el golpe"
+		elif a.landed and g.lab.damage > 0:
+			tip = str(g.lab.total)+" de daño   /   "+str(g.lab.combo)+" HIT"
+			color = GOLD
+		elif a.mode == "recovery" and not a.hit and m.level != "none" and m.tag != "orb":
+			tip = "Sin contacto"
+	elif a.mode in ["idle","walk"]:
+		var gap = Lab.jab_gap(g.db,a,b)
+		if gap > 0:
+			title = "AVANZA   /   "+lead
+			tip = str(gap)+" px hasta el puño ligero"
+			color = GOLD
+		elif gap == 0:
+			title = "A TU ALCANCE"
+			tip = "Suelta y pulsa "+punch if a.mode == "walk" else "Pulsa "+punch+" para golpear"
+			color = SKY
+		elif b.mode == "crouch" and b.inv == 0:
+			title = "GUARDIA BAJA"
+			tip = "Acércate y usa un agarre"
+			color = SKY
+		elif b.stun > 0 and g.lab.combo > 0:
+			title = str(g.lab.total)+" DE DAÑO"
+			tip = Lab.describe(g.db,a,g.lab.key)
+			color = GOLD
+	elif a.mode == "crouch":
+		tip = "Barrido   /   "+("K" if pad.touch else g.cfg.keys[0][5])
+	elif a.mode == "jump":
+		tip = "Puño aéreo   /   "+punch
+	if tip == "":
+		tip = "Súper   /   "+power if a.meter >= 100 else "Guardia   /   "+("G" if pad.touch else g.cfg.keys[0][7])
+	var cx = 320
+	if T.classic(pad) and pad.touch:
+		cx = 375 if pad.mirror else 265
+	slant(v,cx-107,309,207,42,7,INK,0.95)
+	slant(v,cx-107,309,5,42,7,color)
+	v.label(title,cx,322,14,color,0,188,1)
+	v.label(tip,cx,339,12,W,0,188)
+
 static func psychic_backdrop(v,g,pan):
 	for f in g.s.fighters:
 		if f.hold <= 0:
@@ -868,15 +925,5 @@ static func draw(v, g):
 		var span = 195 if tight else (230 if g.cfg.pad.touch else 331)
 		slant(v,cx-span*0.5-3,306,span,25,7,INK,0.96)
 		v.label(title,cx,318,16,GOLD,0,span-10,1)
-	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open:
-		var a = g.s.fighters[0]
-		var name = Lab.STATES.get(a.mode,"En guardia").to_upper()
-		if a.move != "":
-			var m = B.move_data(g.db,a)
-			name = a.move.to_upper()+"  "+str(a.age)+"F    "+str(m.start)+" / "+str(m.active)+" / "+str(m.recover)
-		var y = 345 if caption else 318
-		var cx = 320
-		if T.classic(g.cfg.pad) and g.cfg.pad.touch:
-			cx = 375 if g.cfg.pad.mirror else 265
-		slant(v,cx-106,y-11,206,23,6,INK,0.92)
-		v.label(name,cx,y,12,W,0,192,1)
+	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open and not caption:
+		coach(v,g)

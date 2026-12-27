@@ -182,9 +182,13 @@ async function verify(name){
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
-        for(const [query,screen] of [['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
+          if(screen==='ready'){
+            await page.keyboard.press('Enter');
+            await page.waitForSelector('#game[data-screen="fight"]');
+          }
         }
       }
       await context.close();

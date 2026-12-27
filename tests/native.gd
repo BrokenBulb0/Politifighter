@@ -285,6 +285,19 @@ func check_rewind(game):
 
 func check_menus(g):
 	var sample = g.duplicate(true)
+	App.matchup(sample,2)
+	render_frame(sample)
+	check(sample.screen == "ready" and sample.pick == [2,3],"Direct CPU matchup")
+	press(sample,"warmup")
+	for i in range(92):
+		App.tick(sample,0,0)
+	check(App.Lab.jab_gap(sample.db,sample.s.fighters[0],sample.s.fighters[1]) > 0,"Starting advice")
+	for i in range(90):
+		App.tick(sample,Cmd.R,0)
+	check(App.Lab.jab_gap(sample.db,sample.s.fighters[0],sample.s.fighters[1]) == 0,"In range")
+	App.pause(sample)
+	press(sample,"challenge")
+	check(sample.mode == "cpu" and not sample.s.practice,"Practice to CPU challenge")
 	App.go(sample,"select",1)
 	render_frame(sample)
 	App.steer(sample,13)

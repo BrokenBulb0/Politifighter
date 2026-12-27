@@ -33,3 +33,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Influjo Psíquico muestra la descarga detrás de los participantes y el enlace entre la palma y la guardia. Los dos perfiles se mantienen visibles.
 
 - Navegación por filas y columnas con palanca, cruceta y teclado. Las teclas repetidas entre jugadores se intercambian y los perfiles antiguos se corrigen al cargar.
+
+- Enlaces de combate con los cuatro participantes. La previa permite combatir, calentar o cambiar selección. El entrenamiento indica la distancia al puño ligero, el momento de encadenar y el nombre de cada técnica.

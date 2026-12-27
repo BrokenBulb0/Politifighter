@@ -105,6 +105,23 @@ static func interrupt(g):
 	if g.screen == "fight":
 		pause(g)
 
+# Direct links enter a ready screen so the CPU cannot play before the
+# player has seen the matchup and unlocked the browser audio context.
+static func matchup(g, leader, training=false):
+	if leader < 0 or leader >= g.db.size():
+		return
+	g.mode = "training" if training else "cpu"
+	g.pick = [leader,leader^1]
+	g.stage = int(leader/2.0)
+	g.series = 0
+	g.seat = 0
+	g.lesson = 0
+	if training:
+		start(g)
+	else:
+		g.s = B.create(g.pick[0],g.pick[1])
+		go(g,"ready")
+
 static func start(g):
 	g.tape = J.empty()
 	g.s = B.create(g.pick[0],g.pick[1],g.mode in ["training","tutorial"],g.mode != "tutorial")
@@ -467,6 +484,12 @@ static func action(g, act, arg: Variant=0):
 		else:
 			start(g)
 	elif act == "start":
+		start(g)
+	elif act == "challenge":
+		g.mode = "cpu"
+		start(g)
+	elif act == "warmup":
+		g.mode = "training"
 		start(g)
 	elif act == "continue":
 		g.series += 1

@@ -828,7 +828,7 @@ test('sky and pavement cover new safe-area margins through both camera extremes'
 
 test('all menu targets can be reached with directional navigation from any other target',()=>{
   const g=make();
-  for(const screen of ['home','select','stage','settings','guide','bind','pause','gallery','edit','history']){
+  for(const screen of ['home','ready','select','stage','settings','guide','bind','pause','gallery','edit','history']){
     for(let page=0;page<(['settings','guide'].includes(screen)?3:screen==='bind'?2:1);page++){
       A.go(g,screen);
       g.section=g.guide_tab=g.bind_page=page;draw(g);
@@ -862,4 +862,64 @@ test('one shared keyboard never fires both players after remapping or loading an
   assert.deepEqual(g.cfg.pads[0],g.cfg.pads[1]);
   assert.ok(A.restore(g,{version:1,keys:[layout[0],layout[0]]}));
   assert.equal(new Set(g.cfg.keys.flat()).size,30);
+});
+
+test('quick match waits for confirmation, permits practice and challenges the same CPU on request',()=>{
+  for(let id=0;id<4;id++){
+    const g=make();A.matchup(g,id);
+    assert.equal(g.screen,'ready');assert.deepEqual(g.pick,[id,id^1]);assert.equal(g.stage,id>>1);
+    const opening=JSON.stringify(g.s);wait(g,200);assert.equal(JSON.stringify(g.s),opening);
+    const cover=draw(g);assert.equal(cover.filter(x=>x[0]==='image'&&x[1].startsWith('duel-')).length,2);
+    press(g,'warmup');assert.ok(g.s.practice);wait(g,121);
+    assert.equal(g.mode,'training');A.pause(g);press(g,'challenge');
+    assert.equal(g.screen,'fight');assert.equal(g.mode,'cpu');assert.equal(g.s.practice,false);
+    assert.deepEqual(g.s.fighters.map(f=>f.id),[id,id^1]);assert.equal(g.s.ticks,0);
+    wait(g,210);assert.equal(g.s.clock<5940,true);
+    A.matchup(g,id);press(g,'challenge');assert.equal(g.mode,'cpu');
+    A.matchup(g,id);press(g,'mode','cpu');assert.equal(g.screen,'select');assert.equal(g.focus,id);
+    A.matchup(g,id);press(g,'home');assert.equal(g.screen,'home');
+    A.matchup(g,-1);assert.equal(g.screen,'home');
+  }
+});
+
+test('jab range advice matches the strict collision boundary for 16 pairings in both directions',()=>{
+  const g=make(),Lab=PF.training;
+  for(let id=0;id<4;id++)for(let vs=0;vs<4;vs++)for(const facing of [1,-1]){
+    for(const boost of id===3?[0,80]:[0]) for(const mode of ['idle','guard','crouch']){
+      const [a,b]=B.create(id,vs,false,false).fighters;
+      a.face=facing;a.x=1536;a.buff=boost;b.face=-facing;b.mode=mode;
+      let last=-1;
+      for(let distance=208;distance<=490;distance++){
+        b.x=a.x+facing*distance;
+        const gap=Lab.jab_gap(g.db,a,b);
+        const forecast={...a,mode:'active',move:'lp'};
+        assert.equal(gap===0,B.candidate(g.db,forecast,b)==='lp',[id,vs,facing,mode,distance,boost].join('/'));
+        if(gap===-1){
+          assert.ok(mode==='crouch'&&id!==3&&vs===3);
+          forecast.x=b.x-facing*208;
+          assert.equal(B.candidate(g.db,forecast,b),'');
+          continue;
+        }
+        assert.ok(gap>=last);last=gap;
+        forecast.x+=gap*4*facing;
+        assert.equal(B.candidate(g.db,forecast,b),'lp');
+        if(gap>0){
+          forecast.x-=4*facing;assert.equal(B.candidate(g.db,forecast,b),'');
+        }
+      }
+      b.inv=1;assert.equal(Lab.jab_gap(g.db,a,b),-1);
+    }
+  }
+});
+
+test('training prompt follows bindings, confirmed hits and full move names with no extra prompts in the lab',()=>{
+  const g=make();g.cfg.pad.touch=false;
+  g.cfg.keys[0][4]='Z';g.cfg.keys[0][1]='V';A.matchup(g,0,true);wait(g,105);
+  const labels=()=>draw(g).filter(x=>x[0]==='label').map(x=>x[1]);
+  assert.ok(labels().includes('AVANZA   /   V'));wait(g,60,C.R);wait(g,1);
+  assert.ok(labels().includes('Pulsa Z para golpear'));wait(g,6,C.P);
+  assert.ok(labels().includes('Repite Z para encadenar'));
+  A.action(g,'lab');assert.ok(!labels().includes('Repite Z para encadenar'));
+  A.matchup(g,2,true);wait(g,101);wait(g,2,C.S);
+  assert.ok(labels().includes('ONDA SABATINA'));
 });

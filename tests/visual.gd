@@ -88,7 +88,12 @@ func run():
 	App.go(g,"gallery")
 	g.guide = 2
 	await shot("gallery")
-	if captures != 10:
+	App.matchup(g,1)
+	await shot("ready")
+	App.action(g,"warmup")
+	tick(100)
+	await shot("coach")
+	if captures != 12:
 		push_error("Incomplete visual test")
 		failed = true
 	quit(1 if failed else 0)

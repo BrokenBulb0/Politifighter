@@ -78,6 +78,23 @@ static func describe(db, a, key):
 			return db[a.id].kit.titles[j]
 	return ""
 
+# Distance to the first horizontal overlap of a neutral jab, in arena pixels.
+# Other states use their own advice instead of promising a hit on a moving target.
+static func jab_gap(db,a,b):
+	if a.mode not in ["walk","idle"] or b.mode not in ["idle","guard","crouch"] or b.inv > 0 or b.tumble or a.y != 0 or b.y != 0:
+		return -1
+	var m = db[a.id].book.lp
+	var end = a.x+a.face*4*B.reach(a,m)
+	var distance = B.LIMIT+1
+	for box in B.hurt(db,b):
+		if box[1] < 4*m.top and box[3] > 4*m.bottom:
+			var gap = box[0]-end if a.face == 1 else end-box[2]
+			distance = mini(distance,gap)
+	if distance > B.LIMIT:
+		return -1
+	# Touching edges alone do not count as a hit.
+	return maxi(0,int((distance+4)/4.0))
+
 static func log_step(lab, s, db, left, hp):
 	var a = s.fighters[0]
 	var b = s.fighters[1]

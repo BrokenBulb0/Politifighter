@@ -183,3 +183,9 @@
 - [GitHub Actions de 86ad34c](https://github.com/BrokenBulb0/Politifighter/actions/runs/52067417861) pasó las cinco tareas. La entrega verificó 53 archivos públicos, con 23 capturas. Segunda comprobación local de diez descargas contra el manifiesto, incluido el ZIP autocontenido y el vídeo de 11 164 482 bytes. Revisión visual de Android y WebKit a 667 px.
 - Se detectaron dos problemas. La palanca quedaba sin respuesta en los menús y era posible asignar una tecla a ambos jugadores. Se probaron la accesibilidad de cada botón por dirección en diez pantallas, la retención de columnas y la devolución de la palanca al centro, el intercambio de teclas entre asientos y la lectura de una partida local tras cargar las preferencias.
 - 58 pruebas portátiles correctas. Godot 4.4.1 en modo sin ventana devolvió `PF_NATIVE failures=0` y completó la comparación de estados. La comprobación de mandos usa entradas simuladas. Se mantiene pendiente la prueba física.
+
+## Previa y ayuda de alcance
+
+- Las pruebas de los cuatro enlaces de combate comprueban que el tiempo no corre hasta confirmar. Se puede calentar, desafiar a la CPU en la misma plaza, volver a elegir o salir. Se revisaron la previa Correa–Moreno y el aviso de alcance en la presentación local.
+- La primera prueba del puño ligero descubrió un supuesto incorrecto en la prueba. Cuando Moreno se agacha, su límite superior está en 223 cuartos de píxel y el puño de los otros tres empieza en 224. El aviso recomienda un agarre. La colisión se conservó.
+- 61 pruebas portátiles correctas. El indicador se contrastó con el detector de contactos en 33 960 configuraciones de distancia, guardia, orientación, personaje y refuerzo. Godot pasó la entrada a la previa, el entrenamiento y el salto a CPU. Se han añadido dos tomas al control gráfico de Linux para el próximo despliegue.

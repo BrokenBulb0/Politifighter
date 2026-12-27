@@ -16,6 +16,16 @@ function scene(name){
   const g=demoState();
   let extra=0;
   if(name==='home'){g.motion=29}
+  else if(/^ready[0-3]$/.test(name))Game.matchup(g,Number(name.at(-1)));
+  else if(['coach','near','chain'].includes(name)){
+    Game.matchup(g,0,true);
+    for(let n=0;n<100;n++)Game.tick(g,0,0);
+    if(name!=='coach'){
+      for(let n=0;n<60;n++)Game.tick(g,Buttons.R,0);
+      Game.tick(g,0,0);
+      if(name==='chain')for(let n=0;n<6;n++)Game.tick(g,Buttons.P,0);
+    }
+  }
   else if(name==='fight'||name==='mayo'||name==='wide'||name==='narrow'||name==='guard'){
     g.mode='local';
     if(name==='mayo'||name==='wide') {g.pick=[2,3];g.stage=1}
