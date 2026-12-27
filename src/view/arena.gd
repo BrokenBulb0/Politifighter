@@ -1,6 +1,7 @@
 extends RefCounted
 const B = preload("res://src/combat/bout.gd")
 const T = preload("res://src/input/touch.gd")
+const TestPad = preload("res://src/input/calibration.gd")
 const Lab = preload("res://src/combat/training.gd")
 const INK = "#0d1028"
 const W = "#fff8df"
@@ -757,13 +758,15 @@ static func draw_touch(v, g, editing=false):
 	var t = g.touch
 	var cfg = g.cfg.pad
 	var points = T.layout(cfg,g.margin)
+	var checking = g.screen == "calibrate"
+	var task = TestPad.target(g.trial) if checking else 0
 	for i in range(points.size()):
-		if not cfg.touch and not editing and i != 6:
+		if not cfg.touch and not checking and not editing and i != 6:
 			continue
 		var slot = T.slot(cfg,i)
 		var selected = editing and g.control == i
 		var active = T.held_by(t,i)
-		var demonstrating = not editing and g.mode == "drill" and g.drill.demo
+		var demonstrating = not checking and not editing and g.mode == "drill" and g.drill.demo
 		if demonstrating:
 			active = (g.drill.input & (15 if i == 0 else T.MASK[slot])) != 0
 		var p = points[i]
@@ -771,12 +774,16 @@ static func draw_touch(v, g, editing=false):
 		var y = p[1]
 		var r = p[2]
 		var a = cfg.alpha.get(T.IDS[slot],cfg.opacity)/100.0
-		if not editing and i != 6 and not active:
+		if not checking and not editing and i != 6 and not active:
 			for f in g.s.fighters:
 				var dx = absf(x-(f.x/4.0-64-g.pan))
 				if dx < r+44 and y < 282+r and y > 136-r:
 					a *= 0.53
 		var ready = i == 5 and g.s.fighters[0].meter == 100
+		if checking:
+			ready = (task & T.MASK[slot]) != 0 or (i == 6 and g.trial.task == g.trial.tasks.size() and not g.trial.rest)
+			if i == 0:
+				ready = g.trial.directions < 8 or (task & 15) != 0
 		var col = [W,GOLD,SKY,"#ff8afa","#cbd9ef",GOLD,W,GOLD,SKY,GOLD,SKY,"#ff987b","#c4a9ff"][slot]
 		if i == 0 and active and not demonstrating:
 			x = t.origin[0]
@@ -791,6 +798,9 @@ static func draw_touch(v, g, editing=false):
 				var angle = TAU*j/8.0
 				var dx = cos(angle)
 				var dy = sin(angle)
+				if checking:
+					var marked = (g.trial.seen & (1 << j)) != 0 if g.trial.directions < 8 else (task & 15) == TestPad.DIRECTIONS[j]
+					v.oval(x+dx*(r+8),y+dy*(r+8),4,4,SKY if marked else INK,0.98)
 				var xx = x+dx*r*0.77
 				var yy = y+dy*r*0.77
 				v.poly([xx+dx*5,yy+dy*5,xx-dy*4-dx*3,yy+dx*4-dy*3,xx+dy*4-dx*3,yy-dx*4-dy*3],INK if active else W,a)

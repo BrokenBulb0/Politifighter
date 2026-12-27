@@ -8,6 +8,7 @@ const Lab = preload("res://src/combat/training.gd")
 const C = preload("res://src/input/commands.gd")
 const T = preload("res://src/input/touch.gd")
 const AI = preload("res://src/ai/cpu.gd")
+const TestPad = preload("res://src/input/calibration.gd")
 const UI = preload("res://src/ui/screens.gd")
 const BITS = [1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384]
 const LABELS = ["Izquierda","Derecha","Salto","Abajo","Puño ligero","Patada ligera","Especial","Guardia","Súper","Puño medio","Patada media","Puño fuerte","Patada fuerte","Gesto","Agarre"]
@@ -24,7 +25,7 @@ static func defaults(mobile):
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
-		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
+		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
@@ -76,6 +77,8 @@ static func clear_input(g):
 		f.pad.assisted = g.cfg.pad.profile == 0 or (g.cfg.pad.profile == 2 and g.cfg.pad.assist)
 
 static func go(g, screen, focus=0):
+	if g.screen in ["calibrate","pad_report"] and screen not in ["calibrate","pad_report"]:
+		g.trial = {}
 	g.screen = screen
 	if screen in ["home","select"]:
 		g.rewind.clear()
@@ -95,6 +98,9 @@ static func pause(g):
 		sound(g,"menu")
 
 static func interrupt(g):
+	if g.screen == "calibrate":
+		g.trial.rest = false
+		g.trial.interruptions += 1
 	if g.screen == "replay":
 		g.replay.paused = true
 		g.replay.step = false
@@ -514,6 +520,11 @@ static func action(g, act, arg: Variant=0):
 		g.focus = arg
 	elif act == "credits":
 		go(g,"credits")
+	elif act == "test_pad":
+		g.trial = TestPad.create(pad)
+		go(g,"calibrate")
+	elif act == "pad_report":
+		go(g,"pad_report")
 	elif act == "edit":
 		g.control = 1
 		go(g,"edit")
@@ -749,7 +760,7 @@ static func back(g):
 		action(g,"save_layout")
 	elif g.screen in ["blind","recognition"]:
 		go(g,"gallery")
-	elif g.screen in ["bind","credits"]:
+	elif g.screen in ["bind","credits","pad_report","calibrate"]:
 		go(g,"settings",g.section)
 	elif g.screen == "select" and g.seat == 1:
 		g.seat = 0
@@ -767,6 +778,23 @@ static func activate(g, idx=-1):
 		action(g,it[4],it[5])
 
 static func pointer(g, phase, finger, x, y, is_touch):
+	if g.screen == "calibrate":
+		if phase == 1 and y < 41:
+			var idx = hit_index(g,x,y)
+			if idx >= 0:
+				activate(g,idx)
+				return
+		var pad = g.cfg.pad
+		var chosen = T.pointer(g.touch,pad,T.layout(pad,g.margin),phase,finger,x,y)
+		if chosen == 6:
+			go(g,"pad_report")
+			sound(g,"ok")
+		elif TestPad.sample(g.trial,g.touch,phase,chosen,pad):
+			g.haptic = pad.vibration
+			sound(g,"ok")
+		elif chosen > 0:
+			g.haptic = pad.vibration
+		return
 	if g.screen == "fight":
 		if phase == 1 and g.mode == "training" and g.lab.open:
 			var panel_button = hit_index(g,x,y)

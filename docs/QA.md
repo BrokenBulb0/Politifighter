@@ -51,3 +51,9 @@ El objetivo es mantener 60 FPS en equipos compatibles. El contador interno y los
 ## Riesgos abiertos
 
 Quedan pendientes los dispositivos físicos, la audición de la mezcla con música, las pruebas independientes de parecido, la revisión de las traducciones y la comprobación de firmas de distribución. Mantener cada incidencia con contexto, reproducción, revisión en que se encontró y evidencia de su cierre en el registro de pruebas.
+
+## Comprobar una distribución en el teléfono
+
+Desde el navegador se puede abrir [la prueba táctil](https://brokenbulb0.github.io/Politifighter/?controles). En el juego está en Ajustes, Pantalla táctil, Probar controles. La sesión usa las posiciones, tamaños y zona muerta guardados. Recorre la palanca sin levantar el dedo. Suelta entre instrucciones. Al final pulsa pausa y anota los resultados antes de salir.
+
+Los contactos sin asignación incluyen un toque fuera de las zonas activas o un segundo dedo sobre un botón ocupado. El contador de otros botones incluye pulsaciones de botones ajenos a la tarea. El máximo simultáneo corresponde a contactos activos sobre controles, incluidos los que sostienen la palanca. Las cifras sirven para observar una sesión y contrastar la percepción del jugador. Determinar qué fue accidental requiere preguntárselo a la persona. El juego no guarda ni transmite las muestras.

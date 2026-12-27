@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("audio/cues", "input/commands", "combat/bout", "combat/training", "combat/drill", "playback/journal", "ai/cpu", "input/touch", "platform/preferences", "view/arena",
+MODULES = ("audio/cues", "input/commands", "combat/bout", "combat/training", "combat/drill", "playback/journal", "ai/cpu", "input/touch", "input/calibration", "platform/preferences", "view/arena",
            "ui/screens", "app")
 PREAMBLE = """'use strict';
 const TYPE_NIL=0,TYPE_BOOL=1,TYPE_INT=2,TYPE_FLOAT=3,TYPE_STRING=4,TYPE_DICTIONARY=27,TYPE_ARRAY=28;

@@ -2,6 +2,7 @@ extends RefCounted
 const A = preload("res://src/view/arena.gd")
 const Drill = preload("res://src/combat/drill.gd")
 const Lab = preload("res://src/combat/training.gd")
+const TestPad = preload("res://src/input/calibration.gd")
 const T = preload("res://src/input/touch.gd")
 const INK = "#0d1028"
 const NAVY = "#202449"
@@ -279,6 +280,8 @@ static func settings(v, g):
 			v.label("Música pendiente de integrar",339,177,13,LI,-1,254)
 		row(v,g,330,206,"Subtítulos",onoff(cfg.subtitles),"subtitles",true)
 		v.label("Reducir efectos desactiva destellos y vibración de cámara.",30,271,13,LI,-1,553)
+	if g.section == 1:
+		button(v,g,204,306,244,34,"Probar controles","test_pad")
 	button(v,g,28,306,148,34,"Créditos","credits")
 	button(v,g,477,306,132,34,"Volver","back",0,true)
 
@@ -301,6 +304,41 @@ static func credits(v, g):
 	v.label("Godot Engine   /   MIT   /   godotengine.org/license",107,272,13,W,-1,493)
 	v.label("GDScript   ·   60 Hz",32,321,13,LI,-1,225,1)
 	button(v,g,477,306,132,34,"Volver","back",0,true)
+
+static func calibration(v,g):
+	var trial = g.trial
+	A.stage(v,g,0)
+	A.face_off(v,g)
+	v.box(-g.border,-g.above,640+2*g.border,360+g.above+g.below,INK,0.28)
+	v.box(-g.border,-g.above,640+2*g.border,41+g.above,INK,0.97)
+	var done = trial.directions+trial.task
+	var total = 8+trial.tasks.size()
+	v.label(str(done)+" / "+str(total),15,19,15,SKY,-1,73,1)
+	v.label(TestPad.title(trial),266,19,17,W,0,344,1)
+	button(v,g,460,4,102,32,"Resultados","pad_report")
+	button(v,g,571,4,60,32,"Salir","back")
+	v.box(0,39,640*done/float(total),3,GOLD)
+	A.draw_touch(v,g)
+
+static func report(v,g):
+	var trial = g.trial
+	header(v,g,"Prueba táctil",PROFILES[g.cfg.pad.profile])
+	var done = trial.directions+trial.task
+	var total = 8+trial.tasks.size()
+	v.label("Prueba completa" if done == total else "Prueba parcial",321,81,20,GOLD,0,525,1)
+	var names = ["Direcciones","Retos de botones","Contactos simultáneos","Toques de prueba","Sin asignación","Botones fuera del reto"]
+	var values = [str(trial.directions)+" / 8",str(trial.task)+" / "+str(trial.tasks.size()),str(trial.peak),str(trial.presses),str(trial.misses),str(trial.other)]
+	for i in range(6):
+		var x = 29+297*int(i/3.0)
+		var y = 106+41*(i%3)
+		v.box(x,y,284,35,NAVY)
+		v.label(names[i],x+9,y+17,13,W,-1,207)
+		v.label(values[i],x+273,y+17,15,SKY,1,56,1)
+	v.label("Se cuenta como extra cada botón que el reto no pedía.",320,250,13,LI,0,575)
+	v.label("Interrupciones   "+str(trial.interruptions)+"       /       Los resultados se descartan al salir",320,272,12,W,0,573)
+	button(v,g,28,304,165,37,"Repetir","test_pad")
+	button(v,g,205,304,222,37,"Editar distribución","edit")
+	button(v,g,439,304,169,37,"Volver","back")
 
 static func edit(v, g):
 	A.stage(v,g,0,true)
@@ -648,6 +686,10 @@ static func draw(v, g):
 		settings(v,g)
 	elif screen == "credits":
 		credits(v,g)
+	elif screen == "calibrate":
+		calibration(v,g)
+	elif screen == "pad_report":
+		report(v,g)
 	elif screen == "edit":
 		edit(v,g)
 	elif screen == "bind":

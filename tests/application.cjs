@@ -923,3 +923,56 @@ test('training prompt follows bindings, confirmed hits and full move names with 
   A.matchup(g,2,true);wait(g,101);wait(g,2,C.S);
   assert.ok(labels().includes('ONDA SABATINA'));
 });
+
+test('physical touch check covers every profile, handedness, joystick type and shortcut set',()=>{
+  for(const profile of [0,1,2])for(const mirror of [false,true])for(const extra of [0,70]){
+    for(const floating of [false,true])for(const extras of [false,true]){
+      const g=make();Object.assign(g.cfg.pad,{profile,mirror,floating,extras,touch:false});
+      A.layout(g,extra,extra);
+      press(g,'settings');press(g,'section',1);press(g,'test_pad');
+      const st=g.trial,points=T.layout(g.cfg.pad,extra);
+      const pressSlot=(i,id=i+99)=>A.pointer(g,1,id,points[i][0],points[i][1],true);
+      const release=i=>A.pointer(g,0,i+99,-60,-60,true);
+      const stick=(x,y)=>A.pointer(g,2,99,points[0][0]+x*38,points[0][1]+y*38,true);
+      const saved=JSON.stringify(g.cfg);
+      pressSlot(0);
+      for(let i=0;i<8;i++)stick(Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4));
+      assert.equal(st.directions,8);assert.ok(st.rest);release(0);
+      assert.equal(st.seen,255);assert.equal(st.rest,false);
+      for(let i=1;i<points.length;i++){
+        if(i===6)continue;
+        pressSlot(i);release(i);
+      }
+      const done=st.task;
+      assert.equal(done,points.length-2);
+      // Rolling a finger over the two buttons cannot qualify.
+      pressSlot(1);release(1);pressSlot(2);release(2);
+      assert.equal(st.task,done);
+      pressSlot(1);pressSlot(2);release(2);release(1);
+      pressSlot(4);pressSlot(0);stick(0,1);release(0);release(4);
+      pressSlot(0);stick(1,0);pressSlot(3);release(3);release(0);
+      pressSlot(0);stick(0,-1);pressSlot(2);release(2);release(0);
+      assert.equal(st.task,st.tasks.length);assert.equal(st.peak,2);
+      assert.equal(st.misses,0);assert.equal(st.other,0);
+      assert.ok(draw(g).some(op=>op[0]==='label'&&op[1]==='Pulsa pausa para terminar'));
+      pressSlot(6);assert.equal(g.screen,'pad_report');assert.equal(g.touch.pressed,0);
+      assert.ok(draw(g).some(op=>op[0]==='label'&&op[1]==='Prueba completa'));
+      assert.equal(JSON.stringify(g.cfg),saved);
+      press(g,'test_pad');assert.equal(g.trial.peak,0);pressSlot(1);release(1);
+      A.pointer(g,1,39,319,131,true);A.interrupt(g);
+      assert.equal(g.trial.other,1);assert.equal(g.trial.misses,1);assert.equal(g.trial.interruptions,1);
+      press(g,'pad_report');press(g,'edit');assert.equal(g.screen,'edit');assert.deepEqual(g.trial,{});
+    }
+  }
+});
+
+test('a paused match survives touch calibration, including the layout editor',()=>{
+  const g=make();fight(g,'cpu');wait(g,159);A.pause(g);
+  const frozen=structuredClone(g.s);
+  press(g,'settings');press(g,'section',1);press(g,'test_pad');
+  A.pointer(g,1,92,120,273,true);A.pointer(g,1,94,588,292,true);
+  A.pointer(g,3,92,100,265,true);assert.equal(g.touch.pressed,C.P);
+  wait(g,180);A.interrupt(g);press(g,'pad_report');press(g,'back');press(g,'back');
+  assert.equal(g.screen,'pause');assert.deepEqual(g.s,frozen);
+  press(g,'pause');wait(g,42);assert.ok(g.s.ticks>frozen.ticks);assert.equal(g.s.fighters[0].pad.held,0);
+});

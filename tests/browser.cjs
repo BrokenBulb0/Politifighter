@@ -54,6 +54,30 @@ async function multiTouch(context,page,state){
   await page.waitForFunction(()=>pfInspect().pressed===0&&pfInspect().held===0);
   await cdp.detach();
 }
+async function calibration(context,page,state,wait,tap){
+  await tap(483,279);await wait('settings');
+  await tap(302,79);await tap(307,321);await wait('calibrate');
+  const cdp=await context.newCDPSession(page),b=await page.locator('#game').boundingBox();
+  const {w,h,top,margin}=await state();
+  const at=(id,x,y)=>({id,x:b.x+(x+(w-640)/2)*b.width/w,y:b.y+(y+top)*b.height/h,radiusX:5,radiusY:5,force:.6});
+  const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+  for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4;
+    await send(i?'touchMove':'touchStart',at(11,86-margin+44*Math.cos(angle),273+44*Math.sin(angle)));
+    await page.waitForFunction(n=>pfInspect().trial.directions===n,i+1,{timeout:3500});
+  }
+  await send('touchEnd');
+  for(const [x,y] of [[588,292],[526,311],[531,252],[468,288],[592,226]])await tap(x+margin,y);
+  assert.equal((await state()).trial.task,5);
+  const a=at(2,588+margin,292),k=at(6,526+margin,311);
+  await send('touchStart',a);await send('touchStart',a,k);
+  await page.waitForFunction(()=>pfInspect().trial.task===6&&pfInspect().trial.peak===2);
+  await send('touchEnd');await cdp.detach();
+  await tap(320,69);await wait('pad_report');
+  await tap(514,321);await wait('settings');
+  await tap(524,321);await wait('home');
+  console.log('PF_TOUCH_CHECK 8 directions, five buttons and trusted two-finger throw OK');
+}
 async function samplePacing(page,name,w,h){
   // This measures callbacks on a hosted runner, never a physical display.
   const metric=await page.evaluate(async()=>{
@@ -94,6 +118,7 @@ async function verify(name){
         const xx=b.x+(x+(width-640)/2)*b.width/width,yy=b.y+(y+top)*b.height/height;
         if(phone)await page.touchscreen.tap(xx,yy);else await page.mouse.click(xx,yy);
       };
+      if(name==='chromium'&&w===844)await calibration(context,page,state,wait,tap);
       if(w===667){
         await tap(382,319);await wait('guide');
         await tap(431,111);await wait('fight');
@@ -189,7 +214,7 @@ async function verify(name){
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
-        for(const [query,screen] of [['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
           if(screen==='ready'){

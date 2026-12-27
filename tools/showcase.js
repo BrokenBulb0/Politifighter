@@ -16,6 +16,18 @@ function scene(name){
   const g=demoState();
   let extra=0;
   if(name==='home'){g.motion=29}
+  else if(name==='calibrate'||name==='pad_report'){
+    Game.action(g,'test_pad');
+    for(let j=0;j<8;j++){
+      const angle=j*Math.PI/4;
+      Game.pointer(g,j===0?1:2,7,86+41*Math.cos(angle),273+41*Math.sin(angle),true);
+    }
+    Game.pointer(g,0,7,86,273,true);
+    for(let i=1;i<=5;i++){
+      const [x,y]=PF.touch.CASUAL[i];Game.pointer(g,1,7,x,y,true);Game.pointer(g,0,7,x,y,true);
+    }
+    if(name==='pad_report')Game.action(g,'pad_report');
+  }
   else if(/^ready[0-3]$/.test(name))Game.matchup(g,Number(name.at(-1)));
   else if(['coach','near','chain'].includes(name)){
     Game.matchup(g,0,true);

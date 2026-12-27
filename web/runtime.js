@@ -325,12 +325,15 @@
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,art:textures.stats(),waiting,tier,focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,art:textures.stats(),waiting,tier,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
     }
     const progress=document.querySelector('#progress');
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
     if(location.search==='?prueba=duelo')A.action(g,'test_duel',Math.floor(Math.random()*24));
     if(location.search==='?galeria')A.action(g,'gallery');
+    if(location.search==='?controles'){
+      A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
+    }
     const duel=/^\?(duelo|combate)=([a-z]+)$/.exec(location.search);
     if(duel){
       const lead=duel[2]==='quito'?0:duel[2]==='mayo'?2:g.db.findIndex(d=>d.kit.id===duel[2]);

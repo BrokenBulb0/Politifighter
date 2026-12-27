@@ -283,6 +283,32 @@ func check_rewind(game):
 		App.tick(g,Cmd.P if i%8 == 0 else 0,0)
 	check(later == [g.s,g.cpu,g.fx,g.lab.total,g.pan,g.motion],"Restored frame sequence diverged")
 
+func check_calibration(g):
+	var vm = g.duplicate(true)
+	press(vm,"settings")
+	press(vm,"section",1)
+	press(vm,"test_pad")
+	check(vm.screen == "calibrate","Physical controls check unavailable")
+	var points = Pad.layout(vm.cfg.pad)
+	for step in range(8):
+		var angle = TAU*step/8.0
+		App.pointer(vm,1 if step == 0 else 2,10,points[0][0]+37*cos(angle),points[0][1]+37*sin(angle),true)
+	App.pointer(vm,0,10,0,0,true)
+	check(vm.trial.directions == 8 and not vm.trial.rest,"Missing joystick sectors")
+	for slot in range(1,6):
+		App.pointer(vm,1,slot,points[slot][0],points[slot][1],true)
+		App.pointer(vm,0,slot,0,0,true)
+	check(vm.trial.task == 5,"Single touch checks")
+	App.pointer(vm,1,36,points[1][0],points[1][1],true)
+	App.pointer(vm,1,41,points[2][0],points[2][1],true)
+	check(vm.trial.task == 6 and vm.trial.peak == 2,"Chords require two contacts")
+	App.interrupt(vm)
+	check(vm.touch.pressed == 0 and not vm.trial.rest,"Interrupted sample must release")
+	press(vm,"pad_report")
+	check(vm.screen == "pad_report","Partial report unavailable")
+	press(vm,"back")
+	check(vm.screen == "settings" and vm.trial.is_empty(),"Ephemeral results")
+
 func check_menus(g):
 	var sample = g.duplicate(true)
 	App.matchup(sample,2)
@@ -318,6 +344,7 @@ func _initialize():
 	check(g.db.size() == 4,"Four independent kits")
 	check_screens(g)
 	check_menus(g)
+	check_calibration(g)
 	check_drills(g)
 	check_optional_touches(g)
 	check_rewind(g)

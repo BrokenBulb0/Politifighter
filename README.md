@@ -29,6 +29,8 @@ Abre **Técnicas → Poderes** y elige una fila. El juego ejecuta un ejemplo y t
 
 ## Controles
 
+[**Probar mis controles táctiles**](https://brokenbulb0.github.io/Politifighter/?controles) abre la comprobación de los dos pulgares. También está en **Ajustes → Pantalla táctil → Probar controles**. Recorre las ocho direcciones del joystick y pulsa los botones resaltados. Pausa abre los resultados. Ahí puedes repetir o editar la distribución. La prueba no envía información.
+
 En móvil juega en horizontal. La palanca permite ocho direcciones. Toca dos veces hacia un lado para correr. Combina una dirección con el botón de poder. Arrastra y ajusta cada control en **Ajustes → Pantalla táctil → Editar distribución**.
 
 | Acción | Táctil | J1 | J2 |

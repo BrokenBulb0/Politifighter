@@ -194,3 +194,8 @@
 
 - 64 pruebas locales correctas en Node. Con decodificación artificialmente detenida, el menú y la selección se hicieron utilizables por fases. Una transición que esperaba los efectos no consumió entradas ni avanzó la pelea durante 300 llamadas al ciclo de dibujo.
 - Con las dimensiones de los PNG y un adaptador de prueba, el área RGBA de las superficies seleccionadas para el dibujo equivale a 27 MiB en bajo, 45 MiB en medio y 108 MiB en alto y ultra. Se probó el regreso a 28 309 792 píxeles al cambiar de perfil varias veces y el uso de originales ante error o ausencia de la función de reducción. Estas cifras excluyen la caché de decodificación, la memoria interna del navegador, el lienzo y los recursos nativos. Falta la medición física.
+
+## Calibración de controles táctiles
+
+- Godot 4.4.1 registró los ocho sectores, las pulsaciones individuales, dos contactos simultáneos, interrupción y salida sin guardar la sesión. 66 pruebas portátiles correctas. La prueba de la palanca se repitió en 48 variantes de perfil, lateralidad, ancho, origen y atajos. Se comprobó que dos pulsaciones sucesivas no validan el agarre, que una prueba parcial conduce al editor y que la pantalla de ajustes no altera el estado del duelo pausado.
+- La revisión en JavaScriptCore muestra el aviso «Pulsa P + K a la vez» y los dos controles iluminados después de las trece primeras comprobaciones. Prueba física y mediciones de fatiga pendientes.

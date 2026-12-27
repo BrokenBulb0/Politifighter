@@ -37,3 +37,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Enlaces de combate con los cuatro participantes. La previa permite combatir, calentar o cambiar selección. El entrenamiento indica la distancia al puño ligero, el momento de encadenar y el nombre de cada técnica.
 
 - La web carga primero la portada o la previa. El combate espera al resto de recursos sin gastar tiempo de ronda. Bajo y medio pueden usar texturas más pequeñas en memoria.
+
+- Prueba táctil adaptada a la distribución actual. Mide direcciones, botones, combinaciones simultáneas y contactos sin asignar. Los resultados permiten ir al editor sin alterar una partida pausada.
