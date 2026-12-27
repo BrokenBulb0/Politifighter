@@ -172,12 +172,15 @@ async function verify(name){
       console.log(name,w,h,'OK');
     }
     // The public ZIP must run directly from disk with the network disabled.
-    const standalone=await browser.newContext({viewport:{width:960,height:540},offline:true});
+    // WebKit's simulated offline mode can reject the top-level file: URL
+    // itself. Deny all HTTP(S) independently and count even attempted loads.
+    const standalone=await browser.newContext({viewport:{width:960,height:540},offline:name==='chromium',serviceWorkers:'block'});
+    await standalone.route(/^https?:/,route=>route.abort('internetdisconnected'));
     const tab=await standalone.newPage();
     tab.on('pageerror',e=>errors.push(String(e)));
     tab.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('External request from offline build')});
     const url=require('node:url').pathToFileURL(path.resolve(root,'../Politifighter.html'));
-    await tab.goto(url.href,{timeout:30000});
+    await tab.goto(url.href,{timeout:30000,waitUntil:'domcontentloaded'});
     await tab.waitForSelector('#game[data-screen="home"]');
     await tab.keyboard.press('Enter');
     await tab.waitForSelector('#game[data-screen="select"]');
