@@ -6,14 +6,14 @@ const cache={},rate=44100;
 for(const [id,data] of Object.entries(PF_ASSETS.effects))cache[id]=Buffer.from(data,'base64');
 const sounds=new Float32Array(rate*30);
 let cues=0;
-function add(tick,id,tone){
+function add(tick,id,speed,level){
   const input=cache[id];
-  if(!input)return;
-  const ratio=[1,1.14,1.32,.81][tone]*22050/rate;
+  if(!input)throw Error("Unknown cue "+id);
+  const ratio=speed/100*22050/rate;
   for(let j=0,k=tick*735;j<input.length-1&&k<sounds.length;j+=ratio,k++){
     const p=Math.floor(j);
     const v=input[p]+(input[p+1]-input[p])*(j-p);
-    sounds[k]+=(v/127-1)*.42*.72;
+    sounds[k]+=(v/128-1)*.42*.72*level/100;
   }
   cues++;
 }

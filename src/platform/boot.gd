@@ -21,7 +21,7 @@ const ASSETS = {
 	"mayo":"res://assets/stages/arg/mayo.png",
 	"logo":"res://assets/ui/logo.png"
 }
-const CUES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win"]
+const CUES = preload("res://src/audio/cues.gd").SAMPLES
 const SAVE = "user://preferences-v1.json"
 const JOY_MAP = [0,1,2,3,8,-1,9,10,11,4,5,12,13,14,15]
 var game = {}
@@ -299,8 +299,8 @@ func _physics_process(_delta):
 		if game.cfg.sound > 0 and audio.has(e[0]):
 			var player = speakers[speaker]
 			player.stream = audio[e[0]]
-			player.pitch_scale = [1.0,1.14,1.32,0.81][e[1]]
-			player.volume_db = linear_to_db(game.cfg.sound/240.0)
+			player.pitch_scale = e[1]/100.0
+			player.volume_db = linear_to_db(0.42*game.cfg.sound*e[2]/10000.0)
 			player.play()
 			speaker = (speaker+1)%speakers.size()
 	game.sounds.clear()

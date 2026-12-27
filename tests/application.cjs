@@ -643,3 +643,29 @@ test('two-sided contact, parry, block and takeoff expose four distinct timing ce
     assert.equal(draw(g).filter(op=>op[1]==='impact').length,0);
   }
 });
+
+test('the twenty real inputs each release a distinct two-stage sound at the active tick',()=>{
+  assert.deepEqual(Object.keys(PF_ASSETS.effects).sort(),[...PF.cues.SAMPLES].sort());
+  const unique=new Set();
+  for(let actor=0;actor<4;actor++)for(const [slot,input] of [C.S,C.S|C.R,C.S|C.L,C.S|C.D,C.X].entries()){
+    const g=make();g.mode='training';g.pick=[actor,(actor+1)%4];A.start(g);
+    wait(g,92);
+    g.sounds.length=0;
+    const m=g.db[actor].book[slot===4?'super':'s'+slot];
+    A.tick(g,input,0);
+    assert.equal(g.sounds[0][0],slot===4?'super':'power');
+    wait(g,m.start-1);
+    assert.equal(g.sounds.length,1,m.tag);
+    A.tick(g,0,0);
+    const release=g.sounds[1];
+    assert.deepEqual(release,PF.cues.TECHNIQUES[m.tag].slice(1));
+    assert.ok(g.s.events.some(e=>e.kind==='active'&&e.detail===m.tag));
+    unique.add(JSON.stringify(g.sounds.slice(0,2)));
+    wait(g,120);
+    for(const [id,pitch,level] of g.sounds){
+      assert.ok(PF_ASSETS.effects[id],id);
+      assert.ok(pitch>=50&&pitch<=190&&level>0&&level<=100);
+    }
+  }
+  assert.equal(unique.size,20);
+});

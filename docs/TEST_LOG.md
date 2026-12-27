@@ -139,3 +139,8 @@
 
 - Se revisaron cinco imágenes a 1280×720 en ambos sentidos de ataque. En el instante de bloqueo aparece un arco azul, el contraataque produce un círculo violeta y el impacto directo muestra una explosión anaranjada. El polvo de impulso quedó alineado con el piso de la plaza.
 - La prueba de contacto reproduce dos lados, cuatro niveles gráficos y cuatro tipos de evento. Comprueba la orientación, los recortes de los fotogramas 0, 2, 6 y 11, la desaparición a los 16 y la variante de movimiento reducido. Pasó en Node. Godot 4.4.1 importó la hoja y ejecutó los 16 cruces de CPU en paridad con el destino portátil.
+
+## Ataques de dos tiempos
+
+- Pasaron 47 pruebas de Node y la comparación de los 16 duelos de Godot. Se ejecutaron los veinte comandos especiales y definitivos desde entrenamiento y se verificó que cada par de preparación y descarga sea distinto y llegue en el paso de activación real.
+- Al mezclar las señales PCM de 900 cuadros de vídeo se obtuvieron 150 eventos, pico de 0,860 y nivel cuadrático medio de 0,049 a 44.100 Hz, sin muestras saturadas. Queda por comprobar la respuesta en altavoces de teléfonos reales.

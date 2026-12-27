@@ -1,4 +1,5 @@
 extends RefCounted
+const Cues = preload("res://src/audio/cues.gd")
 const B = preload("res://src/combat/bout.gd")
 const Prefs = preload("res://src/platform/preferences.gd")
 const J = preload("res://src/playback/journal.gd")
@@ -41,7 +42,7 @@ static func layout(g, extra, usable):
 	g.margin = clampi(usable,0,96)
 
 static func sound(g, id, tone=0):
-	g.sounds.append([id,tone])
+	Cues.queue(g,id,tone)
 
 static func note(g, message):
 	g.notice_text = message
@@ -181,24 +182,14 @@ static func update_fx(g):
 			g.shake = 9
 			g.film = 15
 			g.fx.append({"age":0,"life":21,"kind":e.kind,"x":e.x,"y":e.y,"radius":65,"col":col})
+		var f = g.s.fighters[maxi(e.side,0)]
+		var weight = 2
+		if f.move != "" and e.kind in ["active","hit"]:
+			weight = B.move_data(g.db,f).power
 		if e.kind in ["hit","block","parry","tech","dash","land","jump"]:
-			var f = g.s.fighters[maxi(e.side,0)]
-			var weight = 2
-			if e.kind == "hit" and f.move != "":
-				weight = B.move_data(g.db,f).power
 			var span = 53+7*weight if e.kind == "hit" else (58 if e.kind == "block" else 68)
 			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":e.x,"y":e.y,"span":span,"face":f.face,"col":col})
-		if e.kind == "start":
-			if e.detail in ["dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","shield","spin","hydro"]:
-				sound(g,"power",id)
-		elif e.kind == "discharge":
-			sound(g,"hit",3)
-			sound(g,"parry",2)
-		elif e.kind == "active":
-			if e.detail in ["wave","storm","mind","platform"]:
-				sound(g,["fight","tech","parry","block"][id],id)
-		elif e.kind != "land":
-			sound(g,e.kind,id)
+		Cues.event(g,e,id,weight)
 
 static func record(g):
 	var s = g.s

@@ -127,7 +127,7 @@ function videoFrame(index,onSound){
     // Record actual matches. Player 1 waits a single tick at the second opening.
     Game.tick(duel,duel.stage===1&&duel.s.ticks===90?0:left,right);
     if(onSound){
-      for(const [cue,tone] of duel.sounds)onSound(index*2+i,cue,tone);
+      for(const [cue,speed,level] of duel.sounds)onSound(index*2+i,cue,speed,level);
       duel.sounds.length=0;
     }
   }

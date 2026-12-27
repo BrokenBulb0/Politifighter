@@ -15,7 +15,7 @@ Las hojas de gente, prensa, fauna y vehículos se leen por regiones. La animaci�
 
 ## Audio
 
-[feedback.py](../tools/feedback.py) produce y comprueba quince señales PCM mono, 8 bits y 22.050 Hz. Cubren menús, confirmación, pausa, cuenta de ronda, desplazamientos, contactos, defensa, escape, poderes y cierre. La reproducción cambia de tono por participante. Los canales de efectos y música tienen niveles separados. No se emplean voces clonadas ni grabaciones de declaraciones.
+[feedback.py](../tools/feedback.py) produce y comprueba quince señales PCM mono, 8 bits y 22.050 Hz. Cubren menús, confirmación, pausa, cuenta de ronda, desplazamientos, contactos, defensa, escape, poderes y cierre. Cada técnica combina una preparación y un acento al activarse con velocidades e intensidades particulares. Los golpes fuertes añaden una segunda muestra que distingue a los cuatro participantes. Al aterrizar suena una versión más grave y suave del desplazamiento. Los canales de efectos y música tienen niveles separados. No se emplean voces clonadas ni grabaciones de declaraciones.
 
 Se solicitaron a Sound dos instrumentales originales para las plazas, con referencias de pasillo y tango. La transferencia al disco quedó bloqueada. Los temas no están en los paquetes ni en el vídeo. Los adaptadores admiten `assets/audio/music/quito` y `assets/audio/music/mayo` con extensión MP3 o WAV. Antes de incluirlos, registrar procedencia, comprobar el formato y reproducir un ciclo completo en cada destino. Los volúmenes deben permitir distinguir al oído una guardia, un agarre y un ataque especial.
 

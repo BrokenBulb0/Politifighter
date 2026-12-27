@@ -152,24 +152,24 @@
     track.volume=g.cfg.music/100*(g.screen==='fight'?0.64:0.26);
   }
   const sampleCache=new Map();
-  function sound(name,id){
+  function sound(name,speed,level){
     if (!ac||ac.state!=='running'||!g.cfg.sound||!bundle.effects[name])return;
     const idKey=name;
     if(!sampleCache.has(idKey)){
       const src=atob(bundle.effects[name]);
       const buffer=ac.createBuffer(1,src.length,22050);
       const channel=buffer.getChannelData(0);
-      for(let n=0;n<src.length;n++)channel[n]=src.charCodeAt(n)/127-1;
+      for(let n=0;n<src.length;n++)channel[n]=src.charCodeAt(n)/128-1;
       sampleCache.set(idKey,buffer);
     }
     const node=ac.createBufferSource(),volume=ac.createGain();
-    node.buffer=sampleCache.get(idKey);node.playbackRate.value=[1,1.14,1.32,0.81][id]||1;
-    volume.gain.value=0.42*g.cfg.sound/100;node.connect(volume);volume.connect(ac.destination);node.start();
+    node.buffer=sampleCache.get(idKey);node.playbackRate.value=speed/100;
+    volume.gain.value=0.42*g.cfg.sound*level/10000;node.connect(volume);volume.connect(ac.destination);node.start();
   }
   function service(){
     if(gen!==g.generation){gen=g.generation;reset()}
     if(g.cfg.quality!==quality)resize();
-    for(const [name,id] of g.sounds)sound(name,id);
+    for(const [name,speed,level] of g.sounds)sound(name,speed,level);
     g.sounds.length=0;
     if(g.haptic){
       try {
