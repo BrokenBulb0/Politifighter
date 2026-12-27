@@ -13,9 +13,9 @@
     throw Error('expected '+name+' from '+canvas.dataset.screen+' '+innerWidth+'x'+innerHeight+' '+document.getElementById('status').textContent);
   }
   function point(type,id,x,y){
-    const b=canvas.getBoundingClientRect(),w=pfInspect().w;
+    const b=canvas.getBoundingClientRect(),{w,h,top}=pfInspect();
     canvas.dispatchEvent(new PointerEvent(type,{pointerType:'touch',pointerId:id,
-      clientX:b.left+(x+(w-640)/2)*b.width/w,clientY:b.top+y*b.height/360,
+      clientX:b.left+(x+(w-640)/2)*b.width/w,clientY:b.top+(y+top)*b.height/h,
       bubbles:true,cancelable:true}));
   }
   function tap(x,y){
@@ -27,7 +27,9 @@
     tap(498,201);await expect('select');
     tap(300,100);await delay(80);tap(490,100);await expect('stage');
     tap(130,140);await expect('fight',s=>s.mode==='training'&&s.tick>100);
-    const margin=(pfInspect().w-640)/2;
+    const margin=pfInspect().margin;
+    const bounds=canvas.getBoundingClientRect();
+    if(bounds.left>1||bounds.top>1||bounds.right<innerWidth-1||bounds.bottom<innerHeight-1)throw Error('uncovered screen edge');
     point('pointerdown',4,119-margin,273);point('pointerdown',8,531+margin,252);
     await expect('fight',s=>s.pressed===66&&s.held===66);
     report('fight');await delay(950);

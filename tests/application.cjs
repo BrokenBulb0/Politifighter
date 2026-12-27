@@ -808,3 +808,20 @@ test('psychic suspension and discharge keep the large vortex behind both faces a
     }
   }
 });
+
+test('sky and pavement cover new safe-area margins through both camera extremes',()=>{
+  for(const screen of [[874,402,62,0,62,21],[844,390,48,0,19,20],[1024,768,0,24,0,20],[667,375,22,0,22,12],[960,420,0,0,40,15]])for(const stage of [0,1])for(const pan of [-60,60]){
+    const g=make();g.mode='local';g.stage=stage;A.start(g);A.fit(g,...screen);g.pan=pan;
+    const ops=draw(g);
+    const layers=ops.filter(op=>op[0]==='image'&&op[1]===['quito','mayo'][stage]);
+    assert.equal(layers.length,2);
+    const [sky,street]=layers;
+    assert.equal(sky[4],-g.above);
+    assert.equal(sky[4]+sky[6],street[4]);assert.equal(street[4]+street[6],360+g.below);
+    for(const [, ,crop,x,,width] of layers){
+      assert.ok(crop[1]>=0&&crop[1]+crop[3]<=887);
+      assert.ok(x<=-g.border&&x+width>=640+g.border);
+    }
+    for(const op of ops.filter(op=>op[0]==='image'&&op[1].startsWith('duel-')))assert.equal(op[5],op[6]);
+  }
+});

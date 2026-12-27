@@ -48,7 +48,7 @@ static func background(v, g):
 		A.slant(v,3+i*11,349,6,11,-6,RED if i < 6 else "#49496d")
 
 static func header(v, g, title, side=""):
-	v.box(-g.border,0,640+2*g.border,52,INK,0.92)
+	v.box(-g.border,-g.above,640+2*g.border,52+g.above,INK,0.92)
 	A.slant(v,-5,8,13,34,9,RED)
 	A.slant(v,12,8,5,34,9,GOLD)
 	v.label(title,32,25,24,W,-1,365,1)
@@ -59,7 +59,7 @@ static func header(v, g, title, side=""):
 static func home(v, g):
 	var t = 0 if g.cfg.calm else g.motion
 	A.stage(v,g,sin(t*0.008)*26)
-	v.box(-g.border,0,640+g.border*2,360,INK,0.3)
+	v.box(-g.border,-g.above,640+g.border*2,360+g.above+g.below,INK,0.3)
 	v.poly([-g.border,0,255,0,43,360,-g.border,360],INK,0.44)
 	for i in range(11):
 		var x = 70+i*41
@@ -91,7 +91,7 @@ static func home(v, g):
 	button(v,g,344,305,83,31,"Técnicas","help")
 	button(v,g,436,305,83,31,"Galería","gallery")
 	button(v,g,528,305,83,31,"Historial","history")
-	v.box(-g.border,340,640+2*g.border,20,INK)
+	v.box(-g.border,340,640+2*g.border,20+g.below,INK)
 	v.label("BUCARAM   VS   MILEI      /      SÁTIRA DE FICCIÓN",13,350,10,LI,-1,314,1)
 	v.label("TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC",625,350,10,GOLD,1,245,1)
 
@@ -476,7 +476,7 @@ static func replay(v, g):
 		label = "FIN  /  "+str(g.s.points[0])+" – "+str(g.s.points[1]) if r.ok else "REPETICIÓN INCOMPATIBLE"
 	elif r.paused:
 		label = "REPETICIÓN EN PAUSA"
-	v.box(-g.border,285,640+g.border*2,75,INK,0.94)
+	v.box(-g.border,285,640+g.border*2,75+g.below,INK,0.94)
 	v.box(0,284,640,4,"#383b5a")
 	v.box(0,284,roundi(640*g.s.ticks/float(tape.ticks)),4,SKY)
 	v.label(label,20,310,13,GOLD,-1,200,1)

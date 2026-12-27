@@ -13,8 +13,8 @@
   <style>
     *{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
     html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#090c20;color:#fff9e4;font:700 15px system-ui,sans-serif}
-    #field{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-items:center;overflow:hidden}
-    canvas{display:block;outline:none}
+    #field{position:fixed;inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden}
+    canvas{position:absolute;display:block;outline:none;image-rendering:pixelated}
     #boot,#turn{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at center,#293464,#0d1028 69%);letter-spacing:.12em;text-align:center}
     #boot[hidden],#turn[hidden]{display:none}
     progress{width:min(55vw,360px);height:10px;accent-color:#ffda44}

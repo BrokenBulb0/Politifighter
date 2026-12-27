@@ -107,11 +107,13 @@ func _resize_canvas():
 			area = Rect2(safe.position*factor,safe.size*factor)
 	var previous = vertical
 	vertical = area.size.x < area.size.y
-	canvas_scale = minf(area.size.x/640.0,area.size.y/360.0)
-	canvas_scale = maxf(0.05,canvas_scale)
-	canvas_origin = area.get_center()-Vector2(320,180)*canvas_scale
-	var margin = maxi(0,int((area.size.x/canvas_scale-640)*0.5))
-	Game.layout(game,mini(80,margin),mini(80,margin))
+	area = area.intersection(Rect2(Vector2.ZERO,viewport_size))
+	if not area.has_area():
+		area = Rect2(Vector2.ZERO,viewport_size)
+	var far = viewport_size-area.end
+	var fit = Game.fit(game,viewport_size.x,viewport_size.y,area.position.x,area.position.y,far.x,far.y)
+	canvas_scale = fit[2]
+	canvas_origin = Vector2(fit[0],fit[1])
 	if previous != vertical:
 		Game.interrupt(game)
 	reset_devices()
@@ -330,6 +332,8 @@ func _draw():
 		var tag = game.screen+"."+str(game.seat)+"."+game.s.phase
 		if game.screen == "fight":
 			tag += "."+str(game.touch.pressed)
+			if game.resume > 0:
+				tag += ".resuming"
 		if tag != smoke_state:
 			smoke_state = tag
 			print("PF_DEVICE ",tag," ",game.mode," ",game.s.ticks," ",get_window().size," ",game.margin)

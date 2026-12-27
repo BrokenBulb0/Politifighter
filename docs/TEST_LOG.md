@@ -171,3 +171,9 @@
 ## Profundidad de Influjo Psíquico
 
 - Se comprobó en las capturas del lado de Correa y del lado contrario que el aro rodea el perfil visible del adversario. La descarga principal se dibuja detrás de las dos figuras y la palma se conecta con el borde del campo de energía. Una prueba verifica el orden de las capas en las dos fases con cuatro rivales, los dos lados y movimiento normal o reducido.
+
+## Área segura e interrupción
+
+- [Android, 74fea6e](https://github.com/BrokenBulb0/Politifighter/actions/runs/52066510719/job/160992092726). Funcionaron inicio, controles, pausa manual y reanudación. Tras Inicio y regreso, el motor registró la pausa sin contactos. No apareció el cuadro de pausa esperado y el registro mostró una superficie abandonada. Se conserva la versión publicada anterior.
+- La prueba revisada distingue la cuenta de reanudación de una partida activa. Espera la salida completa al fondo antes de volver a abrir la actividad, como en el [ciclo de actividad de Android](https://developer.android.com/guide/components/activities/activity-lifecycle). Exige volver a capturar la pausa, reanudar y pulsar y soltar el especial tras el regreso.
+- 54 pruebas locales pasaron con el nuevo ajuste de fondo. El adaptador DOM ejercitó seis áreas incluyendo recortes laterales asimétricos y una tableta. Se comprobó tanto la correspondencia de los toques como la cobertura de cielo y pavimento al desplazar la cámara en las dos plazas. Godot superó la batería nativa y las 3.002 comparaciones.

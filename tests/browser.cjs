@@ -27,8 +27,9 @@ async function multiTouch(context,page,state){
   // Trusted touch streams go through Chromium's input stack, hit testing and capture.
   const cdp=await context.newCDPSession(page);
   const b=await page.locator('#game').boundingBox();
-  const w=(await state()).w;
-  const contact=(id,x,y)=>({id,x:b.x+x*b.width/w,y:b.y+y*b.height/360,radiusX:6,radiusY:6,force:.55});
+  const {w,h,top,margin}=await state();
+  const bleed=(w-640)/2-margin;
+  const contact=(id,x,y)=>({id,x:b.x+(x+(x<w/2?bleed:-bleed))*b.width/w,y:b.y+(y+top)*b.height/h,radiusX:6,radiusY:6,force:.55});
   const stick=contact(7,119,273),punch=contact(9,w-52,292),kick=contact(10,w-114,311);
   const push=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
   await page.evaluate(()=>{
@@ -89,8 +90,8 @@ async function verify(name){
       assert.ok(await page.evaluate(()=>Array.from(document.fonts).some(face=>face.family==='CabildoPF'&&face.status==='loaded')));
       const tap=async(x,y)=>{
         const b=await page.locator('#game').boundingBox();
-        const width=(await state()).w;
-        const xx=b.x+(x+(width-640)/2)*b.width/width,yy=b.y+y*b.height/360;
+        const {w:width,h:height,top}=await state();
+        const xx=b.x+(x+(width-640)/2)*b.width/width,yy=b.y+(y+top)*b.height/height;
         if(phone)await page.touchscreen.tap(xx,yy);else await page.mouse.click(xx,yy);
       };
       if(w===667){
@@ -121,9 +122,9 @@ async function verify(name){
       if(phone){
         await page.evaluate(()=>{
           const cvs=document.querySelector('#game');
-          const b=cvs.getBoundingClientRect(),w=pfInspect().w;
-          window.pfTap=(type,id,x,y)=>cvs.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:b.x+(x+(w-640)/2)*b.width/w,clientY:b.y+y*b.height/360,bubbles:true}));
-          const edge=(w-640)/2;
+          const b=cvs.getBoundingClientRect(),{w,h,top,margin}=pfInspect();
+          window.pfTap=(type,id,x,y)=>cvs.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:b.x+(x+(w-640)/2)*b.width/w,clientY:b.y+(y+top)*b.height/h,bubbles:true}));
+          const edge=margin;
           pfTap('pointerdown',101,123-edge,273);
           pfTap('pointerdown',102,588+edge,292);
         });
@@ -138,6 +139,24 @@ async function verify(name){
       }
       await page.screenshot({path:path.join(capture,name+'-'+w+'.png')});
       if(phone&&name==='chromium')await multiTouch(context,page,state);
+      if(w===844){
+        // Emulate an asymmetric camera cutout and bottom gesture bar.
+        const cover=await page.evaluate(()=>{
+          document.querySelector('#field').style.padding='0 19px 20px 48px';
+          dispatchEvent(new Event('resize'));
+          const {w,h,top,margin}=pfInspect();
+          const b=document.querySelector('#game').getBoundingClientRect(),scale=b.width/w;
+          return [b.left,b.top,b.right,b.bottom,b.left+((w-640)/2-margin)*scale,
+            b.left+((w+640)/2+margin)*scale,b.top+(top+360)*b.height/h];
+        });
+        assert.ok(cover[0]<=1&&cover[1]<=1&&cover[2]>=w-1&&cover[3]>=h-1);
+        assert.ok(cover[4]>=47&&cover[5]<=w-18&&cover[6]<=h-19);
+        if(name==='chromium')await multiTouch(context,page,state);
+        await page.evaluate(()=>{
+          document.querySelector('#field').style.padding='';
+          dispatchEvent(new Event('resize'));
+        });
+      }
       await samplePacing(page,name,w,h);
       await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await wait('pause');
       const t=(await state()).tick;

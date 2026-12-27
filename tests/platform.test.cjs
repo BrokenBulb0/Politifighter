@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const bundle=fs.readFileSync('builds/web/bundle.js','utf8');
 const runtime=fs.readFileSync('builds/web/runtime.js','utf8');
 
-async function shell(w,h,mobile=true,saved={}){
+async function shell(w,h,mobile=true,saved={},insets={}){
   const target=()=>({
     listeners:{},style:{},dataset:{},hidden:false,
     setAttribute(k,v){this[k]=v},
@@ -21,7 +21,7 @@ async function shell(w,h,mobile=true,saved={}){
     })})},
     getBoundingClientRect(){
       const width=parseFloat(this.style.width),height=parseFloat(this.style.height);
-      return {left:(field.clientWidth-width)/2,top:(field.clientHeight-height)/2,width,height};
+      return {left:parseFloat(this.style.left),top:parseFloat(this.style.top),width,height};
     },
     setPointerCapture(){},releasePointerCapture(){},focus(){},
   });
@@ -31,7 +31,7 @@ async function shell(w,h,mobile=true,saved={}){
   let raf=null;
   const gamepads=[];
   const window=target();
-  const ctx=vm.createContext({window,document:doc,console,atob,performance,devicePixelRatio:2,
+  const ctx=vm.createContext({window,document:doc,console,atob,performance,devicePixelRatio:2,getComputedStyle:()=>insets,
     matchMedia:query=>({matches:mobile&&query.includes('pointer')}),
     location:{protocol:'http:',hostname:'127.0.0.1',search:'?qa'},
     navigator:{maxTouchPoints:mobile?5:0,getGamepads:()=>gamepads,vibrate:()=>true},
@@ -48,7 +48,7 @@ async function shell(w,h,mobile=true,saved={}){
     const rect=canvas.getBoundingClientRect();
     canvas.emit(type,{pointerId:id,button:0,pointerType:mobile?'touch':'mouse',
       clientX:rect.left+(x+(state().w-640)/2)*rect.width/state().w,
-      clientY:rect.top+y*rect.height/360});
+      clientY:rect.top+(y+state().top)*rect.height/state().h});
   };
   const tap=(x,y)=>{point('pointerdown',3,x,y);point('pointerup',3,x,y)};
   const key=code=>{window.emit('keydown',{code});window.emit('keyup',{code})};
@@ -61,7 +61,7 @@ test('DOM adapter handles landscape, captures, releases, blur, resize and gamepa
     tap(481,199);assert.equal(state().screen,'select');
     tap(304,109);tap(489,116);tap(168,144);
     assert.equal(state().mode,'training');frames(122);
-    const offset=(state().w-640)/2;
+    const offset=state().margin;
     point('pointerdown',77,120-offset,273);point('pointerdown',44,588+offset,292);
     assert.equal(state().pressed,18);frames(3);assert.equal(state().held,18);
     point('pointerup',44,-999,-999);frames(2);assert.equal(state().pressed,2);
@@ -157,4 +157,23 @@ test('training accepts touch and shift shortcuts to revisit and replace a frame'
   key('F4');frames(3);assert.equal(state().tick,tick-30);
   tap(260,72);frames(3);assert.equal(state().tick,tick-31);
   tap(375,72);frames(3);assert.equal(state().tick,tick-30);
+});
+
+test('notched landscape fills the screen while the touch deck stays inside each safe inset',async()=>{
+  for(const [w,h,l,t,r,b] of [[874,402,62,0,62,21],[844,390,48,0,19,20],[844,390,19,0,48,20],[915,412,0,0,52,22],[1024,768,0,24,0,20],[667,375,22,0,22,12]]){
+    const insets={paddingLeft:l+'px',paddingRight:r+'px',paddingTop:t+'px',paddingBottom:b+'px'};
+    const {state,nodes,point,frames,tap}=await shell(w,h,true,{},insets);
+    const rect=nodes['#game'].getBoundingClientRect();
+    const {w:width,h:height,margin,top}=state(),scale=rect.width/width;
+    const x=rect.left+(width-640)*.5*scale,y=rect.top+top*scale;
+    assert.ok(Math.abs(rect.height/height-scale)<1e-7);
+    assert.ok(rect.left<.001&&rect.top<.001&&rect.left+rect.width>=w-.001&&rect.top+rect.height>=h-.001);
+    assert.ok(x-margin*scale>=l-.001&&x+(640+margin)*scale<=w-r+.001);
+    assert.ok(y>=t-.001&&y+360*scale<=h-b+.001);
+    tap(481,199);tap(304,109);tap(489,116);tap(168,144);frames(115);
+    point('pointerdown',12,120-margin,273);point('pointerdown',24,531+margin,252);
+    frames(2);assert.equal(state().held,66);
+    point('pointercancel',24,0,0);point('pointerup',12,0,0);
+    frames(2);assert.equal(state().held,0);
+  }
 });

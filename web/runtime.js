@@ -19,7 +19,7 @@
   }
   const images={}, audio={}, keys=new Set(), held=new Set();
   const lastButtons=[0,0], latched=[0,0], locks=[0,0];
-  let gen=g.generation, ratio=1, logicalWidth=640, offset=0, portrait=false;
+  let gen=g.generation, ratio=1, logicalWidth=640, logicalHeight=360, offset=0, portrait=false;
   let last=0,elapsed=0,frames=0,fpsStart=0,quality=-1,started=false,ac=null,playing='';
   const fontStack='"Helvetica Neue", "Arial", sans-serif';
   let cabildo=false;
@@ -76,16 +76,17 @@
     if(vertical!==portrait){interrupt();portrait=vertical}
     document.querySelector('#turn').hidden=!vertical;
     showUpgrade();
-    const scale=Math.min(h/360,w/640);
-    logicalWidth=Math.max(640,Math.min(800,Math.floor(w/scale/2)*2));
-    offset=(logicalWidth-640)/2;
-    canvas.style.width=(logicalWidth*scale)+'px';canvas.style.height=(360*scale)+'px';
+    const style=typeof getComputedStyle==='function'?getComputedStyle(frame):{};
+    const inset=side=>parseFloat(style['padding'+side])||0;
+    const [x,y,scale]=A.fit(g,w,h,inset('Left'),inset('Top'),inset('Right'),inset('Bottom'));
+    offset=g.border;logicalWidth=640+2*offset;logicalHeight=360+g.above+g.below;
+    canvas.style.left=(x-offset*scale)+'px';canvas.style.top=(y-g.above*scale)+'px';
+    canvas.style.width=(logicalWidth*scale)+'px';canvas.style.height=(logicalHeight*scale)+'px';
     quality=g.cfg.quality;
     ratio=Math.max(1,Math.min([1,2,3,4][quality],Math.ceil(scale*(devicePixelRatio||1))));
-    canvas.width=logicalWidth*ratio;canvas.height=360*ratio;
+    canvas.width=logicalWidth*ratio;canvas.height=logicalHeight*ratio;
     ctx.imageSmoothingEnabled=false;
-    ctx.setTransform(ratio,0,0,ratio,offset*ratio,0);
-    A.layout(g,offset,offset);
+    ctx.setTransform(ratio,0,0,ratio,offset*ratio,g.above*ratio);
     reset();
     if(started)draw();
   }
@@ -130,7 +131,7 @@
       canvas.dataset.screen=g.screen;
       canvas.setAttribute('aria-label','Politifighter · '+g.screen+'. Usa flechas y Enter para elegir. Escape para volver o pausar.');
     }
-    ctx.globalAlpha=1;ctx.fillStyle='#0d1028';ctx.fillRect(-offset,0,logicalWidth,360);
+    ctx.globalAlpha=1;ctx.fillStyle='#0d1028';ctx.fillRect(-offset,-g.above,logicalWidth,logicalHeight);
     A.draw(v,g);
   }
   function wake(){
@@ -219,7 +220,7 @@
   function pointer(e){
     if(!started||portrait)return;
     const rect=canvas.getBoundingClientRect();
-    const x=(e.clientX-rect.left)*logicalWidth/rect.width-offset,y=(e.clientY-rect.top)*360/rect.height;
+    const x=(e.clientX-rect.left)*logicalWidth/rect.width-offset,y=(e.clientY-rect.top)*logicalHeight/rect.height-g.above;
     const id=e.pointerId;
     if(e.type==='pointermove'&&!held.has(id)){
       if(e.pointerType==='mouse'&&g.capture===-1){
@@ -304,7 +305,7 @@
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:360});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
     }
     const progress=document.querySelector('#progress');
     progress.max=Object.keys(bundle.images).length;

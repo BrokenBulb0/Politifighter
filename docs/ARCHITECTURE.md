@@ -15,6 +15,7 @@ El reloj fijo de [project.godot](../project.godot) avanza a 60 Hz. El navegador 
 
 - [roster.json](../data/roster.json) es el catálogo editorial. [league.json](../data/league.json) define los cuatro conjuntos jugables. [atlas.json](../data/atlas.json) delimita el encuadre de rostros y dibujos de energía. Tras un cambio de arte, ejecutar [el medidor](../tools/measure_atlas.cjs) y revisar los recortes antes de actualizar las coordenadas.
 - [Preferences](../src/platform/preferences.gd) acepta los campos conocidos de la versión 1, valida rangos, distribuciones táctiles y registros de hasta 32 resultados. En Godot se escribe primero un archivo temporal junto a `user://preferences-v1.json`. El navegador guarda `politifighter.1` en almacenamiento local. No hay cuentas, telemetría de jugadores ni envíos de partidas al servidor.
+- `App.fit` calcula la posición y la escala uniforme de la zona segura. El navegador mide los márgenes CSS y Godot consulta el rectángulo del sistema operativo. El área adicional se usa para extender la plaza bajo los bordes de la pantalla. La transformación inversa lleva los contactos a coordenadas lógicas.
 - Las cajas de impacto y vulnerabilidad usan la geometría del campo de energía. Cambiar el tamaño de un retrato, la calidad gráfica, el ancho de pantalla o un efecto no modifica las colisiones.
 
 ## Dos destinos de ejecución

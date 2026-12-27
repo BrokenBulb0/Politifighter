@@ -24,7 +24,7 @@ static func defaults(mobile):
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,
-		"pan":0.0,"margin":0,"border":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
+		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),
 		"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
@@ -37,9 +37,26 @@ static func restore(g,saved):
 	g.cfg = clean
 	return true
 
-static func layout(g, extra, usable):
-	g.border = maxi(0,extra)
-	g.margin = clampi(usable,0,96)
+static func layout(g, extra, usable, above=0, below=0):
+	g.border = clampi(extra,0,152)
+	g.margin = clampi(usable,0,80)
+	g.above = clampi(above,0,80)
+	g.below = clampi(below,0,80)
+
+# Both renderers put the 640 x 360 arena in the safe area. The sky,
+# facade and pavement continue past the controls to fill a phone display.
+static func fit(g, width, height, left, top, right, bottom):
+	var safe_w = maxf(1.0,width-left-right)
+	var safe_h = maxf(1.0,height-top-bottom)
+	var scale = maxf(0.001,minf(safe_w/640.0,safe_h/360.0))
+	var x = left+(safe_w-640*scale)*0.5
+	var y = top+(safe_h-360*scale)*0.5
+	var usable = maxi(0,floori((x-left)/scale+0.0001))
+	var edge = int(ceilf(maxf(x,width-x-scale*640)/scale-0.0001))
+	var above = int(ceilf(y/scale-0.0001))
+	var below = int(ceilf((height-y-scale*360)/scale-0.0001))
+	layout(g,edge,usable,above,below)
+	return [x,y,scale]
 
 static func sound(g, id, tone=0):
 	Cues.queue(g,id,tone)

@@ -72,23 +72,31 @@ def main():
     expect("pause.1.fight")
     time.sleep(0.5)
     capture("pause")
+    # A transition label cannot stand in for a resumed physics frame.
+    original=logs()
+    adb("logcat","-c")
     adb("shell","input","tap",*point(308,118))
-    time.sleep(1.3)
+    expect("fight.1.fight.0 training")
     if "fight.1.fight.0 training" not in logs().rsplit("PF_DEVICE ",1)[-1]:
         raise RuntimeError("Input remained held or the fight did not resume")
-    before=logs()
+    before=original+"\n"+logs()
     if any(marker in before for marker in ["SCRIPT ERROR","CanvasShaderGLES3: Program linking failed"]):
         raise RuntimeError("Android script or shader diagnostics")
     (OUT/"before-interrupt.log").write_text("\n".join(line for line in before.splitlines() if "godot" in line.lower()))
     # Clear old pause markers so the check cannot pass on a previous screen.
     adb("logcat","-c")
     adb("shell","input","keyevent","KEYCODE_HOME")
-    for _ in range(25):
-        if "OnPause:" in logs():
+    # OnPause alone can still be mid-transition. Wait for this Godot surface
+    # to leave the screen before handing the activity back to the launcher.
+    for _ in range(40):
+        lifecycle=[line for line in logs().splitlines() if "GodotFragment" in line]
+        if all(any(state in line for line in lifecycle) for state in ("OnPause:","OnStop:")):
             break
         time.sleep(.5)
     else:
-        raise RuntimeError("The OS never suspended the activity")
+        raise RuntimeError("The Godot activity did not fully enter the background")
+    # Surface teardown can finish asynchronously after the callback.
+    time.sleep(1.5)
     activity=adb("shell","cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN",
                  "-c","android.intent.category.LAUNCHER",PACKAGE).decode().strip().splitlines()[-1]
     if not activity.startswith(PACKAGE+"/"):
@@ -102,6 +110,14 @@ def main():
         raise RuntimeError("Expected automatic pause after return")
     adb("shell","input","tap",*point(308,118))
     expect("fight.1.fight.0 training")
+    adb("shell","input","swipe",*pos,*pos,"420")
+    expect("fight.1.fight.64 training")
+    for _ in range(20):
+        if "fight.1.fight.0 training" in logs().rsplit("PF_DEVICE ",1)[-1]:
+            break
+        time.sleep(.25)
+    else:
+        raise RuntimeError("Attack remained pressed after background restoration")
     if any(marker in logs() for marker in ["SCRIPT ERROR","CanvasShaderGLES3: Program linking failed"]):
         raise RuntimeError("Android script or shader diagnostics")
     print("Android activity, tap, hold, release, pause, resume and interruption OK")

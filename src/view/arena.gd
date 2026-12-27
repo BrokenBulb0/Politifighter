@@ -170,14 +170,17 @@ static func stage(v, g, pan, faded=false):
 	var t = 0 if g.cfg.calm else g.motion
 	var pad = g.border
 	# Far facade, paving and nearest spectators move at three different camera speeds.
-	var span = 720+2*pad
 	var cutoff = 650 if g.stage == 0 else 674
 	var seam = roundi(cutoff*360.0/887.0)
-	var bg = -40-pad-roundi(pan*0.43)
-	var fg = -64-pad-roundi(pan)
-	var crop = roundi(cutoff*(1.0-720.0/span))
-	v.image(scene,[0,crop,1774,cutoff-crop],bg,0,span,seam,false,1.0)
-	v.image(scene,[0,cutoff,1774,887-cutoff],fg,seam,768+2*pad,360-seam,false,1.0)
+	var sky = seam+g.above
+	var street = 360-seam+g.below
+	var span = maxi(720+2*pad,roundi(1774.0*sky/cutoff))
+	var ground = maxi(768+2*pad,roundi(1774.0*street/(887-cutoff)))
+	var bg = 320-roundi(span*0.5)-roundi(pan*0.43)
+	var fg = 320-roundi(ground*0.5)-roundi(pan)
+	var crop = maxi(0,cutoff-roundi(sky*1774.0/span))
+	v.image(scene,[0,crop,1774,cutoff-crop],bg,-g.above,span,sky,false,1.0)
+	v.image(scene,[0,cutoff,1774,887-cutoff],fg,seam,ground,street,false,1.0)
 	if g.cfg.quality > 0 and not g.cfg.calm:
 		for i in range(6):
 			var xx = int(t*0.7+i*23)%780-65-pan*0.14
@@ -199,7 +202,7 @@ static func stage(v, g, pan, faded=false):
 	if not faded:
 		crowd(v,g,pan,seam)
 	if faded:
-		v.box(-pad,0,640+2*pad,360,"#090c24",0.55)
+		v.box(-pad,-g.above,640+2*pad,360+g.above+g.below,"#090c24",0.55)
 
 static func energy(v, g, kind, x, y, diameter, alpha=1.0, shift=0):
 	var slot = shift%4 if g.cfg.calm else (int(g.motion/3.0)+shift)%4
@@ -628,7 +631,7 @@ static func label_position(x, y, g, points, previous):
 			continue
 		for dx in [0,-10,10,-20,20,-34,34]:
 			var xx = x+dx
-			if xx < 18-g.border or xx > 622+g.border:
+			if xx < 18-g.margin or xx > 622+g.margin:
 				continue
 			if previous.size() > 0 and absf(xx-previous[0]) < 36 and absf(yy-previous[1]) < 19:
 				continue
@@ -658,7 +661,7 @@ static func indicators(v, g, positions, pan):
 		if absi(dx) < 38 and absi(center[1]-other[1]) < 23:
 			var side = -1 if dx < 0 or dx == 0 and f.seat == 0 else 1
 			x += side*int((39-absi(dx))/2.0)
-		x = clampi(x,19-g.border,621+g.border)
+		x = clampi(x,19-g.margin,621+g.margin)
 		if g.mode == "training" and g.lab.open and label_y > 280:
 			label_y = 266
 		previous = label_position(x,label_y,g,points,previous)
@@ -829,10 +832,10 @@ static func draw(v, g):
 	if g.shake > 0 and not g.cfg.calm:
 		pan += [1,-3,2,-1][g.s.ticks%4]
 	stage(v,g,pan)
-	v.box(-g.border,0,640+2*g.border,360,"#18112f",0.12)
+	v.box(-g.border,-g.above,640+2*g.border,360+g.above+g.below,"#18112f",0.12)
 	var film = g.film
 	if film > 0:
-		v.box(-g.border,0,640+g.border*2,360,INK,0.4 if g.cfg.calm else 0.68)
+		v.box(-g.border,-g.above,640+g.border*2,360+g.above+g.below,INK,0.4 if g.cfg.calm else 0.68)
 		for i in range(0 if g.cfg.calm else 10+g.cfg.quality*4):
 			var xx = (i*91+g.s.ticks*15)%820-140
 			var yy = (i*67)%295+27
