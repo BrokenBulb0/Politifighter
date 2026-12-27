@@ -1,6 +1,6 @@
 # Combate · Sesión extraordinaria
 
-Una urna parlante pide la palabra y consigue que se suspenda la gravedad. Cada dirigente tiene una ilustración fija al costado de la plaza. El jugador controla su energía y trata de desactivar la del rival. El golpe y la defensa se leen en el objeto de color marcado J1, J2 o CPU. Las facultades, enfrentamientos y diálogos de la plaza son ficticios.
+Una urna parlante pide la palabra y consigue que se suspenda la gravedad. Los dos dirigentes aparecen en guardia en el centro de la plaza en ilustraciones fijas. Las marcas dorada y turquesa J1, J2 o CPU se desplazan al mover los campos de energía. La curva iluminada muestra la defensa y la estela permite identificar de quién viene cada ataque. La posición de los campos determina el alcance, los saltos y los contactos. Las facultades, enfrentamientos y diálogos de la plaza son ficticios.
 
 ## Duelo
 

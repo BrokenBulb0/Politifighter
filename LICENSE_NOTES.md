@@ -7,7 +7,7 @@ El titular del proyecto todavía no ha establecido una licencia general para reu
 | Material | Procedencia y alcance |
 |---|---|
 | Código GDScript, adaptadores, datos jugables y pruebas | Trabajo original del proyecto. La base editorial partió del catálogo del repositorio |
-| Retratos fijos, plazas, icono, logotipo y efectos | Creación original con ImageGen. [Registro de imágenes e instrucciones](references/ART.md). Se conservan los PNG de producción y las coordenadas de recorte |
+| Retratos fijos, [ilustraciones de duelo](references/DUEL.md), plazas, icono, logotipo y efectos | Creación original con ImageGen. [Registro de imágenes e instrucciones](references/ART.md). Se conservan los PNG de producción y las coordenadas de recorte |
 | Fotografías y documentos de referencia | [Fichas y atribuciones](references/ROSTROS.md). Exclusivamente consulta. No se distribuyen como texturas ni dentro de los paquetes |
 | Títulos y marcador | Cabildo, familia dibujada para el juego con [su generador](tools/cabildo.py). Las fuentes de sistema y la de reserva del motor dependen del destino |
 | Efectos | Quince señales PCM propias. [Procedimiento de generación y comprobación](tools/feedback.py). No hay voces ni música de terceros |

@@ -38,14 +38,39 @@ static func illustration(v, g, id, center, foot, height, flip=false):
 static func portrait(v, g, id, x, y, size, flip):
 	v.image(id,g.atlas[id].face,x,y,size,size,flip,1.0)
 
-static func sidelines(v, g):
-	for i in range(2):
-		var kit = g.db[g.pick[i]].kit
-		var tall = 173 if kit.id == "moreno" else (188 if kit.id == "correa" else 181)
-		var x = (84 if i == 0 else 556)+(i*2-1)*g.margin
-		var baseline = 257 if g.cfg.pad.touch else 269
-		v.oval(x,baseline,59,7,INK,0.38)
-		illustration(v,g,kit.id,x,baseline,tall,i == 1)
+# A single still cutout for each side. Positions are relative to the plaza,
+# never to the physics body, and remain constant for the entire match.
+const STANCES = ["bucaram","milei","correa","moreno"]
+const HEIGHTS = [179,185,190,167]
+const BASELINE = 282
+# Horizontal and vertical anchors for the lead hand / plasma edge and shoe.
+const SOCKETS = [[0.408,0.65,0.34],[0.447,0.34,0.39],[0.427,0.729,0.374],[0.406,0.665,0.414]]
+
+static func stance(v, g, id, center, foot, height, flip=false):
+	var rect = g.atlas[id].duel
+	v.image("duel-"+id,rect,center-roundi(height*0.5),foot-height,height,height,flip,1.0)
+
+static func station(seat):
+	return 196 if seat == 0 else 444
+
+static func source(f, low=false):
+	var dir = 1-f.seat*2
+	var p = SOCKETS[f.id]
+	var h = HEIGHTS[f.id]
+	var x = (p[2] if low else p[0])*h
+	var y = 9 if low else h*p[1]
+	return [station(f.seat)+dir*roundi(x),BASELINE-roundi(y)]
+
+static func face_off(v, g):
+	for f in g.s.fighters:
+		var x = station(f.seat)
+		var h = HEIGHTS[f.id]
+		var side = 1-f.seat*2
+		v.oval(x,BASELINE,roundi(h*0.56),9,INK,0.41)
+		v.oval(x,BASELINE-1,roundi(h*0.48),5,INK,0.42)
+		for k in [-1,1]:
+			v.oval(x+k*h*0.36,BASELINE-1,24,4,INK,0.6)
+		stance(v,g,STANCES[f.id],x,BASELINE,h,side < 0)
 
 static func bystander(v, g, first, frame, x, foot, height, flip=false):
 	var sheet = g.atlas["plaza-life"]
@@ -152,7 +177,7 @@ static func stage(v, g, pan, faded=false):
 	var crop = roundi(cutoff*(1.0-720.0/span))
 	v.image(scene,[0,crop,1774,cutoff-crop],bg,0,span,seam,false,1.0)
 	v.image(scene,[0,cutoff,1774,887-cutoff],fg,seam,768+2*pad,360-seam,false,1.0)
-	if g.cfg.quality > 0:
+	if g.cfg.quality > 0 and not g.cfg.calm:
 		for i in range(6):
 			var xx = int(t*0.7+i*23)%780-65-pan*0.14
 			var y = 61+sin(t*0.028+i)*5+i%3*9
@@ -182,18 +207,20 @@ static func energy(v, g, kind, x, y, diameter, alpha=1.0, shift=0):
 	var high = roundi(wide*float(cell[3])/cell[2])
 	v.image("sparks",cell,roundi(x-wide*0.5),roundi(y-high*0.5),wide,high,false,alpha)
 
-static func emblem(v, g, kind, x, y, width, face, frame, alpha=1.0):
-	# Anchor to the housing of the object. The luminous edge can change
-	# width with each drawing without making the casing wobble.
-	var cell = g.atlas.relics[kind*4+frame]
-	var pivot_x = [140,115,119,181][kind]+[0,310,621,934][frame]
-	var pivot_y = [172,467,774,1080][kind]
-	var scale = width/313.0
-	var w = roundi(cell[2]*scale)
-	var h = roundi(cell[3]*scale)
-	var local_x = roundi((pivot_x-cell[0])*scale)
-	var left = x-local_x if face == 1 else x-w+local_x
-	v.image("relics",cell,roundi(left),roundi(y-(pivot_y-cell[1])*scale),w,h,face < 0,alpha)
+# A narrow taper ties every flash to its caster. The only movable target is
+# the leading edge of the aura, shown in the same coordinates as the hitbox.
+static func surge(v, start, x, y, thick, color, alpha):
+	var dx = x-start[0]
+	var dy = y-start[1]
+	var span = sqrt(dx*dx+dy*dy)
+	if span < 4:
+		return
+	var nx = -dy*thick/span
+	var ny = dx*thick/span
+	var ax = start[0]+dx*0.68
+	var ay = start[1]+dy*0.68
+	v.poly([start[0],start[1],ax+nx,ay+ny,x,y,ax-nx,ay-ny],color,alpha)
+	v.edge(start[0],start[1],x,y,maxf(1.0,thick*0.43),W,alpha*0.9)
 
 static func finale(v, g, kind, x, y, width, phase, face, alpha=1.0):
 	var cell = g.atlas.finales[kind*4+phase]
@@ -339,13 +366,14 @@ static func power(v, g, f, m, x, y, kit):
 	if age <= 0:
 		if m.power >= 4 and m.level != "throw":
 			var r = 5+int(15*f.age/float(m.start))
-			hand = x+face*24
-			mid = y-49
+			var cast = source(f)
+			hand = cast[0]
+			mid = cast[1]
 			energy(v,g,f.id,hand,mid,2.3*r,0.88)
 			if f.move == "super":
 				if f.id != 3:
 					var buildup = f.age/float(m.start)
-					finale(v,g,f.id,x+face*(27+buildup*16),mid-10,45+buildup*44,0 if buildup < 0.62 else 1,face,0.45+0.53*buildup)
+					finale(v,g,f.id,hand+face*(3+buildup*16),mid,45+buildup*44,0 if buildup < 0.62 else 1,face,0.45+0.53*buildup)
 				for i in range(0 if g.cfg.calm else 10):
 					var a = i*0.628+t*0.09
 					var rad = 26+(i*31+t*4)%68
@@ -357,7 +385,11 @@ static func power(v, g, f, m, x, y, kit):
 	var alpha = clampf((m.active+5-age)*0.2,0.0,1.0)
 	if m.tag == "wave":
 		var end_x = x+face*m.reach
-		hand = x+face*62
+		var start = source(f)
+		hand = start[0]
+		var mouth = start[1]
+		if absf(end_x-hand) < 18:
+			hand = end_x-face*18
 		var r = 26+sin(t)*4
 		# Distinct moving contours keep the hand and the end of the blast legible.
 		for layer in range(3):
@@ -368,24 +400,28 @@ static func power(v, g, f, m, x, y, kit):
 				var dist = hand+(end_x-hand)*w
 				var rad = r*(0.57+1.03*w)*(1.0-0.29*layer)
 				var wobble = (2+3*w)*sin((section+layer)*2.11-t*0.64)
+				var axis = lerpf(mouth,mid,minf(1.0,w*2))
 				upper.append(roundi(dist))
-				upper.append(roundi(mid-rad+wobble))
+				upper.append(roundi(axis-rad+wobble))
 				lower.append(roundi(dist))
-				lower.append(roundi(mid+rad+wobble))
+				lower.append(roundi(axis+rad+wobble))
 			for j in range(lower.size()-2,-1,-2):
 				upper.append(lower[j])
 				upper.append(lower[j+1])
 			v.poly(upper,[RED,GOLD,W][layer],alpha*(0.47 if g.cfg.calm else 0.9))
-		energy(v,g,0,hand,mid,64,alpha)
+		energy(v,g,0,hand,mouth,64,alpha)
 		energy(v,g,0,end_x,mid,100,alpha,2)
 		var fronts = 2 if g.cfg.quality < 2 or g.cfg.calm else 3
 		for j in range(fronts):
 			var shift = 55+130*j if g.cfg.calm else (age*9+j*106)%298
 			var pulse = 2 if j == 0 else (3 if j == 1 else 1)
-			finale(v,g,0,hand+face*(64+shift),mid+sin(j*2.19+t*0.2)*4,139+j*8,pulse,face,alpha*(0.92 if j == 0 else 0.75))
+			var along = (64+shift)/363.0
+			var axis = lerpf(mouth,mid,minf(1.0,along*2))
+			finale(v,g,0,lerpf(hand,end_x,along),axis+sin(j*2.19+t*0.2)*4,139+j*8,pulse,face,alpha*(0.92 if j == 0 else 0.75))
 		for i in range(0 if g.cfg.calm else 4+g.cfg.quality):
-			var px = hand+face*((t*17+i*61)%335)
-			var py = mid+sin(t*0.16+i*1.6)*(r+11)
+			var along = ((t*17+i*61)%335)/363.0
+			var px = lerpf(hand,end_x,along)
+			var py = lerpf(mouth,mid,minf(1.0,along*2))+sin(t*0.16+i*1.6)*(r+11)
 			v.edge(px,py,px+face*25,py-3,3,W,alpha)
 			v.edge(px-face*9,py+7,px+face*19,py+5,1,GOLD,alpha)
 	elif m.tag == "storm":
@@ -434,127 +470,146 @@ static func power(v, g, f, m, x, y, kit):
 		var sx = x+face*m.reach
 		v.poly([sx-face*37,sy-7,sx+face*4,sy,sx-face*32,sy+4],c,alpha*0.88)
 
-static func draw_energy(v, g, f, pan):
+static func draw_pressure(v, g, f, pan):
 	var kit = g.db[f.id].kit
 	var x = roundi(f.x/4.0)-64-pan
-	var y = 282-roundi(f.y/4.0)
+	var y = BASELINE-roundi(f.y/4.0)
 	var face = f.face
 	var t = 0 if g.cfg.calm else g.motion
 	var low = f.mode == "crouch" or f.move in ["cp","ck"] or (f.mode == "blockstun" and (f.pad.held & 8) != 0)
-	var middle = y-(31 if low else (48 if f.id == 3 else 59))
-	var radius = 26 if low else 31
-	if f.mode == "startup":
-		radius = 25
-	elif f.mode == "active":
-		radius = 35
-	elif f.mode == "ko":
-		radius = 14
-		middle = y-14
-	elif f.mode == "win":
-		radius = 42
-	if f.buff > 0:
-		radius += 5
-	var r = 41-f.y*0.04
-	v.oval(x,282,r+5,7,INK,0.35)
-	v.oval(x,282,r*0.72,4,kit.accent,0.66)
-	if g.cfg.quality > 0 and not g.cfg.calm and f.mode != "ko":
-		# The trailing motes show movement and the low edge of the field.
-		for j in range(4+2*g.cfg.quality):
-			var rise = (j*13+t*2)%48
-			var dist = sin(t*0.08+j*7)*19
-			var sy = y-(y-middle)*rise/48.0
-			v.edge(x+dist,sy,x+dist*0.81,sy-6,1+j%2,kit.light,0.8)
-	if f.mode == "dash" and g.cfg.quality > 0 and not g.cfg.calm:
-		energy(v,g,f.id,x-32*f.dash_x,middle,41,0.42,1)
-		energy(v,g,f.id,x-53*f.dash_x,middle,31,0.21,2)
-	if f.buff > 0:
-		energy(v,g,3,x,middle,109,0.62,1)
-		for j in [-1,1]:
-			v.edge(x+j*29,middle+18,x+j*19,y,4,SKY,0.64)
-			energy(v,g,3,x+j*34,middle+14,22,1.0,2)
-	if f.id == 3 and (f.y > 0 or f.mode in ["walk","dash"] or f.move in ["s0","s3"]):
-		for j in range(3):
-			var size = 28+sin(t*1.7+j)*8-j*6
-			v.poly([x-face*17,middle-11,x-face*(22+size),middle+6+(size if f.y > 0 else 0),x-face*11,middle+13],[SKY,"#037bff",W][j])
+	var h = 55 if low else (91 if f.id == 3 else 104)
+	var mid = y-roundi(h*0.54)
+	var lead = source(f)
+	var foot = source(f,true)
+	var direction = 1-2*f.seat
+	var color = kit.light
+	var glow = kit.accent
+	var lit = f.mode in ["startup","active","guard","dash","blockstun"] or f.buff > 0
+	var home = absf(x-station(f.seat)) < 22 and f.y == 0
+	var aura = GOLD if f.seat == 0 else SKY
+	if f.mode == "ko":
+		return [x,y]
+	# The small underline locates the guard even where two fields overlap.
+	v.oval(x,BASELINE,35,4,INK,0.39)
+	v.oval(x,BASELINE,32,2,aura,0.72)
+	if f.y > 0:
+		v.oval(x,y,24,3,color,0.79)
+		v.edge(x-10,y,x+10,y,2,W,0.82)
+	if not home or low or lit:
+		var k = 0.69 if lit else 0.44
+		var forward = x+face*kit.wide
+		var bot = y-3
+		var top = y-h
+		var start = x-face*14
+		var bend = forward+face*4
+		var crest = x+face*9
+		var stroke = [start,bot,forward,bot-16,bend,mid,crest,top+11,x-face*9,top-4]
+		var last_x = stroke[0]
+		var last_y = stroke[1]
+		for i in range(2,stroke.size(),2):
+			var xx = stroke[i]
+			var yy = stroke[i+1]
+			if not g.cfg.calm:
+				v.edge(last_x,last_y,xx,yy,8,glow,k*0.58)
+				v.edge(last_x,last_y,xx,yy,1,W,k)
+			v.edge(last_x,last_y,xx,yy,3,color,k)
+			last_x = xx
+			last_y = yy
+		if not home:
+			surge(v,foot,x,y-5,5,glow,k*0.72)
+			if not g.cfg.calm and g.cfg.quality > 0:
+				for j in range(3+g.cfg.quality):
+					var rise = (t*3+j*19)%h
+					var trail = x+face*(13+sin(j+t*0.08)*12)
+					v.edge(trail,y-rise,trail-face*3,y-rise-7,2,color,0.67)
+	if f.mode in ["guard","blockstun"] or low and (f.pad.held & 128) != 0:
+		var at = x+face*(kit.wide+4)
+		surge(v,lead,at,mid,6,SKY,0.57)
+		v.oval(at,mid,12,h*0.49,SKY,0.42)
+		v.edge(at+face*4,mid-h*0.38,at+face*4,mid+h*0.38,3,W,0.9)
 	if f.move != "":
 		var m = B.move_data(g.db,f)
-		if m.power <= 3 and m.power != 0 and f.mode in ["startup","active"]:
-			var sy = y-(m.top+m.bottom)*0.5
-			var dist = m.reach if f.mode == "active" else 19
-			v.edge(x,middle,x+face*dist,sy,10,kit.accent,0.63)
-			v.edge(x,middle,x+face*dist,sy,3,W,0.86)
-			energy(v,g,f.id,x+face*dist,sy,15+m.power*6,0.92,1)
+		var footwork = f.move in ["lk","mk","hk","ck","ak"]
+		var origin = foot if footwork else lead
+		if f.mode in ["startup","active"]:
+			var strength = 1.0 if f.mode == "active" else f.age/float(m.start)
+			var ty = y-(m.top+m.bottom)*0.5
+			var tx = x+face*maxi(24,m.reach)
+			if m.power >= 4:
+				tx = x+face*29
+				ty = y-63
+			if f.move != "super" or f.mode == "active" and f.id != 0:
+				surge(v,origin,tx,ty,3+6*strength,glow,0.32+0.55*strength)
+			energy(v,g,f.id,origin[0],origin[1],18+strength*24,0.48+0.36*strength)
+			if m.power <= 3 and m.power > 0:
+				var span = (m.reach-12)*strength
+				var rear = tx-face*span
+				var sy = ty+(15 if footwork else -10)
+				var width = 3+m.power*3
+				v.poly([rear,sy-width,tx+face*5,ty,rear,sy+width,rear+face*9,sy],glow,0.79)
+				v.edge(rear,sy,tx,ty,3,W,0.86)
+				energy(v,g,f.id,tx,ty,13+m.power*7,0.99,1)
 		if m.level == "throw" and f.mode == "active":
-			v.ring(x+face*39,middle,28,4,kit.light)
-			v.ring(x+face*39,middle,22,2,W)
+			v.ring(x+face*39,mid,28,4,color)
+			v.ring(x+face*39,mid,22,2,W)
 		if m.tag == "taunt":
 			for j in range(3):
 				var theta = t*0.19+j*TAU/3.0
-				energy(v,g,f.id,x+cos(theta)*43,middle+sin(theta)*43,19,0.96,j)
+				energy(v,g,f.id,lead[0]+cos(theta)*32,lead[1]+sin(theta)*32,18,0.96,j)
 		power(v,g,f,m,x,y,kit)
-	var flaring = f.mode == "active" or f.buff > 0
-	var phase = 0 if g.cfg.calm else [0,0,1,2,1,0][int(t/6.0)%6]
-	if flaring:
-		phase = 3
-	elif f.mode in ["dash","startup","win"]:
-		phase = 2
-	elif f.mode in ["hitstun","knockdown","ko","blockstun"]:
-		phase = 0
-	v.oval(x,middle,radius-3,radius-3,INK,0.66)
-	energy(v,g,f.id,x,middle,radius*2.85,0.58 if flaring else 0.37)
-	if f.id == 3 and f.mode != "ko" and (f.buff > 0 or f.move == "super" and f.age > 4):
+	if f.id == 3 and f.mode in ["walk","dash","jump"]:
+		var nozzle = station(f.seat)-direction*77
+		for j in range(2):
+			var length = 18+sin(t*1.1+j)*6
+			v.poly([nozzle,BASELINE-86+j*10,nozzle-direction*length,BASELINE-82+j*10,nozzle,BASELINE-78+j*10],SKY)
+	if f.id == 3 and (f.buff > 0 or f.move == "super" and f.age > 4):
 		var deployment = 0 if f.age < 12 else 1
 		if f.buff > 0:
 			deployment = (2 if f.buff > 350 else 3) if g.cfg.calm else 2+int(t/4.0)%2
-		var span = [77,98,137,124][deployment]
+		var span = [77,98,153,147][deployment]
 		if f.buff > 0 and f.mode != "active":
 			span = roundi(span*0.76)
-		finale(v,g,3,x,middle,span,deployment,face,0.73 if f.inv > 0 else 1.0)
-	else:
-		emblem(v,g,f.id,x,middle,radius*2.7,face,phase,0.65 if f.inv > 0 else 1.0)
+		surge(v,foot,x,mid,7,SKY,0.51)
+		finale(v,g,3,x,mid,span,deployment,face,0.91)
 	if f.hold > 0:
-		v.oval(x,middle,49,53,"#9947ff",0.39)
-		v.ring(x,middle,51,2,"#f5aaff")
-		finale(v,g,2,x,middle,133+sin(t*0.22)*6,0 if f.hold > 18 else 1,face,0.89)
+		v.oval(x,mid,49,53,"#9947ff",0.39)
+		v.ring(x,mid,51,2,"#f5aaff")
+		finale(v,g,2,x,mid,133+sin(t*0.22)*6,0 if f.hold > 18 else 1,face,0.89)
 		for j in range(3):
 			var orbit = t*0.13+j*TAU/3
-			energy(v,g,2,x+cos(orbit)*47,middle+sin(orbit)*47,17,0.91,j)
-	if f.mode == "guard" or f.mode == "blockstun" or (low and (f.pad.held & 128) != 0):
-		var block_r = 26 if low else 42
-		v.oval(x+face*30,middle,10,block_r,SKY,0.55)
-		v.edge(x+face*36,middle-block_r*0.74,x+face*36,middle+block_r*0.74,2,SKY)
-	return [x,middle,radius]
+			energy(v,g,2,x+cos(orbit)*47,mid+sin(orbit)*47,17,0.91,j)
+	return [x,y]
 
-static func indicators(v, g, positions, pan, caption):
-	# Draw last so neither a travelling pulse nor the discharge can hide its target.
+static func indicators(v, g, positions, pan):
 	for f in g.s.fighters:
 		if f.mode == "ko":
 			continue
 		var center = positions[f.seat]
 		var x = center[0]
-		var lower = 150 if g.mode in ["drill","tutorial"] else (131 if caption else 85)
-		var pointer = 1
-		var label_y = center[1]-center[2]-16
-		if label_y < lower:
-			if center[1] < lower+16:
-				label_y = maxi(lower,center[1]+center[2]+16)
-				pointer = -1
-			else:
-				label_y = lower
+		var label_y = maxi(147,center[1]+14)
 		var other = positions[1-f.seat]
 		var dx = x-other[0]
-		if absi(dx) < 36 and absi(center[1]-other[1]) < 23:
+		if absi(dx) < 38 and absi(center[1]-other[1]) < 23:
 			var side = -1 if dx < 0 or dx == 0 and f.seat == 0 else 1
-			x += side*int((37-absi(dx))/2.0)
+			x += side*int((39-absi(dx))/2.0)
 		x = clampi(x,19-g.border,621+g.border)
+		if g.cfg.pad.touch and label_y > 274:
+			var bound = (359 if T.classic(g.cfg.pad) else 424)+g.margin
+			var limit_x = 640-bound if g.cfg.pad.mirror else bound
+			var beyond = (limit_x-x) if g.cfg.pad.mirror else (x-limit_x)
+			if beyond > 0 and beyond <= 14:
+				x = limit_x
+			elif beyond > 14:
+				label_y = 192 if T.classic(g.cfg.pad) else 259
 		var mark = "J1" if f.seat == 0 else ("J2" if g.mode == "local" else "CPU")
 		var color = GOLD if f.seat == 0 else SKY
-		slant(v,x-15,label_y-8,28,14,4,INK,0.98)
-		v.label(mark,x,label_y-1,11,color,0,26,1)
-		var lip = label_y+(6 if pointer == 1 else -8)
-		v.poly([x-4,lip,x+4,lip,x,lip+4*pointer],color)
 		if g.boxes:
 			boxes(v,g,f,pan)
+		if not (g.mode == "training" and g.lab.open and label_y > 280):
+			slant(v,x-15,label_y-8,28,14,4,INK,0.96)
+			v.label(mark,x,label_y-1,11,color,0,26,1)
+			var lip = -1 if label_y > center[1] else 1
+			v.poly([x-4,label_y+lip*7,x+4,label_y+lip*7,x,label_y+lip*11],color)
 
 static func boxes(v,g,f,pan):
 	for box in B.hurt(g.db,f):
@@ -606,11 +661,11 @@ static func hud(v, g):
 		if f.meter >= 100 and g.mode not in ["tutorial","drill"]:
 			slant(v,pic_x,56,54,14,4,kit.accent)
 			v.label("MAX",pic_x+28,63,11,INK,0,48,1)
-		if f.combo > 1 and f.stun > 0 and not (g.mode == "training" and g.lab.open):
+		if f.combo > 1 and f.stun > 0 and g.mode not in ["tutorial","drill"] and not (g.mode == "training" and g.lab.open):
 			var cx = 640-origin-d*170
 			slant(v,cx-34,54,66,22,4,INK,0.91)
 			v.label(str(f.combo)+" HIT",cx,65,16,GOLD,0,61,1)
-		if f.counter > 0:
+		if f.counter > 0 and g.mode not in ["tutorial","drill"]:
 			var cx = origin+d*101
 			slant(v,cx-30,56,57,17,4,INK,0.94)
 			v.label("CONTRA",cx,64,11,SKY,0,55,1)
@@ -626,11 +681,11 @@ static func hud(v, g):
 			top = "EMPATE"
 		if s.phase == "intro" and s.pause_ticks < 27:
 			top = "¡ACCIÓN!"
-		slant(v,157,110,310,48,16,INK,0.87)
-		v.label(top,320,132,36,GOLD,0,284,2)
+		slant(v,248,101,136,37,8,INK,0.9)
+		v.label(top,320,119,25,GOLD,0,125,2)
 		if s.phase == "intro" and s.round == 1 and s.pause_ticks >= 27:
-			slant(v,187,160,266,22,6,INK,0.96)
-			v.label("Mueve tu energía y golpea la del rival",322,171,12,W,0,255,1)
+			slant(v,208,310,218,22,6,INK,0.96)
+			v.label("Avanza, bloquea y busca la apertura",320,321,12,W,0,205,1)
 
 static func draw_touch(v, g, editing=false):
 	var t = g.touch
@@ -693,7 +748,7 @@ static func draw(v, g):
 	if g.shake > 0 and not g.cfg.calm:
 		pan += [1,-3,2,-1][g.time%4]
 	stage(v,g,pan)
-	sidelines(v,g)
+	v.box(-g.border,0,640+2*g.border,360,"#18112f",0.12)
 	var film = g.film
 	if film > 0:
 		v.box(-g.border,0,640+g.border*2,360,INK,0.4 if g.cfg.calm else 0.68)
@@ -701,9 +756,10 @@ static func draw(v, g):
 			var xx = (i*91+g.time*15)%820-140
 			var yy = (i*67)%295+27
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
+	face_off(v,g)
 	var positions = []
 	for f in g.s.fighters:
-		positions.append(draw_energy(v,g,f,pan))
+		positions.append(draw_pressure(v,g,f,pan))
 	for shot in g.s.shots:
 		var x = shot.x/4.0-64-pan
 		var y = 282-shot.y/4.0
@@ -713,15 +769,23 @@ static func draw(v, g):
 		effect(v,g,fx,pan,g.cfg.quality)
 	hud(v,g)
 	var caption = film > 0 and g.mode not in ["tutorial","drill"] and g.cfg.subtitles
-	indicators(v,g,positions,pan,caption)
-	if caption:
-		slant(v,102,91,418,28,14,INK,0.9)
-		v.label(g.db[g.s.fighters[g.caster].id].kit.titles[4],320,105,19,GOLD,0,390,1)
+	indicators(v,g,positions,pan)
+	if caption and not (g.mode == "training" and g.lab.open):
+		var title = g.db[g.s.fighters[g.caster].id].kit.titles[4]
+		var tight = T.classic(g.cfg.pad) and g.cfg.pad.touch
+		var cx = (375 if g.cfg.pad.mirror else 265) if tight else 320
+		var span = 195 if tight else (230 if g.cfg.pad.touch else 331)
+		slant(v,cx-span*0.5-3,306,span,25,7,INK,0.96)
+		v.label(title,cx,318,16,GOLD,0,span-10,1)
 	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open:
 		var a = g.s.fighters[0]
 		var name = a.mode.to_upper()
 		if a.move != "":
 			var m = B.move_data(g.db,a)
 			name = a.move.to_upper()+"  "+str(a.age)+"F    "+str(m.start)+" / "+str(m.active)+" / "+str(m.recover)
-		slant(v,213,304,209,23,6,INK,0.92)
-		v.label(name,320,315,12,W,0,192,1)
+		var y = 345 if caption else 318
+		var cx = 320
+		if T.classic(g.cfg.pad) and g.cfg.pad.touch:
+			cx = 375 if g.cfg.pad.mirror else 265
+		slant(v,cx-106,y-11,206,23,6,INK,0.92)
+		v.label(name,cx,y,12,W,0,192,1)

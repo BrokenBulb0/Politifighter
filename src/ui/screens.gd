@@ -15,8 +15,8 @@ const LEVELS = ["Suave","Media","Intensa"]
 const PROFILES = ["Casual","Clásico","Personalizado"]
 const QUALITY = ["Bajo","Medio","Alto","Ultra"]
 const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade"}
-const LESSONS = ["Mueve tu energía","Salta con tu energía","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
-const HINTS = ["Lleva tu aura a un lado con la palanca","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
+const LESSONS = ["Avanza con la guardia","Eleva tu guardia","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
+const HINTS = ["Desliza la palanca a un lado","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
 const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
 const BASIC = ["Ligero","Medio","Fuerte","Agarre o escape","Defensa baja","Desplazamiento"]
 const CASUAL = ["P / K","Adelante + P / K","Atrás + P / K","P + K","Abajo + G","Doble dirección"]
@@ -64,8 +64,8 @@ static func home(v, g):
 	for i in range(11):
 		var x = 70+i*41
 		v.poly([179,191,x,-5,x+18,-5],GOLD,0.16)
-	A.illustration(v,g,"bucaram",96,335,150)
-	A.illustration(v,g,"milei",245,335,152,true)
+	A.stance(v,g,"bucaram",86,333,143)
+	A.stance(v,g,"milei",229,333,146,true)
 	v.image("logo",[],56,2+roundi(1.5*sin(t*0.053)),248,165,false,1.0)
 	A.slant(v,55,161,241,22,6,INK)
 	v.label("SESIÓN EXTRAORDINARIA",178,172,13,GOLD,0,221,1)
@@ -103,7 +103,7 @@ static func select_screen(v, g):
 	v.poly([0,55,265,55,181,332,0,332],color,0.22)
 	v.label("J1" if g.seat == 0 else ("J2" if g.mode == "local" else "CPU"),29,79,17,GOLD,-1,65,1)
 	v.oval(120,264,82,10,INK,0.65)
-	A.illustration(v,g,selected.id,125,262,185,g.seat != 0)
+	A.stance(v,g,selected.id,124,263,180,g.seat != 0)
 	v.label(selected.name,124,283,21,W,0,213,2)
 	v.label(selected.alias,124,304,15,color,0,222,1)
 	v.label(selected.role,124,324,11,LI,0,222,1)
@@ -319,7 +319,7 @@ static func bind(v, g):
 static func guide(v, g):
 	var kit = g.db[g.guide].kit
 	header(v,g,"Técnicas",kit.name)
-	A.illustration(v,g,kit.id,100,240,161)
+	A.stance(v,g,kit.id,99,240,159)
 	button(v,g,24,266,67,36,"‹","book",-1)
 	button(v,g,104,266,67,36,"›","book",1)
 	if g.guide_tab == 2:
@@ -533,17 +533,18 @@ static func drill(v, g):
 		hint = window_label+"    "+action
 	if d.success > 0:
 		hint = "¡Tu turno!" if d.demo else "¡Conectado!"
-	A.slant(v,148,88,337,49,8,INK,0.95)
+	A.slant(v,14,59,266,29,7,INK,0.95)
+	A.slant(v,354,59,266,29,7,INK,0.95)
 	var color = GOLD if d.demo else SKY
 	var name = kit.titles[slot]
-	A.technique(v,g,g.guide,slot,174,112,31,1)
-	v.label(name,329,102,15,W,0,265,1)
-	v.label(hint,329,123,13,color,0,277,1)
+	A.technique(v,g,g.guide,slot,37,73,27,1)
+	v.label(name,163,73,14,W,0,217,1)
+	v.label(hint,488,72,14,color,0,249,1)
 	if not d.demo and (d.reply or slot == 3) and d.success == 0:
-		v.box(208,135,244,4,NAVY)
+		v.box(366,83,244,4,NAVY)
 		var width = 244.0/Drill.CYCLE
-		v.box(208+(d.first-1)*width,135,(d.last-d.first+1)*width,4,SKY)
-		v.box(206+d.cycle*width,132,4,10,GOLD)
+		v.box(366+(d.first-1)*width,83,(d.last-d.first+1)*width,4,SKY)
+		v.box(364+d.cycle*width,80,4,10,GOLD)
 
 static func mastered(v,g):
 	var kit = g.db[g.guide].kit
@@ -565,9 +566,10 @@ static func lesson(v, g):
 		hint = [keys[0]+" / "+keys[1],keys[2],keys[4]+" / "+keys[5],"Mantén "+keys[7],keys[4]+" y luego "+keys[9]+" al conectar",keys[6],keys[8]][i]
 	elif i == 4 and (g.cfg.pad.profile == 1 or g.cfg.pad.profile == 2 and not g.cfg.pad.assist):
 		hint = "Pulsa P y luego MP al conectar"
-	A.slant(v,148,91,337,47,8,INK,0.95)
-	v.label(str(i+1)+"/7    "+LESSONS[i],320,105,15,GOLD,0,310,1)
-	v.label("¡HECHO!" if g.passed else hint,320,125,12,SKY if g.passed else W,0,318)
+	A.slant(v,14,59,266,29,7,INK,0.95)
+	A.slant(v,354,59,266,29,7,INK,0.95)
+	v.label(str(i+1)+"/7    "+LESSONS[i],149,73,15,GOLD,0,249,1)
+	v.label("¡HECHO!" if g.passed else hint,488,73,14,SKY if g.passed else W,0,251,1)
 
 static func draw(v, g):
 	var screen = g.screen

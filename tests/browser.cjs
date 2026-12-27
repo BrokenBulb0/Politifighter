@@ -163,7 +163,7 @@ async function verify(name){
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
-        for(const [query,screen] of [['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
         }

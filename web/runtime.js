@@ -340,6 +340,15 @@
     document.querySelector('#boot').hidden=true;
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
     if(location.search==='?galeria')A.action(g,'gallery');
+    // Direct entry to the accessible practice ring with the two cover matchups.
+    const duel=/^\?duelo=(quito|mayo)$/.exec(location.search);
+    if(duel){
+      const first=duel[1]==='quito'?0:2;
+      A.action(g,'mode','training');
+      A.action(g,'fighter',first);
+      A.action(g,'fighter',first+1);
+      A.action(g,'stage',first===0?0:1);
+    }
     const link=/^\?(ensayo|tecnicas|galeria)=([a-z]+)(?:-([1-5]))?$/.exec(location.search);
     if(link){
       const id=g.db.findIndex(d=>d.kit.id===link[2]);

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jhl76iqok7qt"
-path="res://.godot/imported/relics.png-59a63149a7b55883927c75fb7a301648.ctex"
+uid="uid://caulmscj8vl3e"
+path="res://.godot/imported/duel.png-504e643182a9da88c86b51470c64d7da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fx/relics.png"
-dest_files=["res://.godot/imported/relics.png-59a63149a7b55883927c75fb7a301648.ctex"]
+source_file="res://assets/fighters/ecu-1/duel.png"
+dest_files=["res://.godot/imported/duel.png-504e643182a9da88c86b51470c64d7da.ctex"]
 
 [params]
 

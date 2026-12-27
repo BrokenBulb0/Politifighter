@@ -1,6 +1,6 @@
 # Abdalá Bucaram · El Loco
 
-[Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=bucaram) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=bucaram) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
+[Ver dibujo de combate](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=quito) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=bucaram) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=bucaram) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
 
 ![Bucaram en la galería](../../../docs/qa/bucaram.png)
 

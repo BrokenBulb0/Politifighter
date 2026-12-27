@@ -121,3 +121,10 @@
 - Fallo reproducido en el adaptador del navegador. Al mantener Start en versus local táctil con un solo mando, la pausa se deshacía al reasignar el dispositivo al menú. Se conservan ahora los flancos por mando físico. La prueba mantuvo la pausa 18 cuadros, soltó y volvió a pulsar Start. La siguiente partida continuó sin entrada retenida.
 - Un impulso de mando de un solo cuadro entre dos pasos de simulación a 144 Hz simulados llegó una vez al juego. También se habilitó la asignación del único mando a los botones de J2 en el editor.
 - Se compararon los estados tras 120 pasos de cada definitivo con y sin reducción de efectos. Se conservaron las señales de contacto y los rótulos. En reposo, el menú y la plaza dejaron de desplazarse al activar esa opción. Pasaron 43 pruebas en Node y los 16 cruces de Godot coincidieron. No se ha certificado accesibilidad médica.
+
+## Nueva composición del duelo
+
+- La ejecución de [Apple de a3ddcc3](https://github.com/BrokenBulb0/Politifighter/actions/runs/52029040110/job/160871671517) terminó cancelada sin asignar máquina en quince minutos. GitHub indicó saturación de los servidores ARM64. Se eligió la variante Intel para la siguiente prueba de los ejecutables universales.
+- En la primera revisión, las antiguas instrucciones se superponían al pelo y los ojos de los dibujos de guardia. Se dividió la ayuda de ensayo y tutorial a ambos lados del reloj. El rótulo del definitivo pasó debajo de los pies. Se revisaron [inicio de combate](qa/fight.png), [bloqueo](qa/guard.png), [pantalla ancha](qa/wide.png) y [ensayo](qa/example.png).
+- La comprobación de reducción de efectos falló tras sustituir los iconos. Se retiraron aves de fondo, brillos y trazos redundantes al activar la opción. Pasaron 43 pruebas de Node, el código nativo indicó cero fallos y los 16 cruces coincidieron. Los archivos de duelo y de marcador conservan posición, escala y orientación durante toda la partida. La animación corporal permanece pendiente.
+- La nueva grabación produjo 900 fotogramas a 30 FPS con 82 eventos de audio y un máximo de 0,613 antes de la codificación AAC. FFmpeg decodificó el archivo completo de 10.087.149 bytes.

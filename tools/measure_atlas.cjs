@@ -1,7 +1,7 @@
 // Optional authoring step. Only reads alpha coverage, never rewrites the source PNGs.
 const sharp = require('sharp');
 const fs = require('node:fs');
-const scenes={'techniques':'assets/fx/techniques.png','finales':'assets/fx/finales.png','broadcast':'assets/stages/broadcast.png','relics':'assets/fx/relics.png','sparks':'assets/fx/sparks.png','plaza-life':'assets/stages/plaza-life.png'};
+const scenes={'techniques':'assets/fx/techniques.png','finales':'assets/fx/finales.png','broadcast':'assets/stages/broadcast.png','sparks':'assets/fx/sparks.png','plaza-life':'assets/stages/plaza-life.png'};
 const people=require('../data/league.json').kits;
 const faces={
   bucaram:[112,0,607,607], milei:[255,0,594,594],
@@ -13,7 +13,9 @@ const faces={
     const {width,height}=await sharp('assets/fighters/'+roster_id+'/portrait.png').metadata();
     const face=faces[id];
     if(!face||face[0]+face[2]>width||face[1]+face[3]>height)throw Error('Review crop for '+id);
-    out[id]={full:[0,0,width,height],face};
+    const cutout=await sharp('assets/fighters/'+roster_id+'/duel.png').metadata();
+    if(!cutout.hasAlpha||cutout.width!==cutout.height)throw Error('Invalid duel art '+id);
+    out[id]={full:[0,0,width,height],face,duel:[0,0,cutout.width,cutout.height]};
   }
   for(const [id,path] of Object.entries(scenes)){
     const {data:alpha, info:{width:w,height:h}}=await sharp(path).extractChannel(3).raw().toBuffer({resolveWithObject:true});

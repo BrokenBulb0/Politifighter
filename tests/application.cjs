@@ -196,7 +196,7 @@ test('each layout and handedness can perform the four special commands and super
   }
 });
 
-test('the public roster, static portraits, energy fields and hit data stay independent',()=>{
+test('the public roster, fixed duel illustrations and hit data stay independent',()=>{
   const rows=require('../data/roster.json');
   const names=new Set();
   for(let i=0;i<4;i++){
@@ -208,9 +208,13 @@ test('the public roster, static portraits, energy fields and hit data stay indep
     assert.ok(['png','webp'].includes(art));
     assert.equal(PF_ASSETS.images[kit.id],'assets/fighters/'+entry.id+'/portrait.'+art);
     g.mode='training';g.pick=[i,(i+1)%4];A.start(g);
-    const portraits=ops=>ops.filter(op=>op[0]==='image'&&g.db.some(({kit:k})=>op[1]===k.id));
+    assert.equal(PF_ASSETS.images['duel-'+kit.id],'assets/fighters/'+entry.id+'/duel.'+art);
+    assert.equal(PF_ASSETS.images.relics,undefined);
+    const portraits=ops=>ops.filter(op=>op[0]==='image'&&g.db.some(({kit:k})=>op[1]===k.id||op[1]==='duel-'+k.id));
     const initial=portraits(draw(g));
     assert.equal(initial.length,4);
+    assert.deepEqual(initial.slice(0,2).map(op=>op[1]),g.pick.map(i=>'duel-'+g.db[i].kit.id));
+    assert.ok(initial.slice(0,2).every(op=>op[6]>150&&op[6]===op[5]));
     wait(g,91);wait(g,15,C.R);wait(g,1,C.U|C.R);wait(g,12);
     assert.ok(g.s.fighters[0].y>0);assert.deepEqual(portraits(draw(g)),initial);
     wait(g,55);wait(g,26,C.X);assert.deepEqual(portraits(draw(g)),initial);

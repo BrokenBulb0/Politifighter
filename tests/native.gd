@@ -36,7 +36,7 @@ func image(id,src,x,y,w,h,flip=false,alpha=1.0):
 	operation_count += 1
 	check(Boot.ASSETS.has(id),"Unknown texture "+id)
 	check(w > 0 and h > 0 and alpha >= 0 and alpha <= 1.0,"Invalid texture dimensions")
-	if id in ["bucaram","milei","correa","moreno"]:
+	if id in ["bucaram","milei","correa","moreno"] or id.begins_with("duel-"):
 		stills.append([id,src,x,y,w,h,flip,alpha])
 
 func render_frame(g):

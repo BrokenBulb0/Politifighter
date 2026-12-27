@@ -63,6 +63,8 @@ function scene(name){
     if(name!=='example')Game.action(g,'practice');
     const n={example:41,practice:73,mastered:170}[name];
     for(let i=0;i<n;i++)Game.tick(g,i===74?Buttons.L|Buttons.S:0,0);
+  }else if(name==='intro'){
+    Game.start(g);
   }else if(name==='tutorial'){
     g.mode='tutorial';Game.start(g);
   }else if(name==='result'||name==='replay'){

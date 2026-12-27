@@ -1,6 +1,6 @@
 # Rafael Correa · El Sabatino
 
-[Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=correa) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=correa) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
+[Ver dibujo de combate](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=mayo) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=correa) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=correa) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
 
 ![Correa en la galería](../../../docs/qa/correa.png)
 

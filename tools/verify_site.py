@@ -53,7 +53,7 @@ if __name__=="__main__":
         raise SystemExit("Unknown image type")
     required = ["index.html","app.webmanifest","sw.js","runtime.js","bundle.js",
                 "capturas/android-restored.png", "capturas/ios-fight.png", "descargas/Politifighter-offline.zip",
-                *["assets/fighters/"+code+"/portrait."+art for code in ("arg-1","ecu-1","ecu-2","ecu-3")]]
+                *["assets/fighters/"+code+"/"+file+"."+art for code in ("arg-1","ecu-1","ecu-2","ecu-3") for file in ("portrait","duel")]]
     if not all(s in files for s in required):
         raise SystemExit("Incomplete release")
     with ThreadPoolExecutor(max_workers=4) as pool:

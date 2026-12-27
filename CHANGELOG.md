@@ -15,4 +15,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Veinte ensayos jugables con ejemplo, ayuda de ejecución, progreso local y retorno al duelo en pausa. Dieciséis dibujos de especiales y cuatro secuencias de energía para los definitivos.
 - Repeticiones de los tres últimos duelos, adelanto de fotograma, seis botones clásicos, ajuste de velocidad y datos de ventaja en entrenamiento.
 - WebP sin pérdida, actualización incremental de la PWA y comprobación sin conexión. APK y AAB de prueba, simulador de iPhone y emulador de Android 14 en integración continua.
+- Se sustituyeron los dos objetos flotantes por cuatro diseños de duelo en guardia. Los dibujos de cuerpo entero permanecen fijos y las técnicas se proyectan desde cada diseño. Las ayudas respetan los rostros y las sesiones de prueba admiten enlaces directos a Quito y Buenos Aires.
 - Persisten las limitaciones de animación, audio, validación de dispositivos y firma indicadas en el [plan de producción](docs/ROADMAP.md).
