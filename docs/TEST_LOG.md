@@ -225,3 +225,8 @@
 
 - En la [prueba de Android de 2ef3b8b](https://github.com/BrokenBulb0/Politifighter/actions/runs/52126300333/job/161183336855) la selección llegó al entrenamiento. El gesto de 420 ms no dejó un cuadro observado con el bit 64. El registro no permitía identificar si faltó la entrada o se perdió la observación en el render.
 - La prueba usa ahora eventos DOWN y UP de [InputShellCommand de Android 14](https://android.googlesource.com/platform/prebuilts/fullsdk/sources/%2B/refs/heads/androidx-compose-integration-release/android-34/com/android/server/input/InputShellCommand.java). Exige la señal de dibujo y la muestra de la simulación durante la pulsación y tras soltarla. Se repite al volver del fondo. Solo el APK de prueba con la marca pf_smoke imprime las muestras. La compilación local del adaptador pasó Godot sin ventana. Pendiente de comprobar en Android.
+
+## Simulador y sincronización de pares
+
+- [El simulador de iOS en 2ef3b8b](https://github.com/BrokenBulb0/Politifighter/actions/runs/52126300333/job/161183708641) confirmó la portada, entrenamiento, pulsaciones, pausa y reanudación. Guardó tres capturas de 2622×1206. La publicación se omitió por la prueba de Android.
+- Godot 4.4.1 sin errores de prueba y 74 pruebas de Node correctas. [Cinco de ellas](../tests/rollback.test.cjs) ejercitan las entradas remotas ordenadas, datos inválidos, corrección de impacto a bloqueo y dos partidas con retraso variable y pausas de red superiores a ocho pasos. Se comprobó cada estado confirmado contra un combate local y cada secuencia de sonidos y repetición contra el otro par. Entorno de red simulado, sin medir aún el transporte entre navegadores.

@@ -5,6 +5,7 @@ const App = preload("res://src/app.gd")
 const Combat = preload("res://src/combat/bout.gd")
 const Cmd = preload("res://src/input/commands.gd")
 const Pad = preload("res://src/input/touch.gd")
+const Rollback = preload("res://src/net/rollback.gd")
 const Opponent = preload("res://src/ai/cpu.gd")
 var failures = 0
 var operation_count = 0
@@ -283,6 +284,28 @@ func check_rewind(game):
 		App.tick(g,Cmd.P if i%8 == 0 else 0,0)
 	check(later == [g.s,g.cpu,g.fx,g.lab.total,g.pan,g.motion],"Restored frame sequence diverged")
 
+func check_rollback(g):
+	var expected = Combat.create(2,3,false,false)
+	expected.fighters[1].pad.assisted = false
+	var peer = Rollback.create(expected,0)
+	var tape = App.J.empty()
+	var left = [Cmd.R,Cmd.R,Cmd.P,0,Cmd.S,0,0,0]
+	var right = [Cmd.L,Cmd.L,0,Cmd.D|Cmd.S,0,0,Cmd.G,0]
+	for i in range(190):
+		if i >= 3:
+			var past = (i-3)%8
+			check(Rollback.receive(peer,i-2,right[past]),"Accept remote row")
+			Combat.step(expected,g.db,left[past],right[past])
+		var wire = Rollback.advance(peer,g.db,left[i%8],tape)
+		check(wire == [i+1,left[i%8]],"Outgoing input sequence")
+		check(peer.known == expected,"Reconciled state differs at "+str(i))
+	check(peer.corrections > 0 and peer.depth == 3,"Predictions were not corrected")
+	check(not Rollback.receive(peer,peer.received,0),"Duplicate message")
+	check(tape.ticks == expected.ticks and App.J.valid(tape),"Only confirmed frames on tape")
+	for i in range(8):
+		Rollback.advance(peer,g.db,Cmd.P,tape)
+	check(peer.stalled and peer.local.size() == Rollback.WINDOW,"Stalled guest must bound prediction")
+
 func check_pacing(g):
 	var vm = g.duplicate(true)
 	vm.cfg.fps = true
@@ -365,6 +388,7 @@ func _initialize():
 	check_menus(g)
 	check_calibration(g)
 	check_pacing(g)
+	check_rollback(g)
 	check_drills(g)
 	check_optional_touches(g)
 	check_rewind(g)

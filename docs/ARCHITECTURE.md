@@ -26,7 +26,7 @@ La escena [boot.tscn](../scenes/boot.tscn) carga GDScript directamente. El desti
 
 ## Límites de determinismo
 
-Godot escribe `builds/logs/states.ndjson` cada segundo de simulación, en cada evento y al cambiar de fase. [La comparación](../tests/parity.cjs) vuelve a ejecutar cada duelo con el destino portátil. Coteja las dos órdenes, el estado de ambas CPU, temporizadores, entradas en espera, eventos, proyectiles y demás campos, además del resultado de los 16 cruces. Para una futura sesión remota falta reconciliar eventos al repetir un intervalo y validar entradas tardías entre máquinas. No existe todavía una conexión multijugador.
+Godot escribe `builds/logs/states.ndjson` cada segundo de simulación, en cada evento y al cambiar de fase. [La comparación](../tests/parity.cjs) vuelve a ejecutar cada duelo con el destino portátil. Coteja las dos órdenes, el estado de ambas CPU, temporizadores, entradas en espera, eventos, proyectiles y demás campos, además del resultado de los 16 cruces. [Rollback](../src/net/rollback.gd) conserva una copia del estado confirmado y predice como máximo ocho pasos. Solo repite dirección, agachado o guardia. Una orden remota corrige la vista desde la copia confirmada. Cada actualización entrega en orden los estados que acaban de quedar confirmados. Audio, impactos, registro y resultado consumen cada uno una sola vez. Si se agota la ventana se conserva la primera pulsación ofensiva con su dirección. El bit de valor 4 en las repeticiones indica que J2 eligió la asistencia opuesta a J1. Las grabaciones previas siguen siendo legibles.
 
 ## Texturas en móvil
 

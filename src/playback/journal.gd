@@ -21,10 +21,14 @@ static func sample(tape, s, left, right):
 		return
 	tape.ticks += 1
 	var flags = (1 if tape.reset else 0) | (2 if s.fighters[0].pad.assisted else 0)
+	# Existing tapes use the same assistance on both seats. Bit 2 signals an
+	# independent right-seat profile without changing the earlier encoding.
+	if s.fighters[0].pad.assisted != s.fighters[1].pad.assisted:
+		flags |= 4
 	tape.reset = false
 	if count > 0 and (flags & 1) == 0:
 		var tail = tape.runs[count-1]
-		if tail[1] == left and tail[2] == right and (tail[3] & 2) == flags and tail[4] == s.seed:
+		if tail[1] == left and tail[2] == right and (tail[3] & 6) == flags and tail[4] == s.seed:
 			tail[0] += 1
 			return
 	tape.runs.append([1,left,right,flags,s.seed])
@@ -53,7 +57,7 @@ static func valid(tape):
 			return false
 		if not bounded(row[0],1,MAX_TICKS) or not bounded(row[1],0,C.ALL) or not bounded(row[2],0,C.ALL):
 			return false
-		if not bounded(row[3],0,3) or not bounded(row[4],0,2147483647):
+		if not bounded(row[3],0,7) or not bounded(row[4],0,2147483647):
 			return false
 		duration += row[0]
 	return duration == tape.ticks and (tape.runs[0][3] & 1) != 0
@@ -70,6 +74,8 @@ static func resume_round(replay, s, db):
 		for f in s.fighters:
 			f.pad = C.fresh()
 			f.pad.assisted = (row[3] & 2) != 0
+			if f.seat == 1 and (row[3] & 4) != 0:
+				f.pad.assisted = not f.pad.assisted
 	# CPU decisions are already encoded. Keep its deterministic seed to
 	# support comparisons even after a branch or an interrupted match.
 	s.seed = row[4]

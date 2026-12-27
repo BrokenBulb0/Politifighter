@@ -1,0 +1,122 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+require('../builds/web/bundle.js');
+const {bout:B,app:A,commands:C,cpu:AI,journal:J,rollback:R} = PF;
+const {league,atlas} = PF_ASSETS;
+const db = B.library(league);
+
+function match(a,b){
+  const s=B.create(a,b);
+  s.fighters[1].pad.assisted=false;
+  return s;
+}
+
+test('Malformed indices, values, duplicates and remote overrun never change the state',()=>{
+  const n=R.create(B.create(0,1),0);
+  for(const [seq,cmd] of [[0,0],[2,0],['1',0],[1,0.5],[1,-1],[1,C.ALL+1],[1,null],[1,false],[1,'3'],[1,NaN],[1,Infinity]]){
+    assert.equal(R.receive(n,seq,cmd),false);
+  }
+  assert.equal(n.received,0);
+  for(let i=1;i<=R.WINDOW;i++)assert.ok(R.receive(n,i,0));
+  assert.equal(R.receive(n,R.WINDOW,12),false);
+  assert.equal(R.receive(n,R.WINDOW+1,0),false);
+  assert.deepEqual(n.remote,Array(R.WINDOW).fill(0));
+});
+
+test('Bounded prediction latches one chord while waiting and never repeats a remote attack',()=>{
+  const n=R.create(B.create(1,2,false,false),0),t=J.empty();
+  assert.ok(R.receive(n,1,C.G|C.P|C.L));
+  for(let i=0;i<=R.WINDOW;i++)R.advance(n,db,0,t);
+  assert.equal(n.view.ticks,1+R.WINDOW);
+  assert.equal(n.known.ticks,1);
+  assert.equal(t.ticks,1);
+  for(const entry of n.local)assert.equal(entry[1],C.G|C.L);
+  const chord=C.D|C.P|C.K;
+  for(const input of [0,C.G,chord,C.S,0])assert.deepEqual(R.advance(n,db,input,t),[]);
+  assert.equal(n.stalls,5);
+  assert.equal(n.commits.length,0);
+  assert.equal(n.local.length,R.WINDOW);
+  assert.ok(R.receive(n,2,0));
+  assert.deepEqual(R.advance(n,db,0,t),[2+R.WINDOW,chord]);
+  assert.equal(n.buffer,0);
+  assert.equal(n.known.ticks,2);
+});
+
+test('A speculative hit corrected to a block produces precisely one confirmed block',()=>{
+  const s=B.create(0,1,false,false);
+  s.fighters[0].x=1400;
+  s.fighters[1].x=1400+54*4;
+  const n=R.create(s,0),t=J.empty(),pg=A.create(league,atlas);
+  for(let i=0;i<7;i++)R.advance(n,db,i===0?C.P:0,t);
+  assert.ok(n.view.fighters[1].hp<1000);
+  assert.equal(n.known.fighters[1].hp,1000);
+  assert.equal(n.commits.length,0);
+  for(let i=1;i<=7;i++)assert.ok(R.receive(n,i,C.G));
+  R.advance(n,db,0,t);
+  const events=[];
+  for(const st of n.commits){
+    events.push(...st.events.map(e=>e.kind));
+    pg.s=st;
+    A.update_view(pg);
+  }
+  assert.equal(events.filter(x=>x==='block').length,1);
+  assert.equal(events.filter(x=>x==='hit').length,0);
+  assert.equal(pg.fx.filter(f=>f.kind==='block').length,1);
+  assert.equal(pg.shake,0);
+  assert.equal(n.known.fighters[1].hp,1000);
+  assert.equal(n.corrections,7);
+});
+
+function script(a,b){
+  const s=match(a,b),bots=[AI.init(),AI.init()],stream=[];
+  while(s.phase!=='done'&&s.ticks<24000){
+    const keys=bots.map((bot,side)=>AI.choose(bot,s,db,side,2));
+    stream.push(keys);
+    B.step(s,db,...keys);
+  }
+  assert.equal(s.phase,'done');
+  return stream;
+}
+
+for(const [a,b] of [[0,1],[2,3]])test('Asymmetric jitter, >8 tick stalls, canonical effects and both replays '+a+'/'+b,()=>{
+  const stream=script(a,b),game=match(a,b);
+  const peers=[0,1].map(seat=>({n:R.create(game,seat),queue:[],t:J.empty(),g:A.create(league,atlas),ref:B.snapshot(game)}));
+  for(let wall=0;wall<40000&&peers.some(p=>p.n.known.phase!=='done');wall++){
+    for(const {queue,n} of peers){
+      while(queue.length&&queue[0][0]<=wall){
+        const [,seq,mask]=queue.shift();
+        assert.ok(R.receive(n,seq,mask));
+      }
+    }
+    for(const [seat,{n,t,g,ref}] of peers.entries()){
+      const outgoing=R.advance(n,db,n.stalled&&n.remote.length===0?0:stream[n.sent]?.[seat]||0,t);
+      if(outgoing.length){
+        const delay=wall%181<8?14:1+((wall*13+3)%(seat===0?3:7));
+        peers[1-seat].queue.push([wall+delay,...outgoing]);
+      }
+      for(const confirmed of n.commits){
+        B.step(ref,db,...stream[ref.ticks]);
+        assert.deepEqual(confirmed,ref);
+        g.s=confirmed;
+        A.update_view(g);
+      }
+      assert.ok(n.local.length<=R.WINDOW);
+      assert.ok(n.remote.length<=R.WINDOW);
+      assert.ok(n.view.ticks-n.known.ticks<=R.WINDOW);
+    }
+  }
+  for(const {n,t} of peers){
+    assert.equal(n.known.phase,'done');
+    assert.ok(n.corrections>0&&n.stalls>0);
+    assert.equal(t.ticks,stream.length);
+    t.summary=J.summary(n.known);
+    assert.ok(J.valid(t));
+    const replay=J.start({tape:t}),review=B.create(a,b);
+    while(J.resume_round(replay,review,db)){}
+    assert.ok(replay.ok);
+    assert.deepEqual(review,n.known);
+  }
+  assert.deepEqual(peers[0].g.sounds,peers[1].g.sounds);
+  assert.deepEqual(peers[0].t,peers[1].t);
+});
