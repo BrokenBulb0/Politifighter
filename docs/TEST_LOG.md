@@ -189,3 +189,8 @@
 - Las pruebas de los cuatro enlaces de combate comprueban que el tiempo no corre hasta confirmar. Se puede calentar, desafiar a la CPU en la misma plaza, volver a elegir o salir. Se revisaron la previa Correa–Moreno y el aviso de alcance en la presentación local.
 - La primera prueba del puño ligero descubrió un supuesto incorrecto en la prueba. Cuando Moreno se agacha, su límite superior está en 223 cuartos de píxel y el puño de los otros tres empieza en 224. El aviso recomienda un agarre. La colisión se conservó.
 - 61 pruebas portátiles correctas. El indicador se contrastó con el detector de contactos en 33 960 configuraciones de distancia, guardia, orientación, personaje y refuerzo. Godot pasó la entrada a la previa, el entrenamiento y el salto a CPU. Se han añadido dos tomas al control gráfico de Linux para el próximo despliegue.
+
+## Carga de texturas y perfiles
+
+- 64 pruebas locales correctas en Node. Con decodificación artificialmente detenida, el menú y la selección se hicieron utilizables por fases. Una transición que esperaba los efectos no consumió entradas ni avanzó la pelea durante 300 llamadas al ciclo de dibujo.
+- Con las dimensiones de los PNG y un adaptador de prueba, el área RGBA de las superficies seleccionadas para el dibujo equivale a 27 MiB en bajo, 45 MiB en medio y 108 MiB en alto y ultra. Se probó el regreso a 28 309 792 píxeles al cambiar de perfil varias veces y el uso de originales ante error o ausencia de la función de reducción. Estas cifras excluyen la caché de decodificación, la memoria interna del navegador, el lienzo y los recursos nativos. Falta la medición física.

@@ -114,10 +114,17 @@ async function verify(name){
         await wait('stage');await tap(130,140);
       }else{
         await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');
-        for(let n=0;n<4;n++)await page.keyboard.press('Enter');
+        await page.keyboard.press('Enter');await wait('select');
+        await page.keyboard.press('Enter');await page.keyboard.press('Enter');await wait('stage');
+        await page.keyboard.press('Enter');
       }
       await wait('fight');
-      assert.equal((await state()).mode,'training');
+      const active=await state();
+      assert.equal(active.mode,'training');
+      assert.equal(active.tier,2);assert.equal(active.art.ready,18);
+      assert.ok(active.art.pixels>0&&active.art.pixels<=28309792);
+      if(!phone)assert.equal(active.art.scaled,0);
+      console.log('PF_ATLAS',name,w,JSON.stringify(active.art));
       await page.waitForFunction(()=>pfInspect().tick>99);
       if(phone){
         await page.evaluate(()=>{

@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const bundle=fs.readFileSync('builds/web/bundle.js','utf8');
 const runtime=fs.readFileSync('builds/web/runtime.js','utf8');
 
-async function shell(w,h,mobile=true,saved={},insets={}){
+async function shell(w,h,mobile=true,saved={},insets={},resources={}){
   const target=()=>({
     listeners:{},style:{},dataset:{},hidden:false,
     setAttribute(k,v){this[k]=v},
@@ -37,7 +37,7 @@ async function shell(w,h,mobile=true,saved={},insets={}){
     navigator:{maxTouchPoints:mobile?5:0,getGamepads:()=>gamepads,vibrate:()=>true},
     localStorage:{getItem:k=>saved[k]||null,setItem:(k,s)=>saved[k]=s},
     ResizeObserver:class{observe(){}},Image:class{async decode(){}},
-    requestAnimationFrame:cb=>raf=cb});
+    requestAnimationFrame:cb=>raf=cb,...resources});
   vm.runInContext(bundle,ctx);vm.runInContext(runtime,ctx);
   await new Promise(r=>setImmediate(r));
   assert.ok(nodes['#boot'].hidden,nodes['#status'].textContent);
@@ -210,4 +210,65 @@ test('a remapped key remains unique in a real versus input sample after reload',
   assert.equal(ui.state().held,16);assert.equal(ui.state().otherHeld,0);
   ui.frames(3);ui.key('KeyJ');ui.frames(1);
   assert.equal(ui.state().held,0);assert.equal(ui.state().otherHeld,16);
+});
+
+test('a slow network displays the title, then the selector, without running a hidden round',async()=>{
+  let releaseCards,releaseFX,calls=0;
+  const cards=new Promise(resolve=>releaseCards=resolve);
+  const fx=new Promise(resolve=>releaseFX=resolve);
+  class SlowImage{
+    async decode(){
+      calls++;
+      if(calls>6)await cards;
+      if(this.src.includes('/fx/'))await fx;
+    }
+  }
+  const ui=await shell(1280,720,false,{}, {},{Image:SlowImage});
+  assert.equal(ui.state().art.ready,6);assert.equal(ui.state().tier,0);
+  assert.equal(ui.state().screen,'home');assert.equal(ui.nodes['#boot'].hidden,true);
+  ui.key('Enter');ui.frames(50);
+  assert.ok(ui.state().waiting);assert.equal(ui.nodes['#boot'].hidden,false);
+  ui.key('Enter');assert.equal(ui.state().pick[0],0);
+  releaseCards();await new Promise(r=>setImmediate(r));ui.frames(2);
+  assert.equal(ui.state().tier,1);assert.equal(ui.state().screen,'select');assert.equal(ui.state().waiting,false);
+  ui.key('ArrowDown');ui.key('Enter');ui.key('Enter');
+  assert.equal(ui.state().screen,'stage');
+  ui.key('Enter');assert.equal(ui.state().screen,'fight');assert.equal(ui.nodes['#boot'].hidden,false);
+  ui.key('KeyJ');ui.frames(300);assert.equal(ui.state().tick,0);
+  releaseFX();await new Promise(r=>setImmediate(r));ui.frames(4);
+  assert.equal(ui.state().art.ready,18);assert.equal(calls,18);assert.equal(ui.state().waiting,false);
+  assert.ok(ui.state().tick<5);assert.equal(ui.state().held,0);
+  ui.frames(110);assert.ok(ui.state().tick>100);
+});
+
+test('medium and low textures restore original dimensions after a rapid graphics change',async()=>{
+  let closes=0;
+  class Atlas{
+    async decode(){
+      const bytes=fs.readFileSync(this.src.replace(/\.webp$/,'.png'));
+      this.width=bytes.readUInt32BE(16);this.height=bytes.readUInt32BE(20);
+    }
+  }
+  const resize=async(im,opts)=>({width:opts.resizeWidth,height:opts.resizeHeight,close:()=>closes++});
+  const ui=await shell(844,390,true,{}, {},{Image:Atlas,createImageBitmap:resize});
+  const settle=async()=>{await new Promise(resolve=>setImmediate(resolve));ui.frames(3)};
+  const memory=()=>ui.state().art.pixels*4/1048576;
+  assert.equal(ui.state().art.scaled,14);
+  assert.ok(memory()<46&&memory()>44);
+  ui.tap(475,278);ui.tap(551,79); // graphics
+  ui.tap(183,128);await settle();
+  assert.equal(ui.state().art.scaled,18);assert.ok(memory()<28&&memory()>26);
+  ui.tap(280,128);ui.tap(280,128);ui.tap(280,128);await settle();
+  assert.equal(ui.state().art.scaled,0);assert.equal(ui.state().art.pixels,28309792);
+  assert.equal(ui.state().art.retuning,false);assert.ok(closes>=18);
+});
+
+test('unsupported resize options retain playable full-size originals',async()=>{
+  for(const fn of [undefined,async()=>{throw Error('unsupported')},async im=>({width:im.width,height:im.height,close(){}})]){
+    const ui=await shell(844,390,true,{}, {},{
+      Image:class{async decode(){this.width=1024;this.height=1024}},createImageBitmap:fn});
+    assert.equal(ui.state().art.ready,18);assert.equal(ui.state().art.scaled,0);
+    ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+    ui.frames(111);assert.equal(ui.state().mode,'training');
+  }
 });

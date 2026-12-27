@@ -93,8 +93,10 @@ def build():
     for path in list(art.values())+list(tracks.values())+ICONS+[FONT]:
         (DEST/path).parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(source(path), DEST/path)
-    for path in ("index.html","runtime.js","app.webmanifest"):
+    for path in ("index.html","app.webmanifest"):
         shutil.copyfile(ROOT/"web"/path,DEST/path)
+    runtime = "\n".join((ROOT/"web"/file).read_text(encoding="utf8") for file in ("textures.js","runtime.js"))
+    publish_text(DEST/"runtime.js", runtime)
     publish_text(DEST/"bundle.js", bundle(script,tracks,art))
     (DEST/".nojekyll").touch()
     paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",FONT,*ICONS,*art.values(),*tracks.values()])

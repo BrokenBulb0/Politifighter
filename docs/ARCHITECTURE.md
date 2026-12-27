@@ -27,3 +27,9 @@ La escena [boot.tscn](../scenes/boot.tscn) carga GDScript directamente. El desti
 ## Límites de determinismo
 
 Godot escribe `builds/logs/states.ndjson` cada segundo de simulación, en cada evento y al cambiar de fase. [La comparación](../tests/parity.cjs) vuelve a ejecutar cada duelo con el destino portátil. Coteja las dos órdenes, el estado de ambas CPU, temporizadores, entradas en espera, eventos, proyectiles y demás campos, además del resultado de los 16 cruces. Para una futura sesión remota falta reconciliar eventos al repetir un intervalo y validar entradas tardías entre máquinas. No existe todavía una conexión multijugador.
+
+## Texturas en móvil
+
+[El módulo de texturas](../web/textures.js) se incorpora al adaptador web al compilar. En la portada se decodifican primero la plaza, dos hojas de ambiente, dos ilustraciones de duelo y el logotipo. La previa de un reto prescinde de este último. La selección se habilita al completar las ilustraciones y las dos plazas. Se congelan las entradas y el reloj hasta que estén disponibles todos los recursos de combate.
+
+Para calidad baja se usa la mitad del ancho y alto de cada textura si la implementación de [createImageBitmap](https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap) lo permite. El nivel medio conserva a tamaño completo las técnicas, los ataques definitivos y los dos fondos. Alto y ultra conservan todos los originales. Cada recorte aplica por separado las dos razones de escala, incluida la altura impar de los escenarios. Los cambios se procesan en serie. El adaptador [libera la superficie sustituida](https://developer.mozilla.org/en-US/docs/Web/API/ImageBitmap/close) después de obtener la nueva y conserva el original si el navegador no admite el ajuste. Los archivos en el servidor conservan su resolución.
