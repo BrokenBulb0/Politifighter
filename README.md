@@ -10,6 +10,19 @@ Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU
 
 En **Galería** hay cuatro ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La [prueba sin nombres](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) muestra los rostros en orden variable. Cada jugador indica si acertó después de revelar el nombre. Los resultados de rondas completas se guardan solo en ese dispositivo.
 
+## Ensaya un poder
+
+Abre **Técnicas → Poderes** y elige una fila. El juego ejecuta un ejemplo y te cede el control en la misma situación. La banda turquesa indica el momento para usar un contraataque o detener un salto. El progreso se guarda en este dispositivo. Si entraste desde la pausa puedes regresar a tu duelo.
+
+| Participante | Abrir la guía | Ir al ensayo del definitivo |
+|---|---|---|
+| [Abdalá Bucaram](assets/fighters/ecu-1/README.md) | [El Loco](https://brokenbulb0.github.io/Politifighter/?tecnicas=bucaram) | [¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) |
+| [Javier Milei](assets/fighters/arg-1/README.md) | [General Ancap](https://brokenbulb0.github.io/Politifighter/?tecnicas=milei) | [Tormenta de motosierra energética](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-5) |
+| [Rafael Correa](assets/fighters/ecu-2/README.md) | [El Sabatino](https://brokenbulb0.github.io/Politifighter/?tecnicas=correa) | [Influjo Psíquico](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-5) |
+| [Lenín Moreno](assets/fighters/ecu-3/README.md) | [El Estratega](https://brokenbulb0.github.io/Politifighter/?tecnicas=moreno) | [Protocolo Presidencial X](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-5) |
+
+[Ver dos duelos en 30 segundos](https://brokenbulb0.github.io/Politifighter/capturas/duelos.mp4) · [Hoja de ruta](ROADMAP.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Paquetes y publicación](docs/DEPLOYMENT.md)
+
 ## Controles
 
 En móvil juega en horizontal. La palanca permite ocho direcciones. Toca dos veces hacia un lado para correr. Combina una dirección con el botón de poder. Arrastra y ajusta cada control en **Ajustes → Pantalla táctil → Editar distribución**.
@@ -32,6 +45,7 @@ Abre `project.godot` con Godot 4.4.1 y pulsa F5. La simulación usa 60 pasos por
 
 ```sh
 python3 tools/check_roster.py
+python3 tools/movebook.py
 python3 tools/build_web.py
 node --test tests/*.test.cjs tests/combat.cjs tests/application.cjs
 node tools/balance.cjs 24

@@ -15,3 +15,11 @@ Sátira transversal, sin propaganda, sin atribuir delitos inventados ni citas fa
 
 ## Requisito prioritario de personajes
 Leer docs/CHARACTER_LIKENESS.md. Fidelidad facial y corporal obligatoria para los 71 luchadores. Ecuador tiene tres personajes. Correa usa Influjo Psíquico y Moreno combate desde una silla tecnológica ficticia con animaciones propias. No aprobar sprites genéricos.
+
+## Estado de la primera versión
+
+La escena principal es `scenes/boot.tscn`. Las reglas compartidas viven en `src/combat`, los comandos en `src/input` y los cuatro conjuntos jugables en `data/league.json`. Mantener las identidades políticas, la sátira ficticia y las ilustraciones editoriales fijas separadas de las energías controlables. La animación de figuras públicas requiere material aportado por el usuario.
+
+Para iterar, consultar [arquitectura](docs/ARCHITECTURE.md), [control de calidad](docs/QA.md) y [plan de producción](docs/ROADMAP.md). Al cambiar la simulación, comparar los mismos cruces en Godot y en el destino portátil. Al cambiar el dibujo o los controles, revisar capturas y comprobar teclado, mando, multitáctil, pausas y reanudación. Dejar resultados, limitaciones y fallos en [el registro de pruebas](docs/TEST_LOG.md).
+
+Se generan `builds/`, `.godot/` y los paquetes locales. Los archivos generados para una revisión visual concreta se conservan en `docs/qa/` y `docs/media/`. No subir credenciales ni claves de firma. La compilación web debe seguir funcionando bajo el subdirectorio `/Politifighter/`.

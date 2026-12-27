@@ -1,3 +1,28 @@
-# Arquitectura
-Godot 4.x: scenes/boot, menu, select, match, training; src/combat para máquina de estados, frame data, input buffer, colisiones; src/ai para CPU; src/ui para HUD; src/net para futura red. Recursos de luchador cargados desde JSON validado y convertidos a recursos tipados. Simulación independiente de render, RNG con semilla, snapshots de estado y replay de inputs. No acoplar efectos visuales a lógica de daño. Tests headless de comandos, bloqueo, agarres, colisiones simultáneas, KO y determinismo. Exportar Windows, macOS, Linux y web según compatibilidad verificada.
+# Arquitectura de ejecución
 
+## Un paso de combate
+
+1. [Godot](../src/platform/boot.gd) o [el navegador](../web/runtime.js) lee teclado, ejes, botones y contactos. Cada jugador produce una máscara de 15 bits. [Touch](../src/input/touch.gd) mantiene un propietario por dedo y conserva toques que empiezan y terminan entre dos lecturas.
+2. [App](../src/app.gd) coordina pantallas, lecciones, pausa, CPU y entrenamiento. En combate ordinario guarda las entradas justo antes de avanzar la partida. La [CPU](../src/ai/cpu.gd) emplea una semilla explícita y las mismas órdenes públicas que el jugador.
+3. [Commands](../src/input/commands.gd) detecta flancos, orientación, comandos, asistencia, doble pulsación y escape de agarre. [Bout](../src/combat/bout.gd) aplica estados, movimiento, separación, contactos, proyectiles, temporizador y fin de ronda. Las coordenadas y velocidades se expresan en cuartos de píxel. La física de nodos y el reloj del sistema quedan fuera del cálculo.
+4. La simulación emite eventos. [Arena](../src/view/arena.gd) dibuja escenario, siluetas fijas, energías, efectos e indicadores. [Screens](../src/ui/screens.gd) compone menús, navegación y paneles. Los adaptadores implementan las primitivas gráficas, las fuentes y la reproducción del audio.
+5. [Training](../src/combat/training.gd) controla la frecuencia de avance del laboratorio y registra los contactos. [Journal](../src/playback/journal.gd) codifica repeticiones por tramos de entradas y semilla. Comprueba versión, duración y resumen del desenlace. Solo se guardan las tres repeticiones más recientes, con límites de 36.000 pasos y 8.192 tramos.
+6. [Drill](../src/combat/drill.gd) conserva el duelo pausado y prepara un estado nuevo para el ejemplo y el intento del jugador. Ambos pasan por el mismo simulador. La condición de éxito comprueba el evento, quién lo causó y la técnica concreta. Los antiaéreos requieren que la energía rival esté en el aire. La salida restaura el duelo. El progreso se registra con cinco bits por participante.
+
+El reloj fijo de [project.godot](../project.godot) avanza a 60 Hz. El navegador acumula el tiempo entre cuadros con un límite de 125 ms y hasta ocho pasos por llamada. La pérdida de foco limpia contactos y órdenes, pausa una pelea y detiene la repetición. La animación ambiental y el reloj visual no causan daño ni cambian la semilla.
+
+## Datos y preferencias
+
+- [roster.json](../data/roster.json) es el catálogo editorial. [league.json](../data/league.json) define los cuatro conjuntos jugables. [atlas.json](../data/atlas.json) delimita el encuadre de rostros y dibujos de energía. Tras un cambio de arte, ejecutar [el medidor](../tools/measure_atlas.cjs) y revisar los recortes antes de actualizar las coordenadas.
+- [Preferences](../src/platform/preferences.gd) acepta los campos conocidos de la versión 1, valida rangos, distribuciones táctiles y registros de hasta 32 resultados. En Godot se escribe primero un archivo temporal junto a `user://preferences-v1.json`. El navegador guarda `politifighter.1` en almacenamiento local. No hay cuentas, telemetría de jugadores ni envíos de partidas al servidor.
+- Las cajas de impacto y vulnerabilidad usan la geometría del campo de energía. Cambiar el tamaño de un retrato, la calidad gráfica, el ancho de pantalla o un efecto no modifica las colisiones.
+
+## Dos destinos de ejecución
+
+La escena [boot.tscn](../scenes/boot.tscn) carga GDScript directamente. El destino web nativo de Godot también está en las exportaciones. La PWA de Pages usa el adaptador Canvas 2D y [portable.py](../tools/portable.py), que transforma durante la compilación un subconjunto explícito de GDScript en JavaScript. Las primitivas nuevas necesitan implementación y pruebas en los dos adaptadores. Las estructuras incompatibles con el traductor deben hacer fallar la compilación.
+
+[build_web.py](../tools/build_web.py) genera el HTML autónomo, la PWA relativa y el manifiesto de comprobación. Con `PF_WEBP=1` se comprueban los píxeles al codificar y se publica una sola versión por imagen. El trabajador de servicio comprueba las descargas, reutiliza contenido conocido y ofrece la actualización desde el menú. El vídeo y la evidencia visual de CI quedan fuera del precargado.
+
+## Límites de determinismo
+
+Las pruebas comparan resultados de 16 duelos y la reproducción paso a paso dentro de cada entorno. Para una futura sesión remota hay que incluir los estados de CPU y de entrada en las instantáneas necesarias, reconciliar eventos al repetir un intervalo y comprobar estado intermedio entre plataformas con entradas tardías. No existe todavía una conexión multijugador.

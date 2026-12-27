@@ -1,6 +1,27 @@
-# Fidelidad visual obligatoria
-Para cada uno de los 71 luchadores: reunir referencias públicas con URL, fecha, licencia y época; vistas frontal, perfil, tres cuartos y cuerpo completo o postura sentada. Registrar rasgos faciales, cabello, silueta, vestuario, accesorios y gestos observables. Crear turnaround original, hoja de expresiones, poses clave y sprites propios. No calcar fotografías ni reutilizar rostros genéricos. Mantener rasgos reconocibles en todos los fotogramas, retratos y animaciones. Evaluar reconocimiento sin nombre con revisores independientes y registrar resultados; no aprobar si la identidad se confunde. No inventar rasgos biográficos.
+# Fidelidad visual
 
-Correa: poderes psíquicos ficticios, camisa bordada como propuesta a verificar, gestos expresivos; Influjo Psíquico como definitivo. Moreno: silla tecnológica ficticia, postura sentada coherente, ruedas y propulsores animados, hitboxes específicas, ataques normales propios, sin animaciones de caminar ni chistes sobre discapacidad. La silla es equipamiento de combate, no una debilidad. Balancear alcance, movilidad y recuperación sin penalización por discapacidad. Milei: General Ancap; Bucaram: ¡Y ahora!
+## Proceso para cada ficha
 
-Las referencias, sprites y pruebas de reconocimiento aún no están realizados.
+1. Definir una época. Contrastar fuentes de la fecha con imágenes anteriores o posteriores. Documentar la fuente, autor, situación de uso y ángulo para rostro, postura habitual y cuerpo entero. Para épocas sin fotografías, distinguir retratos contemporáneos, obras póstumas y reconstrucciones.
+2. Estudiar contorno, estructura facial, edad aparente, expresión, cabello, vestuario, accesorios y postura. Conservar rasgos propios al simplificar. No calcar, reutilizar caras genéricas ni deducir biografías de la apariencia.
+3. Preparar un concepto y revisar el dibujo a cuerpo entero, recortado para la galería y reducido al tamaño del marcador. Mantener legibles los rasgos faciales sin depender de colores partidarios.
+4. Obtener una evaluación independiente antes de aceptar la identidad. Para cualquier animación de figuras públicas sigue pendiente recibir material visual del usuario. El objetivo futuro incluye vistas de perfil, hoja de expresiones, poses clave y revisión de continuidad entre fotogramas.
+
+## Estado del primer lote
+
+La [hoja de referencias](../references/ROSTROS.md) registra las fuentes visuales. Los cuatro diseños de cuerpo entero son conceptos estáticos originales. El HUD utiliza una zona de la misma pieza. El ataque de cada participante y sus objetos fantásticos se animan por separado.
+
+| Ilustración | Elementos que hay que reconocer sin texto |
+|---|---|
+| [Bucaram](qa/bucaram.png) | Frente alta, pelo oscuro lateral, sonrisa abierta y actitud de escenario de finales de 1996 |
+| [Milei](qa/milei.png) | Volumen desordenado del pelo, patillas, cejas y forma del mentón. El traje de General Ancap reinterpreta una aparición pública |
+| [Correa](qa/correa.png) | Raya lateral, pómulos, ceja levantada y sonrisa asimétrica. Camisa blanca bordada |
+| [Moreno](qa/moreno.png) | Pelo plateado peinado hacia atrás, frente, gesto de diálogo y postura sentada. La silla tecnológica es equipo de combate, con un campo defensivo propio |
+
+## Prueba independiente
+
+Abrir [la prueba a ciegas](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) antes de presentar la galería o la selección. Enseñar una sola cara por vez. Pedir un nombre libre, guardar la primera respuesta antes de revelar la identidad y distinguir desconocimiento de la persona de confusión entre dos rostros conocidos. No suministrar país, alias, lista de candidatos ni pista de vestuario.
+
+La interfaz permite que cada participante registre sus propios aciertos. El orden varía entre 24 permutaciones. Solo se acumulan las rondas completas en ese dispositivo. Para una revisión de producción, recoger aparte y con consentimiento las observaciones de personas independientes. Registrar la revisión, el tamaño de pantalla, la familiaridad previa, la respuesta inicial, las confusiones y los rasgos que fallaron. No publicar datos identificables.
+
+Si se confunde una identidad, corregir el concepto antes de ampliarlo y repetir la prueba con un grupo nuevo. No existen todavía resultados humanos documentados que autoricen la aprobación de los cuatro diseños.

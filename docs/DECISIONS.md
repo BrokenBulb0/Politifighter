@@ -7,3 +7,19 @@ Se mantiene Godot 4.4.1 con GDScript y el renderizador de compatibilidad. Altern
 ## 02 · Personajes y efectos
 
 La primera presentación provisional con autómatas se retiró por completo. En el juego se eligen los cuatro políticos del primer lote. Los retratos se ilustraron desde cero como pixel art estático. Las posiciones, colisiones, bloqueos y ataques se aplican a las energías ficticias de cada jugador. La obra mantiene separadas la capa de retratos y la simulación. La animación de figuras públicas requiere material visual que aporte el usuario. La prueba de reconocimiento sin los nombres sigue abierta.
+
+## 03 · Entrada común
+
+El teclado, el mando y la pantalla producen las mismas órdenes en cada paso. Los perfiles cambian cómo se codifica una secuencia. El coste, el daño, las ventanas y la recuperación están en el libro de técnicas. Un toque rápido se conserva hasta la lectura siguiente. Una interrupción vacía la entrada y deja la partida en pausa hasta la confirmación del jugador.
+
+## 04 · Repetición y práctica
+
+El historial guarda tramos de comandos y semillas para reproducir un duelo sin grabar vídeo. Si la revisión de las reglas es incompatible, se conserva el resultado. El ensayo de una técnica aparta la partida en pausa y crea una independiente. La demostración se resuelve por colisiones reales. En las siete técnicas de respuesta o antiaéreas se barre un ciclo completo para contrastar la ayuda visual con el intervalo efectivo.
+
+## 05 · Distribución y caché
+
+Las imágenes originales se conservan como PNG. La PWA publicada y el HTML descargable de CI emplean WebP sin pérdida. Solo se adopta cada versión si al decodificar coinciden el tamaño, la transparencia y cada color visible. El trabajador de servicio compara los recursos con el manifiesto, reutiliza los anteriores que siguen vigentes y conserva la caché actual si falla un recurso nuevo.
+
+## 06 · Verificación en móvil
+
+Se usan Android 14 x86_64 sobre Mesa y la aplicación WebKit del simulador de iPhone. Las comprobaciones cubren la selección, el combate y la pausa. El emulador recibe la entrada del sistema y verifica también la vuelta tras HOME. En iOS se usan punteros sintéticos en la vista web. Para acreditar ergonomía, vibración, latencia y consumo se mantienen pruebas separadas en dispositivos reales.

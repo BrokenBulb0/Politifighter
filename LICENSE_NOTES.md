@@ -1,2 +1,22 @@
-# Derechos
-No se concede licencia sobre nombres, imagen o marcas de terceros. Revisar derechos de imagen, publicidad, marcas y sátira según jurisdicción antes de publicar. Definir licencia del código original con el propietario.
+# Derechos y procedencia
+
+## Material del proyecto
+
+El titular del proyecto todavía no ha establecido una licencia general para reutilizar el código ni el arte. Esta versión de desarrollo no concede permisos sobre marcas, nombres, derechos de imagen o material de terceros. La obra es una sátira de ficción. La revisión de derechos para cada jurisdicción y canal de distribución sigue pendiente.
+
+| Material | Procedencia y alcance |
+|---|---|
+| Código GDScript, adaptadores, datos jugables y pruebas | Trabajo original del proyecto. La base editorial partió del catálogo del repositorio |
+| Retratos fijos, plazas, icono, logotipo y efectos | Creación original con ImageGen. [Registro de imágenes e instrucciones](references/ART.md). Se conservan los PNG de producción y las coordenadas de recorte |
+| Fotografías y documentos de referencia | [Fichas y atribuciones](references/ROSTROS.md). Exclusivamente consulta. No se distribuyen como texturas ni dentro de los paquetes |
+| Títulos y marcador | Cabildo, familia dibujada para el juego con [su generador](tools/cabildo.py). Las fuentes de sistema y la de reserva del motor dependen del destino |
+| Efectos | Quince señales PCM propias. [Procedimiento de generación y comprobación](tools/feedback.py). No hay voces ni música de terceros |
+| Vídeo y capturas | Grabaciones del proyecto. En el vídeo se mezclan los eventos sonoros de dos duelos simulados. No hay metraje de otros juegos |
+
+## Motor y construcción
+
+**Godot Engine** se distribuye bajo la [licencia MIT y los avisos de autoría de Godot](https://godotengine.org/license/). En **Ajustes → Créditos** se indica el enlace a la licencia. Consultar [los avisos de las bibliotecas de Godot 4.4.1](https://github.com/godotengine/godot/blob/4.4.1-stable/COPYRIGHT.txt) y la [guía de atribución del motor](https://docs.godotengine.org/en/4.4/about/complying_with_licenses.html) para los paquetes nativos.
+
+Los adaptadores de Apple utilizan los marcos de sistema de cada plataforma. El destino web ligero se genera desde el código del proyecto. [Sharp](https://github.com/lovell/sharp) se usa al preparar el arte de distribución, [fontTools](https://github.com/fonttools/fonttools) al construir la tipografía, [Playwright](https://github.com/microsoft/playwright) en pruebas, [FFmpeg](https://ffmpeg.org/legal.html) al grabar y [bundletool](https://github.com/google/bundletool) al validar el paquete Android de ensayo. Los ejecutables de estas herramientas no se incluyen en el juego.
+
+Antes de la distribución comercial revisar atribuciones de cada versión de las plantillas, contratos de publicación, derechos de imagen, marcas y condiciones de los recursos que se incorporen después de esta revisión.

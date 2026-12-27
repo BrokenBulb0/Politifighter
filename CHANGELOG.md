@@ -12,4 +12,7 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Mandos, teclado, controles multitáctiles, edición de posición y opacidad, guardado local e historial. Perfil gráfico seleccionable y reducción de efectos.
 - Galería y comprobación voluntaria de reconocimiento a ciegas, datos de entrenamiento y tipografía Cabildo dibujada para el proyecto.
 - Publicación en GitHub Pages con controles de compilación, comparación de partidas entre Godot y web, verificación de archivos públicos y capturas de los dos destinos.
+- Veinte ensayos jugables con ejemplo, ayuda de ejecución, progreso local y retorno al duelo en pausa. Dieciséis dibujos de especiales y cuatro secuencias de energía para los definitivos.
+- Repeticiones de los tres últimos duelos, adelanto de fotograma, seis botones clásicos, ajuste de velocidad y datos de ventaja en entrenamiento.
+- WebP sin pérdida, actualización incremental de la PWA y comprobación sin conexión. APK y AAB de prueba, simulador de iPhone y emulador de Android 14 en integración continua.
 - Persisten las limitaciones de animación, audio, validación de dispositivos y firma indicadas en el [plan de producción](docs/ROADMAP.md).

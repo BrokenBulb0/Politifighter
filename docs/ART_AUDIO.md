@@ -1,5 +1,22 @@
-# Dirección artística
-Pixel art original de 32 bits, resolución lógica 640×360, escalado entero, personajes de 112–160 px de alto, 60 Hz de simulación. Animaciones dibujadas con poses anticipación/contacto/recuperación; sombras y efectos separados. Caricaturas expresivas, vestuario basado en referencias públicas verificadas, no calcos. Escenarios con 3 capas parallax, público ficticio, elementos ambientales sin interferir con hitboxes. Música original por escenario con instrumentación local investigada; no usar himnos ni grabaciones sin revisar derechos. Subtítulos, reducción de flashes y sacudidas, volumen separado.
+# Dirección de arte y sonido
 
+## Imagen de juego
 
-Aplicar obligatoriamente docs/CHARACTER_LIKENESS.md a cada sprite y retrato.
+La zona central mide 640×360 unidades y la vista horizontal se amplía hasta 800 unidades de ancho. Se conserva la proporción en pantallas estrechas o altas. La escala uniforme puede ser fraccionaria. Las texturas se dibujan sin suavizado. Se utilizan índigo para el fondo, dorado para J1, turquesa para J2 y rojo para acentos y peligro. La familia Cabildo se diseñó para los títulos, el reloj y los rótulos grandes.
+
+Los [retratos](../references/ROSTROS.md) se recortan para el marcador y se muestran de cuerpo entero en las plazas. En combate, las cuatro ilustraciones conservan postura y posición. El micrófono, la motosierra, el megáfono y el escudo tienen contornos propios. La hoja `relics` contiene cuatro poses por objeto. La hoja `techniques` aporta dieciséis ilustraciones distintas a los especiales de la guía y del combate. La hoja `finales` da cuatro fases a cada definitivo. El brillo, las partículas, las sombras y la iluminación se componen aparte. Se mantiene la [revisión de parecido](CHARACTER_LIKENESS.md).
+
+| Plaza | Tratamiento |
+|---|---|
+| [Quito](../assets/stages/ecu/README.md) | Luz diurna, fachada clara, ladera azul y baldosas cálidas. El monumento y la vegetación enmarcan la plaza |
+| [Buenos Aires](../assets/stages/arg/README.md) | Atardecer violeta, iluminación de la Casa Rosada y reflejos sobre el pavimento mojado |
+
+Las hojas de gente, prensa, fauna y vehículos se leen por regiones. La animación ambiental y la cámara tienen su propio reloj. El perfil bajo reduce la carga de público y partículas. El ajuste de movimiento reducido limita sacudidas y destellos. Mantener visibles los indicadores durante los remates y contrastar las posiciones de controles, incluidos los modos para zurdos y clásico.
+
+## Audio
+
+[feedback.py](../tools/feedback.py) produce y comprueba quince señales PCM mono, 8 bits y 22.050 Hz. Cubren menús, confirmación, pausa, cuenta de ronda, desplazamientos, contactos, defensa, escape, poderes y cierre. La reproducción cambia de tono por participante. Los canales de efectos y música tienen niveles separados. No se emplean voces clonadas ni grabaciones de declaraciones.
+
+Se solicitaron a Sound dos instrumentales originales para las plazas, con referencias de pasillo y tango. La transferencia al disco quedó bloqueada. Los temas no están en los paquetes ni en el vídeo. Los adaptadores admiten `assets/audio/music/quito` y `assets/audio/music/mayo` con extensión MP3 o WAV. Antes de incluirlos, registrar procedencia, comprobar el formato y reproducir un ciclo completo en cada destino. Los volúmenes deben permitir distinguir al oído una guardia, un agarre y un ataque especial.
+
+[Registro de producción de imágenes](../references/ART.md) · [Fuentes de investigación](SOURCES.md) · [Licencias](../LICENSE_NOTES.md)

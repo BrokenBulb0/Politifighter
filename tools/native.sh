@@ -23,10 +23,21 @@ run_engine web --export-release Web
 for path in linux/Politifighter.x86_64 windows/Politifighter.exe web/index.html web/index.wasm web/index.pck; do
     test -s "builds/native/$path"
 done
+# Godot may move an existing archive to the system trash. Export to an
+# empty staging directory first and keep the previous build until verification.
+staging=$(mktemp -d "$PWD/builds/native/.export.XXXXXXXX")
+trap 'rm -rf "$staging"' EXIT
 if [[ "$(uname -s)" == Darwin ]]; then
-    run_engine mac --export-release macOS
+    run_engine mac --export-release macOS "$staging/Politifighter.zip"
+    unzip -tq "$staging/Politifighter.zip"
+    mv "$staging/Politifighter.zip" builds/native/mac/
 fi
 if [[ "${PF_ANDROID:-0}" == "1" ]]; then
-    run_engine android --export-debug 'Android APK'
-    test -s builds/native/android/Politifighter.apk
+    run_engine android --export-debug 'Android APK' "$staging/Politifighter.apk"
+    unzip -tq "$staging/Politifighter.apk"
+    if command -v apksigner >/dev/null; then apksigner verify "$staging/Politifighter.apk"; fi
+    mv "$staging/Politifighter.apk" builds/native/android/
+    if [[ -f "$staging/Politifighter.apk.idsig" ]]; then
+        mv "$staging/Politifighter.apk.idsig" builds/native/android/
+    fi
 fi

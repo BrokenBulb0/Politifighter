@@ -1,3 +1,27 @@
 # Hitos y aceptación
-M0: estructura y validación de datos. M1: dos luchadores jugables, 60 Hz, sin bloqueos de estado. M2: entrenamiento, CPU, selección y audio. M3: 71 luchadores con arte y kits únicos, escenarios de 35 países. M4: arcade, accesibilidad, ES/EN/PT/FR/NL, balance y builds. M5 opcional: rollback online, lobby e invitaciones. Cada hito requiere pruebas reproducibles, lista de pendientes y build verificable. No confundir alcance planeado con implementación.
 
+## Primera versión · Sesión extraordinaria
+
+El primer lote se concentra en Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno. Hay un [duelo en Quito y otro en Buenos Aires](media/duelos.mp4), prueba a ciegas, cinco modos, entrenamiento fotograma a fotograma y repeticiones. El combate tiene lugar entre poderes con formas y reglas propias. Los cuatro retratos y las ilustraciones de cuerpo entero permanecen fijos.
+
+### Trabajo abierto antes de ampliar la plantilla
+
+| Prioridad | Entregable | Comprobación de salida |
+|---|---|---|
+| Alta | Parecido de los cuatro participantes | Conservar resultados de revisores independientes por persona y época. Volver a dibujar los rasgos que se confundan |
+| Alta | Animación humana | Pendiente material visual aportado por el usuario para animar a las figuras públicas. Revisar expresiones, entrada, guardias, gestos, impactos, victoria y derrota antes de aprobar |
+| Alta | Experiencia móvil | Probar con ambos pulgares en equipos Android y iOS físicos. Registrar pulsaciones accidentales, latencia, temperatura, memoria, regularidad de cuadros y visibilidad en cada perfil |
+| Alta | Música y mezcla | Incorporar las dos pistas originales cuando estén disponibles como archivos de audio. Escuchar las transiciones, comprobar el bucle, ajustar la mezcla y registrar la procedencia |
+| Media | Balance | Combinar partidas entre personas, análisis de aperturas y repeticiones con pruebas de CPU. Comprobar que la defensa y el movimiento vencen a los patrones repetitivos |
+| Media | Distribución | Repetir instalación, actualización, guardado e interrupciones en equipos físicos. Completar firma y revisión de cada tienda con credenciales de su propietario |
+
+## Expansión por lotes
+
+Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](../ROSTER.md). Cada nueva ficha necesita fuentes, una época definida, pruebas de parecido y jugabilidad diferenciada. El escenario requiere documentación local, dirección cromática, animación ambiental, revisión cultural y audio. Los lotes pasan por los controles de [QA](QA.md).
+
+## Producto completo
+
+- Ampliar la ficción de arcade a una campaña. Incorporar supervivencia y cuadro de torneo con historial y recuperación tras interrupciones.
+- Completar la localización en español, inglés, portugués, francés y neerlandés. Comprobar diacríticos, longitud de títulos y ayudas de mando.
+- Incorporar simulación retrospectiva de entradas remotas, reconciliación de efectos y pruebas de desincronización antes de conectar clientes. Faltan transporte, servicio de invitaciones y salas privadas.
+- Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.
