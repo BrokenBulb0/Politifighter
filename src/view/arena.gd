@@ -335,13 +335,13 @@ static func effect(v, g, fx, pan, quality):
 	var color = fx.col
 	if g.cfg.calm:
 		if fx.kind == "discharge":
-			finale(v,g,2,x,y,104,2 if u < 0.47 else 3,1,(1.0-u)*0.78)
+			finale(v,g,2,x,y,145,2 if u < 0.47 else 3,1,(1.0-u)*0.78)
 		else:
 			contact_flash(v,g,fx,x,y,u)
 		return
 	if fx.kind == "discharge":
 		energy(v,g,2,x,y,99+90*u,(1.0-u)*0.85)
-		finale(v,g,2,x,y,146+108*u,2 if u < 0.47 else 3,1,1.0-u*u)
+		finale(v,g,2,x,y,180+104*u,2 if u < 0.47 else 3,1,1.0-u*u)
 		v.ring(x,y,27+72*u,4,SKY,1.0-u)
 		for j in range(3+quality):
 			var theta = j*2.399+0.15*u
@@ -455,6 +455,11 @@ static func power(v, g, f, m, x, y, kit):
 				var dx = face*(71+cos(theta)*55)
 				finale(v,g,1,x+dx,mid+sin(theta)*47,41,i,face,alpha)
 	elif m.tag == "mind":
+		if g.s.fighters[1-f.seat].hold > 0:
+			return
+		var origin = source(f)
+		hand = origin[0]
+		mid = origin[1]
 		for i in range(5):
 			var dist = int(u*50+i*0.2*m.reach)%m.reach
 			var cx = hand+face*dist
@@ -591,12 +596,27 @@ static func draw_pressure(v, g, f, pan):
 		surge(v,foot,x,mid,7,SKY,0.51)
 		finale(v,g,3,x,mid,span,deployment,face,0.91)
 	if f.hold > 0:
-		v.oval(x,mid,49,53,"#9947ff",0.39)
-		v.ring(x,mid,51,2,"#f5aaff")
-		finale(v,g,2,x,mid,133+sin(t*0.22)*6,0 if f.hold > 18 else 1,face,0.89)
-		for j in range(3):
-			var orbit = t*0.13+j*TAU/3
-			energy(v,g,2,x+cos(orbit)*47,mid+sin(orbit)*47,17,0.91,j)
+		# Two bright strands come off the palm, ending below the eyes. The
+		# actual psychic vortex is farther back in the plaza than the figures.
+		var other = g.s.fighters[1-f.seat]
+		var point = source(other)
+		var focus = x+f.face*(kit.wide+25)
+		var z = clampi(y-39,180,203)
+		var segments = 5 if g.cfg.calm else 8+g.cfg.quality*2
+		for side in [-1,1]:
+			var px = point[0]
+			var py = point[1]
+			for j in range(1,segments+1):
+				var u = j/float(segments)
+				var wx = lerpf(point[0],focus,u)
+				var wave = sin(u*PI)*sin(u*TAU+t*0.21)
+				var wy = lerpf(point[1],z,u)+side*wave*14
+				v.edge(px,py,wx,wy,5,"#972bde" if side < 0 else "#2c69d4",0.69)
+				v.edge(px,py,wx,wy,1.7,W if side < 0 else SKY,0.91)
+				px = wx
+				py = wy
+		energy(v,g,2,point[0],point[1],40,0.95)
+		energy(v,g,2,focus,z,41,0.92)
 	return [x,y]
 
 static func label_position(x, y, g, points, previous):
@@ -787,6 +807,23 @@ static func draw_touch(v, g, editing=false):
 		if editing and selected:
 			v.label("◆",x,y-r-10,11,GOLD)
 
+static func psychic_backdrop(v,g,pan):
+	for f in g.s.fighters:
+		if f.hold <= 0:
+			continue
+		var x = roundi(f.x/4.0)-64-pan
+		var mid = BASELINE-roundi(f.y/4.0)-54
+		var t = 0 if g.cfg.calm else g.motion
+		var diameter = 156 if g.cfg.calm else 164+sin(t*0.22)*9
+		v.oval(x,mid,87,88,"#8416f3",0.39)
+		finale(v,g,2,x,mid,diameter,0 if f.hold > 18 else 1,f.face,0.98)
+		for j in range(3):
+			var orbit = t*0.13+j*TAU/3
+			energy(v,g,2,x+cos(orbit)*77,mid+sin(orbit)*77,21,0.95,j)
+	for fx in g.fx:
+		if fx.kind == "discharge":
+			effect(v,g,fx,pan,g.cfg.quality)
+
 static func draw(v, g):
 	var pan = roundi(g.pan)
 	if g.shake > 0 and not g.cfg.calm:
@@ -800,6 +837,7 @@ static func draw(v, g):
 			var xx = (i*91+g.s.ticks*15)%820-140
 			var yy = (i*67)%295+27
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
+	psychic_backdrop(v,g,pan)
 	face_off(v,g)
 	var positions = []
 	for f in g.s.fighters:
@@ -810,7 +848,13 @@ static func draw(v, g):
 		energy(v,g,2,x,y,54,0.87)
 		technique(v,g,2,0,x,y,34,1 if shot.dx > 0 else -1)
 	for fx in g.fx:
-		effect(v,g,fx,pan,g.cfg.quality)
+		if fx.kind == "discharge":
+			var ratio = fx.age/float(fx.life)
+			var xx = fx.x/4.0-64-pan+fx.edge
+			var pivot = BASELINE-fx.y/4.0+30
+			energy(v,g,2,xx,pivot,55,1-ratio)
+		else:
+			effect(v,g,fx,pan,g.cfg.quality)
 	hud(v,g)
 	var caption = film > 0 and g.mode not in ["tutorial","drill"] and g.cfg.subtitles
 	indicators(v,g,positions,pan)

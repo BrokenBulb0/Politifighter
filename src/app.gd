@@ -184,7 +184,9 @@ static func update_fx(g):
 		if e.kind == "discharge":
 			g.shake = 9
 			g.film = 15
-			g.fx.append({"age":0,"life":21,"kind":e.kind,"x":e.x,"y":e.y,"radius":65,"col":col})
+			var target = g.s.fighters[1-e.side]
+			var edge = target.face*(g.db[target.id].kit.wide+25)
+			g.fx.append({"age":0,"life":21,"kind":e.kind,"x":e.x,"y":e.y,"edge":edge,"col":col})
 		var f = g.s.fighters[maxi(e.side,0)]
 		var weight = 2
 		if f.move != "" and e.kind in ["active","hit"]:

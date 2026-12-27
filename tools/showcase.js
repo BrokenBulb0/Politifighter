@@ -27,6 +27,12 @@ function scene(name){
       for(let i=0;i<29;i++) Game.tick(g,Buttons.R,Buttons.L);
       for(let i=0;i<10;i++) Game.tick(g,Buttons.MP,Buttons.G);
     }
+  }else if(['mindright','mindcalm','mindrightburst','mindcalmburst'].includes(name)){
+    g.mode='local';g.stage=1;g.cfg.calm=name.includes('calm');
+    g.pick=[0,2];Game.start(g);
+    for(let i=0;i<100;i++)Game.tick(g,0,0);
+    g.s.fighters[1].meter=100;
+    for(let i=0;i<(name.endsWith('burst')?67:42);i++)Game.tick(g,0,Buttons.X);
   }else if(['wave','mind','discharge','storm','platform','boxes','touch'].includes(name)){
     g.mode='training';g.stage=['storm','platform','touch'].includes(name)?0:1;
     g.pick={wave:[0,1],mind:[2,3],discharge:[2,3],storm:[1,2],platform:[3,0],boxes:[3,1],touch:[1,0]}[name];

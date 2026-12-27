@@ -788,3 +788,23 @@ test('training rewind restores the last 120 ticks, then branches without stale e
     assert.deepEqual(g.cfg.history,[]);
   }
 });
+
+test('psychic suspension and discharge keep the large vortex behind both faces and the contact in front',()=>{
+  for(const seat of [0,1])for(const other of [0,1,2,3])for(const calm of [false,true]){
+    const g=make();g.mode='local';g.cfg.calm=calm;g.pick=seat?[other,2]:[2,other];
+    A.start(g);wait(g,99);g.s.fighters[seat].meter=100;
+    const ids=g.pick.map(i=>'duel-'+g.db[i].kit.id);
+    for(let frame=1;frame<=70;frame++){
+      A.tick(g,seat?0:C.X,seat?C.X:0);
+      if(![42,67].includes(frame))continue;
+      const ops=draw(g),layers=ops.map((op,i)=>[op,i]).filter(([op])=>op[0]==='image');
+      const bodies=layers.filter(([op])=>ids.includes(op[1])).map(([,i])=>i);
+      const back=layers.filter(([op])=>op[1]==='finales'&&op[5]>=130);
+      assert.equal(bodies.length,2);
+      assert.ok(back.length>0&&back.every(([,i])=>i<bodies[0]));
+      const front=layers.filter(([op,i])=>i>bodies[1]&&op[1]==='sparks'&&op[5]>=40);
+      assert.ok(front.length>0);
+      assert.ok(front.every(([op])=>op[5]<=55));
+    }
+  }
+});

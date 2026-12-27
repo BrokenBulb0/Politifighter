@@ -167,3 +167,7 @@
 
 - 51 pruebas de Node y Godot sin fallos. Al volver 120 pasos y avanzar con las mismas órdenes coincidieron estados, entradas, cámara, efectos, señales sonoras y respuesta de la CPU en los cuatro cruces con rival quieto y activo. Se cambió un puñetazo por una patada desde un paso anterior. Se verificó el control táctil y con Mayús+F3 y Mayús+F4. La prueba nativa también retrocedió 30 pasos con la CPU activa.
 - La captura de desarrollo posterior se decodificó completa a 1280×720, 900 fotogramas a 30 Hz y audio AAC mono a 44,1 kHz. El vídeo ocupa 11.164.482 bytes.
+
+## Profundidad de Influjo Psíquico
+
+- Se comprobó en las capturas del lado de Correa y del lado contrario que el aro rodea el perfil visible del adversario. La descarga principal se dibuja detrás de las dos figuras y la palma se conecta con el borde del campo de energía. Una prueba verifica el orden de las capas en las dos fases con cuatro rivales, los dos lados y movimiento normal o reducido.
