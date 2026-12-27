@@ -698,3 +698,47 @@ test('the leading pixel of each regular attack follows the collision data from e
     assert.ok(draw(g).some(op=>op[1]==='strokes'&&op[2]===PF_ASSETS.atlas.strokes[4*id+3]));
   }
 });
+
+test('duel profiles have a separate anonymous test with independent saved results and no identity hints',()=>{
+  const orders=new Set();
+  for(let seed=0;seed<24;seed++){
+    const g=make();
+    g.cfg.recognition=[[1,2],[1,1],[0,1],[1,1]];
+    const prior=structuredClone(g.cfg.recognition);
+    press(g,'gallery');g.time=seed;press(g,'test_duel');
+    orders.add(g.order.join());
+    assert.equal(g.duel_test,true);
+    for(const id of g.order){
+      const {kit}=g.db[id];
+      const ops=draw(g);
+      const words=ops.filter(op=>op[0]==='label').map(op=>op[1]).join(' ').toUpperCase();
+      for(const {kit:k} of g.db)for(const clue of [k.name,k.short,k.alias,k.country])assert.ok(!words.includes(clue.toUpperCase()));
+      const imgs=ops.filter(op=>op[0]==='image');
+      assert.equal(imgs.length,1);
+      const [,key,crop]=imgs[0];
+      assert.equal(key,'duel-'+kit.id);
+      assert.deepEqual(crop,g.atlas[kit.id].profile);
+      assert.equal(crop[2],crop[3]);
+      assert.ok(crop[0]+crop[2]<=g.atlas[kit.id].duel[2]);
+      assert.ok(crop[1]+crop[3]<=g.atlas[kit.id].duel[3]);
+      assert.ok(g.cfg.profiles.every(row=>row[1]===0));
+      press(g,'reveal');
+      assert.ok(draw(g).some(row=>row[1]===kit.name));
+      press(g,'assess',id===0?1:0);
+    }
+    assert.equal(g.screen,'recognition');
+    assert.deepEqual(g.cfg.profiles,[[1,1],[0,1],[0,1],[0,1]]);
+    assert.deepEqual(g.cfg.recognition,prior);
+    press(g,'test_duel');press(g,'reveal');press(g,'assess',1);press(g,'back');
+    const copy=make();
+    assert.ok(A.restore(copy,JSON.parse(JSON.stringify(g.cfg))));
+    assert.deepEqual(copy.cfg.profiles,[[1,1],[0,1],[0,1],[0,1]]);
+    assert.deepEqual(copy.cfg.recognition,prior);
+    press(g,'test_art');
+    assert.equal(g.duel_test,false);
+  }
+  assert.equal(orders.size,24);
+  const g=make();
+  assert.ok(A.restore(g,{version:1,profiles:[[1,0],[-1,2],[0,1000001],[2,2]]}));
+  assert.deepEqual(g.cfg.profiles,[[0,0],[0,0],[0,0],[2,2]]);
+});

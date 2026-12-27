@@ -95,6 +95,9 @@ function scene(name){
       g.guide=g.db.findIndex(c=>c.kit.id===name);g.screen='gallery';
     }
     if(name==='blind')g.order=[2,0,1,3];
+    if(/^profile_[0-3]$/.test(name)){
+      g.screen='blind';g.duel_test=true;g.blind=Number(name.at(-1));
+    }
     if(name==='settings')g.section=1;
     if(name==='select')g.focus=2;
     if(name==='guide')g.guide=1;

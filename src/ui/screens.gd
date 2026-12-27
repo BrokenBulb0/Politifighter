@@ -393,15 +393,27 @@ static func gallery(v, g):
 	paragraph(v,kit.fiction,244,231,361,50,W)
 	button(v,g,238,301,47,38,"‹","book",-1)
 	button(v,g,295,301,47,38,"›","book",1)
-	button(v,g,352,301,153,38,"Prueba a ciegas","test_art",0,true)
-	button(v,g,515,301,92,38,"Salir","back")
+	v.label("PRUEBA A CIEGAS",450,288,11,GOLD,0,185,1)
+	button(v,g,352,301,94,38,"Retratos","test_art",0,true)
+	button(v,g,456,301,87,38,"Perfiles","test_duel",0,true)
+	button(v,g,553,301,61,38,"Salir","back")
+
+static func test_face(v,g,id,x,y,size):
+	if g.duel_test:
+		v.image("duel-"+id,g.atlas[id].profile,x,y,size,size,false,1.0)
+	else:
+		A.portrait(v,g,id,x,y,size,false)
 
 static func blind(v, g):
-	header(v,g,"¿Quién es?","0"+str(g.blind+1)+"   /   04")
+	header(v,g,"¿Quién es?",("DUELO     " if g.duel_test else "RETRATO     ")+"0"+str(g.blind+1)+"   /   04")
 	var kit = g.db[g.order[g.blind]].kit
 	v.box(32,71,263,263,INK)
 	v.box(36,75,255,255,"#404772")
-	A.portrait(v,g,kit.id,36,75,255,false)
+	test_face(v,g,kit.id,36,75,255)
+	if g.duel_test:
+		# The same beveled frame hides uniform trim and equipment in every crop.
+		v.poly([36,219,36,330,209,330],INK)
+		v.edge(38,220,210,330,2,GOLD)
 	if not g.revealed:
 		v.label("Piensa en el nombre",466,112,18,GOLD,0,269,1)
 		v.label("Luego comprueba tu respuesta.",466,140,13,LI,0,269)
@@ -415,21 +427,21 @@ static func blind(v, g):
 	button(v,g,488,302,115,33,"Salir","back")
 
 static func recognition(v, g):
-	header(v,g,"Prueba de retratos","SOLO EN ESTE DISPOSITIVO")
+	header(v,g,"Rostros del duelo" if g.duel_test else "Prueba de retratos","SOLO EN ESTE DISPOSITIVO")
 	v.label("PARTICIPANTE",41,82,12,SKY,-1,185,1)
 	v.label("ESTA RONDA",337,82,12,SKY,0,116,1)
 	v.label("ACIERTOS / INTENTOS",523,82,12,SKY,0,162,1)
 	for j in range(4):
 		var kit = g.db[j].kit
 		var y = 98+j*43
-		var stat = g.cfg.recognition[j]
+		var stat = g.cfg.profiles[j] if g.duel_test else g.cfg.recognition[j]
 		v.box(30,y,582,39,NAVY)
-		A.portrait(v,g,kit.id,34,y+2,35,false)
+		test_face(v,g,kit.id,34,y+2,35)
 		v.label(kit.name,82,y+19,15,W,-1,170,1)
 		v.label("Acierto" if g.answers[j] else "Revisar",337,y+19,14,GOLD if g.answers[j] else LI,0,110,1)
 		v.label(str(stat[0])+" / "+str(stat[1]),523,y+19,14,W,0,161,1)
 	v.label("Resultados declarados por el jugador.",31,307,12,LI,-1,262)
-	button(v,g,313,291,163,38,"Nueva prueba","test_art")
+	button(v,g,313,291,163,38,"Nueva prueba","test_duel" if g.duel_test else "test_art")
 	button(v,g,488,291,116,38,"Galería","back")
 
 static func history(v, g):

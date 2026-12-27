@@ -105,10 +105,11 @@ static func restore(cfg,saved):
 		for i in range(4):
 			if J.bounded(saved.drills[i],0,31):
 				cfg.drills[i] = saved.drills[i]
-	if vector(saved.get("recognition",0),4):
-		for i in range(4):
-			var rec = saved.recognition[i]
-			if vector(rec,2) and J.bounded(rec[1],0,1000000) and J.bounded(rec[0],0,rec[1]):
-				cfg.recognition[i] = rec.duplicate()
+	for group in ["recognition","profiles"]:
+		if vector(saved.get(group,0),4):
+			for i in range(4):
+				var rec = saved[group][i]
+				if vector(rec,2) and J.bounded(rec[1],0,1000000) and J.bounded(rec[0],0,rec[1]):
+					cfg[group][i] = rec.duplicate()
 	history(cfg.history,saved.get("history",[]))
 	return true

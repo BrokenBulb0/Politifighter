@@ -19,7 +19,7 @@ static func defaults(mobile):
 	pad.touch = mobile
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
 		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"subtitles":true,"level":1,
-		"fps":false,"history":[],"drills":[0,0,0,0],"recognition":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
+		"fps":false,"history":[],"drills":[0,0,0,0],"recognition":[[0,0],[0,0],[0,0],[0,0]],"profiles":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
@@ -28,7 +28,7 @@ static func create(data, atlas, mobile=false):
 		"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
-		"order":[0,1,2,3],"blind":0,"revealed":false,"answers":[0,0,0,0]}
+		"order":[0,1,2,3],"duel_test":false,"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
 static func restore(g,saved):
 	var clean = defaults(g.mobile)
@@ -457,7 +457,8 @@ static func action(g, act, arg: Variant=0):
 	elif act == "gallery":
 		g.guide = g.pick[0]
 		go(g,"gallery")
-	elif act == "test_art":
+	elif act in ["test_art","test_duel"]:
+		g.duel_test = act == "test_duel"
 		# A different order without perturbing the combat RNG.
 		g.order = [0,1,2,3]
 		var salt = (g.time*7+arg)%24
@@ -481,9 +482,10 @@ static func action(g, act, arg: Variant=0):
 		g.blind += 1
 		g.revealed = false
 		if g.blind == 4:
+			var stats = cfg.profiles if g.duel_test else cfg.recognition
 			for i in range(4):
-				cfg.recognition[i][0] += g.answers[i]
-				cfg.recognition[i][1] += 1
+				stats[i][0] += g.answers[i]
+				stats[i][1] += 1
 			g.dirty = true
 			go(g,"recognition")
 		else:

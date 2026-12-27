@@ -10,7 +10,7 @@
 
 Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU con tres dificultades, versus local, entrenamiento con cajas de colisión y un historial de partidas. En la plaza hay dos ilustraciones de duelo de cuerpo entero y en guardia. Son fijas. Las líneas de luz J1 y J2 o CPU indican dónde se resuelve cada contacto. Desplaza tu campo de energía, salta, ataca, bloquea y encadena técnicas. Los movimientos y poderes son ficticios. Hay [71 fichas conceptuales de 35 países](ROSTER.md). Los retratos esperan pruebas independientes de reconocimiento. El combate con figuras humanas animadas queda pendiente.
 
-En **Galería** hay cuatro ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La [prueba sin nombres](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) muestra los rostros en orden variable. Cada jugador indica si acertó después de revelar el nombre. Los resultados de rondas completas se guardan solo en ese dispositivo.
+En **Galería** hay cuatro ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La prueba sin nombres permite elegir los [perfiles del duelo](https://brokenbulb0.github.io/Politifighter/?prueba=duelo) o los [retratos de galería](https://brokenbulb0.github.io/Politifighter/?prueba=rostros). Cada jugador piensa en un nombre, lo revela e indica si acertó. Solo se guardan las rondas completas en ese dispositivo. Cada conjunto de dibujos tiene su propio recuento.
 
 ## Ensaya un poder
 

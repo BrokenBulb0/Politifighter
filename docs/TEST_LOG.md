@@ -148,3 +148,8 @@
 ## Alcance, guardia y movimiento
 
 - Cien configuraciones de ataque normal cubren los cuatro participantes, diez movimientos, ambos lados y el alcance extra de la plataforma. La punta de la estela coincide con el extremo de la caja ofensiva activa. Las pruebas de salto encontraron que la protección visual de los rostros también atenuaba dos guardias en tierra. Se ajustó al área de los ojos y se verificaron por separado salto, guardia en suelo y doble toque en los cuatro participantes.
+
+## Reconocimiento del perfil
+
+- Se revisaron los cuatro recortes anónimos de los dibujos del duelo y se ajustó el marco para ocultar las pistas del micrófono y los adornos del uniforme. Las pruebas recorren 24 permutaciones por conjunto y verifican ausencia de nombre, país y alias, conservación por separado, salida incompleta y rechazo de datos inválidos. Son pruebas de interfaz. No demuestran reconocimiento humano.
+- Al reconstruir el HTML mientras lo abría una prueba, el lector encontró cero bloques de script. El documento terminado pasó la misma prueba. La nueva escritura reemplaza el destino después de terminar el archivo temporal. Se solaparon de nuevo las tareas y pasaron las 49 pruebas de Node y los 16 cruces de Godot.

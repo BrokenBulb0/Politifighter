@@ -23,3 +23,4 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Se puede mostrar Agarre y Gesto en la pantalla táctil y guardar su distribución por perfil y mano dominante.
 - Cada acierto, bloqueo, defensa perfecta y nube de polvo muestra cuatro dibujos sucesivos. El modo de movimiento reducido conserva la respuesta al contacto y omite el polvo.
 - Las 20 técnicas tienen señales de preparación y descarga distintas en Godot, navegador y captura de vídeo. Se diferencia un golpe fuerte de uno ligero y se agregó sonido al aterrizar.
+- El alcance visible de los normales y de la plataforma sigue la caja activa. Se añadieron 16 estelas, una prueba anónima de perfiles del duelo y dos recuentos de reconocimiento independientes.

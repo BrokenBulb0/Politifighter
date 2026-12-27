@@ -339,6 +339,7 @@
     new ResizeObserver(resize).observe(frame);
     document.querySelector('#boot').hidden=true;
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
+    if(location.search==='?prueba=duelo')A.action(g,'test_duel',Math.floor(Math.random()*24));
     if(location.search==='?galeria')A.action(g,'gallery');
     // Direct entry to the accessible practice ring with the two cover matchups.
     const duel=/^\?duelo=(quito|mayo)$/.exec(location.search);

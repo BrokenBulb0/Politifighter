@@ -8,8 +8,8 @@ const faces={
   correa:[164,0,544,544], moreno:[227,0,538,538]
 };
 const profiles={
-  bucaram:[429,0,444,444],milei:[541,0,484,484],
-  correa:[320,0,401,401],moreno:[381,0,471,471]
+  bucaram:[474,0,404,404],milei:[602,0,406,406],
+  correa:[375,0,359,359],moreno:[408,0,432,432]
 };
 (async()=>{
   const out={};

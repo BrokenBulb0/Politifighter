@@ -86,6 +86,15 @@ func check_screens(g):
 	for stat in test_game.cfg.recognition:
 		check(stat[1] == 1,"Duplicate portrait")
 	press(test_game,"back")
+	press(test_game,"test_duel")
+	for j in range(4):
+		check(test_game.duel_test and test_game.screen == "blind" and not test_game.revealed,"Duel test revealed a name")
+		press(test_game,"reveal")
+		press(test_game,"assess",1)
+	for j in range(4):
+		check(test_game.cfg.profiles[j] == [1,1],"Duel test result missing")
+		check(test_game.cfg.recognition[j][1] == 1,"Gallery test changed")
+	press(test_game,"back")
 	press(test_game,"back")
 	check(test_game.screen == "home","Exit gallery")
 	for i in range(4):
