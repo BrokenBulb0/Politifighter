@@ -38,6 +38,17 @@ Abre **Técnicas → Poderes** y elige una fila. El juego ejecuta un ejemplo y t
 
 [Ver dos duelos en 30 segundos](https://brokenbulb0.github.io/Politifighter/capturas/duelos.mp4) · [Hoja de ruta](ROADMAP.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Paquetes y publicación](docs/DEPLOYMENT.md)
 
+### Agarres y escapes
+
+En **Técnicas → Básicos** se ensayan tres acciones contra un rival que bloquea o intenta agarrarte. La franja turquesa muestra cuándo responder. Usa **P + K** o el botón opcional **A**.
+
+- [Lazo de tarima de Bucaram](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-6) lanza al rival en un arco corto.
+- [Cadena de valor de Milei](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-6) deja al rival cerca para mantener la presión.
+- [Órbita mental de Correa](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-6) alcanza la mayor altura.
+- [Pinza hidráulica de Moreno](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-6) abre más distancia.
+
+[Mantén atrás al agarrar](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-7) para intercambiar los lados y salir de la esquina. [Pulsa agarre al contacto](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-8) para escapar.
+
 ## Controles
 
 [Vista previa del duelo](docs/qa/ready2.png) · [Ayuda de distancia](docs/qa/coach.png) · [Prueba de botones](docs/qa/calibrate.png)

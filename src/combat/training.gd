@@ -71,6 +71,8 @@ static func command(mask, face):
 	return result
 
 static func describe(db, a, key):
+	if key == "throw":
+		return db[a.id].kit.grapple.name
 	if key in NAMES:
 		return NAMES[key]
 	for j in range(B.KEYS.size()):

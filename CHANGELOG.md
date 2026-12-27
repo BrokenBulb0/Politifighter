@@ -45,3 +45,6 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Cuatro rótulos ilustrados para el inicio, la salida, el final y el resultado de cada ronda. Los perfiles se dibujan por delante y el movimiento del aviso se puede reducir.
 
 - Salas web mediante invitación y respuesta. Cada jugador elige su luchador y el anfitrión el escenario. Se han incorporado predicción limitada a ocho pasos, pausa compartida, comprobaciones de sincronización y repeticiones con perfiles independientes.
+
+- Cuatro efectos de agarre con sonido, impulso y elevación propios. Atrás más agarre invierte los lados. Se mantienen las repeticiones de la primera versión.
+- Doce prácticas nuevas en Técnicas → Básicos. Los 32 ejercicios admiten una demostración y un intento jugable con las reglas del duelo.

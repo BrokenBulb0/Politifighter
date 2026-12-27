@@ -16,6 +16,21 @@ function scene(name){
   const g=demoState();
   let extra=0;
   if(name==='home'){g.motion=29}
+  else if(['escape','grapple','switch','clinch'].includes(name)){
+    Game.action(g,'help');g.guide=3;Game.action(g,'guide_tab',1);
+    if(name!=='clinch'){
+      Game.action(g,'drill',{grapple:5,switch:6,escape:7}[name]);
+      if(name==='escape')Game.action(g,'practice');
+      for(let n=0;n<({escape:74,grapple:43,switch:53}[name]);n++)Game.tick(g,0,0);
+    }
+  }
+  else if(/^grip[0-3]-[0-9]+$/.test(name)){
+    const [id,when]=name.slice(4).split('-').map(Number);
+    g.mode='local';g.pick=[id,id^1];g.stage=id>>1;Game.start(g);
+    for(let n=0;n<98;n++)Game.tick(g,0,0);
+    for(let i=0;i<50;i++)Game.tick(g,Buttons.R,Buttons.L);
+    for(let n=0;n<when;n++)Game.tick(g,n===0?Buttons.L|Buttons.THROW:0,0);
+  }
   else if(name==='calibrate'||name==='pad_report'){
     Game.action(g,'test_pad');
     for(let j=0;j<8;j++){

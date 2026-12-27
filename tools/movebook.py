@@ -21,6 +21,13 @@ def move_table(data,kit,character):
         link=f"[{title}]({SITE}?ensayo={kit['id']}-{i+1})"
         values=[link,COMMANDS[i],cmd,*[str(move[k]) for k in ("start","active","recover","damage")]]
         lines.append("| "+" | ".join(values)+" |")
+    move=dict(zip(data["fields"],data["normals"]["throw"]))
+    title=kit["grapple"]["name"]
+    link=f"[{title}]({SITE}?ensayo={kit['id']}-6)"
+    timing=" | ".join(str(move[k]) for k in ("start","active","recover","damage"))
+    lines.extend([f"| {link} | P + K o A | P + K | {timing} |","",kit["grapple"]["hint"],
+                  f"[Atrás + agarre]({SITE}?ensayo={kit['id']}-7) cambia de lado. "
+                  f"[Agarre al contacto]({SITE}?ensayo={kit['id']}-8) permite escapar."])
     return "\n".join(lines+[END])
 
 
@@ -41,7 +48,7 @@ def main():
             dest.write_text(updated,encoding="utf8")
         elif old!=updated:
             raise SystemExit("Outdated moves for "+code+". Run python3 tools/movebook.py --write")
-    print("Synchronized move tables:",len(data["kits"])*len(KEYS),"techniques")
+    print("Synchronized move tables:",len(data["kits"])*(len(KEYS)+1),"techniques")
 
 
 if __name__=="__main__":

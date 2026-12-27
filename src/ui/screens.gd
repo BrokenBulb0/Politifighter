@@ -453,13 +453,23 @@ static func guide(v, g):
 			v.label(motion,332,yy+hh*0.5,12,LI,-1,99 if basic else 68)
 			if not basic:
 				A.technique(v,g,g.guide,i,418,yy+hh*0.5,24,1)
-			if not basic and i == 4 and kit.id == "milei":
+			if basic and i == 3:
+				A.grapple_art(v,g,g.guide,2,416,yy+hh*0.5,26,1)
+				v.label(kit.grapple.name,441,yy+hh*0.5,13,kit.light,-1,158,1)
+			elif not basic and i == 4 and kit.id == "milei":
 				v.label("TORMENTA DE",441,yy+7,11,kit.light,-1,158,1)
 				v.label("MOTOSIERRA ENERGÉTICA",441,yy+20,11,kit.light,-1,158,1)
 			else:
 				v.label(BASIC[i] if basic else kit.titles[i],441,yy+hh*0.5,13,kit.light,-1,158,1)
 		if basic:
-			v.label("G justo al impacto   /   bloqueo preciso",199,285,12,GOLD,-1,415)
+			v.label("G al impacto para bloqueo preciso",98,251,11,LI,0,177)
+			for j in range(3):
+				var slot = Drill.THROW+j
+				var x = 195+j*143
+				var done = (g.cfg.drills[g.guide] & (1 << slot)) != 0
+				button(v,g,x,272,131,32,["Agarre","Cambio de lado","Escape"][j],"drill",slot)
+				if done:
+					v.box(x+4,301,122,3,GOLD)
 		else:
 			v.label("2 abajo   •   4 atrás   •   6 adelante   •   1 y 3 diagonales bajas",198,270,12,LI,-1,415)
 			v.label("Elige un poder para ver el ejemplo y ensayarlo.",198,289,12,GOLD,-1,411,1)
@@ -633,30 +643,40 @@ static func lab_strip(v, g):
 
 static func drill(v, g):
 	var d = g.drill
-	var kit = g.db[g.guide].kit
 	var slot = d.slot
 	var key = g.cfg.keys[0]
 	var button_id = "S" if g.cfg.pad.touch else key[6]
-	var action = [button_id,"Adelante + "+button_id,"Atrás + "+button_id,"Abajo + "+button_id,"X" if g.cfg.pad.touch else key[8]][slot]
+	var action = ""
+	if slot < Drill.THROW:
+		action = [button_id,"Adelante + "+button_id,"Atrás + "+button_id,"Abajo + "+button_id,"X" if g.cfg.pad.touch else key[8]][slot]
+	else:
+		action = ("A" if g.cfg.pad.extras else "P + K") if g.cfg.pad.touch else key[14]
+		if slot == Drill.REVERSE:
+			action = "Atrás + "+action
 	var hint = "Prueba   "+action
-	if T.classic(g.cfg.pad):
+	if T.classic(g.cfg.pad) and slot < Drill.THROW:
 		hint += "    /    "+["236 P","214 P","214 K","623 P","236236 P"][slot]
 	if d.demo:
 		hint = "Ejemplo   /   "+action
-	elif d.reply or slot == 3:
+	elif d.last > 0:
 		var now = d.cycle+1 >= d.first and d.cycle+1 <= d.last
 		var window_label = "¡Ahora!" if now else ("Espera el golpe" if d.reply else "Espera el salto")
+		if slot == Drill.ESCAPE and not now:
+			window_label = "Espera el agarre"
 		hint = window_label+"    "+action
 	if d.success > 0:
-		hint = "¡Tu turno!" if d.demo else "¡Conectado!"
+		hint = "¡Tu turno!" if d.demo else ("¡Escapaste!" if slot == Drill.ESCAPE else "¡Conectado!")
 	A.slant(v,14,59,266,29,7,INK,0.95)
 	A.slant(v,354,59,266,29,7,INK,0.95)
 	var color = GOLD if d.demo else SKY
-	var name = kit.titles[slot]
-	A.technique(v,g,g.guide,slot,37,73,27,1)
+	var name = Drill.title(g,slot)
+	if slot >= Drill.THROW:
+		A.grapple_art(v,g,g.guide,3 if slot == Drill.ESCAPE else 2,37,73,27,1)
+	else:
+		A.technique(v,g,g.guide,slot,37,73,27,1)
 	v.label(name,163,73,14,W,0,217,1)
 	v.label(hint,488,72,14,color,0,249,1)
-	if not d.demo and (d.reply or slot == 3) and d.success == 0:
+	if not d.demo and d.last > 0 and d.success == 0:
 		v.box(366,83,244,4,NAVY)
 		var width = 244.0/Drill.CYCLE
 		v.box(366+(d.first-1)*width,83,(d.last-d.first+1)*width,4,SKY)
@@ -665,12 +685,16 @@ static func drill(v, g):
 static func mastered(v,g):
 	var kit = g.db[g.guide].kit
 	overlay(v,g,"¡Técnica dominada!",kit.name)
-	A.technique(v,g,g.guide,g.drill.slot,320,131,71,1)
-	v.label(kit.titles[g.drill.slot],320,184,17,kit.light,0,452,1)
-	for i in range(5):
+	var slot = g.drill.slot
+	if slot >= Drill.THROW:
+		A.grapple_art(v,g,g.guide,3 if slot == Drill.ESCAPE else 2,320,125,68,1)
+	else:
+		A.technique(v,g,g.guide,slot,320,131,71,1)
+	v.label(Drill.title(g,slot),320,178,17,kit.light,0,452,1)
+	for i in range(Drill.TOTAL):
 		var done = (g.cfg.drills[g.guide] & (1 << i)) != 0
-		A.slant(v,229+37*i,203,31,5,3,GOLD if done else NAVY)
-	button(v,g,184,227,268,41,"Siguiente técnica" if g.drill.slot < 4 else "Otro luchador","next_drill" if g.drill.slot < 4 else "next_style",0,true)
+		A.slant(v,189+33*i,202,27,5,3,GOLD if done else NAVY)
+	button(v,g,184,227,268,41,"Siguiente técnica" if slot < Drill.ESCAPE else "Otro luchador","next_drill" if slot < Drill.ESCAPE else "next_style",0,true)
 	button(v,g,156,283,151,39,"Repetir","practice")
 	button(v,g,321,283,157,39,"Técnicas","drill_back")
 

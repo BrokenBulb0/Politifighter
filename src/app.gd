@@ -385,7 +385,9 @@ static func link_state(g):
 	var room = g.room
 	if room.failed:
 		drop(g,"Se perdió la sincronización")
-	elif room.finished:
+	# A transport can receive "end" and "ack" in the same batch. Keep the
+	# match alive until our own acknowledgement has left the outgoing queue.
+	elif room.finished and room.out.is_empty():
 		g.s = B.snapshot(room.net.known)
 		g.live = false
 		record(g)
@@ -408,6 +410,9 @@ static func receive(g,packet):
 
 static func linked_tick(g,mask):
 	var room = g.room
+	if room.finished:
+		link_state(g)
+		return
 	Link.step(room,g.db,mask,g.tape)
 	for frame in room.net.commits:
 		g.s = frame
@@ -636,7 +641,7 @@ static func action(g, act, arg: Variant=0):
 		g.guide = g.pick[0]
 		g.back_to = g.screen
 		go(g,"guide")
-	elif act == "drill" and g.screen == "guide" and arg >= 0 and arg < 5:
+	elif act == "drill" and g.screen == "guide" and arg >= 0 and arg < Drill.TOTAL:
 		Drill.enter(g,arg)
 		g.lab = Lab.init()
 		g.tape = J.empty()
@@ -652,7 +657,7 @@ static func action(g, act, arg: Variant=0):
 	elif act == "practice" and g.mode == "drill":
 		run_drill(g,g.drill.slot,false)
 	elif act == "next_drill" and g.mode == "drill":
-		run_drill(g,(g.drill.slot+1)%5,true)
+		run_drill(g,(g.drill.slot+1)%Drill.TOTAL,true)
 	elif act == "guide_tab":
 		g.guide_tab = arg
 	elif act == "book":

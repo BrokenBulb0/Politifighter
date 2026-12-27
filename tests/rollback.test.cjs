@@ -68,8 +68,8 @@ test('A speculative hit corrected to a block produces precisely one confirmed bl
   assert.equal(n.corrections,7);
 });
 
-function script(a,b){
-  const s=match(a,b),bots=[AI.init(),AI.init()],stream=[];
+function script(a,b,initial=match(a,b)){
+  const s=B.snapshot(initial),bots=[AI.init(),AI.init()],stream=[];
   while(s.phase!=='done'&&s.ticks<24000){
     const keys=bots.map((bot,side)=>AI.choose(bot,s,db,side,2));
     stream.push(keys);
@@ -121,9 +121,9 @@ for(const [a,b] of [[0,1],[2,3]])test('Asymmetric jitter, >8 tick stalls, canoni
   assert.deepEqual(peers[0].t,peers[1].t);
 });
 
-function connected(){
+function connected(leftAssist=false){
   const peers=[0,1].map(()=>A.create(league,atlas,true));
-  for(const [seat,g] of peers.entries())assert.ok(A.join(g,seat,2,3,1,false,true));
+  for(const [seat,g] of peers.entries())assert.ok(A.join(g,seat,2,3,1,leftAssist,!leftAssist));
   const flush=()=>{
     for(const [seat,g] of peers.entries()){
       for(const msg of g.room.out.splice(0)){
@@ -179,9 +179,9 @@ test('An invalid invitation, forged command, premature acknowledgement or disagr
   assert.equal(b.cfg.history.length,0);
 });
 
-test('Both applications confirm the finish, sounds, replay and saved history after variable network delay',()=>{
-  const {peers}=connected();
-  const stream=script(2,3);
+for(const leftAssist of [true,false])test('Both applications confirm finish, cues, replay and history with variable delay and J1 assist '+leftAssist,()=>{
+  const {peers}=connected(leftAssist);
+  const stream=script(2,3,peers[0].room.net.known);
   const pending=[[],[]],recorded=[];
   for(let i=0;i<30000&&peers.some(p=>p.live);i++){
     for(const [seat,g] of peers.entries()){
@@ -201,11 +201,12 @@ test('Both applications confirm the finish, sounds, replay and saved history aft
       }
     }
   }
+  for(const g of peers)assert.equal(g.room.net.known.ticks,stream.length,'the original input sequence must decide the match');
   assert.deepEqual(recorded.sort(),[0,1]);
   assert.deepEqual(peers[0].cfg.history,peers[1].cfg.history);
   assert.deepEqual(peers[0].sounds,peers[1].sounds);
   for(const g of peers){
-    assert.equal(g.screen,'result');
+    assert.equal(g.screen,'result');assert.equal(g.room.out.length,0);
     assert.equal(g.cfg.history[0].mode,'online');
     const visitor=A.create(league,atlas);
     assert.ok(A.restore(visitor,JSON.parse(JSON.stringify(g.cfg))));

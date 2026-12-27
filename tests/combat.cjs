@@ -148,3 +148,68 @@ test('aerial KO settles and a captured target is discharged exactly once',()=>{
   }
   assert.equal(total,1);assert.equal(high,284);assert.equal(q.fighters[1].mode,'idle');
 });
+
+test('Four throws have individual launch arcs under both orientations and the same command costs',()=>{
+  const arcs=new Set();
+  for(let kit=0;kit<4;kit++)for(let side=0;side<2;side++)for(const assist of [true,false]){
+    const s=close(kit,kit,54);
+    const a=s.fighters[side],b=s.fighters[1-side];
+    a.pad.assisted=assist;
+    const input=side?[C.G,C.THROW]:[C.THROW,C.G];
+    tick(s,...input,4);
+    assert.equal(b.hp,1000);assert.equal(a.mode,'startup');
+    tick(s,...input,1);
+    assert.equal(b.hp,867);
+    assert.equal(b.vy,db[kit].kit.grapple.lift);
+    assert.equal(b.push,(side?-1:1)*db[kit].kit.grapple.push);
+    assert.deepEqual(s.crossing,[]);
+    const from=b.x;
+    let peak=0;
+    for(let i=0;i<52;i++){tick(s);peak=Math.max(peak,b.y)}
+    arcs.add([peak,Math.abs(b.x-from)].join(':'));
+    assert.ok(b.y===0&&b.mode==='idle'&&a.mode==='idle');
+  }
+  assert.equal(arcs.size,4);
+});
+
+test('Reverse throws change sides without escaping the floor or draining input during hitstop',()=>{
+  let cases=0;
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(const seat of [0,1])for(const corner of [0,1,2])for(const chord of [C.THROW,C.P|C.K]){
+    const s=close(i,j);
+    const gap=4*(db[i].kit.wide+db[j].kit.wide+6);
+    s.fighters[0].x=[B.FLOOR_LEFT,1395,B.FLOOR_RIGHT-gap][corner];
+    s.fighters[1].x=s.fighters[0].x+gap;
+    const [x0,x1]=s.fighters.map(f=>f.x);
+    const atk=s.fighters[seat],victim=s.fighters[1-seat];
+    const mask=chord|(seat===0?C.L:C.R);
+    tick(s,seat?0:mask,seat?mask:0);tick(s,0,0,4);
+    assert.equal(victim.hp,867,[i,j,seat,gap].join('/'));
+    assert.equal(atk.reverse,true);
+    assert.deepEqual(s.crossing,[seat,0,atk.x,victim.x]);
+    while(s.freeze){tick(s);assert.deepEqual(s.fighters.map(f=>f.x),[x0,x1])}
+    for(let k=0;k<16;k++){
+      tick(s);
+      for(const f of s.fighters)assert.ok(f.x>=B.FLOOR_LEFT&&f.x<=B.FLOOR_RIGHT);
+      assert.equal(atk.x+victim.x,x0+x1);
+      if(k===7)assert.ok(victim.y>0&&Math.abs(atk.x-victim.x)<=1);
+    }
+    assert.deepEqual(s.crossing,[]);
+    assert.deepEqual(s.fighters.map(f=>f.x),[x1,x0]);
+    assert.deepEqual(s.fighters.map(f=>f.face),[-1,1]);
+    tick(s,0,0,28);assert.ok(s.fighters.every(f=>f.mode==='idle'));
+    cases++;
+  }
+  assert.equal(cases,192);
+});
+
+test('Breaking, hopping over and finishing during a reverse throw never starts a side switch',()=>{
+  for(const escape of [C.THROW,C.U]){
+    const s=close();tick(s,C.L|C.THROW,escape,7);assert.deepEqual(s.crossing,[]);
+    assert.equal(s.fighters[1].hp,1000);
+  }
+  const ko=close();ko.fighters[1].hp=1;
+  tick(ko,C.L|C.THROW,0,5);assert.equal(ko.phase,'round_end');assert.deepEqual(ko.crossing,[]);
+  const legacy=close(3,1);legacy.rules=1;tick(legacy,C.L|C.THROW,0,5);
+  assert.equal(legacy.fighters[1].vy,29);assert.equal(legacy.fighters[1].push,15);
+  assert.deepEqual(legacy.crossing,[]);
+});

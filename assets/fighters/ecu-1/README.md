@@ -20,6 +20,10 @@ La cinta de notas acompaña una finta corta. El tambor de Redoble rasante viaja 
 | [Bis de espejo](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-3) | Atrás + S | 214K | 3 | 10 | 23 | 98 |
 | [Micrófono al cielo](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-4) | Abajo + S | 623P | 7 | 8 | 23 | 110 |
 | [¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) | X | 236236P | 24 | 12 | 33 | 295 |
+| [Lazo de tarima](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-6) | P + K o A | P + K | 4 | 2 | 22 | 133 |
+
+El cable lanza al rival en un arco corto.
+[Atrás + agarre](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-7) cambia de lado. [Agarre al contacto](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-8) permite escapar.
 <!-- /MOVES -->
 
 Los tiempos se expresan en fotogramas de simulación a 60 Hz. El daño base puede cambiar por combo o contraataque. Bis de espejo necesita recibir un ataque durante la postura activa. El agarre la atraviesa.

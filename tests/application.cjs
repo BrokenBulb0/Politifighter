@@ -353,7 +353,7 @@ test('invalid and truncated replays are rejected or stop with a visible incompat
   const bots=[CPU.init(),CPU.init()];
   while(g.screen==='fight'&&g.s.ticks<15000)A.tick(g,...bots.map((bot,i)=>CPU.choose(bot,g.s,g.db,i,2)));
   const tape=g.cfg.history[0].tape;
-  for(const v of [null,1,'bad',{},[],{...tape,ver:2},{...tape,ticks:tape.ticks+1},{...tape,runs:[[5,-1,0,1,13]]}]){
+  for(const v of [null,1,'bad',{},[],{...tape,ver:PF.journal.VERSION+1},{...tape,ticks:tape.ticks+1},{...tape,runs:[[5,-1,0,1,13]]}]){
     assert.equal(PF.journal.valid(v),false);
   }
   tape.summary='old ruleset';press(g,'watch',0);press(g,'play_speed');press(g,'play_speed');
@@ -503,7 +503,7 @@ test('all 20 guided situations demonstrate the move, then require an actual play
   assert.deepEqual(g.cfg.drills,[31,31,31,31]);assert.equal(g.cfg.history.length,0);
   const second=make();A.restore(second,JSON.parse(JSON.stringify(g.cfg)));
   assert.deepEqual(second.cfg.drills,g.cfg.drills);
-  A.restore(second,{version:1,drills:[-1,32,8,'oops']});assert.deepEqual(second.cfg.drills,[0,0,8,0]);
+  A.restore(second,{version:1,drills:[-1,256,8,'oops']});assert.deepEqual(second.cfg.drills,[0,0,8,0]);
 });
 
 test('sandboxed drills retain CPU decisions, live scores and all previous recording frames in a paused duel',()=>{
@@ -1026,4 +1026,126 @@ test('round cues remain behind the duel, follow the timer and honour reduced mot
   wait(g,60);capture('EMPATE',2);
   wait(g,139);g.s.clock=1;g.s.fighters[0].hp=999;wait(g,1);capture('TIEMPO',2);
   wait(g,52);capture('GANA J2',3);
+});
+
+test('Each lasso only closes on contact, follows the victim and releases after the freeze',()=>{
+  const info=PF_ASSETS.atlas.grapples;
+  assert.equal(new Set(info.map(r=>r.join(','))).size,16);
+  const asset=fs.readFileSync('assets/fx/grapples.png');
+  const width=asset.readUInt32BE(16),height=asset.readUInt32BE(20);
+  for(const [x,y,w,h] of info)assert.ok(x>=0&&y>=0&&w>=160&&h>=160&&x+w<=width&&y+h<=height);
+  for(let id=0;id<4;id++)for(const side of [0,1]){
+    const start=(gap=52)=>{
+      const g=make();g.mode='local';g.pick=[id,id];A.start(g);
+      g.s.phase='fight';g.s.fighters[0].x=1360;g.s.fighters[1].x=1360+gap*4;
+      return g;
+    };
+    const cuts=g=>draw(g).filter(op=>op[1]==='grapples');
+    const stills=g=>draw(g).filter(op=>op[0]==='image'&&op[1].startsWith('duel-'));
+    const check=(g,phase)=>{
+      const parts=cuts(g);assert.equal(parts.length,1);
+      assert.equal(parts[0][2],info[id*4+phase]);assert.equal(parts[0][7],side===1);
+      return parts[0];
+    };
+    const p=side?[0,C.THROW|C.R]:[C.THROW|C.L,0];
+    const g=start(),initial=stills(g);
+    A.tick(g,...p);check(g,0);
+    wait(g,2);check(g,1);
+    wait(g,2);check(g,2);
+    assert.ok(g.s.freeze>0);
+    const frames=[];
+    while(g.s.freeze){A.tick(g,0,0);check(g,2)}
+    for(let i=0;i<14;i++){
+      A.tick(g,0,0);
+      if(i>=1&&i<11)frames.push(check(g,3)[4]);
+      assert.deepEqual(stills(g),initial);
+    }
+    assert.ok(frames[0]>frames[6]);assert.equal(cuts(g).length,0);
+    const miss=start(116);A.tick(miss,...p);
+    for(let i=0;i<22;i++){
+      for(const op of cuts(miss))assert.ok(info.indexOf(op[2])%4<2);
+      A.tick(miss,0,0);
+    }
+    const br=start();A.tick(br,C.THROW,C.THROW);wait(br,4);
+    assert.equal(cuts(br).length,0);
+    assert.ok(br.fx.some(e=>e.kind==='tech'));
+  }
+});
+
+test('Replay format 1 keeps the original trajectory and format 2 keeps a queued reverse throw',()=>{
+  const J=PF.journal;
+  for(const version of [1,J.VERSION]){
+    const g=make(),s=B.create(2,1,false,false);
+    s.rules=version;s.fighters[0].x=1400;s.fighters[1].x=1600;
+    s.freeze=3;
+    const tape=J.empty(),initial=B.snapshot(s);
+    for(let i=0;i<64;i++){
+      const buttons=i===0?C.L|C.P|C.K:0;
+      J.sample(tape,s,buttons,0);B.step(s,g.db,buttons,0);
+    }
+    assert.equal(tape.ver,version);assert.ok(J.valid(tape));
+    assert.equal(s.fighters[0].x===1600,version===2);
+    initial.rules=J.VERSION;
+    const replay=J.start({tape});while(J.resume_round(replay,initial,g.db)){}
+    assert.deepEqual(initial,s);
+  }
+});
+
+test('All three grapple exercises run from the basics tab with chords, optional A, mirrored and classic pads',()=>{
+  for(const profile of [0,1,2])for(const mirror of [false,true])for(const extras of [false,true]){
+    const g=make();
+    const pad=g.cfg.pad;
+    T.use_profile(pad,profile,true);pad.mirror=mirror;pad.extras=extras;
+    A.layout(g,66,66);
+    press(g,'help');press(g,'guide_tab',1);
+    for(let id=0;id<4;id++){
+      assert.equal(g.guide,id);
+      for(let slot=5;slot<8;slot++){
+        press(g,'drill',slot);
+        let seen=false;
+        for(let frame=0;frame<150&&g.drill.demo;frame++){
+          A.tick(g,C.X,0);seen ||= g.drill.success>0;
+          if(frame===37)draw(g);
+        }
+        assert.ok(seen&&!g.drill.demo);
+        assert.equal(g.cfg.drills[id]&(1<<slot),0);
+        wait(g,74);
+        const pts=T.layout(pad,g.margin);
+        if(slot===6)A.pointer(g,1,100,pts[0][0]-38,pts[0][1],true);
+        for(const finger of extras?[pts.length-2]:[1,2]){
+          A.pointer(g,1,finger,pts[finger][0],pts[finger][1],true);
+        }
+        A.tick(g,0,0);
+        for(const finger of [1,2,100,pts.length-2])A.pointer(g,0,finger,0,0,true);
+        wait(g,82);assert.equal(g.screen,'mastered');
+        assert.ok(draw(g).some(op=>op[0]==='label'&&op[1]===PF.drill.title(g,slot)));
+        press(g,'drill_back');assert.equal(g.guide_tab,1);
+      }
+      press(g,'book',1);
+    }
+    const restored=make();
+    A.restore(restored,JSON.parse(JSON.stringify(g.cfg)));
+    assert.deepEqual(restored.cfg.drills,[224,224,224,224]);
+  }
+});
+
+test('The escape timing meter accepts only the nine real contact steps, including both edges',()=>{
+  for(let id=0;id<4;id++)for(const extras of [false,true]){
+    const g=make();g.cfg.pad.extras=extras;
+    press(g,'help');g.guide=id;press(g,'guide_tab',1);press(g,'drill',7);
+    const positions=T.layout(g.cfg.pad,0);
+    const numbers=extras?[positions.length-2]:[1,2];
+    const window=[];
+    for(let frame=1;frame<=132;frame++){
+      A.action(g,'practice');wait(g,frame-1);
+      const expected=frame>=g.drill.first&&frame<=g.drill.last;
+      if([70,71,79,80].includes(frame))assert.equal(draw(g).some(row=>row[0]==='label'&&row[1].includes('¡Ahora!')),expected);
+      for(const j of numbers)A.pointer(g,1,j,positions[j][0],positions[j][1],true);
+      A.tick(g,0,0);
+      for(const j of numbers)A.pointer(g,0,j,0,0,true);
+      wait(g,9);
+      if(g.drill.success>0)window.push(frame);
+    }
+    assert.deepEqual(window,[71,72,73,74,75,76,77,78,79]);
+  }
 });

@@ -17,6 +17,10 @@ LABELS = {
     "godot-ready": "Milei frente a Bucaram · previa del combate",
     "godot-coach": "Ayuda de alcance y encadenamiento",
     "godot-select": "Selección",
+    "godot-grip0": "Bucaram · Lazo de tarima",
+    "godot-grip1": "Milei · Cadena de valor",
+    "godot-grip2": "Correa · Órbita mental",
+    "godot-grip3": "Moreno · Pinza hidráulica",
     "godot-lab": "Datos de entrenamiento",
     "godot-home": "Portada",
     "godot-gallery": "Galería",
@@ -94,6 +98,9 @@ def main():
 <a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
 <a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
 <a href="../?galeria">Galería</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
+<nav aria-label="Agarres">
+<a href="../?ensayo=bucaram-6">Aprender el agarre</a><a href="../?ensayo=milei-7">Cambiar de lado</a>
+<a href="../?ensayo=moreno-8">Practicar el escape</a></nav>
 <details><summary>Cómo abrir el ZIP en tu ordenador</summary>
 <p>Descomprime el ZIP y abre Politifighter.html con el navegador. Las imágenes, las reglas y los efectos están incluidos.
 En móvil puedes abrir el juego en línea una vez y añadirlo a tu pantalla de inicio.</p>

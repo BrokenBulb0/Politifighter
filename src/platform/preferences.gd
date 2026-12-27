@@ -118,7 +118,7 @@ static func restore(cfg,saved):
 	separate_keys(cfg.keys,initial_keys)
 	if vector(saved.get("drills",0),4):
 		for i in range(4):
-			if J.bounded(saved.drills[i],0,31):
+			if J.bounded(saved.drills[i],0,255):
 				cfg.drills[i] = saved.drills[i]
 	for group in ["recognition","profiles"]:
 		if vector(saved.get(group,0),4):

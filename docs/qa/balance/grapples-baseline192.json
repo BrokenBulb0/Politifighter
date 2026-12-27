@@ -1,0 +1,93 @@
+{
+  "seeds": 192,
+  "first": 1300,
+  "names": [
+    "bucaram",
+    "milei",
+    "correa",
+    "moreno"
+  ],
+  "styles": [
+    {
+      "id": "bucaram",
+      "wins": 1852,
+      "matches": 3456,
+      "hits": 66277,
+      "throws": 5875,
+      "supers": 13620,
+      "counters": 5153,
+      "blocked": 21319,
+      "shots": 0,
+      "damage": 6966661
+    },
+    {
+      "id": "milei",
+      "wins": 1560,
+      "matches": 3456,
+      "hits": 61029,
+      "throws": 6728,
+      "supers": 12809,
+      "counters": 3660,
+      "blocked": 19771,
+      "shots": 0,
+      "damage": 6757030
+    },
+    {
+      "id": "correa",
+      "wins": 1827,
+      "matches": 3456,
+      "hits": 69365,
+      "throws": 5910,
+      "supers": 13731,
+      "counters": 5644,
+      "blocked": 20433,
+      "shots": 6658,
+      "damage": 6983660
+    },
+    {
+      "id": "moreno",
+      "wins": 1673,
+      "matches": 3456,
+      "hits": 63848,
+      "throws": 6074,
+      "supers": 13391,
+      "counters": 6226,
+      "blocked": 21883,
+      "shots": 0,
+      "damage": 6865078
+    }
+  ],
+  "results": [
+    [
+      0,
+      624,
+      616,
+      612
+    ],
+    [
+      528,
+      0,
+      487,
+      545
+    ],
+    [
+      536,
+      665,
+      0,
+      626
+    ],
+    [
+      540,
+      607,
+      526,
+      0
+    ]
+  ],
+  "totals": {
+    "games": 6912,
+    "ticks": 18897633,
+    "rounds": 17342,
+    "timeouts": 0,
+    "draws": 12
+  }
+}

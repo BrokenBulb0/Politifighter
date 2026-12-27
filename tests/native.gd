@@ -242,7 +242,9 @@ func check_drills(game):
 	App.go(g,"home")
 	press(g,"help")
 	for id in range(4):
-		for slot in range(5):
+		for slot in range(8):
+			if slot == 0 or slot == 5:
+				press(g,"guide_tab",0 if slot == 0 else 1)
 			press(g,"drill",slot)
 			var seen = false
 			for tick in range(168):
@@ -254,11 +256,11 @@ func check_drills(game):
 					render_frame(g)
 			check(seen and not g.drill.demo and g.s.ticks == 0,"No demonstration for "+str([id,slot]))
 			for tick in range(198):
-				var move = [Cmd.S,Cmd.R|Cmd.S,Cmd.L|Cmd.S,Cmd.D|Cmd.S,Cmd.X][slot]
+				var move = [Cmd.S,Cmd.R|Cmd.S,Cmd.L|Cmd.S,Cmd.D|Cmd.S,Cmd.X,Cmd.P|Cmd.K,Cmd.L|Cmd.THROW,Cmd.THROW][slot]
 				App.tick(g,move if tick == 74 else 0,0)
 			check(g.screen == "mastered","Did not finish drill "+str([id,slot]))
 			press(g,"drill_back")
-		check(g.cfg.drills[id] == 31,"Unrecorded drill success")
+		check(g.cfg.drills[id] == 255,"Unrecorded drill success")
 		press(g,"book",1)
 	press(g,"back")
 	check(g.screen == "home" and g.cfg.history.is_empty(),"Drill left records in match history")

@@ -3,7 +3,7 @@ extends RefCounted
 # never enter this stream. The simulation is authoritative during review.
 const B = preload("res://src/combat/bout.gd")
 const C = preload("res://src/input/commands.gd")
-const VERSION = 1
+const VERSION = B.RULES
 const KEEP = 3
 const MAX_TICKS = 36000
 const MAX_RUNS = 8192
@@ -15,6 +15,8 @@ static func sample(tape, s, left, right):
 	if tape.full:
 		return
 	var count = tape.runs.size()
+	if count == 0:
+		tape.ver = s.rules
 	if count >= MAX_RUNS or tape.ticks >= MAX_TICKS:
 		tape.full = true
 		tape.runs.clear()
@@ -43,7 +45,7 @@ static func bounded(value, low, high):
 	return typeof(value) == TYPE_INT and value >= low and value <= high
 
 static func valid(tape):
-	if typeof(tape) != TYPE_DICTIONARY or not bounded(tape.get("ver",-1),VERSION,VERSION):
+	if typeof(tape) != TYPE_DICTIONARY or not bounded(tape.get("ver",-1),1,VERSION):
 		return false
 	if not bounded(tape.get("ticks",-1),1,MAX_TICKS) or typeof(tape.get("runs",0)) != TYPE_ARRAY:
 		return false
@@ -70,6 +72,8 @@ static func resume_round(replay, s, db):
 	if replay.ended or replay.index >= tape.runs.size():
 		return false
 	var row = tape.runs[replay.index]
+	if s.ticks == 0:
+		s.rules = tape.ver
 	if replay.part == 0 and (row[3] & 1) != 0:
 		for f in s.fighters:
 			f.pad = C.fresh()

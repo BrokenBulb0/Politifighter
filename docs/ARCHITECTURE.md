@@ -37,3 +37,9 @@ Para calidad baja se usa la mitad del ancho y alto de cada textura si la impleme
 ## Sesiones compartidas
 
 [Las salas privadas](ROOMS.md) encapsulan la señalización en la plataforma web. El botón aparece en la selección local cuando el navegador ofrece WebRTC. La sesión en GDScript verifica órdenes y resultados y conserva la autoridad local sobre las reglas. El modo de repetición lee el historial sin abrir conexiones.
+
+## Agarres
+
+La dirección relativa se guarda al detectar el acorde. El agarre normal y el inverso tienen cuatro pasos de preparación, dos activos y 22 de recuperación. Los perfiles de fuerza horizontal y elevación de cada kit intervienen después de un acierto. La inversión guarda los dos extremos legales y recorre una curva cúbica simétrica con coordenadas enteras durante 16 pasos, con pausa durante la congelación del impacto. Se restablece la separación al terminar el cruce. Un escape o una interrupción no dejan una ruta activa.
+
+El formato de repetición 2 identifica esta revisión de las reglas. [El reproductor](../src/playback/journal.gd) acepta también el formato 1 y restaura su trayectoria anterior. El progreso de ensayos usa ocho bits por luchador. Los primeros cinco corresponden a los cuatro especiales y al ataque definitivo. Los siguientes corresponden a agarre, inversión y escape.

@@ -150,8 +150,8 @@ async function verify(name){
       await wait('fight');
       const active=await state();
       assert.equal(active.mode,'training');
-      assert.equal(active.tier,2);assert.equal(active.art.ready,19);
-      assert.ok(active.art.pixels>0&&active.art.pixels<=29882308);
+      assert.equal(active.tier,2);assert.equal(active.art.ready,20);
+      assert.ok(active.art.pixels>0&&active.art.pixels<=31454824);
       if(!phone)assert.equal(active.art.scaled,0);
       console.log('PF_ATLAS',name,w,JSON.stringify(active.art));
       await page.waitForFunction(()=>pfInspect().tick>99);
@@ -224,7 +224,7 @@ async function verify(name){
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
-        for(const [query,screen] of [['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
           if(screen==='ready'){

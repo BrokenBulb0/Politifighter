@@ -4,6 +4,7 @@ const Game = preload("res://src/app.gd")
 const Pace = preload("res://src/platform/pacing.gd")
 const Touch = preload("res://src/input/touch.gd")
 const ASSETS = {
+	"grapples":"res://assets/fx/grapples.png",
 	"strokes":"res://assets/fx/strokes.png",
 	"impact":"res://assets/fx/impact.png",
 	"techniques":"res://assets/fx/techniques.png",

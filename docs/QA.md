@@ -33,6 +33,19 @@ Se conservan [96 semillas desde 9](qa/balance/final96.json) y [96 desde 500](qa/
 
 La CPU completó 6.912 duelos. Hubo 15 rondas empatadas y ninguna decidida por tiempo. Para la siguiente revisión interesan la capacidad del escudo para responder a la onda de Correa y el margen de castigo que deja la motosierra de Milei. Separar las decisiones de la CPU de problemas de daño, velocidad o alcance al revisar los resultados.
 
+### Revisión con agarres diferenciados
+
+Se repitieron las dos muestras con la misma selección de rivales y dificultades. [Primer grupo](qa/balance/grapples96.json) y [segundo grupo](qa/balance/grapples-independent96.json) suman 18.910.095 pasos, 17.278 rondas, nueve empates de ronda y ningún tiempo agotado.
+
+| Contra | Bucaram | Milei | Correa | Moreno | Global |
+|---|---:|---:|---:|---:|---:|
+| Bucaram | — | 50,17 % | 53,21 % | 50,61 % | 51,33 % |
+| Milei | 49,83 % | — | 46,09 % | 49,39 % | 48,44 % |
+| Correa | 46,79 % | 53,91 % | — | 54,25 % | 51,65 % |
+| Moreno | 49,39 % | 50,61 % | 45,75 % | — | 48,58 % |
+
+Al comparar empujes con 192 semillas adicionales desde 1300, Milei pasó de 45,1 % a 46,0 % en el global y de 42,3 % a 42,9 % contra Correa. El global de Correa subió de 52,9 % a 53,2 %. [Configuración inicial de empujes](qa/balance/grapples-baseline192.json) y [configuración elegida](qa/balance/grapples-holdout192.json). La mejora en el cruce entre Milei y Correa resultó menor en esta muestra. Revisar la entrada ante un proyectil, el riesgo de un agarre fallido y la defensa en esquina en sesiones con personas antes de cambiar el daño.
+
 ## Prueba física abierta
 
 Registrar modelo, sistema operativo, navegador o paquete, tamaño útil, frecuencia de pantalla, perfil y revisión. Hacer primero una ronda sin instrucciones, una con el tutorial y diez minutos de combate. Repetir conectado a corriente y con batería, sin recoger identificadores personales.

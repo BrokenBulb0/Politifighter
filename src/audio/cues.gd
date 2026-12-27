@@ -24,7 +24,12 @@ static func queue(g, name, tone=0):
 static func event(g, e, actor, weight):
 	var pitch = TONE[actor]
 	if e.kind == "start" or e.kind == "active":
-		if TECHNIQUES.has(e.detail):
+		if e.detail == "throw":
+			if e.kind == "start":
+				g.sounds.append([["jump","tech","power","dash"][actor],[119,137,128,68][actor],51])
+			else:
+				g.sounds.append([["fight","block","parry","tech"][actor],[141,83,125,67][actor],64])
+		elif TECHNIQUES.has(e.detail):
 			var recipe = TECHNIQUES[e.detail]
 			if e.kind == "active":
 				g.sounds.append([recipe[1],recipe[2],recipe[3]])

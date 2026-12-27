@@ -20,7 +20,7 @@ const FEET = 5152
 const ALL = 32767
 
 static func fresh():
-	return {"prev":0, "held":0, "edge":0, "history":[], "dir":5, "tap":0, "tap_age":0, "tech":0, "buf":"", "life":0, "dash":0, "guard_age":60, "assisted":true}
+	return {"prev":0, "held":0, "edge":0, "history":[], "dir":5, "tap":0, "tap_age":0, "tech":0, "back_throw":false, "buf":"", "life":0, "dash":0, "guard_age":60, "assisted":true}
 
 static func axis(mask):
 	return int((mask & R) != 0) - int((mask & L) != 0)
@@ -119,6 +119,7 @@ static func sample(c, mask, face, airborne, chain, meter, frozen):
 	var request = resolve(c, face, airborne, chain, meter)
 	if request == "throw":
 		c.tech = 7
+		c.back_throw = x*face < 0
 	if request == "super" or request.begins_with("s") and request != "show":
 		c.history.clear()
 	if x != 0 and (c.edge & (R | L)) != 0:

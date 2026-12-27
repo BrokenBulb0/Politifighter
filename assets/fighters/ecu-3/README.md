@@ -20,6 +20,10 @@ El sistema de energía incorpora propulsión, una turbina con alcance a ambos la
 | [Escudo de Diálogo](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-3) | Atrás + S | 214K | 2 | 14 | 18 | 0 |
 | [Impulso Hidráulico](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-4) | Abajo + S | 623P | 8 | 9 | 21 | 108 |
 | [Protocolo Presidencial X](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-5) | X | 236236P | 20 | 10 | 29 | 235 |
+| [Pinza hidráulica](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-6) | P + K o A | P + K | 4 | 2 | 22 | 133 |
+
+La pinza empuja más lejos para recuperar terreno.
+[Atrás + agarre](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-7) cambia de lado. [Agarre al contacto](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-8) permite escapar.
 <!-- /MOVES -->
 
 Los tiempos se expresan en fotogramas de simulación a 60 Hz. El daño base puede cambiar por combo o contraataque. El escudo absorbe y habilita una respuesta con ventaja. Su valor de daño directo es cero. La movilidad se beneficia del impulso más rápido del lote.

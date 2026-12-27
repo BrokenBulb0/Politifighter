@@ -65,7 +65,8 @@ static func choose(bot, s, db, seat, level):
 		bot.held = back
 		return back
 	if gap <= 61 and (b.mode == "guard" or roll_by < 20):
-		return C.THROW
+		var corner = a.x < 435 if a.face > 0 else a.x > 2637
+		return C.THROW|back if level > 0 and corner else C.THROW
 	if roll_by < 35:
 		bot.held = C.G
 		return C.G

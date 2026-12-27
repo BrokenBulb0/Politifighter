@@ -93,7 +93,17 @@ func run():
 	App.action(g,"warmup")
 	tick(100)
 	await shot("coach")
-	if captures != 12:
+	for i in range(4):
+		g.mode = "local"
+		g.pick = [i,i^1]
+		g.stage = int(i/2.0)
+		App.start(g)
+		tick(98)
+		tick(50,Cmd.R,Cmd.L)
+		tick(1,Cmd.L|Cmd.THROW)
+		tick([4,3,17,5][i])
+		await shot("grip"+str(i))
+	if captures != 16:
 		push_error("Incomplete visual test")
 		failed = true
 	quit(1 if failed else 0)

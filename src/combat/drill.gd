@@ -5,6 +5,10 @@ const B = preload("res://src/combat/bout.gd")
 const C = preload("res://src/input/commands.gd")
 const RIVAL_START = 75
 const CYCLE = 132
+const THROW = 5
+const REVERSE = 6
+const ESCAPE = 7
+const TOTAL = 8
 # Last clean intercept against the adjacent opponent's neutral jump. The
 # executable sweep in tests/application.cjs checks both edges at every tick.
 const LAST_AIR = [27,27,24,24]
@@ -32,6 +36,18 @@ static func leave(g):
 	g.generation += 1
 	g.hot.clear()
 
+static func move(g,slot):
+	var key = B.KEYS[slot] if slot < THROW else "throw"
+	return g.db[g.guide].book[key]
+
+static func title(g,slot):
+	var kit = g.db[g.guide].kit
+	if slot < THROW:
+		return kit.titles[slot]
+	if slot == THROW:
+		return kit.grapple.name
+	return "Cambio de lado" if slot == REVERSE else "Escape del agarre"
+
 static func reset(g, slot, demo):
 	var d = g.drill
 	d.slot = slot
@@ -40,7 +56,7 @@ static func reset(g, slot, demo):
 	d.input = 0
 	d.elapsed = 0
 	d.cycle = 0
-	var m = g.db[g.guide].book[B.KEYS[slot]]
+	var m = move(g,slot)
 	d.reply = m.tag in ["reprise","shield","reflect"]
 	d.first = 0
 	d.last = 0
@@ -51,7 +67,10 @@ static func reset(g, slot, demo):
 	elif slot == 3:
 		d.first = RIVAL_START-m.start
 		d.last = RIVAL_START+LAST_AIR[g.guide]
-	var gap = 60
+	elif slot == ESCAPE:
+		d.first = RIVAL_START-m.start
+		d.last = RIVAL_START+g.db[g.pick[1]].book.throw.start
+	var gap = 54 if slot >= THROW else 60
 	if m.tag in ["wave","mind","orb","pull"]:
 		gap = 146
 	elif m.tag == "platform":
@@ -69,6 +88,9 @@ static func reset(g, slot, demo):
 	g.fx.clear()
 
 static func command(slot, face):
+	if slot >= THROW:
+		var away = C.L if face == 1 else C.R
+		return C.P|C.K|(away if slot == REVERSE else 0)
 	return [C.S,C.S|(C.R if face == 1 else C.L),C.S|(C.L if face == 1 else C.R),C.S|C.D,C.X][slot]
 
 static func inputs(g, player):
@@ -83,6 +105,10 @@ static func inputs(g, player):
 			rival = C.P
 		elif d.slot == 3:
 			rival = C.U
+		elif d.slot == ESCAPE:
+			rival = C.THROW
+	if d.slot in [THROW,REVERSE] and d.success == 0:
+		rival = C.G
 	if d.demo:
 		d.input = command(d.slot,s.fighters[0].face) if d.elapsed >= timing and d.elapsed < timing+16 else 0
 		player = d.input
@@ -96,8 +122,16 @@ static func observe(g):
 		if d.success == 0:
 			return "play" if d.demo else "complete"
 		return ""
-	var m = g.db[g.guide].book[B.KEYS[d.slot]]
+	var m = move(g,d.slot)
 	for e in s.events:
+		if d.slot == ESCAPE:
+			if e.kind == "tech":
+				d.success = 42
+				return "contact"
+			continue
+		if d.slot >= THROW and e.detail == "throw" and e.kind == "hit":
+			if s.fighters[0].reverse != (d.slot == REVERSE):
+				return "reset"
 		if e.side != 0 or e.detail != m.tag:
 			continue
 		if d.slot == 3 and s.fighters[1].y == 0:

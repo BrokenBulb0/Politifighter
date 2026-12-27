@@ -20,6 +20,10 @@ Onda Sabatina es el proyectil independiente del lote. El enlace de cristal acerc
 | [Réplica Psíquica](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-3) | Atrás + S | 214K | 4 | 12 | 25 | 121 |
 | [Megáfono Astral](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-4) | Abajo + S | 623P | 8 | 6 | 19 | 96 |
 | [Influjo Psíquico](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-5) | X | 236236P | 21 | 7 | 32 | 273 |
+| [Órbita mental](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-6) | P + K o A | P + K | 4 | 2 | 22 | 133 |
+
+La órbita eleva al rival más alto con poco empuje.
+[Atrás + agarre](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-7) cambia de lado. [Agarre al contacto](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-8) permite escapar.
 <!-- /MOVES -->
 
 Los tiempos se expresan en fotogramas de simulación a 60 Hz. El daño base puede cambiar por combo o contraataque. El tiempo activo de Onda Sabatina indica la emisión. Tras salir, la onda avanza por separado hasta 87 pasos. Influjo Psíquico se puede bloquear.

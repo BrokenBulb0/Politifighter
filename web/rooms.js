@@ -291,6 +291,11 @@ function PFRooms(g,bundle,actions){
     for(const msg of g.room.out.splice(0)){
       if(!send(msg)){cancel('Se interrumpió el envío de órdenes.');return}
     }
+    if(g.room.finished){
+      A.link_state(g);
+      closePeer(false,true);
+      return;
+    }
     if(g.room.paused)link.last=performance.now();
     if(performance.now()-link.last>20000)cancel('Tiempo de espera agotado. El combate no se guardó.');
   }

@@ -352,12 +352,16 @@
       const lead=duel[2]==='quito'?0:duel[2]==='mayo'?2:g.db.findIndex(d=>d.kit.id===duel[2]);
       if(lead>=0)A.matchup(g,lead,duel[1]==='duelo');
     }
-    const link=/^\?(ensayo|tecnicas|galeria)=([a-z]+)(?:-([1-5]))?$/.exec(location.search);
+    const link=/^\?(ensayo|tecnicas|galeria)=([a-z]+)(?:-([1-8]))?$/.exec(location.search);
     if(link){
       const id=g.db.findIndex(d=>d.kit.id===link[2]);
       if(id>=0){
         A.action(g,link[1]==='galeria'?'gallery':'help');g.guide=id;
-        if(link[1]==='ensayo'&&link[3])A.action(g,'drill',Number(link[3])-1);
+        if(link[1]==='ensayo'&&link[3]){
+          const slot=Number(link[3])-1;
+          if(slot>=PF.drill.THROW)g.guide_tab=1;
+          A.action(g,'drill',slot);
+        }
       }
     }
     entry=g.screen;

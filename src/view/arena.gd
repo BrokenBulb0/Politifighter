@@ -517,6 +517,54 @@ static func trail(v, g, id, kind, tip, mid, span, face, opacity):
 				break
 	v.image("strokes",cut,left,top,w,h,face < 0,opacity)
 
+static func grapple_art(v,g,id,step,x,y,width,face,opacity=1.0):
+	var tile = g.atlas.grapples[id*4+step]
+	var w = maxi(1,roundi(width))
+	var h = maxi(1,roundi(w*tile[3]/float(tile[2])))
+	v.image("grapples",tile,roundi(x-w*0.5),roundi(y-h*0.5),w,h,face < 0,opacity)
+
+# Opening the lasso is a threat. Only a successful contact can close it.
+# On escape, break_throw clears the move before any capture is drawn.
+static func grapple(v,g,f,pan):
+	var m = B.move_data(g.db,f)
+	var age = f.age
+	var recovery = age-m.start-m.active
+	var x = roundi(f.x/4.0)-64-pan
+	var y = BASELINE-55
+	var face = f.face
+	var step = 0 if age <= 2 else 1
+	var width = 27+5*age
+	var alpha = 1.0
+	var at = x+face*(m.reach-mini(28,roundi(width*0.38)))
+	if f.landed:
+		if recovery > 10:
+			return
+		var target = g.s.fighters[1-f.seat]
+		at = roundi(target.x/4.0)-64-pan
+		y = BASELINE-49-roundi(target.y/4.0)
+		step = 2 if recovery <= 0 else 3
+		width = 72 if recovery <= 0 else 81+recovery
+		if recovery > 4:
+			alpha = (11-recovery)/7.0
+	elif recovery > 0:
+		if recovery > 5:
+			return
+		step = 0
+		width = 51-5*recovery
+		alpha = (6-recovery)/6.0
+		at = x+face*(m.reach-recovery*4)
+	if g.cfg.calm:
+		width = 42
+		if f.landed:
+			step = 2
+	elif step == 1:
+		width = 57+3*mini(age-3,3)
+		at = x+face*(m.reach-width*0.42)
+	var edge = source(f)
+	if recovery < 4:
+		surge(v,edge,at-face*width*0.35,y,5,g.db[f.id].kit.accent,alpha*0.69)
+	grapple_art(v,g,f.id,step,at,y,width,face,alpha)
+
 static func draw_pressure(v, g, f, pan):
 	var kit = g.db[f.id].kit
 	var x = roundi(f.x/4.0)-64-pan
@@ -564,7 +612,7 @@ static func draw_pressure(v, g, f, pan):
 		var m = B.move_data(g.db,f)
 		var footwork = f.move in ["lk","mk","hk","ck","ak"]
 		var origin = foot if footwork else lead
-		if f.mode in ["startup","active"]:
+		if f.mode in ["startup","active"] and m.level != "throw":
 			var strength = 1.0 if f.mode == "active" else f.age/float(m.start)
 			var ty = y-(m.top+m.bottom)*0.5
 			var length = B.reach(f,m)*(0.23+0.77*strength*strength)
@@ -577,14 +625,12 @@ static func draw_pressure(v, g, f, pan):
 			energy(v,g,f.id,origin[0],origin[1],18+strength*24,0.48+0.36*strength)
 			if m.power <= 3 and m.power > 0:
 				trail(v,g,f.id,1 if footwork else 0,tx,ty,length,face,0.43+0.57*strength)
-		if m.level == "throw" and f.mode == "active":
-			v.ring(x+face*39,mid,28,4,color)
-			v.ring(x+face*39,mid,22,2,W)
 		if m.tag == "taunt":
 			for j in range(3):
 				var theta = t*0.19+j*TAU/3.0
 				energy(v,g,f.id,lead[0]+cos(theta)*32,lead[1]+sin(theta)*32,18,0.96,j)
-		power(v,g,f,m,x,y,kit)
+		if m.level != "throw":
+			power(v,g,f,m,x,y,kit)
 	if f.id == 3 and f.mode in ["walk","dash","jump"]:
 		var nozzle = station(f.seat)-direction*77
 		for j in range(2):
@@ -803,6 +849,8 @@ static func draw_touch(v, g, editing=false):
 		var demonstrating = not checking and not editing and g.mode == "drill" and g.drill.demo
 		if demonstrating:
 			active = (g.drill.input & (15 if i == 0 else T.MASK[slot])) != 0
+			if g.drill.slot >= 5 and cfg.extras and slot in [1,2,11]:
+				active = slot == 11 and (g.drill.input & 48) == 48
 		var p = points[i]
 		var x = p[0]
 		var y = p[1]
@@ -960,6 +1008,9 @@ static func draw(v, g):
 			energy(v,g,2,xx,pivot,55,1-ratio)
 		else:
 			effect(v,g,fx,pan,g.cfg.quality)
+	for f in g.s.fighters:
+		if f.move == "throw":
+			grapple(v,g,f,pan)
 	hud(v,g)
 	var caption = film > 0 and g.mode not in ["tutorial","drill"] and g.cfg.subtitles
 	indicators(v,g,positions,pan)

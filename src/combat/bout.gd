@@ -6,6 +6,7 @@ const FLOOR_RIGHT = 2920
 const CENTER = 1536
 const LIMIT = 2016
 const TOTAL = 5940
+const RULES = 2
 const KEYS = ["s0","s1","s2","s3","super"]
 
 static func library(data):
@@ -37,11 +38,11 @@ static func seat(id, side, energy, casual):
 	return {"id":id, "seat":side, "hp":1000, "meter":energy, "x":CENTER+(side*2-1)*448, "y":0,
 		"face":1-2*side, "vx":0, "vy":0, "push":0, "move":"", "mode":"idle", "age":0,
 		"hit":false, "landed":false, "stun":0, "tumble":false, "inv":0, "dash":0, "dash_x":0,
-		"hold":0, "combo":0, "chain":0, "buff":0, "counter":0, "spark":0, "pad":pad}
+		"reverse":false, "hold":0, "combo":0, "chain":0, "buff":0, "counter":0, "spark":0, "pad":pad}
 
 static func create(a, b, training=false, intro=true):
 	var energy = 100 if training else 0
-	return {"fighters":[seat(a,0,energy,true),seat(b,1,energy,true)],"round":1, "points":[0,0],
+	return {"rules":RULES,"crossing":[], "fighters":[seat(a,0,energy,true),seat(b,1,energy,true)],"round":1, "points":[0,0],
 		"ticks":0, "clock":TOTAL, "freeze":0, "phase":"intro" if intro else "fight", "pause_ticks":90,
 		"winner":-1, "practice":training, "shots":[], "events":[], "last":"", "seed":71, "quiet":0}
 
@@ -53,6 +54,7 @@ static func restart(s):
 	for i in range(2):
 		s.fighters[i] = seat(old[i].id,i,100 if s.practice else old[i].meter,old[i].pad.assisted)
 	s.shots.clear()
+	s.crossing.clear()
 	s.freeze = 0
 	s.quiet = 0
 	s.clock = TOTAL
@@ -62,6 +64,7 @@ static func restart(s):
 
 static func cancel(f):
 	f.move = ""
+	f.reverse = false
 	f.age = 0
 	f.hit = false
 	f.landed = false
@@ -106,6 +109,7 @@ static func begin(s, db, f, key):
 			emit(s,"super",f.seat,f.x,f.y,key)
 		cancel(f)
 		f.move = key
+		f.reverse = key == "throw" and c.back_throw and s.rules >= 2
 		var m = move_data(db,f)
 		if m.tag in ["lift","rake","hydro","megaphone"]:
 			f.inv = 4
@@ -224,6 +228,31 @@ static func orient(f, other):
 			f.pad.history.clear()
 		f.face = next_face
 
+# A reverse throw swaps the two fields over sixteen simulation ticks.
+# Both endpoints were legal on contact, including throws from a corner.
+# Hitstop freezes the route and the normal pushboxes return on landing.
+static func cross_over(s):
+	if s.crossing.is_empty():
+		return
+	var route = s.crossing
+	var caster = s.fighters[route[0]]
+	var target = s.fighters[1-route[0]]
+	if caster.move != "throw" or not target.tumble:
+		s.crossing.clear()
+		return
+	route[1] += 1
+	var t = route[1]
+	var progress = t*t*(48-2*t)
+	var delta = int((route[3]-route[2])*progress/4096.0)
+	caster.x = route[2]+delta
+	target.x = route[3]-delta
+	if t == 16:
+		for f in s.fighters:
+			f.face = signi(s.fighters[1-f.seat].x-f.x)
+			f.pad.history.clear()
+			f.pad.tap = 0
+		s.crossing.clear()
+
 static func separate(s, db):
 	var a = s.fighters[0]
 	var b = s.fighters[1]
@@ -233,7 +262,7 @@ static func separate(s, db):
 	a.x = clampi(a.x,FLOOR_LEFT,FLOOR_RIGHT)
 	b.x = clampi(b.x,FLOOR_LEFT,FLOOR_RIGHT)
 	var gap = 4*(db[a.id].kit.wide+db[b.id].kit.wide+6)
-	if absi(b.y-a.y) < 320 and b.x - a.x < gap:
+	if s.crossing.is_empty() and absi(b.y-a.y) < 320 and b.x - a.x < gap:
 		a.x = clampi(int((a.x+b.x-gap)/2.0),FLOOR_LEFT,FLOOR_RIGHT-gap)
 		b.x = a.x + gap
 	elif b.x - a.x > LIMIT:
@@ -403,6 +432,13 @@ static func contact(s, db, a, b, key, bullet=false):
 		b.tumble = true
 		b.mode = "knockdown"
 		b.vy = 18 if m.tag != "throw" else 29
+		if m.tag == "throw" and s.rules >= 2:
+			var arc = db[a.id].kit.grapple
+			b.vy = arc.lift
+			b.push = sign_dir*arc.push
+			if a.reverse:
+				b.push = 0
+				s.crossing = [a.seat,0,a.x,b.x]
 	if b.y > 0 and b.hold == 0:
 		b.vy = maxi(10,b.vy)
 	if not bullet and a.move == key:
@@ -461,6 +497,7 @@ static func finish(s):
 	s.phase = "round_end"
 	s.pause_ticks = 116
 	s.shots.clear()
+	s.crossing.clear()
 	for f in s.fighters:
 		cancel(f)
 		f.hold = 0
@@ -512,6 +549,7 @@ static func step(s, db, left, right):
 		if s.practice:
 			f.meter = 100
 		advance(s,db,f)
+	cross_over(s)
 	separate(s,db)
 	resolve_hits(s,db)
 	finish(s)

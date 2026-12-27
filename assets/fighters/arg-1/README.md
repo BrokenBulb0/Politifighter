@@ -20,6 +20,10 @@ Alterna el disco de sierra, una ráfaga horizontal de billetes, el arco de moned
 | [Salto de tasa](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-3) | Atrás + S | 214K | 13 | 6 | 22 | 114 |
 | [Alza vertical](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-4) | Abajo + S | 623P | 6 | 7 | 28 | 105 |
 | [Tormenta de motosierra energética](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-5) | X | 236236P | 21 | 18 | 42 | 285 |
+| [Cadena de valor](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-6) | P + K o A | P + K | 4 | 2 | 22 | 133 |
+
+La cadena te deja cerca para volver a presionar.
+[Atrás + agarre](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-7) cambia de lado. [Agarre al contacto](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-8) permite escapar.
 <!-- /MOVES -->
 
 Los tiempos se expresan en fotogramas de simulación a 60 Hz. El daño base puede cambiar por combo o contraataque. Los normales combinan rapidez de desplazamiento con alcance reducido. La tormenta fallida deja 42 pasos de recuperación.
