@@ -659,20 +659,23 @@ test('the twenty real inputs each release a distinct two-stage sound at the acti
     A.tick(g,input,0);
     assert.equal(g.sounds[0][0],slot===4?'super':'power');
     wait(g,m.start-1);
-    const call=m.tag==='wave';
+    const call=slot===4&&g.db[actor].kit.voice;
     assert.equal(g.sounds.length,call?2:1,m.tag);
     if(call){
-      assert.deepEqual(g.sounds[1],['ahora',100,100,g.sounds[0][3]]);
-      assert.equal(m.start,24);
+      assert.deepEqual(g.sounds[1],[call,100,100,g.sounds[0][3]]);
+      if(call==='ahora')assert.equal(m.start,24);
     }
     A.tick(g,0,0);
     const release=g.sounds[call?2:1];
-    assert.deepEqual(release.slice(0,3),PF.cues.TECHNIQUES[m.tag].slice(1));
+    const recipe=PF.cues.TECHNIQUES[m.tag].slice(1);
+    if(slot===4)recipe[2]=call?44:96;
+    assert.deepEqual(release.slice(0,3),recipe);
     assert.equal(release[0],m.tag);assert.ok(Math.abs(release[3])<=50);
     assert.ok(g.s.events.some(e=>e.kind==='active'&&e.detail===m.tag));
     unique.add(JSON.stringify(g.sounds.slice(0,2)));
     wait(g,120);
-    assert.equal(g.sounds.filter(c=>c[0]==='ahora').length,call?1:0);
+    const voices=g.sounds.filter(c=>g.db.some(d=>d.kit.voice===c[0]));
+    assert.deepEqual(voices.map(v=>v[0]),call?[call]:[]);
     for(const [id,pitch,level] of g.sounds){
       assert.ok(PF_ASSETS.effects[id],id);
       assert.ok(pitch>=50&&pitch<=190&&level>0&&level<=100);
@@ -1255,4 +1258,42 @@ test('Machine bodies move with the simulation, brace, land, react, fall and stay
     wait(g,55);f.mode='ko';g.s.freeze=0;f.y=0;assert.equal(frame(),15);
     assert.equal(body().length,1);
   }
+});
+
+test('The voice archive previews, stops, saves its origin and practices every recorded super',()=>{
+  const clips=require('../references/voice.json');
+  const g=make();
+  press(g,'gallery');press(g,'voices');
+  assert.equal(g.screen,'voices');
+  const visited=new Set();
+  for(let i=0;i<Object.keys(clips).length;i++){
+    const id=g.listen_id,k=g.db[id].kit,rec=clips[k.id];
+    const ops=draw(g);
+    assert.ok(ops.some(o=>o[0]==='label'&&o[1]===rec.credit));
+    assert.ok(ops.some(o=>o[0]==='label'&&o[1]===rec.rights));
+    assert.ok(ops.some(o=>o[0]==='label'&&o[1]==='«'+rec.phrase+'»'));
+    g.sounds=[];press(g,'listen');
+    assert.deepEqual(g.sounds,[[rec.sample,100,100,0]]);
+    assert.equal(g.listening,k.phrase_frames);
+    wait(g,4);
+    assert.equal(g.listening,k.phrase_frames-4);
+    press(g,'listen');assert.equal(g.listening,0);
+    press(g,'listen');A.interrupt(g);assert.equal(g.listening,0);
+    press(g,'listen_drill');assert.equal(g.screen,'fight');
+    assert.deepEqual([g.drill.slot,g.pick[0]],[4,id]);g.sounds=[];
+    wait(g,45);assert.ok(g.sounds.some(x=>x[0]===rec.sample));
+    assert.ok(draw(g).some(o=>o[0]==='label'&&o[1]==='«'+rec.phrase+'»'));
+    g.cfg.subtitles=false;
+    assert.ok(!draw(g).some(o=>o[0]==='label'&&o[1]==='«'+rec.phrase+'»'));
+    g.cfg.subtitles=true;
+    A.pause(g);press(g,'drill_back');assert.equal(g.screen,'voices');
+    visited.add(k.id);
+    press(g,'record',1);
+  }
+  assert.deepEqual(visited,new Set(Object.keys(clips)));
+  assert.equal(g.listen_id,0);
+  g.cfg.voice=0;g.sounds=[];press(g,'listen');assert.equal(g.listening,0);assert.deepEqual(g.sounds,[]);
+  A.back(g);assert.equal(g.screen,'gallery');
+  A.back(g);press(g,'settings');press(g,'credits');press(g,'voices');A.back(g);
+  assert.equal(g.screen,'credits');
 });

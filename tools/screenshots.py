@@ -27,6 +27,7 @@ LABELS = {
     "godot-lab": "Datos de entrenamiento",
     "godot-home": "Portada",
     "godot-gallery": "Galería",
+    "godot-voices": "Archivo sonoro · voz de Correa",
     "godot-wave": "¡Y ahora!",
     "godot-storm": "Tormenta de motosierra energética",
     "godot-discharge": "Influjo psíquico · descarga",
@@ -100,7 +101,7 @@ def main():
 <a href="../?combate=quito">Combatir en Quito</a><a href="../?combate=mayo">Combatir en Buenos Aires</a>
 <a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
 <a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
-<a href="../?galeria">Galería</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
+<a href="../?voces">Archivo sonoro</a><a href="../?galeria">Galería</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
 <nav aria-label="Agarres">
 <a href="../?ensayo=bucaram-6">Aprender el agarre</a><a href="../?ensayo=milei-7">Cambiar de lado</a>
 <a href="../?ensayo=moreno-8">Practicar el escape</a></nav>

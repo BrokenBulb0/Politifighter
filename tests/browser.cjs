@@ -246,6 +246,12 @@ async function verify(name){
         await page.locator('#listen').waitFor({state:'hidden'});
         await page.waitForFunction(()=>window.heard.length>0);
         assert.deepEqual(await page.evaluate(()=>window.heard),[[22050,1]]);
+        await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?voces=milei');
+        await page.waitForSelector('#game[data-screen="voices"]');
+        await page.screenshot({path:path.join(capture,'archivo-sonoro.png')});
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('#game[data-screen="home"]');
         for(const [query,screen] of [['?historia','books'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');

@@ -350,12 +350,44 @@ static func credits(v, g):
 	v.label("ARTE Y SONIDO",31,153,13,SKY,-1,178,1)
 	v.label("Arte con ImageGen. Tipografía Cabildo. Golpes con sonidos de Hitokage Production.",32,174,13,W,-1,570)
 	v.label("FUENTES",31,204,13,SKY,-1,115,1)
-	v.label("«¡Y ahora!» de archivo en una escena ficticia. Fuentes y créditos en el repositorio.",32,224,13,W,-1,570)
+	v.label("Voces de archivo. Créditos, contexto y licencias en references/voice.json.",32,224,13,W,-1,570)
 	v.label("github.com/BrokenBulb0/Politifighter",32,243,13,GOLD,-1,351)
 	v.label("MOTOR",31,272,13,SKY,-1,108,1)
 	v.label("Godot Engine   /   MIT   /   godotengine.org/license",107,272,13,W,-1,493)
 	v.label("GDScript   ·   60 Hz",32,321,13,LI,-1,225,1)
+	button(v,g,259,304,183,38,"Archivo sonoro","voices")
 	button(v,g,477,306,132,34,"Volver","back",0,true)
+
+static func recordings(v,g):
+	var kit = g.db[g.listen_id].kit
+	var clip = g.atlas.recordings[kit.id]
+	header(v,g,"Archivo sonoro","VOCES DE ARCHIVO   /   SÁTIRA")
+	v.poly([0,52,263,52,177,360,0,360],kit.accent,0.19)
+	v.box(26,77,184,184,INK)
+	v.box(22,73,184,184,kit.accent)
+	A.portrait(v,g,kit.id,25,76,178,false)
+	A.slant(v,19,241,191,30,5,INK)
+	v.label(kit.short,115,256,18,W,0,178,1)
+	v.label(kit.name,238,79,20,kit.light,-1,356,1)
+	v.label("«"+kit.phrase+"»",237,110,23,W,-1,357,1)
+	A.slant(v,231,133,371,55,5,INK,0.91)
+	var peaks = clip.peaks
+	var edge = (kit.phrase_frames-g.listening)*peaks.size()/float(kit.phrase_frames)
+	for i in range(peaks.size()):
+		var h = peaks[i]
+		var col = GOLD if g.listening > 0 and i <= edge else SKY
+		v.box(234+5*i,160-h,3,h*2,col)
+	v.label(clip.label,235,211,13,W,-1,353,1)
+	v.label(clip.credit,235,231,13,LI,-1,368)
+	v.label(clip.rights,235,252,13,SKY,-1,238,1)
+	v.label(str(clip.ms)+" ms",601,252,12,LI,1,110)
+	v.label("Grabación recortada. Combate de ficción.",236,273,12,LI,-1,367)
+	button(v,g,229,295,117,43,"Detener" if g.listening > 0 else "Escuchar","listen",0,true)
+	button(v,g,27,295,82,43,"‹","record",-1)
+	button(v,g,118,295,82,43,"›","record",1)
+	if g.mode != "drill":
+		button(v,g,357,295,134,43,"Probar súper","listen_drill")
+	button(v,g,502,295,99,43,"Volver","back")
 
 static func calibration(v,g):
 	var trial = g.trial
@@ -522,6 +554,7 @@ static func gallery(v, g):
 	button(v,g,352,301,94,38,"Retratos","test_art",0,true)
 	button(v,g,456,301,87,38,"Perfiles","test_duel",0,true)
 	button(v,g,553,301,61,38,"Salir","back")
+	button(v,g,51,306,138,34,"Archivo sonoro","voices")
 
 static func test_face(v,g,id,x,y,size):
 	if g.duel_test:
@@ -772,6 +805,8 @@ static func draw(v, g):
 		settings(v,g)
 	elif screen == "credits":
 		credits(v,g)
+	elif screen == "voices":
+		recordings(v,g)
 	elif screen == "calibrate":
 		calibration(v,g)
 	elif screen == "pad_report":

@@ -66,7 +66,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
+      # Game imports need the source art, never the historical captures or MP4.
       - uses: actions/checkout@v6
+        id: sources
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/docs/
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v6
+        name: Reintentar la descarga de las fuentes
+        if: steps.sources.outcome == 'failure'
+        timeout-minutes: 6
         with:
           persist-credentials: false
       - uses: actions/setup-node@v6
@@ -74,7 +88,7 @@ jobs:
           node-version: 22
       - run: bash tools/ci_godot.sh
       - run: bash tools/native.sh
-      - name: Capturar dieciséis escenas con el render real de Godot
+      - name: Capturar las escenas del juego con Godot
         run: bash tools/ci_graphics.sh
       - uses: actions/upload-artifact@v7
         if: always()

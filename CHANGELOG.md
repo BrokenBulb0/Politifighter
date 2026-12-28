@@ -58,3 +58,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Cuatro autómatas con 64 poses en conjunto, desde la guardia hasta la caída. Las ilustraciones de los políticos se mantienen en la selección y el marcador.
 - Once sonidos de contacto, desplazamiento y caída con material de Hitokage Production. El primer grito de «¡Y ahora!» se reproduce al empezar la técnica. El nivel de voces se guarda por separado.
 - El [ensayo de Bucaram](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) se inicia con un gesto para abrir el audio del navegador. Actualización del vídeo de dos duelos y de las capturas de juego.
+
+- Archivo sonoro con forma de onda del audio original, crédito, duración, reproducción, acceso al ensayo y enlaces directos por participante. Se añaden recortes de Casa Rosada, Damián Profeta y Voz de América para Milei, Correa y Moreno. Se incluyen subtítulos de voz separados del nombre de cada técnica.

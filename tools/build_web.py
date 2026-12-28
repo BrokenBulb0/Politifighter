@@ -59,7 +59,12 @@ def feedback():
                 converted[1::2] = bytes(b ^ 128 for b in data)
                 data = bytes(converted)
             cues[sound.stem] = base64.b64encode(data).decode()
-    assert len(cues) == 54
+    recorded = json.loads((ROOT / "references/voice.json").read_text())
+    assert len(cues) == 53 + len(recorded)
+    for speaker, clip in recorded.items():
+        kit = next(k for k in FIGHTERS if k["id"] == speaker)
+        assert kit["voice"] == clip["sample"] and kit["voice"] in cues
+        assert kit["phrase"] == clip["phrase"]
     return cues
 
 
@@ -70,6 +75,7 @@ def bundle(script, tracks, art, offline=False):
                "tracks": {k:asset(p) for k,p in tracks.items()}, "effects": feedback()}
     for name in ("league","atlas"):
         package[name] = json.loads((ROOT / f"data/{name}.json").read_text(encoding="utf8"))
+    package["atlas"]["recordings"] = json.loads((ROOT / "data/recordings.json").read_text(encoding="utf8"))
     package["atlas"]["constructs"] = json.loads((ROOT / "data/constructs.json").read_text(encoding="utf8"))
     # A room is only meaningful if the rules and move book agree exactly.
     rules = script.encode() + (ROOT/"data/league.json").read_bytes()

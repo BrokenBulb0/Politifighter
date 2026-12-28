@@ -29,7 +29,7 @@ static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
-		"can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
+		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"book_id":0,"chapter":{},"covers":true,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"blind":0,"revealed":false,"answers":[0,0,0,0]}
@@ -92,6 +92,7 @@ static func go(g, screen, focus=0):
 		g.room = {}
 		g.mode = "cpu"
 	g.screen = screen
+	g.listening = 0
 	if screen == "pause" and g.cfg.fps:
 		g.report = [Pace.summary(g.metrics.frames),Pace.summary(g.metrics.arrivals)]
 	if screen in ["home","select"]:
@@ -119,6 +120,7 @@ static func pause(g):
 		sound(g,"menu")
 
 static func interrupt(g):
+	g.listening = 0
 	if g.screen == "calibrate":
 		g.trial.rest = false
 		g.trial.interruptions += 1
@@ -246,6 +248,9 @@ static func update_fx(g):
 		if e.kind == "super":
 			g.film = 74 if id == 2 else 52
 			g.caster = e.side
+			var kit = g.db[id].kit
+			if kit.has("phrase"):
+				g.fx.append({"age":0,"life":kit.phrase_frames,"kind":"quote","side":e.side,"actor":id})
 		if e.kind == "hit":
 			g.shake = 6
 		if e.kind == "discharge":
@@ -428,6 +433,7 @@ static func linked_tick(g,mask):
 
 static func tick(g, p1, p2):
 	g.time += 1
+	g.listening = maxi(0,g.listening-1)
 	g.notice = maxi(0,g.notice-1)
 	if g.screen == "replay":
 		review_tick(g)
@@ -570,7 +576,8 @@ static func page(g, route, index):
 static func action(g, act, arg: Variant=0):
 	var cfg = g.cfg
 	var pad = cfg.pad
-	sound(g,"menu")
+	if act != "listen":
+		sound(g,"menu")
 	if act == "invite" and g.can_link:
 		g.invite = true
 	elif act == "circuits":
@@ -641,6 +648,33 @@ static func action(g, act, arg: Variant=0):
 		g.focus = arg
 	elif act == "credits":
 		go(g,"credits")
+	elif act == "voices":
+		g.archive_from = g.screen
+		g.listen_id = g.guide if g.screen == "gallery" and g.db[g.guide].kit.has("voice") else 0
+		go(g,"voices")
+	elif act == "record" and g.screen == "voices":
+		g.listening = 0
+		for i in range(g.db.size()):
+			g.listen_id = (g.listen_id+g.db.size()+arg)%g.db.size()
+			if g.db[g.listen_id].kit.has("voice"):
+				break
+	elif act == "listen" and g.screen == "voices":
+		var clip = g.db[g.listen_id].kit
+		if g.listening > 0:
+			g.listening = 0
+		elif cfg.sound == 0 or cfg.voice == 0:
+			note(g,"Sube Efectos y Voces en Ajustes")
+		else:
+			g.listening = clip.phrase_frames
+			g.sounds.append([clip.voice,100,cfg.voice,0])
+	elif act == "listen_drill" and g.screen == "voices" and g.mode != "drill":
+		g.guide = g.listen_id
+		g.guide_tab = 0
+		g.listening = 0
+		Drill.enter(g,4)
+		g.lab = Lab.init()
+		g.tape = J.empty()
+		run_drill(g,4,true)
 	elif act == "test_pad":
 		g.trial = TestPad.create(pad)
 		go(g,"calibrate")
@@ -882,6 +916,8 @@ static func back(g):
 		go(g,g.back_to)
 	elif g.screen == "edit":
 		action(g,"save_layout")
+	elif g.screen == "voices":
+		go(g,g.archive_from)
 	elif g.screen in ["blind","recognition"]:
 		go(g,"gallery")
 	elif g.screen in ["bind","credits","pad_report","calibrate"]:

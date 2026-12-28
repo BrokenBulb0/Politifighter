@@ -32,6 +32,7 @@ var game = {}
 var textures = {}
 var audio = {}
 var speakers = []
+var preview_speaker = null
 var routes = {}
 var music_player = AudioStreamPlayer.new()
 var tracks = {}
@@ -70,6 +71,7 @@ static func read_json(path):
 	var data = unpack(JSON.parse_string(FileAccess.get_file_as_string(path)))
 	if path == "res://data/atlas.json":
 		data.constructs = unpack(JSON.parse_string(FileAccess.get_file_as_string("res://data/constructs.json")))
+		data.recordings = unpack(JSON.parse_string(FileAccess.get_file_as_string("res://data/recordings.json")))
 	return data
 
 func _ready():
@@ -354,6 +356,9 @@ func _physics_process(_delta):
 	latched = [0,0]
 	sync_devices()
 	game.frame_rate = Engine.get_frames_per_second()
+	if preview_speaker != null and (game.listening <= 0 or game.screen != "voices"):
+		preview_speaker.stop()
+		preview_speaker = null
 	for e in game.sounds:
 		if game.cfg.sound > 0 and audio.has(e[0]):
 			for scan in range(speakers.size()):
@@ -365,6 +370,8 @@ func _physics_process(_delta):
 			player.stream = audio[e[0]]
 			player.pitch_scale = e[1]/100.0
 			player.volume_db = linear_to_db(0.36*game.cfg.sound*e[2]/10000.0)
+			if game.screen == "voices" and e[0] == game.db[game.listen_id].kit.voice:
+				preview_speaker = player
 			player.play()
 			speaker = (speaker+1)%speakers.size()
 	game.sounds.clear()

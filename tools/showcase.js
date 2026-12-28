@@ -16,6 +16,13 @@ function scene(name){
   const g=demoState();
   let extra=0;
   if(name==='home'){g.motion=29}
+  else if(name==='voices'||name==='listen'){
+    Game.action(g,'voices');
+    if(name==='listen'){
+      Game.action(g,'record',1);Game.action(g,'listen');
+      for(let i=0;i<37;i++)Game.tick(g,0,0);
+    }
+  }
   else if(['books','circuits','cover','chapter','ending','quest'].includes(name)){
     Game.action(g,'circuits');
     if(name!=='circuits')Game.action(g,'books');

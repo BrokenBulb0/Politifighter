@@ -960,8 +960,11 @@ static func draw(v, g):
 		var y = 282-shot.y/4.0
 		energy(v,g,2,x,y,54,0.87)
 		technique(v,g,2,0,x,y,34,1 if shot.dx > 0 else -1)
+	var quote = -1
 	for fx in g.fx:
-		if fx.kind == "discharge":
+		if fx.kind == "quote":
+			quote = fx.actor
+		elif fx.kind == "discharge":
 			var ratio = fx.age/float(fx.life)
 			var xx = fx.x/4.0-64-pan+fx.edge
 			var pivot = BASELINE-fx.y/4.0+30
@@ -981,5 +984,14 @@ static func draw(v, g):
 		var span = 195 if tight else (230 if g.cfg.pad.touch else 331)
 		slant(v,cx-span*0.5-3,306,span,25,7,INK,0.96)
 		v.label(title,cx,318,16,GOLD,0,span-10,1)
-	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open and not caption:
+	var repeated = quote >= 0 and caption and g.db[quote].kit.id == "bucaram"
+	if quote >= 0 and not repeated and g.cfg.subtitles and g.mode != "tutorial" and not (g.mode == "training" and g.lab.open):
+		var kit = g.db[quote].kit
+		var tight = T.classic(g.cfg.pad) and g.cfg.pad.touch
+		var cx = (375 if g.cfg.pad.mirror else 265) if tight else 320
+		var span = 192 if tight else 226
+		var top = 332 if caption else 310
+		slant(v,cx-span*0.5-3,top,span,19,6,INK,0.94)
+		v.label("«"+kit.phrase+"»",cx,top+9,13,"#fff9e4",0,span-13)
+	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open and not caption and quote < 0:
 		coach(v,g)

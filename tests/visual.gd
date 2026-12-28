@@ -100,6 +100,11 @@ func run():
 	App.go(g,"gallery")
 	g.guide = 2
 	await shot("gallery")
+	App.action(g,"voices")
+	App.action(g,"listen")
+	tick(24)
+	await shot("voices")
+	App.back(g)
 	App.matchup(g,1)
 	await shot("ready")
 	App.action(g,"warmup")
@@ -126,7 +131,7 @@ func run():
 	App.start(g)
 	tick(99)
 	await shot("quest")
-	if surface.textures.has("editions") or captures != 19:
+	if surface.textures.has("editions") or captures != 20:
 		push_error("Incomplete visual test")
 		failed = true
 	quit(1 if failed else 0)

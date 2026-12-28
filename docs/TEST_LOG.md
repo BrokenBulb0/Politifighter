@@ -266,3 +266,10 @@
 - El nuevo dibujo pasó las pruebas del anclaje horizontal de diez golpes normales en ambos sentidos. Se corrigió el alcance de la patada mecánica y el registro de los recortes entre siluetas. Se actualizaron [Quito](qa/fight.png), [Buenos Aires](qa/wide.png) y el [laboratorio](qa/lab.png).
 - Se comprobó por escucha el primer grito del [clip registrado](../references/voice.json). Recorte de 180 a 1590 ms, 31 091 muestras monofónicas a 22 050 Hz. Se corrigió el redondeo de media muestra. El sonido entra en el paso 487 del vídeo y la descarga en el 511. La nueva mezcla tiene 168 eventos, pico 0,352 antes de AAC y 900 fotogramas decodificados.
 - Pasaron 97 pruebas en Node y las pruebas nativas en Godot 4.4.1. Coincidieron las 2 875 comparaciones de estado de 16 emparejamientos y 38 269 pasos. El aviso local del llavero de macOS impide extrapolar a pruebas de conexión nativa. Quedan pendientes las pruebas de sonido en altavoces físicos y la evaluación humana.
+
+### Archivo sonoro de los cuatro primeros participantes
+
+- Los cortes duran 1410, 1440, 856 y 1260 ms en orden de selección. Se escucharon los originales y los WAV. En el vídeo actualizado hay 171 eventos y se decodifican 900 fotogramas. Los ensayos de las cuatro definitivas tienen un botón de entrada directa antes de que se inicie el sonido.
+- 98 pruebas en Node. La prueba táctil de la nueva pantalla recorre todos los registros, comprueba la atribución, interrumpe, vuelve a reproducir, entra al ensayo, conmuta subtítulos y vuelve a Galería y Créditos. En Godot 4.4.1, cero fallos nativos y paridad en 38 269 pasos. [Vista de reproducción](qa/listen.png).
+
+- [105470b](https://github.com/BrokenBulb0/Politifighter/actions/runs/52309911158) pasó navegador y Apple. El trabajo de Godot se canceló durante la descarga del repositorio. El emulador Android y Pages quedaron sin ejecutar. La siguiente ejecución excluye la documentación del primer intento de descarga de Godot y admite un reintento completo.

@@ -1,7 +1,7 @@
-"""Trim a licensed spoken shout. Only the first uninterrupted call is kept.
+"""Cut uninterrupted, reviewed speech excerpts without changing pitch or speed.
 
-An authorized source file is needed for editing. Integrity tests use the
-distributed WAV and manifest alone. This script never downloads anything.
+Editing requires the approved source files named in references/voice.json.
+Distribution and verification use only the WAV excerpts. No network access.
 """
 import argparse
 import array
@@ -12,70 +12,99 @@ from pathlib import Path
 import subprocess
 import sys
 import wave
+import struct
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "assets/audio/sfx/ahora.wav"
+OUT = ROOT / "assets/audio/sfx"
 MANIFEST = ROOT / "references/voice.json"
-ORIGINAL = "d8833b3da0c707991f993a196a748e3905af64fd46cf38482a81a4fabc2ffa1a"
-START, END = 180, 1590
 RATE = 22050
-COUNT = ((END - START) * RATE + 500) // 1000
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def trim(path, ffmpeg):
-    if sha(path) != ORIGINAL:
-        raise ValueError("Expected the reviewed recording of ¡Y ahora!")
-    raw = subprocess.check_output([ffmpeg, "-nostdin", "-v", "error", "-i", str(path),
+def samples(ms):
+    return (ms * RATE + 500) // 1000
+
+
+def trim(info, path, ffmpeg):
+    if sha(path) != info["original_sha256"]:
+        raise ValueError("Unreviewed source file for " + info["sample"])
+    # Decode only through the selected passage. No splicing of words. Seeking
+    # to a short lead-in lets the filters settle without reading the full show.
+    lead = max(0, info["start_ms"] // 1000 - 2)
+    first = samples(info["start_ms"] - lead*1000)
+    count = samples(info["end_ms"] - info["start_ms"])
+    raw = subprocess.check_output([ffmpeg, "-nostdin", "-v", "error", "-ss", str(lead),
+                                   "-i", str(path), "-vn", "-t", str((first+count)/RATE+.2),
                                    "-af", "highpass=f=105,lowpass=f=8350",
                                    "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"])
     src = array.array("h", raw)
     if sys.byteorder != "little":
         src.byteswap()
-    first = round(START * RATE / 1000)
-    cut = src[first:first+COUNT]
-    assert len(cut) == COUNT
-    # Smooth gates retain the natural onset, consonants and pitch of the shout.
+    cut = src[first:first+count]
+    assert len(cut) == count
     scale = 29400 / max(map(abs, cut))
     signal = [s * scale for s in cut]
-    fade = [.5 - .5 * math.cos(math.pi * min(1, i/(.012*RATE), (COUNT-1-i)/(.18*RATE)))
-            for i in range(COUNT)]
+    tail = info.get("fade_ms", 85) / 1000.0
+    fade = [.5 - .5 * math.cos(math.pi * min(1, i/(.012*RATE), (count-1-i)/(tail*RATE)))
+            for i in range(count)]
     dc = sum(s * a for s, a in zip(signal, fade)) / sum(fade)
     audio = array.array("h", [round((s-dc) * a) for s, a in zip(signal, fade)])
     if sys.byteorder != "little":
         audio.byteswap()
-    with wave.open(str(OUT),"wb") as stream:
+    dest = OUT / (info["sample"]+".wav")
+    with wave.open(str(dest),"wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         stream.writeframes(audio.tobytes())
-    manifest = {
-        "title":"Y ahora Abdala Bucaram",
-        "source":"https://tuna.voicemod.net/sound/ea2cb320-c5f8-411d-b42b-0372b940a512",
-        "credit":"ParametricPhaserSquare7972 (publicación del recorte)",
-        "use":"Fragmento de voz para la técnica ¡Y ahora! Autorización comunicada por el responsable del proyecto. No se concede licencia adicional.",
-        "context":"https://www.larepublica.ec/blog/2017/06/17/cientos-personas-acuden-mitin-politico-abdala-bucaram/",
-        "original_sha256":ORIGINAL, "start_ms":START, "end_ms":END, "playback_percent":100,
-        "sha256":sha(OUT)
-    }
-    MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False)+"\n")
+    info["sha256"] = sha(dest)
+
+
+def index(entries):
+    """Ship the real peaks of each recorded WAV for the in-game player."""
+    out = {}
+    for speaker, info in entries.items():
+        with wave.open(str(OUT / (info["sample"]+".wav")),"rb") as src:
+            n = src.getnframes()
+            pcm = struct.unpack("<%dh"%n,src.readframes(n))
+        count = 74
+        peaks = [max(1,round(23*max(map(abs,pcm[i*n//count:(i+1)*n//count]))/32768))
+                 for i in range(count)]
+        out[speaker] = {k:info[k] for k in ["credit", "label", "rights"]}
+        out[speaker].update({"peaks":peaks, "ms":info["end_ms"]-info["start_ms"]})
+    return json.dumps(out,ensure_ascii=False,indent=2)+"\n"
+
+
+PLAYER = ROOT / "data/recordings.json"
 
 
 def check():
-    info = json.loads(MANIFEST.read_text())
-    assert (info["original_sha256"], info["start_ms"], info["end_ms"]) == (ORIGINAL, START, END)
-    assert sha(OUT) == info["sha256"] and info["playback_percent"] == 100
-    with wave.open(str(OUT),"rb") as src:
-        assert src.getparams()[:4] == (1, 2, RATE, COUNT)
-    print("Recorded call ·",END-START,"ms · first shout verified")
+    entries = json.loads(MANIFEST.read_text())
+    assert len({e["sample"] for e in entries.values()}) == len(entries)
+    for key, info in entries.items():
+        dest = OUT / (info["sample"]+".wav")
+        assert sha(dest) == info["sha256"] and info["playback_percent"] == 100, key
+        assert info["phrase"] and info["credit"] and info["use"] and info["source"].startswith("https://")
+        length = info["end_ms"]-info["start_ms"]
+        assert 150 < length < 4000
+        with wave.open(str(dest),"rb") as src:
+            assert src.getparams()[:4] == (1, 2, RATE, samples(length))
+    assert index(entries) == PLAYER.read_text(), "Stale audio index"
+    print(len(entries),"voice excerpts verified")
 
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
-    args.add_argument("--source", type=Path)
+    args.add_argument("--folder", type=Path)
+    args.add_argument("--id")
     args.add_argument("--ffmpeg", default="ffmpeg")
     options = args.parse_args()
-    if options.source:
-        trim(options.source, options.ffmpeg)
+    if options.folder:
+        data = json.loads(MANIFEST.read_text())
+        for name in ([options.id] if options.id else data):
+            entry = data[name]
+            trim(entry, options.folder / entry["file"], options.ffmpeg)
+        MANIFEST.write_text(json.dumps(data, indent=2, ensure_ascii=False)+"\n")
+        PLAYER.write_text(index(data))
     check()

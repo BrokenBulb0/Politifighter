@@ -1,6 +1,6 @@
 # POLITIFIGHTER
 
-[**Jugar en el navegador**](https://brokenbulb0.github.io/Politifighter/) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas de Godot, Android, iOS y navegador](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+[**Jugar en el navegador**](https://brokenbulb0.github.io/Politifighter/) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas de Godot, Android, iOS y navegador](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
 
 **Sesión extraordinaria** es el primer laboratorio jugable de POLITIFIGHTER, un juego de lucha 2D de sátira panamericana. Una urna parlante reclama su turno y el pleno deroga la gravedad. Elige entre Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno para combatir en Quito o Buenos Aires.
 
@@ -89,7 +89,11 @@ node tools/balance.cjs 24
 
 Abre `builds/Politifighter.html` para jugar sin servidor. El contenido de `builds/web/` incluye el manifiesto instalable y el caché sin conexión para HTTPS. Con Godot y las plantillas de exportación instaladas, usa `bash tools/native.sh --test` para comparar ambos destinos o `bash tools/native.sh` para exportar.
 
-Los 20 especiales y definitivos suenan distintos. En **Ajustes → Imagen y audio** puedes bajar el ambiente de las plazas y mantener el sonido de los golpes. El volumen de efectos controla el conjunto. En el [ensayo de ¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) se oye el grito de archivo al cargar el ataque. Se regula en **Voces**. Quedan pendientes la música integrada y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
+Los 20 especiales y definitivos suenan distintos. En **Ajustes → Imagen y audio** puedes bajar el ambiente de las plazas y mantener el sonido de los golpes. El volumen de efectos controla el conjunto. El [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) abre los cortes de [Bucaram](https://brokenbulb0.github.io/Politifighter/?voces=bucaram), [Milei](https://brokenbulb0.github.io/Politifighter/?voces=milei), [Correa](https://brokenbulb0.github.io/Politifighter/?voces=correa) y [Moreno](https://brokenbulb0.github.io/Politifighter/?voces=moreno). En la galería, elige **Archivo sonoro** y luego **Escuchar** o **Probar súper**. El volumen **Voces** controla las grabaciones. El texto se muestra con **Subtítulos**. Los cortes provienen de intervenciones públicas independientes de la ficción del juego. La exclamación de Milei contiene lenguaje adulto. Consulta [procedencia y licencias](references/VOICES.md).
+
+![Archivo de voces con la onda de la grabación seleccionada](docs/qa/listen.png)
+
+Quedan pendientes la música integrada y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
 
 ## Entrenamiento
 

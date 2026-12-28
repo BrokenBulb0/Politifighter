@@ -11,7 +11,7 @@ test('Native WAV and web PCM16 samples agree, with unique attacks and clean endi
   const hashes=new Set();
   const releases=new Set(Object.values(FX.TECHNIQUES).map(recipe=>recipe[1]));
   assert.equal(releases.size,20);
-  assert.equal(FX.SAMPLES.length,54);
+  assert.equal(FX.SAMPLES.length,53+Object.keys(require('../references/voice.json')).length);
   for(const name of FX.SAMPLES){
     const data=Buffer.from(PF_ASSETS.effects[name],'base64');
     const file=fs.readFileSync('assets/audio/sfx/'+name+'.wav');
@@ -105,7 +105,7 @@ test('Licensed close combat sounds fire on contact, air movement and ground impa
 
 test('Only Bucaram uses the authorized first call, unchanged speed and independent voice level',()=>{
   const recorded=fs.readFileSync('assets/audio/sfx/ahora.wav');
-  const entry=require('../references/voice.json');
+  const entry=require('../references/voice.json').bucaram;
   assert.equal(createHash('sha256').update(recorded).digest('hex'),entry.sha256);
   assert.equal(recorded.readUInt32LE(40)/2,Math.round(22050*(entry.end_ms-entry.start_ms)/1000));
   for(const level of [0,30,100]){

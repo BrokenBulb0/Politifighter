@@ -4,7 +4,7 @@ extends RefCounted
 const SAMPLES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win",
 	"dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","spin","shield","hydro","wave","storm","mind","platform",
 	"discharge","shutter","wings","scooter","crowd","quito_air","mayo_air",
-	"hook","smash","heel","low","braced","clamp","ground","step","swing","arc","gust","ahora"]
+	"hook","smash","heel","low","braced","clamp","ground","step","swing","arc","gust","ahora","libertad","sistema","olvidar"]
 const TONE = [100,114,132,81]
 # [attack charge rate, release transient, rate, level]. Timings come from
 # start and active ticks, including the variable startup of each technique.
@@ -46,6 +46,8 @@ static func event(g, e, actor, weight):
 
 static func signal_event(g, e, actor, weight):
 	var pitch = TONE[actor]
+	var spoken = g.db[actor].kit.get("voice","")
+	var call = spoken != "" and g.cfg.voice > 0
 	if e.kind == "start" or e.kind == "active":
 		if e.detail == "throw":
 			if e.kind == "start":
@@ -55,7 +57,10 @@ static func signal_event(g, e, actor, weight):
 		elif TECHNIQUES.has(e.detail):
 			var recipe = TECHNIQUES[e.detail]
 			if e.kind == "active":
-				g.sounds.append([recipe[1],recipe[2],recipe[3]])
+				var gain = recipe[3]
+				if e.detail in ["wave","storm","mind","platform"]:
+					gain = 44 if call else 96
+				g.sounds.append([recipe[1],recipe[2],gain])
 			elif not (e.detail in ["wave","storm","mind","platform"]):
 				g.sounds.append(["power",recipe[0],74])
 		elif e.kind == "active":
@@ -67,10 +72,9 @@ static func signal_event(g, e, actor, weight):
 				var whoosh = "arc" if e.detail in ["toe","kick","axe","sweep","air"] else "swing"
 				g.sounds.append([whoosh,pitch+23-weight*10,32+4*weight])
 	elif e.kind == "super":
-		var call = actor == 0 and g.cfg.voice > 0
 		g.sounds.append(["super",TECHNIQUES[["wave","storm","mind","platform"][actor]][0],34 if call else 94])
 		if call:
-			g.sounds.append(["ahora",100,g.cfg.voice])
+			g.sounds.append([spoken,100,g.cfg.voice])
 	elif e.kind == "discharge":
 		g.sounds.append(["hit",72,100])
 		g.sounds.append(["discharge",100,96])
@@ -87,9 +91,9 @@ static func signal_event(g, e, actor, weight):
 			cue = "low"
 		elif e.detail in ["kick","axe","piston","air","vault"]:
 			cue = "heel"
-		g.sounds.append([cue,91+int(pitch/6.0)-4*mini(5,weight),44 if e.detail == "wave" and g.cfg.voice > 0 else 100])
+		g.sounds.append([cue,91+int(pitch/6.0)-4*mini(5,weight),44 if call and e.detail in ["wave","storm","mind","platform"] else 100])
 		if weight >= 3:
-			g.sounds.append([["fight","block","parry","tech"][actor],[128,87,144,65][actor],16 if e.detail == "wave" and g.cfg.voice > 0 else 41])
+			g.sounds.append([["fight","block","parry","tech"][actor],[128,87,144,65][actor],16 if call and e.detail in ["wave","storm","mind","platform"] else 41])
 	elif e.kind in ["jump","parry","tech","fight","round_end"]:
 		queue(g,e.kind,actor)
 

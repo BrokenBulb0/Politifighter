@@ -140,7 +140,7 @@
     document.querySelector('#later').addEventListener('click',()=>{pendingWorker=null;showUpgrade()});
   }
   const boot=document.querySelector('#boot'),status=document.querySelector('#status');
-  const navigable=new Set(['select','stage','home','ready','gallery','blind','recognition','credits','history','story','circuits','books','cover','chapter']);
+  const navigable=new Set(['select','stage','home','ready','gallery','blind','recognition','credits','voices','history','story','circuits','books','cover','chapter']);
   let entry='',tier=0,waiting=false,failed=false;
   const reading=()=>g.screen==='books'||g.screen==='cover'||g.screen==='chapter';
   let requestingCover=false;
@@ -198,8 +198,20 @@
     track.volume=g.cfg.music/100*(g.screen==='fight'?0.64:0.26);
   }
   const sampleCache=new Map(),routes=new Map(),voices=new Set();
+  let previewNode=null;
   function sound(name,speed,level,position=0){
-    if (!ac||ac.state!=='running'||!g.cfg.sound||!bundle.effects[name])return;
+    if(!ac||!g.cfg.sound||!bundle.effects[name])return;
+    if(ac.state!=='running'){
+      // A keyboard activation can arrive before resume() resolves.
+      if(ac.state==='suspended'&&g.screen==='voices'&&g.listening&&name===g.db[g.listen_id].kit.voice){
+        const active=g.listen_id;
+        ac.resume().then(()=>{
+          if(ac.state==='running'&&g.screen==='voices'&&g.listening&&g.listen_id===active)
+            sound(name,speed,level,position);
+        }).catch(()=>{});
+      }
+      return;
+    }
     const idKey=name;
     if(!sampleCache.has(idKey)){
       const src=atob(bundle.effects[name]);
@@ -229,6 +241,10 @@
     volume.gain.value=0.36*g.cfg.sound*level/10000;
     node.connect(volume);volume.connect(routes.get(position));
     node.onended=()=>{voices.delete(node);node.disconnect();volume.disconnect()};
+    if(g.screen==='voices'&&name===g.db[g.listen_id].kit.voice){
+      if(previewNode)previewNode.stop();
+      previewNode=node;
+    }
     voices.add(node);node.start();
   }
   function service(){
@@ -239,6 +255,7 @@
       resize();
       textures.quality(quality).catch(()=>A.note(g,'Se conservaron las texturas disponibles'));
     }
+    if(previewNode&&(!g.listening||g.screen!=='voices')){previewNode.stop();previewNode=null}
     for(const [name,speed,level,pan] of g.sounds)sound(name,speed,level,pan);
     g.sounds.length=0;
     if(g.haptic){
@@ -391,6 +408,12 @@
     const progress=document.querySelector('#progress');
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
     if(location.search==='?prueba=duelo')A.action(g,'test_duel',Math.floor(Math.random()*24));
+    const studio=/^\?voces(?:=([a-z]+))?$/.exec(location.search);
+    if(studio){
+      A.action(g,'voices');
+      const who=g.db.findIndex(entry=>entry.kit.id===studio[1]&&entry.kit.voice);
+      if(who>=0)g.listen_id=who;
+    }
     if(location.search==='?galeria')A.action(g,'gallery');
     if(location.search==='?controles'){
       A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
@@ -446,7 +469,8 @@
     boot.hidden=true;
     // A shared link can open before the browser allows Web Audio. Start the
     // voiced demonstration only after a gesture, without consuming the hit.
-    if(listen&&location.search==='?ensayo=bucaram-5'&&g.mode==='drill'&&g.cfg.voice&&g.cfg.sound){
+    if(listen&&g.mode==='drill'&&g.drill.slot===4&&g.db[g.guide].kit.voice&&g.cfg.voice&&g.cfg.sound){
+      listen.textContent='OÍR «'+g.db[g.guide].kit.phrase.toUpperCase()+'»';
       promptDemo=true;listen.hidden=false;
       listen.addEventListener('click',beginDemo);
     }
