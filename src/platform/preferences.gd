@@ -1,6 +1,7 @@
 extends RefCounted
 # Decode only known fields. A bad custom position or replay must not prevent
 # opening the game, or destroy unrelated scores and bindings.
+const Campaign = preload("res://src/modes/campaign.gd")
 const J = preload("res://src/playback/journal.gd")
 const T = preload("res://src/input/touch.gd")
 const CFG_RANGE = {"level":[0,2],"quality":[0,3],"sound":[0,100],"music":[0,100],"ambience":[0,100]}
@@ -80,7 +81,7 @@ static func history(dest,rows):
 		var src = rows[i]
 		if typeof(src) != TYPE_DICTIONARY or typeof(src.get("mode",0)) != TYPE_STRING:
 			continue
-		if src.mode not in ["local","cpu","arcade","online"] or not J.bounded(src.get("win",-1),0,1):
+		if src.mode not in ["local","cpu","arcade","online","campaign"] or not J.bounded(src.get("win",-1),0,1):
 			continue
 		if not J.bounded(src.get("a",-1),0,3) or not J.bounded(src.get("b",-1),0,3) or not J.bounded(src.get("arena",-1),0,1):
 			continue
@@ -126,5 +127,6 @@ static func restore(cfg,saved):
 				var rec = saved[group][i]
 				if vector(rec,2) and J.bounded(rec[1],0,1000000) and J.bounded(rec[0],0,rec[1]):
 					cfg[group][i] = rec.duplicate()
+	cfg.books = Campaign.restore(saved.get("books",[]))
 	history(cfg.history,saved.get("history",[]))
 	return true

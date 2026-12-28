@@ -21,7 +21,7 @@ Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](.
 
 ## Producto completo
 
-- Ampliar la ficción de arcade a una campaña. Incorporar supervivencia y cuadro de torneo con historial y recuperación tras interrupciones.
+- Ampliar la campaña de cuatro protagonistas. Incorporar supervivencia y cuadro de torneo con historial y recuperación tras interrupciones.
 - Completar la localización en español, inglés, portugués, francés y neerlandés. Comprobar diacríticos, longitud de títulos y ayudas de mando.
 - Probar las salas privadas WebRTC entre redes y dispositivos distintos, medir la predicción y evaluar un relé para las redes que impiden la conexión directa. La conexión actual usa invitación y respuesta manuales.
 - Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.

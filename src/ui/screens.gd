@@ -1,4 +1,5 @@
 extends RefCounted
+const Campaign = preload("res://src/modes/campaign.gd")
 const A = preload("res://src/view/arena.gd")
 const Drill = preload("res://src/combat/drill.gd")
 const Lab = preload("res://src/combat/training.gd")
@@ -16,7 +17,7 @@ const SKY = "#66f4f4"
 const LEVELS = ["Suave","Media","Intensa"]
 const PROFILES = ["Casual","Clásico","Personalizado"]
 const QUALITY = ["Bajo","Medio","Alto","Ultra"]
-const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","online":"Sala privada","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade"}
+const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","online":"Sala privada","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade","campaign":"Historia"}
 const LESSONS = ["Avanza con la guardia","Eleva tu guardia","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
 const HINTS = ["Desliza la palanca a un lado","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
 const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
@@ -77,11 +78,11 @@ static func home(v, g):
 	v.label("ELIGE UN MODO",511,32,16,W,0,206,1)
 	v.box(420,50,182,1,"#5c5d82")
 	var ids = ["cpu","arcade","local","training","tutorial","settings"]
-	var words = ["CONTRA CPU","ARCADE","VERSUS LOCAL","ENTRENAMIENTO","TUTORIAL","AJUSTES"]
+	var words = ["CONTRA CPU","ARCADE   /   HISTORIA","VERSUS LOCAL","ENTRENAMIENTO","TUTORIAL","AJUSTES"]
 	for i in range(ids.size()):
 		var y = 63+i*40
 		var x = 406-i*7
-		var active = hot(g,x-5,y,202+i*6,36,"mode" if i < 5 else "settings",ids[i])
+		var active = hot(g,x-5,y,202+i*6,36,"circuits" if i == 1 else ("mode" if i < 5 else "settings"),ids[i])
 		if active:
 			x -= 8
 			A.slant(v,x+2,y+4,201+i*7,33,7,RED)
@@ -245,7 +246,14 @@ static func results(v, g):
 		text = "¡SESIÓN CERRADA!"
 	overlay(v,g,text,str(s.points[0])+"    /    "+str(s.points[1])+"       •       "+MODES[g.mode])
 	A.illustration(v,g,kit.id,186,295,173)
-	if g.mode == "online":
+	if g.mode == "campaign":
+		if win:
+			button(v,g,299,120,232,40,"Leer el final" if g.series == 2 else "Siguiente capítulo","chapter",g.series+1,true)
+			button(v,g,299,170,232,36,"Repetir capítulo","retry")
+		else:
+			button(v,g,299,120,232,40,"Reintentar","retry",0,true)
+			button(v,g,299,170,232,36,"Volver a la portada","back")
+	elif g.mode == "online":
 		if g.can_link:
 			button(v,g,299,120,232,40,"Nueva sala","invite",0,true)
 		v.label("Resultado confirmado",415,188,14,SKY,0,228,1)
@@ -255,7 +263,14 @@ static func results(v, g):
 	if g.cfg.history.size() > 0 and g.cfg.history[g.cfg.history.size()-1].has("tape"):
 		button(v,g,299,216,232,36,"Ver repetición","watch",g.cfg.history.size()-1)
 	button(v,g,299,262,232,36,"Menú principal","home")
-	v.label(kit.closing,320,324,13,W,0,565,2)
+	if g.mode == "campaign":
+		var saved = g.cfg.books[g.chapter.issue]
+		var line = "Sello conseguido" if win and g.chapter.seal else "Gana y ejecuta "+g.db[g.chapter.book].kit.titles[g.chapter.slot]
+		if not win and g.chapter.seal:
+			line = "Poder ejecutado. Falta ganar el duelo."
+		v.label(line+"    /    "+str(Campaign.count(saved[1]))+" de 3 sellos",320,324,13,GOLD,0,565,2)
+	else:
+		v.label(kit.closing,320,324,13,W,0,565,2)
 
 static func story(v, g):
 	A.stage(v,g,0,true)
@@ -715,6 +730,14 @@ static func draw(v, g):
 	background(v,g)
 	if screen == "home":
 		home(v,g)
+	elif screen == "circuits":
+		circuits(v,g)
+	elif screen == "books":
+		books(v,g)
+	elif screen == "cover":
+		cover(v,g)
+	elif screen == "chapter":
+		chapter(v,g)
 	elif screen == "ready":
 		ready(v,g)
 	elif screen == "select":
@@ -730,6 +753,8 @@ static func draw(v, g):
 				drill(v,g)
 			if g.mode == "training" and g.lab.open:
 				lab_strip(v,g)
+			if g.mode == "campaign" and g.s.phase == "fight" and g.film == 0:
+				seal(v,g)
 			A.draw_touch(v,g)
 			if g.resume > 0:
 				v.label("LISTOS",320,176,31,GOLD,0,250,2)
@@ -769,3 +794,135 @@ static func draw(v, g):
 		replay(v,g)
 	elif screen == "history":
 		history(v,g)
+
+static func circuits(v,g):
+	header(v,g,"Arcade e historia","SESIÓN EXTRAORDINARIA")
+	for i in range(2):
+		var x = 24+i*302
+		var focus = hot(g,x,73,287,198,"mode" if i == 0 else "books","arcade" if i == 0 else 0)
+		v.box(x-3,70,293,204,GOLD if focus else "#505884")
+		v.box(x,73,287,198,INK)
+		v.image(A.STAGES[i],[],x,73,287,142,false,1.0)
+		for j in range(2):
+			A.stance(v,g,g.db[i*2+j].kit.id,x+77+j*134,214,136,j == 1)
+		v.box(x,210,287,4,GOLD if focus else SKY)
+		v.label("ARCADE" if i == 0 else "HISTORIA",x+13,232,21,GOLD if focus else W,-1,237,1)
+		v.label("Tres duelos por el acta" if i == 0 else "Cuatro libros y ocho finales",x+13,256,13,LI,-1,247)
+		v.label("›",x+267,239,27,GOLD if focus else W,0,20,1)
+	button(v,g,477,294,129,38,"Volver","back")
+
+static func print_cover(v,g,id,x,y,size):
+	var kit = g.db[id].kit
+	v.box(x-3,y-3,size+6,size+6,W)
+	if g.covers:
+		v.image("editions",g.atlas.editions[id],x,y,size,size,false,1.0)
+	else:
+		v.box(x,y,size,size,kit.accent)
+		A.portrait(v,g,kit.id,x,y,size,false)
+
+static func books(v,g):
+	var count = 0
+	var badges = 0
+	for row in g.cfg.books:
+		count += 1 if row[0] == 3 else 0
+		badges += Campaign.count(row[1])
+	header(v,g,"Historia",str(count)+" / 8 FINALES     "+str(badges)+" / 24 SELLOS")
+	for i in range(4):
+		var x = 17+i*153
+		var kit = g.db[i].kit
+		var selected = hot(g,x,69,143,219,"cover",i)
+		var color = GOLD if selected else kit.light
+		v.box(x-2,67,147,223,GOLD if selected else "#414669")
+		v.box(x,69,143,219,INK)
+		print_cover(v,g,i,x+5,74,133)
+		A.slant(v,x-2,199,146,28,5,color)
+		v.label(kit.short,x+72,213,19,INK,0,124,1)
+		v.label(Campaign.NAMES[i],x+71,244,13,W,0,132,1)
+		for route in range(2):
+			var row = g.cfg.books[i*2+route]
+			var mid = x+39+route*65
+			v.label(["UIO","BUE"][route],mid-16,269,10,LI,0,27,1)
+			for j in range(3):
+				var col = GOLD if row[1] & (1<<j) else (SKY if row[0] > j else "#495177")
+				A.diamond(v,mid+2+j*10,269,4,col)
+	v.label("Elige un libro y decide en qué ciudad empieza la historia.",20,321,13,W,-1,426)
+	button(v,g,486,302,132,38,"Volver","back")
+
+static func book_panel(v,g):
+	var id = g.book_id
+	var kit = g.db[id].kit
+	v.poly([-g.border,51,327,51,246,360,-g.border,360],kit.accent,0.25)
+	v.box(302,61,319,287,INK,0.91)
+	print_cover(v,g,id,22,68,270)
+	A.slant(v,16,305,261,28,6,INK)
+	v.label(kit.name,37,319,18,kit.light,-1,203,1)
+	v.label("0"+str(id+1),258,319,14,GOLD,0,25,1)
+
+static func cover(v,g):
+	var id = g.book_id
+	header(v,g,Campaign.NAMES[id],"HISTORIA   /   FICCIÓN")
+	book_panel(v,g)
+	v.label("Elige dónde empezar",317,83,18,GOLD,-1,290,1)
+	paragraph(v,Campaign.LEADS[id],317,109,286,38,W)
+	for route in range(2):
+		var row = g.cfg.books[id*2+route]
+		var y = 181+route*52
+		var active = hot(g,314,y,290,44,"read",route)
+		A.slant(v,313,y,290,44,5,GOLD if active else NAVY)
+		var col = INK if active else W
+		v.label(Campaign.CITIES[route],328,y+15,17,col,-1,168,1)
+		var action = ["Comenzar","Seguir en el capítulo 2","Seguir en el capítulo 3","Volver a leer el final"][row[0]]
+		v.label(action,328,y+33,11,col if active else LI,-1,180)
+		v.label(str(Campaign.count(row[1]))+" / 3 sellos",546,y+22,12,col if active else SKY,0,76,1)
+		v.label("›",590,y+21,23,col,0,15,1)
+	button(v,g,315,296,162,38,"Dificultad   "+LEVELS[g.cfg.level],"adjust",["level",1])
+	button(v,g,486,296,116,38,"Libros","back")
+
+const COMBO = ["S","Adelante + S","Atrás + S","Abajo + S","X con MAX"]
+
+static func chapter(v,g):
+	var book = g.chapter
+	var kit = g.db[book.book].kit
+	var content = Campaign.ROUTES[book.issue]
+	var story_line = content[g.series]
+	var row = g.cfg.books[book.issue]
+	var ending = g.series == 3
+	var side = "FINAL" if ending else "CAPÍTULO "+str(g.series+1)+" / 3"
+	header(v,g,Campaign.NAMES[book.book],side+"    /    "+Campaign.CITIES[book.route].to_upper())
+	book_panel(v,g)
+	v.label(story_line[0],317,84,19,GOLD,-1,288,1)
+	paragraph(v,story_line[1],317,113,288,38,W)
+	if ending:
+		var bonus = row[1] == 7
+		v.label("EDICIÓN EXTRA" if bonus else "ELIGE UN CAPÍTULO",317,189,13,SKY,-1,189,1)
+		v.label(str(Campaign.count(row[1]))+" / 3 SELLOS",606,189,12,GOLD,1,92,1)
+		paragraph(v,content[4][1] if bonus else "Repite los capítulos que te faltan. Con tres sellos desbloqueas la edición extra.",317,211,287,38,LI)
+		button(v,g,314,295,160,39,"Ver otros finales","books",0,true)
+		button(v,g,486,295,117,39,"Portada","back")
+		for i in range(3):
+			var saved = (row[1] & (1<<i)) != 0
+			button(v,g,315+i*98,251,91,34,"Cap. "+str(i+1),"chapter",i)
+			A.diamond(v,328+i*98,268,4,GOLD if saved and g.focus != i+2 else (INK if saved else LI))
+		return
+	var rival = g.db[g.pick[1]].kit
+	v.box(317,181,288,1,"#46547c")
+	v.label("SELLO OPCIONAL   /   USA EL PODER Y GANA",317,195,12,SKY,-1,288,1)
+	v.label(kit.titles[book.slot],317,219,15,W,-1,288,1)
+	v.label(COMBO[book.slot],317,239,13,GOLD,-1,287,1)
+	A.portrait(v,g,rival.id,316,249,35,true)
+	v.label(rival.name,360,258,14,W,-1,241,1)
+	v.label(A.NAMES[g.stage],360,276,12,LI,-1,248,1)
+	button(v,g,315,295,161,39,"Combatir","start",0,true)
+	button(v,g,486,295,117,39,"Portada","back")
+
+static func seal(v,g):
+	var done = g.chapter.seal
+	var text = "PODER EJECUTADO" if done else "SELLO    /    "+COMBO[g.chapter.slot].to_upper()
+	var cx = 320
+	if g.cfg.pad.touch:
+		cx = 290 if not g.cfg.pad.mirror else 350
+	if g.cfg.pad.touch and T.classic(g.cfg.pad):
+		cx += -20 if not g.cfg.pad.mirror else 20
+	A.slant(v,cx-80,306,157,23,5,INK,0.93)
+	A.diamond(v,cx-68,317,5,GOLD if done else LI)
+	v.label(text,cx+5,318,12,GOLD if done else W,0,129,1)

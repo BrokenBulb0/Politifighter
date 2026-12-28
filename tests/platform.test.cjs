@@ -332,3 +332,24 @@ test('Web Audio decodes actual PCM16, reuses stereo routes, caps voices and stop
     assert.ok(nodes.every(v=>v.detached&&v.volume.detached));
   }
 });
+
+test('Story art is loaded only for the books and released on entering combat, including a failed optional download',async()=>{
+  for(const missing of [true,false]){
+    let count=0;
+    class Image{
+      async decode(){
+        if(this.src.includes('editions')){count++;if(missing)throw Error('test unavailable art')}
+        this.width=this.height=1254;
+      }
+    }
+    const ui=await shell(844,390,true,{}, {},{Image});
+    const next=async()=>{await new Promise(r=>setImmediate(r));ui.frames(2)};
+    assert.equal(count,0);ui.tap(490,118);ui.tap(477,172);
+    await next();assert.equal(ui.state().screen,'books');assert.equal(count,1);
+    assert.equal(ui.state().art.ready,missing?20:21);
+    ui.tap(410,147);ui.tap(470,249);assert.equal(ui.state().screen,'chapter');
+    ui.tap(364,309);await next();assert.equal(ui.state().screen,'fight');
+    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,20);
+    assert.equal(count,1);
+  }
+});

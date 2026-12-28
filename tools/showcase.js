@@ -16,6 +16,16 @@ function scene(name){
   const g=demoState();
   let extra=0;
   if(name==='home'){g.motion=29}
+  else if(['books','circuits','cover','chapter','ending','quest'].includes(name)){
+    Game.action(g,'circuits');
+    if(name!=='circuits')Game.action(g,'books');
+    if(['cover','chapter','ending','quest'].includes(name)){
+      Game.action(g,'cover',name==='cover'?0:(name==='ending'?3:2));
+      if(name==='ending')g.cfg.books[7]=[3,7];
+      if(name!=='cover')Game.action(g,'read',1);
+      if(name==='quest'){Game.action(g,'start');for(let n=0;n<110;n++)Game.tick(g,0,0)}
+    }
+  }
   else if(['escape','grapple','switch','clinch'].includes(name)){
     Game.action(g,'help');g.guide=3;Game.action(g,'guide_tab',1);
     if(name!=='clinch'){

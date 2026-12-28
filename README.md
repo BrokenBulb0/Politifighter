@@ -14,6 +14,10 @@ Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU
 
 En **Galería** hay cuatro ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La prueba sin nombres permite elegir los [perfiles del duelo](https://brokenbulb0.github.io/Politifighter/?prueba=duelo) o los [retratos de galería](https://brokenbulb0.github.io/Politifighter/?prueba=rostros). Cada jugador piensa en un nombre, lo revela e indica si acertó. Solo se guardan las rondas completas en ese dispositivo. Cada conjunto de dibujos tiene su propio recuento.
 
+## Historia
+
+En [**Historia**](https://brokenbulb0.github.io/Politifighter/?historia) se puede abrir el libro de [Bucaram](https://brokenbulb0.github.io/Politifighter/?historia=bucaram), [Milei](https://brokenbulb0.github.io/Politifighter/?historia=milei), [Correa](https://brokenbulb0.github.io/Politifighter/?historia=correa) o [Moreno](https://brokenbulb0.github.io/Politifighter/?historia=moreno). Elige Quito o Buenos Aires para empezar. Cada ciudad tiene tres capítulos y un desenlace diferente. El progreso se guarda en el dispositivo tras cada victoria. Para ganar un sello ejecuta el poder indicado y gana el combate. Con tres sellos leerás la edición extra de la ruta. Vuelve al final del libro para repetir cualquier capítulo.
+
 ## Sala privada en el navegador
 
 Abre [**Sala privada**](https://brokenbulb0.github.io/Politifighter/?sala) o entra por **Versus local → Sala privada en línea**. Ambos jugadores usan su propia pantalla, primer mando o teclas de J1. El anfitrión controla el lado izquierdo. La persona invitada controla el derecho.

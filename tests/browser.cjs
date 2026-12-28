@@ -124,6 +124,13 @@ async function verify(name){
         await tap(512,81);await tap(226,221);await tap(539,322);await wait('home');
       }
       if(w===667){
+        await tap(490,118);await wait('circuits');await tap(477,172);await wait('books');
+        await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,21);
+        await tap(410,147);await wait('cover');await tap(470,249);await wait('chapter');
+        await tap(364,309);await wait('fight');
+        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,20);
+        await page.keyboard.press('Escape');await wait('pause');
+        await tap(308,241);await wait('home');
         await tap(382,319);await wait('guide');
         await tap(431,111);await wait('fight');
         await page.waitForFunction(()=>pfInspect().mode==='drill'&&!pfInspect().demo&&pfInspect().tick>3);

@@ -132,16 +132,31 @@
     document.querySelector('#later').addEventListener('click',()=>{pendingWorker=null;showUpgrade()});
   }
   const boot=document.querySelector('#boot'),status=document.querySelector('#status');
-  const navigable=new Set(['select','stage','home','ready','gallery','blind','recognition','credits','history','story']);
+  const navigable=new Set(['select','stage','home','ready','gallery','blind','recognition','credits','history','story','circuits','books','cover','chapter']);
   let entry='',tier=0,waiting=false,failed=false;
+  const reading=()=>g.screen==='books'||g.screen==='cover'||g.screen==='chapter';
+  let requestingCover=false;
+  function canRead(){
+    if(!reading()){
+      if(textures.has('editions'))textures.drop('editions');
+      g.covers=true;
+      return true;
+    }
+    if(textures.has('editions')||!g.covers)return true;
+    if(!requestingCover){
+      requestingCover=true;
+      textures.load(['editions'],quality).catch(()=>{g.covers=false}).finally(()=>{requestingCover=false});
+    }
+    return false;
+  }
   function canDraw(){
-    return !failed&&(tier===2||g.screen===entry||(tier===1&&navigable.has(g.screen)));
+    return !failed&&canRead()&&(tier===2||g.screen===entry||(tier===1&&navigable.has(g.screen)));
   }
   function loadingGate(){
     const block=!canDraw();
     if(block!==waiting){
       waiting=block;
-      if(!failed)status.textContent='Preparando la plaza…';
+      if(!failed)status.textContent=reading()?'Abriendo el libro…':'Preparando la plaza…';
       boot.hidden=!block;reset();
     }
     return block;
@@ -369,6 +384,12 @@
     if(location.search==='?controles'){
       A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
     }
+    const story=/^\?historia(?:=([a-z]+))?$/.exec(location.search);
+    if(story){
+      const hero=g.db.findIndex(d=>d.kit.id===story[1]);
+      if(hero===-1)A.action(g,'books');
+      else A.action(g,'cover',hero);
+    }
     const duel=/^\?(duelo|combate)=([a-z]+)$/.exec(location.search);
     if(duel){
       const lead=duel[2]==='quito'?0:duel[2]==='mayo'?2:g.db.findIndex(d=>d.kit.id===duel[2]);
@@ -391,9 +412,10 @@
     // Load portraits next so selecting fighters can overlap the final FX sheets.
     const title=entry==='home',preview=entry==='ready';
     const first=title||preview?[PF.arena.STAGES[g.stage],'plaza-life','broadcast',
-      ...g.pick.map(n=>'duel-'+g.db[n].kit.id),...(title?['logo']:[])]:textures.keys;
+      ...g.pick.map(n=>'duel-'+g.db[n].kit.id),...(title?['logo']:[])]:reading()?g.db.map(d=>d.kit.id):textures.keys;
     progress.max=first.length;
-    await Promise.all([loadFont(),textures.load(first,quality,progress)]);
+    const cover=reading()?textures.load(['editions'],quality).catch(()=>{g.covers=false}):null;
+    await Promise.all([loadFont(),textures.load(first,quality,progress),cover]);
     if(first===textures.keys)tier=2;
     for(const [k,url] of Object.entries(bundle.tracks)){
       const track=new Audio(url);track.preload='none';track.loop=true;audio[k]=track;
@@ -415,7 +437,7 @@
     if(tier!==2){
       progress.max=textures.keys.length;
       const fighters=g.db.flatMap(d=>[d.kit.id,'duel-'+d.kit.id]);
-      const remaining=[...fighters,'logo',...PF.arena.STAGES].filter(key=>!textures.has(key));
+      const remaining=[...fighters,'logo',...PF.arena.STAGES,'plaza-life','broadcast'].filter(key=>!textures.has(key));
       await textures.load(remaining,quality,progress);tier=1;
       await textures.load(textures.keys.filter(key=>!textures.has(key)),quality,progress);
       tier=2;

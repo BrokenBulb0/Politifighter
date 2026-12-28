@@ -115,7 +115,18 @@ func run():
 		tick(1,Cmd.L|Cmd.THROW)
 		tick([4,3,17,5][i])
 		await shot("grip"+str(i))
-	if captures != 16:
+	App.action(g,"books")
+	await shot("books")
+	App.action(g,"cover",2)
+	App.action(g,"read",1)
+	await shot("chapter")
+	if not surface.textures.has("editions"):
+		push_error("Missing book covers")
+		failed = true
+	App.start(g)
+	tick(99)
+	await shot("quest")
+	if surface.textures.has("editions") or captures != 19:
 		push_error("Incomplete visual test")
 		failed = true
 	quit(1 if failed else 0)

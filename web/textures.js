@@ -3,7 +3,7 @@
 function PFTextures(paths,mobile){
   'use strict';
   const surfaces=new Map();
-  const keys=Object.keys(paths);
+  const keys=Object.keys(paths).filter(key=>key!=='editions');
   const keepMedium=new Set(['quito','mayo','finales','techniques']);
   let wanted=2,retuning=null;
   const reduced=(key,level)=>level===0||(level===1&&!keepMedium.has(key));
@@ -68,5 +68,9 @@ function PFTextures(paths,mobile){
     }
     return {ready:surfaces.size,scaled,pixels,retuning:!!retuning};
   }
-  return {keys,load,quality,stats,get:key=>surfaces.get(key),has:key=>surfaces.has(key)};
+  function drop(key){
+    const entry=surfaces.get(key);if(entry)close(entry.image);
+    surfaces.delete(key);
+  }
+  return {keys,load,drop,quality,stats,get:key=>surfaces.get(key),has:key=>surfaces.has(key)};
 }

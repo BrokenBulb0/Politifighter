@@ -384,6 +384,12 @@ func _draw():
 		return
 	if game.cfg.fps:
 		Pace.frame(game,Time.get_ticks_usec())
+	if game.screen in ["books","cover","chapter"]:
+		if not textures.has("editions"):
+			textures.editions = load("res://assets/ui/editions.png")
+			game.covers = textures.editions != null
+	else:
+		textures.erase("editions")
 	Game.draw(self,game)
 	if OS.has_feature("pf_smoke") and OS.is_debug_build():
 		var tag = game.screen+"."+str(game.seat)+"."+game.s.phase

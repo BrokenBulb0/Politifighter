@@ -1,4 +1,5 @@
 extends RefCounted
+const Campaign = preload("res://src/modes/campaign.gd")
 const Cues = preload("res://src/audio/cues.gd")
 const B = preload("res://src/combat/bout.gd")
 const Pace = preload("res://src/platform/pacing.gd")
@@ -22,14 +23,14 @@ static func defaults(mobile):
 	pad.touch = mobile
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
 		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"ambience":50,"subtitles":true,"level":1,
-		"fps":false,"history":[],"drills":[0,0,0,0],"recognition":[[0,0],[0,0],[0,0],[0,0]],"profiles":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
+		"fps":false,"books":Campaign.empty(),"history":[],"drills":[0,0,0,0],"recognition":[[0,0],[0,0],[0,0],[0,0]],"profiles":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
-		"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
+		"book_id":0,"chapter":{},"covers":true,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
@@ -166,6 +167,8 @@ static func start(g):
 	g.elapsed = 0
 	g.passed = 0
 	g.hits = 0
+	if g.mode == "campaign":
+		g.chapter.seal = false
 	g.lab = Lab.init()
 	g.rewind.clear()
 	g.boxes = false
@@ -464,6 +467,10 @@ static func tick(g, p1, p2):
 		J.sample(g.tape,s,left,right)
 	var prior_hp = s.fighters[1].hp
 	B.step(s,g.db,left,right)
+	if g.mode == "campaign":
+		Campaign.observe(g)
+		if s.phase == "done":
+			Campaign.finish(g)
 	if g.mode == "training":
 		Lab.log_step(g.lab,s,g.db,left,prior_hp)
 	update_view(g)
@@ -556,12 +563,27 @@ static func hit_index(g, x, y):
 			return i
 	return -1
 
+static func page(g, route, index):
+	if Campaign.open_page(g,g.book_id,route,index):
+		go(g,"chapter")
+
 static func action(g, act, arg: Variant=0):
 	var cfg = g.cfg
 	var pad = cfg.pad
 	sound(g,"menu")
 	if act == "invite" and g.can_link:
 		g.invite = true
+	elif act == "circuits":
+		go(g,"circuits")
+	elif act == "books":
+		go(g,"books",g.book_id)
+	elif act == "cover" and J.bounded(arg,0,3):
+		g.book_id = arg
+		go(g,"cover")
+	elif act == "read" and g.screen == "cover" and J.bounded(arg,0,1):
+		page(g,arg,cfg.books[g.book_id*2+arg][0])
+	elif act == "chapter" and g.screen in ["chapter","result"] and g.mode == "campaign":
+		page(g,g.chapter.route,arg)
 	elif act == "mode":
 		g.mode = arg
 		g.seat = 0
@@ -864,6 +886,14 @@ static func back(g):
 		go(g,"gallery")
 	elif g.screen in ["bind","credits","pad_report","calibrate"]:
 		go(g,"settings",g.section)
+	elif g.screen == "chapter" or (g.mode == "campaign" and g.screen == "result"):
+		go(g,"cover",g.chapter.route)
+	elif g.screen == "cover":
+		go(g,"books",g.book_id)
+	elif g.screen == "books":
+		go(g,"circuits",1)
+	elif g.screen == "select" and g.mode == "arcade":
+		go(g,"circuits")
 	elif g.screen == "select" and g.seat == 1:
 		g.seat = 0
 		go(g,"select",g.pick[0])

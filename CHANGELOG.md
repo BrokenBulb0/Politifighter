@@ -50,3 +50,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Doce prácticas nuevas en Técnicas → Básicos. Los 32 ejercicios admiten una demostración y un intento jugable con las reglas del duelo.
 
 - Veinte sonidos para los especiales y definitivos, descarga de energía y seis señales de plaza. El sonido sigue la posición del contacto. El nivel de ambiente se guarda en el dispositivo. El vídeo de los dos duelos tiene sonido estéreo.
+
+- Historia con cuatro portadas ilustradas, dos caminos por protagonista, ocho desenlaces y capítulos con sellos opcionales. Se puede volver a leer el final y repetir los capítulos tras terminar cada ruta.

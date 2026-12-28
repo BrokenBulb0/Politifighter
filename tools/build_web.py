@@ -11,6 +11,7 @@ from portable import ROOT, compile_game
 
 FIGHTERS = json.loads((ROOT / "data/league.json").read_text(encoding="utf8"))["kits"]
 ART = {kit["id"]: f"assets/fighters/{kit['roster_id']}/portrait.png" for kit in FIGHTERS}
+ART["editions"] = "assets/ui/editions.png"
 ART["grapples"] = "assets/fx/grapples.png"
 ART["strokes"] = "assets/fx/strokes.png"
 ART["impact"] = "assets/fx/impact.png"

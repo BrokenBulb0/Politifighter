@@ -35,7 +35,7 @@ func label(title,_x,_y,sz,_color,_align=0,_w=0,_style=0):
 
 func image(id,src,x,y,w,h,flip=false,alpha=1.0):
 	operation_count += 1
-	check(Boot.ASSETS.has(id),"Unknown texture "+id)
+	check(Boot.ASSETS.has(id) or id=="editions","Unknown texture "+id)
 	check(w > 0 and h > 0 and alpha >= 0 and alpha <= 1.0,"Invalid texture dimensions")
 	if id in ["bucaram","milei","correa","moreno"] or id.begins_with("duel-"):
 		stills.append([id,src,x,y,w,h,flip,alpha])
@@ -410,11 +410,36 @@ func check_menus(g):
 	legacy[0][4] = "1"
 	check(App.restore(sample,{"version":1,"keys":legacy}) and sample.cfg.keys[1][4] == "J","Repair shared keyboard keys")
 
+func check_books(g):
+	var sample = g.duplicate(true)
+	App.go(sample,"home")
+	press(sample,"circuits")
+	press(sample,"books")
+	for actor in range(4):
+		press(sample,"cover",actor)
+		for route in range(2):
+			press(sample,"read",route)
+			press(sample,"start")
+			for n in range(132):
+				App.tick(sample,Cmd.S | (Cmd.R if route == 1 else 0) if n == 90 else 0,0)
+			check(sample.chapter.seal,"Campaign active move")
+			sample.s.phase = "round_end"
+			sample.s.pause_ticks = 1
+			sample.s.points = [2,0]
+			sample.s.winner = 0
+			App.tick(sample,0,0)
+			check(sample.cfg.books[actor*2+route] == [1,1],"Book checkpoint")
+			press(sample,"chapter",1)
+			press(sample,"back")
+		press(sample,"back")
+	check(App.restore(sample,sample.cfg) and sample.cfg.books[7] == [1,1],"Restored book")
+
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
 	check(g.db.size() == 4,"Four independent kits")
 	check_screens(g)
 	check_menus(g)
+	check_books(g)
 	check_calibration(g)
 	check_pacing(g)
 	check_rollback(g)

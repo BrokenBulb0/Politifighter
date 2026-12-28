@@ -25,6 +25,7 @@ function press(g,action,arg){
 }
 function wait(g,n,l=0,r=0){while(n-->0)A.tick(g,l,r)}
 function fight(g,mode='cpu',p=0,q=1){
+  if(mode==='arcade')press(g,'circuits');
   press(g,'mode',mode);press(g,'fighter',p);
   if(mode!=='tutorial'&&mode!=='arcade')press(g,'fighter',q);
   press(g,'stage',1);
@@ -1149,4 +1150,59 @@ test('The escape timing meter accepts only the nine real contact steps, includin
     }
     assert.deepEqual(window,[71,72,73,74,75,76,77,78,79]);
   }
+});
+
+test('Eight story routes with distinct endings, victory checkpoints, actual power releases and chapter select',()=>{
+  const panels=new Set(),targets=new Set();
+  for(let hero=0;hero<4;hero++)for(let route=0;route<2;route++){
+    const id=hero*2+route;
+    let g=make();
+    const foes=new Set();
+    press(g,'circuits');press(g,'books');
+    assert.equal(draw(g).filter(x=>x[1]==='editions').length,4);
+    press(g,'cover',hero);press(g,'read',route);
+    for(let i=0;i<3;i++){
+      assert.equal(g.screen,'chapter');assert.equal(g.series,i);
+      assert.equal(g.stage,(route+i)%2);assert.equal(g.pick[0],hero);
+      assert.notEqual(g.pick[1],hero);foes.add(g.pick[1]);
+      A.action(g,'chapter',3);assert.equal(g.series,i);
+      const chapter=PF.campaign.ROUTES[id][i];
+      assert.ok(draw(g).some(x=>x[1]===chapter[0]));panels.add(chapter[1]);
+      press(g,'start');wait(g,90);
+      const slot=g.chapter.slot;targets.add(hero+'-'+slot);
+      g.s.fighters[0].meter=100;
+      const cmd=[C.S,C.S|C.R,C.S|C.L,C.S|C.D,C.X][slot];
+      A.tick(g,cmd,0);assert.equal(g.chapter.seal,false);
+      wait(g,45);
+      assert.ok(g.chapter.seal,hero+'/'+slot);
+      const finish=win=>{
+        Object.assign(g.s,{phase:'round_end',pause_ticks:1,winner:win,points:win===0?[2,0]:[0,2]});
+        A.tick(g,0,0);assert.equal(g.screen,'result');
+      };
+      if(i===0){
+        finish(1);assert.deepEqual(g.cfg.books[id],[0,0]);
+        press(g,'retry');assert.equal(g.chapter.seal,false);
+        wait(g,91);A.tick(g,cmd,0);wait(g,45);assert.ok(g.chapter.seal);
+      }
+      finish(0);
+      assert.deepEqual(g.cfg.books[id],[i+1,(2<<i)-1]);
+      assert.equal(g.cfg.history.at(-1).mode,'campaign');
+      press(g,'chapter',i+1);
+      const copy=make();assert.ok(A.restore(copy,JSON.parse(JSON.stringify(g.cfg))));
+      assert.deepEqual(copy.cfg.books,g.cfg.books);assert.equal(copy.cfg.history.at(-1).mode,'campaign');
+      press(copy,'circuits');press(copy,'books');press(copy,'cover',hero);press(copy,'read',route);
+      assert.deepEqual(copy.chapter,g.chapter);assert.equal(copy.series,i+1);g=copy;
+    }
+    assert.equal(foes.size,3);
+    for(const row of PF.campaign.ROUTES[id].slice(3))panels.add(row[1]);
+    assert.ok(draw(g).some(x=>x[1]==='EDICIÓN EXTRA'));
+    press(g,'chapter',1);assert.equal(g.series,1);
+    press(g,'back');press(g,'back');press(g,'back');press(g,'back');
+    assert.equal(g.screen,'home');
+  }
+  assert.equal(panels.size,40);assert.equal(targets.size,20);
+  const cfg=make().cfg;
+  cfg.books=[[0,1],[2,7],[3,7],[2,1],false,[1,1],[1,2],[4,0]];
+  const g=make();assert.ok(A.restore(g,cfg));
+  assert.deepEqual(g.cfg.books,[[0,0],[0,0],[3,7],[2,1],[0,0],[1,1],[0,0],[0,0]]);
 });
