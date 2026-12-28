@@ -213,11 +213,14 @@ test('the public roster, fixed duel illustrations and hit data stay independent'
     assert.equal(PF_ASSETS.images.relics,undefined);
     const portraits=ops=>ops.filter(op=>op[0]==='image'&&g.db.some(({kit:k})=>op[1]===k.id||op[1]==='duel-'+k.id));
     const initial=portraits(draw(g));
-    assert.equal(initial.length,4);
-    assert.deepEqual(initial.slice(0,2).map(op=>op[1]),g.pick.map(i=>'duel-'+g.db[i].kit.id));
-    assert.ok(initial.slice(0,2).every(op=>op[6]>150&&op[6]===op[5]));
+    assert.equal(initial.length,2);
+    assert.deepEqual(initial.map(op=>op[1]),g.pick.map(i=>g.db[i].kit.id));
+    const actors=ops=>ops.filter(op=>op[0]==='image'&&op[1].startsWith('bot-'));
+    const start=actors(draw(g));
+    assert.deepEqual(start.map(op=>op[1]).sort(),g.pick.map(i=>'bot-'+g.db[i].kit.machine).sort());
     wait(g,91);wait(g,15,C.R);wait(g,1,C.U|C.R);wait(g,12);
     assert.ok(g.s.fighters[0].y>0);assert.deepEqual(portraits(draw(g)),initial);
+    assert.notDeepEqual(actors(draw(g)),start);
     wait(g,55);wait(g,26,C.X);assert.deepEqual(portraits(draw(g)),initial);
   }
   assert.equal(names.size,4);
@@ -656,14 +659,20 @@ test('the twenty real inputs each release a distinct two-stage sound at the acti
     A.tick(g,input,0);
     assert.equal(g.sounds[0][0],slot===4?'super':'power');
     wait(g,m.start-1);
-    assert.equal(g.sounds.length,1,m.tag);
+    const call=m.tag==='wave';
+    assert.equal(g.sounds.length,call?2:1,m.tag);
+    if(call){
+      assert.deepEqual(g.sounds[1],['ahora',100,100,g.sounds[0][3]]);
+      assert.equal(m.start,24);
+    }
     A.tick(g,0,0);
-    const release=g.sounds[1];
+    const release=g.sounds[call?2:1];
     assert.deepEqual(release.slice(0,3),PF.cues.TECHNIQUES[m.tag].slice(1));
     assert.equal(release[0],m.tag);assert.ok(Math.abs(release[3])<=50);
     assert.ok(g.s.events.some(e=>e.kind==='active'&&e.detail===m.tag));
     unique.add(JSON.stringify(g.sounds.slice(0,2)));
     wait(g,120);
+    assert.equal(g.sounds.filter(c=>c[0]==='ahora').length,call?1:0);
     for(const [id,pitch,level] of g.sounds){
       assert.ok(PF_ASSETS.effects[id],id);
       assert.ok(pitch>=50&&pitch<=190&&level>0&&level<=100);
@@ -684,7 +693,11 @@ test('the leading pixel of each regular attack follows the collision data from e
     const shots=draw(g).filter(op=>op[1]==='strokes'&&op[2]===cut);
     assert.equal(shots.length,1,id+'/'+seat+'/'+move);
     const [, , ,x,y,w,h,flip,opacity]=shots[0];
-    assert.equal(flip,seat===1);assert.equal(opacity,1);
+    assert.equal(flip,seat===1);assert.equal(opacity,.72);
+    const cel=PF.construct.pose(g,f);
+    const [bx,by,bw,bh]=PF.construct.position(g,f,Math.round(g.pan),cel);
+    assert.equal(flip?bx:bx+bw,box[flip?0:2]/4-64-Math.round(g.pan),[id,seat,move,buff].join('/'));
+    assert.equal(by+bh,PF.arena.BASELINE-f.y/4);
     assert.equal((flip?x:x+w),box[flip?0:2]/4-64-Math.round(g.pan));
     assert.ok(Math.abs(y+h/2-(PF.arena.BASELINE-(box[1]+box[3])/8))<=.5);
   }
@@ -692,10 +705,12 @@ test('the leading pixel of each regular attack follows the collision data from e
     const g=make();g.mode='local';g.pick=[id,0];A.start(g);wait(g,91);
     wait(g,6,C.U);
     const eye=draw(g).find(op=>op[1]==='strokes'&&op[2]===PF_ASSETS.atlas.strokes[4*id+2]);
-    assert.ok(eye&&eye[8]<.2);
+    assert.equal(eye,undefined);
+    assert.equal(PF.construct.pose(g,g.s.fighters[0]),3);
     wait(g,60);
     wait(g,1,C.G);
-    assert.ok(draw(g).some(op=>op[1]==='strokes'&&op[2]===PF_ASSETS.atlas.strokes[4*id+2]&&op[8]>.9));
+    assert.equal(PF.construct.pose(g,g.s.fighters[0]),13);
+    assert.ok(draw(g).some(op=>op[1]==='strokes'&&op[2]===PF_ASSETS.atlas.strokes[4*id+2]&&op[8]>.25));
     A.tick(g,C.R,0);A.tick(g,0,0);A.tick(g,C.R,0);
     assert.ok(draw(g).some(op=>op[1]==='strokes'&&op[2]===PF_ASSETS.atlas.strokes[4*id+3]));
   }
@@ -795,7 +810,7 @@ test('psychic suspension and discharge keep the large vortex behind both faces a
   for(const seat of [0,1])for(const other of [0,1,2,3])for(const calm of [false,true]){
     const g=make();g.mode='local';g.cfg.calm=calm;g.pick=seat?[other,2]:[2,other];
     A.start(g);wait(g,99);g.s.fighters[seat].meter=100;
-    const ids=g.pick.map(i=>'duel-'+g.db[i].kit.id);
+    const ids=g.pick.map(i=>'bot-'+g.db[i].kit.machine);
     for(let frame=1;frame<=70;frame++){
       A.tick(g,seat?0:C.X,seat?C.X:0);
       if(![42,67].includes(frame))continue;
@@ -1015,7 +1030,7 @@ test('round cues remain behind the duel, follow the timer and honour reduced mot
     assert.equal(strips[0][3]+strips[0][5],320);assert.equal(strips[1][3],320);
     assert.ok(strips.every(o=>o[2]===g.atlas.ribbons[row]));
     assert.ok(ops.findIndex(o=>o[0]==='label'&&o[1]===line)>-1,line);
-    assert.ok(ops.indexOf(strips[1])<ops.findIndex(o=>o[0]==='image'&&o[1].startsWith('duel-')));
+    assert.ok(ops.indexOf(strips[1])<ops.findIndex(o=>o[0]==='image'&&o[1].startsWith('bot-')));
     return strips[0][5];
   };
   const small=capture('RONDA 1',0);wait(g,4);assert.ok(capture('RONDA 1',0)>small);
@@ -1043,7 +1058,7 @@ test('Each lasso only closes on contact, follows the victim and releases after t
       return g;
     };
     const cuts=g=>draw(g).filter(op=>op[1]==='grapples');
-    const stills=g=>draw(g).filter(op=>op[0]==='image'&&op[1].startsWith('duel-'));
+    const stills=g=>draw(g).filter(op=>op[0]==='image'&&g.db.some(d=>d.kit.id===op[1]));
     const check=(g,phase)=>{
       const parts=cuts(g);assert.equal(parts.length,1);
       assert.equal(parts[0][2],info[id*4+phase]);assert.equal(parts[0][7],side===1);
@@ -1205,4 +1220,39 @@ test('Eight story routes with distinct endings, victory checkpoints, actual powe
   cfg.books=[[0,1],[2,7],[3,7],[2,1],false,[1,1],[1,2],[4,0]];
   const g=make();assert.ok(A.restore(g,cfg));
   assert.deepEqual(g.cfg.books,[[0,0],[0,0],[3,7],[2,1],[0,0],[1,1],[0,0],[0,0]]);
+});
+
+test('Machine bodies move with the simulation, brace, land, react, fall and stay still throughout hitstop',()=>{
+  for(let id=0;id<4;id++){
+    const g=make();g.mode='local';g.pick=[id,id^1];A.start(g);wait(g,91);
+    const f=g.s.fighters[0],key='bot-'+g.db[id].kit.machine;
+    const body=()=>draw(g).filter(o=>o[0]==='image'&&o[1]===key);
+    const rects=g.atlas.constructs[g.db[id].kit.machine];
+    const frame=()=>PF.construct.pose(g,f);
+    assert.equal(rects.length,16);
+    const png=fs.readFileSync('assets/constructs/'+g.db[id].kit.machine+'.png');
+    const seen=new Set();
+    for(const [x,y,w,h,parts] of rects){
+      assert.ok(x>=0&&y>=0&&w>50&&h>50&&x+w<=png.readUInt32BE(16)&&y+h<=png.readUInt32BE(20));
+      seen.add([x,y,w,h].join());
+      for(const [u,v,ww,hh] of parts||[])assert.ok(u>=x&&v>=y&&u+ww<=x+w&&v+hh<=y+h&&ww>0&&hh>0);
+    }
+    assert.equal(seen.size,16);
+    const poses=new Set(),before=f.x;
+    for(let step=0;step<24;step++){
+      A.tick(g,C.R,0);poses.add(frame());
+      const [x,y,w,h]=PF.construct.position(g,f,0,frame());assert.equal(y+h,282);
+      assert.ok(f.x/4-64>=x&&f.x/4-64<=x+w);
+    }
+    assert.equal(poses.size,3);assert.ok(f.x>before);
+    A.tick(g,C.G,0);assert.equal(frame(),13);A.tick(g,C.D|C.G,0);assert.equal(frame(),12);
+    A.tick(g,C.U,0);wait(g,8);assert.equal(frame(),3);
+    A.tick(g,C.K,0);wait(g,7);assert.equal(frame(),11);
+    wait(g,65);f.x=1330;g.s.fighters[1].x=1538;A.tick(g,C.P,0);assert.equal(frame(),4);
+    wait(g,5);assert.equal(frame(),5);assert.equal(PF.construct.pose(g,g.s.fighters[1]),14);
+    assert.ok(g.s.freeze>1);const pose=body().map(o=>o[2]);
+    wait(g,2);assert.deepEqual(body().map(o=>o[2]),pose);
+    wait(g,55);f.mode='ko';g.s.freeze=0;f.y=0;assert.equal(frame(),15);
+    assert.equal(body().length,1);
+  }
 });

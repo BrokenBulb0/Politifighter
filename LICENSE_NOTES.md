@@ -7,10 +7,12 @@ El titular del proyecto todavía no ha establecido una licencia general para reu
 | Material | Procedencia y alcance |
 |---|---|
 | Código GDScript, adaptadores, datos jugables y pruebas | Trabajo original del proyecto. La base editorial partió del catálogo del repositorio |
-| Retratos fijos, [ilustraciones de duelo](references/DUEL.md), plazas, icono, logotipo y efectos | Creación original con ImageGen. [Registro de imágenes e instrucciones](references/ART.md). Se conservan los PNG de producción y las coordenadas de recorte |
+| Retratos fijos, [ilustraciones de duelo](references/DUEL.md), plazas, autómatas, icono, logotipo y efectos | Creación original con ImageGen. [Registro de imágenes e instrucciones](references/ART.md). Se conservan los PNG de producción y las coordenadas de recorte |
 | Fotografías y documentos de referencia | [Fichas y atribuciones](references/ROSTROS.md). Exclusivamente consulta. No se distribuyen como texturas ni dentro de los paquetes |
 | Títulos y marcador | Cabildo, familia dibujada para el juego con [su generador](tools/cabildo.py). Las fuentes de sistema y la de reserva del motor dependen del destino |
-| Efectos | 42 sonidos propios a 22.050 Hz. Se generan 15 [señales de juego](tools/feedback.py) y 27 [efectos de técnicas y ambiente](tools/foley.py) con síntesis determinista y ruido filtrado. Sin muestras externas ni voces |
+| Efectos | 42 sonidos propios a 22.050 Hz. Se generan 15 [señales de juego](tools/feedback.py) y 27 [efectos de técnicas y ambiente](tools/foley.py) con síntesis determinista y ruido filtrado. El [grito de tarima](https://www.larepublica.ec/blog/2017/06/17/cientos-personas-acuden-mitin-politico-abdala-bucaram/) sirve como referencia escrita |
+| Once impactos y desplazamientos | [Hitokage Production](https://hitokageproduction.com/stock/audio), colección «Melee fight» del [vídeo de demostración](https://www.youtube.com/watch?v=aEbTfF_3QB4). Los sonidos proceden del paquete que facilita su creador para obras con aportación propia. Se recortan y mezclan con transitorios sintéticos en [impacts.py](tools/impacts.py). Se registran enlaces y verificaciones en [impacts.json](references/impacts.json). El archivo de muestras originales queda fuera del juego |
+| Grito de «¡Y ahora!» | [Grabación atribuida a Abdalá Bucaram](https://tuna.voicemod.net/sound/ea2cb320-c5f8-411d-b42b-0372b940a512) publicada por ParametricPhaserSquare7972. El responsable del proyecto confirmó el permiso para usar el fragmento. Se conservan 1,41 s a tono y velocidad originales. [Datos de procedencia](references/voice.json) y [recorte](tools/voice_clip.py). El permiso indicado no se extiende a otras grabaciones ni concede derechos de reutilización a terceros |
 | Vídeo y capturas | Grabaciones del proyecto. En el vídeo se mezclan los eventos sonoros de dos duelos simulados. No hay metraje de otros juegos |
 
 ## Motor y construcción

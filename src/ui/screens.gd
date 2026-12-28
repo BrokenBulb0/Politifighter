@@ -331,7 +331,7 @@ static func settings(v, g):
 		if g.has_music:
 			row(v,g,330,252,"Música",str(cfg.music)+"%","music")
 		row(v,g,330,206,"Subtítulos",onoff(cfg.subtitles),"subtitles",true)
-		v.label("Reducir efectos limita los destellos y la vibración.",30,271,13,LI,-1,266 if g.has_music else 553)
+		row(v,g,25,252,"Voces",str(cfg.voice)+"%","voice")
 	if g.section == 1:
 		button(v,g,204,306,244,34,"Probar controles","test_pad")
 	button(v,g,28,306,148,34,"Créditos","credits")
@@ -348,9 +348,9 @@ static func credits(v, g):
 	v.label("Sátira panamericana de ficción",258,108,15,W,-1,334)
 	v.box(30,132,575,1,NAVY)
 	v.label("ARTE Y SONIDO",31,153,13,SKY,-1,178,1)
-	v.label("Pixel art original con ImageGen. Tipografía Cabildo y efectos PCM del proyecto.",32,174,13,W,-1,570)
+	v.label("Arte con ImageGen. Tipografía Cabildo. Golpes con sonidos de Hitokage Production.",32,174,13,W,-1,570)
 	v.label("FUENTES",31,204,13,SKY,-1,115,1)
-	v.label("Biografías, fotografías de referencia y procedencia del arte en el repositorio.",32,224,13,W,-1,570)
+	v.label("«¡Y ahora!» de archivo en una escena ficticia. Fuentes y créditos en el repositorio.",32,224,13,W,-1,570)
 	v.label("github.com/BrokenBulb0/Politifighter",32,243,13,GOLD,-1,351)
 	v.label("MOTOR",31,272,13,SKY,-1,108,1)
 	v.label("Godot Engine   /   MIT   /   godotengine.org/license",107,272,13,W,-1,493)

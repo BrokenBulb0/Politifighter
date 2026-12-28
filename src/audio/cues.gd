@@ -3,7 +3,8 @@ extends RefCounted
 ## Only the presentation layer receives it. Combat and replays store no audio.
 const SAMPLES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win",
 	"dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","spin","shield","hydro","wave","storm","mind","platform",
-	"discharge","shutter","wings","scooter","crowd","quito_air","mayo_air"]
+	"discharge","shutter","wings","scooter","crowd","quito_air","mayo_air",
+	"hook","smash","heel","low","braced","clamp","ground","step","swing","arc","gust","ahora"]
 const TONE = [100,114,132,81]
 # [attack charge rate, release transient, rate, level]. Timings come from
 # start and active ticks, including the variable startup of each technique.
@@ -24,7 +25,7 @@ const TECHNIQUES = {
 	"spin":[91,"spin",102,91],
 	"shield":[62,"shield",99,80],
 	"hydro":[72,"hydro",98,87],
-	"wave":[96,"wave",100,100],
+	"wave":[96,"wave",100,44],
 	"storm":[114,"storm",100,93],
 	"mind":[130,"mind",100,88],
 	"platform":[72,"platform",100,99]
@@ -50,7 +51,7 @@ static func signal_event(g, e, actor, weight):
 			if e.kind == "start":
 				g.sounds.append([["jump","tech","power","dash"][actor],[119,137,128,68][actor],51])
 			else:
-				g.sounds.append([["fight","block","parry","tech"][actor],[141,83,125,67][actor],64])
+				g.sounds.append(["clamp",[103,118,111,85][actor],81])
 		elif TECHNIQUES.has(e.detail):
 			var recipe = TECHNIQUES[e.detail]
 			if e.kind == "active":
@@ -63,19 +64,33 @@ static func signal_event(g, e, actor, weight):
 			elif e.detail in ["piston","spin_low"]:
 				g.sounds.append(["tech",74,49])
 			else:
-				g.sounds.append(["dash",pitch+35-weight*9,24+4*weight])
+				var whoosh = "arc" if e.detail in ["toe","kick","axe","sweep","air"] else "swing"
+				g.sounds.append([whoosh,pitch+23-weight*10,32+4*weight])
 	elif e.kind == "super":
-		g.sounds.append(["super",TECHNIQUES[["wave","storm","mind","platform"][actor]][0],94])
+		var call = actor == 0 and g.cfg.voice > 0
+		g.sounds.append(["super",TECHNIQUES[["wave","storm","mind","platform"][actor]][0],34 if call else 94])
+		if call:
+			g.sounds.append(["ahora",100,g.cfg.voice])
 	elif e.kind == "discharge":
 		g.sounds.append(["hit",72,100])
 		g.sounds.append(["discharge",100,96])
 	elif e.kind == "land":
-		g.sounds.append(["dash",pitch-22,32])
+		var heavy = g.s.fighters[e.side].tumble or g.s.fighters[e.side].mode in ["ko","knockdown"]
+		g.sounds.append(["ground" if heavy else "step",86+int(pitch/8.0),82 if heavy else 36])
+	elif e.kind == "block":
+		g.sounds.append(["braced",87+int(pitch/6.0),84])
+	elif e.kind == "dash":
+		g.sounds.append(["gust",81+int(pitch/5.0),56])
 	elif e.kind == "hit":
-		g.sounds.append(["hit",pitch+14-7*mini(5,weight),100])
+		var cue = "smash" if weight >= 3 else "hook"
+		if e.detail in ["toe","sweep","slide","spin_low","lowjab"]:
+			cue = "low"
+		elif e.detail in ["kick","axe","piston","air","vault"]:
+			cue = "heel"
+		g.sounds.append([cue,91+int(pitch/6.0)-4*mini(5,weight),44 if e.detail == "wave" and g.cfg.voice > 0 else 100])
 		if weight >= 3:
-			g.sounds.append([["fight","block","parry","tech"][actor],[128,87,144,65][actor],41])
-	elif e.kind in ["jump","dash","parry","block","tech","fight","round_end"]:
+			g.sounds.append([["fight","block","parry","tech"][actor],[128,87,144,65][actor],16 if e.detail == "wave" and g.cfg.voice > 0 else 41])
+	elif e.kind in ["jump","parry","tech","fight","round_end"]:
 		queue(g,e.kind,actor)
 
 static func atmosphere(g,sample,rate,gain,position):

@@ -236,7 +236,7 @@ test('a slow network displays the title, then the selector, without running a hi
   ui.key('Enter');assert.equal(ui.state().screen,'fight');assert.equal(ui.nodes['#boot'].hidden,false);
   ui.key('KeyJ');ui.frames(300);assert.equal(ui.state().tick,0);
   releaseFX();await new Promise(r=>setImmediate(r));ui.frames(4);
-  assert.equal(ui.state().art.ready,20);assert.equal(calls,20);assert.equal(ui.state().waiting,false);
+  assert.equal(ui.state().art.ready,24);assert.equal(calls,24);assert.equal(ui.state().waiting,false);
   assert.ok(ui.state().tick<5);assert.equal(ui.state().held,0);
   ui.frames(110);assert.ok(ui.state().tick>100);
 });
@@ -253,21 +253,21 @@ test('medium and low textures restore original dimensions after a rapid graphics
   const ui=await shell(844,390,true,{}, {},{Image:Atlas,createImageBitmap:resize});
   const settle=async()=>{await new Promise(resolve=>setImmediate(resolve));ui.frames(3)};
   const memory=()=>ui.state().art.pixels*4/1048576;
-  assert.equal(ui.state().art.scaled,16);
-  assert.ok(memory()<49&&memory()>47);
+  assert.equal(ui.state().art.scaled,20);
+  assert.ok(memory()<55&&memory()>53);
   ui.tap(475,278);ui.tap(551,79); // graphics
   ui.tap(183,128);await settle();
-  assert.equal(ui.state().art.scaled,20);assert.ok(memory()<31&&memory()>29);
+  assert.equal(ui.state().art.scaled,24);assert.ok(memory()<37&&memory()>35);
   ui.tap(280,128);ui.tap(280,128);ui.tap(280,128);await settle();
-  assert.equal(ui.state().art.scaled,0);assert.equal(ui.state().art.pixels,31454824);
-  assert.equal(ui.state().art.retuning,false);assert.ok(closes>=20);
+  assert.equal(ui.state().art.scaled,0);assert.equal(ui.state().art.pixels,37744888);
+  assert.equal(ui.state().art.retuning,false);assert.ok(closes>=24);
 });
 
 test('unsupported resize options retain playable full-size originals',async()=>{
   for(const fn of [undefined,async()=>{throw Error('unsupported')},async im=>({width:im.width,height:im.height,close(){}})]){
     const ui=await shell(844,390,true,{}, {},{
       Image:class{async decode(){this.width=1024;this.height=1024}},createImageBitmap:fn});
-    assert.equal(ui.state().art.ready,20);assert.equal(ui.state().art.scaled,0);
+    assert.equal(ui.state().art.ready,24);assert.equal(ui.state().art.scaled,0);
     ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
     ui.frames(111);assert.equal(ui.state().mode,'training');
   }
@@ -346,10 +346,10 @@ test('Story art is loaded only for the books and released on entering combat, in
     const next=async()=>{await new Promise(r=>setImmediate(r));ui.frames(2)};
     assert.equal(count,0);ui.tap(490,118);ui.tap(477,172);
     await next();assert.equal(ui.state().screen,'books');assert.equal(count,1);
-    assert.equal(ui.state().art.ready,missing?20:21);
+    assert.equal(ui.state().art.ready,missing?24:25);
     ui.tap(410,147);ui.tap(470,249);assert.equal(ui.state().screen,'chapter');
     ui.tap(364,309);await next();assert.equal(ui.state().screen,'fight');
-    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,20);
+    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,24);
     assert.equal(count,1);
   }
 });

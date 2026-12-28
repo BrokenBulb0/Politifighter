@@ -11,7 +11,7 @@ test('Native WAV and web PCM16 samples agree, with unique attacks and clean endi
   const hashes=new Set();
   const releases=new Set(Object.values(FX.TECHNIQUES).map(recipe=>recipe[1]));
   assert.equal(releases.size,20);
-  assert.equal(FX.SAMPLES.length,42);
+  assert.equal(FX.SAMPLES.length,54);
   for(const name of FX.SAMPLES){
     const data=Buffer.from(PF_ASSETS.effects[name],'base64');
     const file=fs.readFileSync('assets/audio/sfx/'+name+'.wav');
@@ -83,5 +83,41 @@ test('Ambience responds once to the stage, camera and flight clocks and respects
     A.action(g,'adjust',['ambience',1]);assert.equal(g.cfg.ambience,10);
     const other=game();assert.ok(A.restore(other,g.cfg));assert.equal(other.cfg.ambience,10);
     A.restore(other,{version:1,ambience:101});assert.equal(other.cfg.ambience,50);
+  }
+});
+
+test('Licensed close combat sounds fire on contact, air movement and ground impact',()=>{
+  const log=require('../references/impacts.json');
+  const g=game();g.s=B.create(0,1,false,false);
+  const cases=[['hit','jab',1,'hook'],['hit','drive',3,'smash'],['hit','kick',2,'heel'],
+    ['hit','sweep',2,'low'],['block','cross',2,'braced'],['active','throw',4,'clamp'],
+    ['active','cross',2,'swing'],['active','axe',3,'arc'],['dash','',0,'gust'],
+    ['land','',0,'step'],['land','knockdown',0,'ground']];
+  assert.equal(cases.length,Object.keys(log.mix).length);
+  for(const [kind,detail,power,name] of cases){
+    g.sounds=[];g.s.fighters[0].tumble=detail==='knockdown';
+    FX.event(g,{kind,side:0,x:1088,detail},0,power);
+    assert.equal(g.sounds[0][0],name);assert.ok(g.sounds[0][3]<0);
+    const sha=createHash('sha256').update(fs.readFileSync('assets/audio/sfx/'+name+'.wav')).digest('hex');
+    assert.equal(sha,log.mix[name]);
+  }
+});
+
+test('Only Bucaram uses the authorized first call, unchanged speed and independent voice level',()=>{
+  const recorded=fs.readFileSync('assets/audio/sfx/ahora.wav');
+  const entry=require('../references/voice.json');
+  assert.equal(createHash('sha256').update(recorded).digest('hex'),entry.sha256);
+  assert.equal(recorded.readUInt32LE(40)/2,Math.round(22050*(entry.end_ms-entry.start_ms)/1000));
+  for(const level of [0,30,100]){
+    const g=game();
+    for(let n=100;n>level;n-=10)A.action(g,'adjust',['voice',-1]);
+    assert.equal(g.cfg.voice,level);
+    const h=game();assert.equal(A.restore(h,g.cfg),true);
+    assert.equal(h.cfg.voice,level);
+    h.s=B.create(1,0,false,false);
+    FX.event(h,{kind:'super',detail:'super',side:1,x:2304},0,6);
+    FX.event(h,{kind:'super',detail:'super',side:0,x:840},1,6);
+    assert.deepEqual(h.sounds.filter(q=>q[0]==='ahora'),level?[['ahora',100,level,50]]:[]);
+    assert.equal(h.sounds.filter(q=>q[0]==='super').length,2);
   }
 });

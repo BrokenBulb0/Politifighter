@@ -6,7 +6,7 @@ Se mantiene Godot 4.4.1 con GDScript y el renderizador de compatibilidad. Altern
 
 ## 02 · Personajes y efectos
 
-La primera presentación provisional con autómatas se retiró por completo. En el juego se eligen los cuatro políticos del primer lote. Los retratos se ilustraron desde cero como pixel art estático. Las posiciones, colisiones, bloqueos y ataques se aplican a las energías ficticias de cada jugador. La obra mantiene separadas la capa de retratos y la simulación. La animación de figuras públicas requiere material visual que aporte el usuario. La prueba de reconocimiento sin los nombres sigue abierta.
+Cada político del primer lote tiene dos ilustraciones estáticas originales. Se retiraron los primeros prototipos de autómatas y después se probaron dos campos de energía. La plaza actual muestra un luchador mecánico distinto por cada político, con 16 poses corporales originales y contacto anclado al fotograma activo. La obra mantiene separadas la capa de retratos y la simulación. La animación de figuras públicas requiere material visual que aporte el usuario. La prueba de reconocimiento sin los nombres sigue abierta.
 
 ## 03 · Entrada común
 

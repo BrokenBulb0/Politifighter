@@ -1,0 +1,38 @@
+{
+  "archive": "1065806c2ef6dab9d09f590411fa090ce74ebb702f6ca28fbe95225546141222",
+  "clip": "https://www.youtube.com/watch?v=aEbTfF_3QB4",
+  "source": "https://hitokageproduction.com/files/stockSounds/fight.7z",
+  "license": "https://hitokageproduction.com/stock/audio",
+  "credits": "Hitokage Production · Melee fight, 2017",
+  "samples": {
+    "block2": "f64286d9c3090489f4b21a2c4ddab11e252e31fba0adfa6295718cfb78d68768",
+    "fall2": "68613079ca8b6edc9a479a3f58aba7602ccb3b048bf156efe0da27f2c33961b8",
+    "grab2": "2dff396e6db85231d246c6be8222960f60c893b1ab586702bfbeab1b6257dda5",
+    "grab3": "392528767d02210167bad2b357b7ba5660b46af49200913f2000867d4e0b8203",
+    "hand2": "7d4e50d32255d3973889c172b901968d0aff0ab0c7b19e72d778cfab7c5462f1",
+    "hand4": "cd431e03dbcb0bc56abb4c39af68db029662318c2812fbf575282a8b15a11f62",
+    "hit7": "5795fa21b00c4ae8f1b15aaffb23ef597d0a88e75198c7e01370ddcd8b06baf7",
+    "leg1": "bc19b00bbdca22b644cf58e95860e2326c3700859a6cd3953f4f12085dbddbe5",
+    "leg2": "7182f0a85f0626cb4b4351b59e2e5185b3ddc7f02e4a796a0cb49b2fccd1e2ee",
+    "leg4": "246690f6df01d5a9dcf67fa43476102db77737c4f5d3d2347e24c9ad3b092ac9",
+    "swish1": "f64989f8fdf4c0f6ee47509bb4a0a1bd211965a8f9a19437a21255d912639242",
+    "swish3": "66144f345c15ddfdb4a5c3e82af3032b7646dad4e0f86f57760e7ceea238f221",
+    "swish5": "b90dd86f2cff31a272d5bdda5c2eacfcbc599cc4b2f655e80f75f82c4c226f69",
+    "woosh10": "4b8cdacf5b026f410efb02091797fc427d48b013fe4a4d4ab625827e0e48db59",
+    "woosh2": "fd037d3fa9d056c0f564c7419e79daaa301c9367947e8285e325b8382c1cd212",
+    "woosh8": "f6b59965737936060f49820025679cec782dfa505bafb31fe208e21859067675"
+  },
+  "mix": {
+    "hook": "3618dce1827342e25907a91792c99030d84e06865f4a00c3b8d5d1a7790ae101",
+    "smash": "0121d88494b43af93aaf1ca564a33abbc3a3c7d67cefc58cda7efe2ff537d69c",
+    "heel": "1990564bfa81f5160284eeb0216fa4df406168bdc10ebd49dbcff17a5fd7306c",
+    "low": "1570a24160ad3549f437370379c0c078e06ac294980d86f3e6de165b60a76307",
+    "braced": "cf1247b6e63fdefcea587db2f418ac59a7234395c27b0f76027a05277f8d84e2",
+    "clamp": "cb97db30510aa3a69bf74514cd76f6e732be00e6e9b9c3f551679cb48cc5569b",
+    "ground": "5f97015a7ab7bdc54e458070e9e7d0b464b54604770e61c9f223d08af4825df8",
+    "step": "895788ad1df2f22bf9d6910c9d49a15d35df87cd5e81d4232795336d819225ef",
+    "swing": "51fc9b85d8bb8b2bf0d58881fc44ee4c23fa9142ad6f46c5bf981b20da840b79",
+    "arc": "18d87b2e90d72f04d8bed7d4067a6717bb67d5f30674459e08dbad8a3795b8ad",
+    "gust": "843a86a6bbf53845d61e9ca7145716ed6a0153e01ea45889bbf39a1ef5440e1b"
+  }
+}

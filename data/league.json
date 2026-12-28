@@ -22,7 +22,7 @@
       "episodes":["El micrófono impugna el orden del día. La urna le concede tres minutos y dos coros.","El eco presenta una moción de réplica. Se aprueba dos veces antes de llegar a la plaza.","El reloj se declara instrumento de percusión. Si suena la última campanada, empieza el bis."],
       "strategy":["Rompe el ritmo","Paso de tarima finta hacia atrás antes de avanzar. Alterna con Redoble rasante para vencer la guardia alta.","Bis de espejo responde de cerca. Si lo anticipan, el agarre atraviesa tu contraataque."],
       "grapple":{"name":"Lazo de tarima","lift":31,"push":16,"hint":"El cable lanza al rival en un arco corto."},
-      "id":"bucaram","roster_id":"ecu-1","name":"ABDALÁ BUCARAM","short":"BUCARAM","alias":"El Loco","country":"Ecuador","role":"RITMO Y ENGAÑO","accent":"#ff6044","light":"#ffce58",
+      "machine":"resonador","id":"bucaram","roster_id":"ecu-1","name":"ABDALÁ BUCARAM","short":"BUCARAM","alias":"El Loco","country":"Ecuador","role":"RITMO Y ENGAÑO","accent":"#ff6044","light":"#ffce58",
       "height":128,"wide":23,"walk":10,"dash":25,"jump":49,"bonus":0,
       "titles":["Paso de tarima","Redoble rasante","Bis de espejo","Micrófono al cielo","¡Y AHORA!"],
       "specials":{
@@ -39,7 +39,7 @@
       "episodes":["La urna presenta un presupuesto de cien minutos. La motosierra propone dejarlo en noventa y nueve segundos.","Se recorta el peso del expediente. También el de la plaza, que empieza a flotar.","El reloj cotiza cada segundo al doble. La motosierra exige cerrar la sesión antes del próximo cambio."],
       "strategy":["Cierra el espacio","Entra con Corte de caja cuando el rival retroceda. A corta distancia, alterna el agarre con Motosierra iónica.","La motosierra tarda en recuperarse si falla. Reserva Alza vertical para frenar un salto."],
       "grapple":{"name":"Cadena de valor","lift":24,"push":14,"hint":"La cadena te deja cerca para volver a presionar."},
-      "id":"milei","roster_id":"arg-1","name":"JAVIER MILEI","short":"MILEI","alias":"General Ancap","country":"Argentina","role":"PRESIÓN VELOZ","accent":"#55f2ac","light":"#c4ff5a",
+      "machine":"cizalla","id":"milei","roster_id":"arg-1","name":"JAVIER MILEI","short":"MILEI","alias":"General Ancap","country":"Argentina","role":"PRESIÓN VELOZ","accent":"#55f2ac","light":"#c4ff5a",
       "height":135,"wide":20,"walk":13,"dash":31,"jump":52,"bonus":-4,
       "titles":["Motosierra iónica","Corte de caja","Salto de tasa","Alza vertical","TORMENTA DE MOTOSIERRA ENERGÉTICA"],
       "specials":{
@@ -56,7 +56,7 @@
       "episodes":["La urna se conecta a una transmisión del sábado. De la pantalla sale una pregunta con derecho a réplica.","El micrófono capta un pensamiento fuera de turno. El acta entera queda suspendida sobre la plaza.","La última pregunta se niega a terminar. Hay que devolverla al micrófono antes de que se cierre la señal."],
       "strategy":["Controla la distancia","Onda Sabatina viaja por la plaza. Enlace Mental acerca al rival para encadenar golpes cortos.","Si saltan la onda, usa Megáfono Astral. Guarda el influjo para un rival que haya fallado un ataque."],
       "grapple":{"name":"Órbita mental","lift":35,"push":12,"hint":"La órbita eleva al rival más alto con poco empuje."},
-      "id":"correa","roster_id":"ecu-2","name":"RAFAEL CORREA","short":"CORREA","alias":"El Sabatino","country":"Ecuador","role":"CONTROL PSÍQUICO","accent":"#c084ff","light":"#63faff",
+      "machine":"oraculo","id":"correa","roster_id":"ecu-2","name":"RAFAEL CORREA","short":"CORREA","alias":"El Sabatino","country":"Ecuador","role":"CONTROL PSÍQUICO","accent":"#c084ff","light":"#63faff",
       "height":140,"wide":19,"walk":9,"dash":24,"jump":51,"bonus":2,
       "titles":["Onda Sabatina","Enlace Mental","Réplica Psíquica","Megáfono Astral","INFLUJO PSÍQUICO"],
       "specials":{
@@ -73,7 +73,7 @@
       "episodes":["La urna convoca una mesa redonda. La plataforma lee el plano al revés y pone la mesa a girar.","Una comisión pierde el interruptor de gravedad. Las turbinas mantienen en su sitio los escaños.","El protocolo exige un aterrizaje por unanimidad. Queda una plaza en el aire y un único voto pendiente."],
       "strategy":["Defiende y responde","Escudo de Diálogo absorbe el impacto y refuerza el siguiente avance. Usa Giro de Gabinete contra guardias altas.","El súper mejora durante seis segundos el alcance de los golpes normales. Aprovecha el turbo para acercarte."],
       "grapple":{"name":"Pinza hidráulica","lift":28,"push":32,"hint":"La pinza empuja más lejos para recuperar terreno."},
-      "id":"moreno","roster_id":"ecu-3","name":"LENÍN MORENO","short":"MORENO","alias":"El Estratega","country":"Ecuador","role":"DEFENSA MÓVIL","accent":"#56b5ff","light":"#ff934f",
+      "machine":"bastion","id":"moreno","roster_id":"ecu-3","name":"LENÍN MORENO","short":"MORENO","alias":"El Estratega","country":"Ecuador","role":"DEFENSA MÓVIL","accent":"#56b5ff","light":"#ff934f",
       "height":109,"wide":26,"walk":11,"dash":33,"jump":49,"bonus":5,
       "titles":["Turbo Presidencial","Giro de Gabinete","Escudo de Diálogo","Impulso Hidráulico","PROTOCOLO PRESIDENCIAL X"],
       "specials":{

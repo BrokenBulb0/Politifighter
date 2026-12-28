@@ -67,7 +67,10 @@ static func unpack(value):
 	return value
 
 static func read_json(path):
-	return unpack(JSON.parse_string(FileAccess.get_file_as_string(path)))
+	var data = unpack(JSON.parse_string(FileAccess.get_file_as_string(path)))
+	if path == "res://data/atlas.json":
+		data.constructs = unpack(JSON.parse_string(FileAccess.get_file_as_string("res://data/constructs.json")))
+	return data
 
 func _ready():
 	for id in ASSETS:
@@ -390,6 +393,17 @@ func _draw():
 			game.covers = textures.editions != null
 	else:
 		textures.erase("editions")
+	var needed = []
+	if game.screen in ["fight","pause","result","replay"]:
+		for f in game.s.fighters:
+			var machine = game.db[f.id].kit.machine
+			var texture_id = "bot-"+machine
+			needed.append(texture_id)
+			if not textures.has(texture_id):
+				textures[texture_id] = load("res://assets/constructs/"+machine+".png")
+	for key in textures.keys():
+		if key.begins_with("bot-") and key not in needed:
+			textures.erase(key)
 	Game.draw(self,game)
 	if OS.has_feature("pf_smoke") and OS.is_debug_build():
 		var tag = game.screen+"."+str(game.seat)+"."+game.s.phase

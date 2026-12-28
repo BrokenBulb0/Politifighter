@@ -35,7 +35,7 @@ func label(title,_x,_y,sz,_color,_align=0,_w=0,_style=0):
 
 func image(id,src,x,y,w,h,flip=false,alpha=1.0):
 	operation_count += 1
-	check(Boot.ASSETS.has(id) or id=="editions","Unknown texture "+id)
+	check(Boot.ASSETS.has(id) or id=="editions" or id.begins_with("bot-"),"Unknown texture "+id)
 	check(w > 0 and h > 0 and alpha >= 0 and alpha <= 1.0,"Invalid texture dimensions")
 	if id in ["bucaram","milei","correa","moreno"] or id.begins_with("duel-"):
 		stills.append([id,src,x,y,w,h,flip,alpha])
@@ -107,7 +107,7 @@ func check_screens(g):
 		check(match_vm.screen == "fight","Selection route")
 		render_frame(match_vm)
 		var art = stills.duplicate(true)
-		check(art.size()==4,"Expected two fixed illustrations and two portraits")
+		check(art.size()==2,"Expected two fixed portraits in the HUD")
 		for n in range(222):
 			App.tick(match_vm,Cmd.R if n < 121 else Cmd.X,0)
 			if n%4 == 0:

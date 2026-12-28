@@ -75,3 +75,7 @@ if __name__ == "__main__":
     import foley
     build("--check" in sys.argv)
     foley.build("--check" in sys.argv)
+    import impacts
+    impacts.check()
+    import voice_clip
+    voice_clip.check()

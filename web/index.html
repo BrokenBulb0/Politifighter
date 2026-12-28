@@ -18,6 +18,8 @@
     #boot,#turn{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at center,#293464,#0d1028 69%);letter-spacing:.12em;text-align:center}
     #boot[hidden],#turn[hidden]{display:none}
     progress{width:min(55vw,360px);height:10px;accent-color:#ffda44}
+    #listen{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) skew(-7deg);min-height:54px;padding:12px 24px;cursor:pointer;border:3px solid #101632;box-shadow:-5px 5px #ef4433,0 12px 26px #0b102699;background:#ffda44;color:#101632;font:italic 950 clamp(15px,2.3vw,24px)/1.1 "Arial Black",system-ui,sans-serif;white-space:nowrap}
+    #listen:focus-visible{outline:3px solid white;outline-offset:5px}
     #retry{font:inherit;padding:12px 25px;background:#ffda44;color:#0d1028;border:0}
     .symbol{width:49px;height:88px;border:4px solid #ffda44;border-radius:9px;transform:rotate(60deg);margin-bottom:12px}
     #turn span{font-weight:400;color:#c7cbe9;letter-spacing:0}
@@ -66,6 +68,7 @@
 </head>
 <body>
   <div id="field"><canvas id="game" width="1280" height="720" tabindex="0" aria-label="Politifighter, lucha arcade para dos jugadores. Usa las flechas para elegir, Enter para aceptar y Escape para pausar o volver."></canvas></div>
+  <button id="listen" hidden>OÍR «¡Y AHORA!»</button>
   <div id="boot" role="status"><strong id="status">POLITIFIGHTER</strong><progress id="progress" value="0" max="10"></progress><button id="retry" hidden>Reintentar</button></div>
   <div id="turn" hidden><div class="symbol"></div><strong>GIRA EL DISPOSITIVO</strong><span>Juega en horizontal con ambos pulgares.</span></div>
   <aside id="upgrade" hidden aria-live="polite"><span>Nueva versión</span><button id="refresh">Actualizar</button><button id="later">Luego</button></aside>

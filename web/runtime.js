@@ -20,6 +20,14 @@
   }
   const textures=PFTextures(bundle.images,mobile);
   const audio={}, keys=new Set(), held=new Set();
+  const listen=document.querySelector('#listen');
+  let promptDemo=false;
+  function beginDemo(){
+    if(!promptDemo||portrait||waiting)return false;
+    promptDemo=false;listen.hidden=true;
+    wake();reset();canvas.focus({preventScroll:true});
+    return true;
+  }
   const lastButtons=[0,0], latched=[0,0], locks=[0,0], menuAxes=[-1,-1];
   let gen=g.generation, ratio=1, logicalWidth=640, logicalHeight=360, offset=0, portrait=false;
   let last=0,elapsed=0,frames=0,fpsStart=0,quality=-1,started=false,ac=null,playing='';
@@ -67,7 +75,7 @@
     elapsed=0;last=0;
   }
   function interrupt(){
-    if(started){A.interrupt(g);rooms?.service();gen=g.generation;draw()}
+    if(started&&!promptDemo){A.interrupt(g);rooms?.service();gen=g.generation;draw()}
     reset();
     for(const voice of voices)voice.stop();
     voices.clear();
@@ -260,6 +268,7 @@
     if(!started||waiting||portrait||e.altKey||e.metaKey||e.ctrlKey)return;
     if(e.repeat)return;
     e.preventDefault();
+    if(promptDemo&&beginDemo())return;
     wake();
     if(name==='Escape'||(g.screen==='fight'&&name==='Enter'))A.back(g);
     else if(g.capture>=0){if(g.device<2)A.remap(g,name)}
@@ -292,6 +301,7 @@
     const phase={pointerdown:1,pointermove:2,pointerup:0,pointercancel:3,lostpointercapture:3}[e.type];
     if(phase===1){
       if(e.button>0)return;
+      if(promptDemo&&beginDemo())return;
       wake();canvas.focus({preventScroll:true});held.add(id);
       try{canvas.setPointerCapture(id)}catch{}
     }else if(!held.has(id))return;
@@ -326,6 +336,7 @@
       const edge=buttons&~lastButtons[slot];
       lastButtons[slot]=buttons;locks[slot]&=buttons;
       if(before!==g.generation||waiting)continue;
+      if(promptDemo){if(edge)beginDemo();continue}
       if(edge)wake();
       if(edge&512)A.back(g);
       else if(g.capture>=0){
@@ -356,7 +367,7 @@
   function loop(now){
     if(document.hidden||portrait||rooms?.open()){last=0;requestAnimationFrame(loop);return}
     const pads=gamepadInput();
-    if(loadingGate()){requestAnimationFrame(loop);return}
+    if(loadingGate()||promptDemo){last=0;requestAnimationFrame(loop);return}
     const delta=last===0?0:Math.min(125,now-last);last=now;elapsed+=delta;
     const a=maskFor(g.cfg.keys[0])|pads[0],b=maskFor(g.cfg.keys[1])|pads[1];
     let steps=0;
@@ -433,6 +444,12 @@
     window.addEventListener('resize',resize);
     new ResizeObserver(resize).observe(frame);
     boot.hidden=true;
+    // A shared link can open before the browser allows Web Audio. Start the
+    // voiced demonstration only after a gesture, without consuming the hit.
+    if(listen&&location.search==='?ensayo=bucaram-5'&&g.mode==='drill'&&g.cfg.voice&&g.cfg.sound){
+      promptDemo=true;listen.hidden=false;
+      listen.addEventListener('click',beginDemo);
+    }
     started=true;draw();requestAnimationFrame(loop);
     if(tier!==2){
       progress.max=textures.keys.length;

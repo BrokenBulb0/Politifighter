@@ -1,4 +1,5 @@
 extends RefCounted
+const Body = preload("res://src/view/construct.gd")
 const B = preload("res://src/combat/bout.gd")
 const T = preload("res://src/input/touch.gd")
 const TestPad = preload("res://src/input/calibration.gd")
@@ -40,28 +41,16 @@ static func illustration(v, g, id, center, foot, height, flip=false):
 static func portrait(v, g, id, x, y, size, flip):
 	v.image(id,g.atlas[id].face,x,y,size,size,flip,1.0)
 
-# A single still cutout for each side. Positions are relative to the plaza,
-# never to the physics body, and remain constant for the entire match.
+# Static editorial lineup in the preview and character selection only.
 const STANCES = ["bucaram","milei","correa","moreno"]
 const HEIGHTS = [179,185,190,167]
 const BASELINE = 282
-# Horizontal and vertical anchors for the lead hand / plasma edge and shoe.
-const SOCKETS = [[0.408,0.65,0.34],[0.447,0.34,0.39],[0.427,0.729,0.374],[0.406,0.665,0.414]]
-
 static func stance(v, g, id, center, foot, height, flip=false):
 	var rect = g.atlas[id].duel
 	v.image("duel-"+id,rect,center-roundi(height*0.5),foot-height,height,height,flip,1.0)
 
 static func station(seat):
 	return 196 if seat == 0 else 444
-
-static func source(f, low=false):
-	var dir = 1-f.seat*2
-	var p = SOCKETS[f.id]
-	var h = HEIGHTS[f.id]
-	var x = (p[2] if low else p[0])*h
-	var y = 9 if low else h*p[1]
-	return [station(f.seat)+dir*roundi(x),BASELINE-roundi(y)]
 
 static func face_off(v, g):
 	for f in g.s.fighters:
@@ -383,7 +372,7 @@ static func power(v, g, f, m, x, y, kit):
 	if age <= 0:
 		if m.power >= 4 and m.level != "throw":
 			var r = 5+int(15*f.age/float(m.start))
-			var cast = source(f)
+			var cast = Body.socket(g,f,roundi(g.pan))
 			hand = cast[0]
 			mid = cast[1]
 			energy(v,g,f.id,hand,mid,2.3*r,0.88)
@@ -402,7 +391,7 @@ static func power(v, g, f, m, x, y, kit):
 	var alpha = clampf((m.active+5-age)*0.2,0.0,1.0)
 	if m.tag == "wave":
 		var end_x = x+face*m.reach
-		var start = source(f)
+		var start = Body.socket(g,f,roundi(g.pan))
 		hand = start[0]
 		var mouth = start[1]
 		if absf(end_x-hand) < 18:
@@ -461,7 +450,7 @@ static func power(v, g, f, m, x, y, kit):
 	elif m.tag == "mind":
 		if g.s.fighters[1-f.seat].hold > 0:
 			return
-		var origin = source(f)
+		var origin = Body.socket(g,f,roundi(g.pan))
 		hand = origin[0]
 		mid = origin[1]
 		for i in range(5):
@@ -501,20 +490,6 @@ static func trail(v, g, id, kind, tip, mid, span, face, opacity):
 	var h = maxi(1,roundi(cut[3]*scale))
 	var left = roundi(tip)-w if face > 0 else roundi(tip)
 	var top = roundi(mid-h*0.5)
-	if kind == 2 and top < 193:
-		# A jumping field can cross a portrait. Keep the face recognizable,
-		# leaving the foot marker and the actual attack completely readable.
-		for other in g.s.fighters:
-			var art = g.atlas[STANCES[other.id]]
-			var size = HEIGHTS[other.id]
-			var ratio = size/float(art.duel[2])
-			var x0 = station(other.seat)-roundi(size*0.5)
-			var crop = art.profile
-			var fx = x0+ratio*(crop[0] if other.seat == 0 else art.duel[2]-crop[0]-crop[2])
-			var fy = BASELINE-size
-			if top < fy+crop[3]*ratio*0.78 and top+h > fy and left < fx+crop[2]*ratio and left+w > fx:
-				opacity *= 0.28
-				break
 	v.image("strokes",cut,left,top,w,h,face < 0,opacity)
 
 static func grapple_art(v,g,id,step,x,y,width,face,opacity=1.0):
@@ -560,7 +535,7 @@ static func grapple(v,g,f,pan):
 	elif step == 1:
 		width = 57+3*mini(age-3,3)
 		at = x+face*(m.reach-width*0.42)
-	var edge = source(f)
+	var edge = Body.socket(g,f,pan)
 	if recovery < 4:
 		surge(v,edge,at-face*width*0.35,y,5,g.db[f.id].kit.accent,alpha*0.69)
 	grapple_art(v,g,f.id,step,at,y,width,face,alpha)
@@ -574,34 +549,15 @@ static func draw_pressure(v, g, f, pan):
 	var low = f.mode == "crouch" or f.move in ["cp","ck"] or (f.mode == "blockstun" and (f.pad.held & 8) != 0)
 	var h = roundi((B.hurt(g.db,f)[0][3]-f.y)/4.0)
 	var mid = y-roundi(h*0.5)
-	var lead = source(f)
-	var foot = source(f,true)
-	var direction = 1-2*f.seat
+	var lead = Body.socket(g,f,pan)
+	var foot = Body.socket(g,f,pan,true)
+	var direction = f.face
 	var color = kit.light
 	var glow = kit.accent
-	var lit = f.mode in ["startup","active","guard","dash","blockstun"] or f.buff > 0
-	var home = absf(x-station(f.seat)) < 22 and f.y == 0
-	var aura = GOLD if f.seat == 0 else SKY
 	if f.mode == "ko":
 		return [x,y]
-	# The small underline locates the guard even where two fields overlap.
-	v.oval(x,BASELINE,35,4,INK,0.39)
-	v.oval(x,BASELINE,32,2,aura,0.72)
-	if f.y > 0:
-		v.oval(x,y,24,3,color,0.79)
-		v.edge(x-10,y,x+10,y,2,W,0.82)
 	var guard = f.mode in ["guard","blockstun"] or low and (f.pad.held & 128) != 0
 	var at = x+face*kit.wide
-	if not home or low or lit:
-		var k = 0.68 if lit else 0.46
-		trail(v,g,f.id,2,at,mid,h,face,0.94 if guard else k)
-		if not home:
-			surge(v,foot,x,y-5,5,glow,k*0.72)
-			if not g.cfg.calm and g.cfg.quality > 0:
-				for j in range(3+g.cfg.quality):
-					var rise = (t*3+j*19)%h
-					var trail = x+face*(13+sin(j+t*0.08)*12)
-					v.edge(trail,y-rise,trail-face*3,y-rise-7,2,color,0.67)
 	if guard:
 		surge(v,lead,at,mid,6,SKY,0.48)
 		if not g.cfg.calm:
@@ -612,7 +568,7 @@ static func draw_pressure(v, g, f, pan):
 		var m = B.move_data(g.db,f)
 		var footwork = f.move in ["lk","mk","hk","ck","ak"]
 		var origin = foot if footwork else lead
-		if f.mode in ["startup","active"] and m.level != "throw":
+		if f.mode in ["startup","active"] and m.level != "throw" and m.power > 0:
 			var strength = 1.0 if f.mode == "active" else f.age/float(m.start)
 			var ty = y-(m.top+m.bottom)*0.5
 			var length = B.reach(f,m)*(0.23+0.77*strength*strength)
@@ -620,11 +576,11 @@ static func draw_pressure(v, g, f, pan):
 			if m.power >= 4:
 				tx = x+face*29
 				ty = y-63
-			if f.move != "super" or f.mode == "active" and f.id != 0:
-				surge(v,origin,tx,ty,3+6*strength,glow,0.32+0.55*strength)
-			energy(v,g,f.id,origin[0],origin[1],18+strength*24,0.48+0.36*strength)
-			if m.power <= 3 and m.power > 0:
-				trail(v,g,f.id,1 if footwork else 0,tx,ty,length,face,0.43+0.57*strength)
+			if m.power <= 3:
+				if f.mode == "active":
+					trail(v,g,f.id,1 if footwork else 0,tx,ty,length,face,0.72)
+			elif f.move != "super":
+				energy(v,g,f.id,origin[0],origin[1],15+strength*16,0.42+0.29*strength)
 		if m.tag == "taunt":
 			for j in range(3):
 				var theta = t*0.19+j*TAU/3.0
@@ -632,10 +588,10 @@ static func draw_pressure(v, g, f, pan):
 		if m.level != "throw":
 			power(v,g,f,m,x,y,kit)
 	if f.id == 3 and f.mode in ["walk","dash","jump"]:
-		var nozzle = station(f.seat)-direction*77
+		var nozzle = x-direction*43
 		for j in range(2):
 			var length = 18+sin(t*1.1+j)*6
-			v.poly([nozzle,BASELINE-86+j*10,nozzle-direction*length,BASELINE-82+j*10,nozzle,BASELINE-78+j*10],SKY)
+			v.poly([nozzle,y-29+j*10,nozzle-direction*length,y-25+j*10,nozzle,y-21+j*10],SKY)
 	if f.id == 3 and (f.buff > 0 or f.move == "super" and f.age > 4):
 		var deployment = 0 if f.age < 12 else 1
 		if f.buff > 0:
@@ -649,7 +605,7 @@ static func draw_pressure(v, g, f, pan):
 		# Two bright strands come off the palm, ending below the eyes. The
 		# actual psychic vortex is farther back in the plaza than the figures.
 		var other = g.s.fighters[1-f.seat]
-		var point = source(other)
+		var point = Body.socket(g,other,pan)
 		var focus = x+f.face*(kit.wide+25)
 		var z = clampi(y-39,180,203)
 		var segments = 5 if g.cfg.calm else 8+g.cfg.quality*2
@@ -991,7 +947,11 @@ static func draw(v, g):
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
 	psychic_backdrop(v,g,pan)
 	round_banner(v,g)
-	face_off(v,g)
+	for f in g.s.fighters:
+		Body.shadow(v,g,f,pan)
+	var front = 1 if g.s.fighters[1].mode == "active" or g.s.fighters[1].y > 0 else 0
+	Body.draw(v,g,g.s.fighters[1-front],pan)
+	Body.draw(v,g,g.s.fighters[front],pan)
 	var positions = []
 	for f in g.s.fighters:
 		positions.append(draw_pressure(v,g,f,pan))

@@ -125,10 +125,10 @@ async function verify(name){
       }
       if(w===667){
         await tap(490,118);await wait('circuits');await tap(477,172);await wait('books');
-        await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,21);
+        await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,25);
         await tap(410,147);await wait('cover');await tap(470,249);await wait('chapter');
         await tap(364,309);await wait('fight');
-        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,20);
+        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,24);
         await page.keyboard.press('Escape');await wait('pause');
         await tap(308,241);await wait('home');
         await tap(382,319);await wait('guide');
@@ -158,8 +158,8 @@ async function verify(name){
       await wait('fight');
       const active=await state();
       assert.equal(active.mode,'training');
-      assert.equal(active.tier,2);assert.equal(active.art.ready,20);
-      assert.ok(active.art.pixels>0&&active.art.pixels<=31454824);
+      assert.equal(active.tier,2);assert.equal(active.art.ready,24);
+      assert.ok(active.art.pixels>0&&active.art.pixels<=37744888);
       if(!phone)assert.equal(active.art.scaled,0);
       console.log('PF_ATLAS',name,w,JSON.stringify(active.art));
       await page.waitForFunction(()=>pfInspect().tick>99);
@@ -232,6 +232,20 @@ async function verify(name){
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
+        await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?ensayo=bucaram-5');
+        await page.locator('#listen').waitFor({state:'visible'});
+        await page.evaluate(()=>{
+          const proto=AudioBufferSourceNode.prototype,original=proto.start;
+          window.heard=[];
+          proto.start=function(...args){
+            if(this.buffer?.length===31091)window.heard.push([this.buffer.sampleRate,this.playbackRate.value]);
+            return original.apply(this,args);
+          };
+        });
+        await page.locator('#listen').tap();
+        await page.locator('#listen').waitFor({state:'hidden'});
+        await page.waitForFunction(()=>window.heard.length>0);
+        assert.deepEqual(await page.evaluate(()=>window.heard),[[22050,1]]);
         for(const [query,screen] of [['?historia','books'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');

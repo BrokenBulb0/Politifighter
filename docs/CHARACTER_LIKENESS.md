@@ -9,7 +9,7 @@
 
 ## Estado del primer lote
 
-La [hoja de referencias](../references/ROSTROS.md) registra las fuentes visuales. Hay dos piezas estáticas originales por participante. El marcador utiliza una zona del retrato de la galería. Los [dibujos de duelo](../references/DUEL.md) muestran una postura de guardia propia en [Quito](qa/fight.png) y [Buenos Aires](qa/wide.png). Se deben reconocer también de perfil. El ataque de cada participante y sus objetos fantásticos se animan por separado.
+La [hoja de referencias](../references/ROSTROS.md) registra las fuentes visuales. Hay dos piezas estáticas originales por participante. El marcador utiliza una zona del retrato de la galería. Los [dibujos de duelo](../references/DUEL.md) muestran una postura de guardia propia en la [selección](qa/select.png). Se deben reconocer también de perfil. Los autómatas fantásticos de [Quito](qa/fight.png) y [Buenos Aires](qa/wide.png) son diseños independientes. No cuentan como pruebas de parecido.
 
 | Ilustración | Elementos que hay que reconocer sin texto |
 |---|---|

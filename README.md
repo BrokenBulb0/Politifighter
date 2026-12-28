@@ -10,7 +10,7 @@
 
 ![Duelo en Plaza Grande con interfaz para dos pulgares](docs/qa/fight.png)
 
-Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU con tres dificultades, versus local, entrenamiento con cajas de colisión y un historial de partidas. En la plaza hay dos ilustraciones de duelo de cuerpo entero y en guardia. Son fijas. Las líneas de luz J1 y J2 o CPU indican dónde se resuelve cada contacto. Desplaza tu campo de energía, salta, ataca, bloquea y encadena técnicas. Los movimientos y poderes son ficticios. Hay [71 fichas conceptuales de 35 países](ROSTER.md). Los retratos esperan pruebas independientes de reconocimiento. El combate con figuras humanas animadas queda pendiente.
+Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU con tres dificultades, versus local, entrenamiento con cajas de colisión y un historial de partidas. Cada político dirige un autómata de cuerpo entero. Bucaram tiene a Resonador, Milei a Cizalla, Correa a Oráculo y Moreno a Bastión. Los autómatas saltan, bloquean, conectan golpes y caen. Los políticos aparecen en ilustraciones fijas en la selección, el marcador y la galería. Los movimientos y poderes son ficticios. Hay [71 fichas conceptuales de 35 países](ROSTER.md). Los retratos esperan pruebas independientes de reconocimiento. El combate con figuras humanas animadas queda pendiente.
 
 En **Galería** hay cuatro ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La prueba sin nombres permite elegir los [perfiles del duelo](https://brokenbulb0.github.io/Politifighter/?prueba=duelo) o los [retratos de galería](https://brokenbulb0.github.io/Politifighter/?prueba=rostros). Cada jugador piensa en un nombre, lo revela e indica si acertó. Solo se guardan las rondas completas en ese dispositivo. Cada conjunto de dibujos tiene su propio recuento.
 
@@ -89,7 +89,7 @@ node tools/balance.cjs 24
 
 Abre `builds/Politifighter.html` para jugar sin servidor. El contenido de `builds/web/` incluye el manifiesto instalable y el caché sin conexión para HTTPS. Con Godot y las plantillas de exportación instaladas, usa `bash tools/native.sh --test` para comparar ambos destinos o `bash tools/native.sh` para exportar.
 
-Los 20 especiales y definitivos suenan distintos. En **Ajustes → Imagen y audio** puedes bajar el ambiente de las plazas y mantener el sonido de los golpes. El volumen de efectos controla el conjunto. Quedan pendientes la música integrada, las voces y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
+Los 20 especiales y definitivos suenan distintos. En **Ajustes → Imagen y audio** puedes bajar el ambiente de las plazas y mantener el sonido de los golpes. El volumen de efectos controla el conjunto. En el [ensayo de ¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) se oye el grito de archivo al cargar el ataque. Se regula en **Voces**. Quedan pendientes la música integrada y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
 
 ## Entrenamiento
 

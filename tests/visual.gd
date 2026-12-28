@@ -51,7 +51,7 @@ func run():
 	root.add_child(surface)
 	surface.set_physics_process(false)
 	surface.set_process_input(false)
-	if surface.speakers.size() != 12 or surface.routes.size() != 5 or surface.audio.size() != 42:
+	if surface.speakers.size() != 12 or surface.routes.size() != 5 or surface.audio.size() != 53:
 		push_error("Missing audio channel or stream")
 		failed = true
 	for hint in surface.audio:

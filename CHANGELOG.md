@@ -52,3 +52,9 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Veinte sonidos para los especiales y definitivos, descarga de energía y seis señales de plaza. El sonido sigue la posición del contacto. El nivel de ambiente se guarda en el dispositivo. El vídeo de los dos duelos tiene sonido estéreo.
 
 - Historia con cuatro portadas ilustradas, dos caminos por protagonista, ocho desenlaces y capítulos con sellos opcionales. Se puede volver a leer el final y repetir los capítulos tras terminar cada ruta.
+
+## 28 de diciembre · Combate corporal y audio de archivo
+
+- Cuatro autómatas con 64 poses en conjunto, desde la guardia hasta la caída. Las ilustraciones de los políticos se mantienen en la selección y el marcador.
+- Once sonidos de contacto, desplazamiento y caída con material de Hitokage Production. El primer grito de «¡Y ahora!» se reproduce al empezar la técnica. El nivel de voces se guarda por separado.
+- El [ensayo de Bucaram](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) se inicia con un gesto para abrir el audio del navegador. Actualización del vídeo de dos duelos y de las capturas de juego.

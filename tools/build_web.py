@@ -11,6 +11,7 @@ from portable import ROOT, compile_game
 
 FIGHTERS = json.loads((ROOT / "data/league.json").read_text(encoding="utf8"))["kits"]
 ART = {kit["id"]: f"assets/fighters/{kit['roster_id']}/portrait.png" for kit in FIGHTERS}
+ART.update({"bot-"+kit["machine"]: f"assets/constructs/{kit['machine']}.png" for kit in FIGHTERS})
 ART["editions"] = "assets/ui/editions.png"
 ART["grapples"] = "assets/fx/grapples.png"
 ART["strokes"] = "assets/fx/strokes.png"
@@ -58,7 +59,7 @@ def feedback():
                 converted[1::2] = bytes(b ^ 128 for b in data)
                 data = bytes(converted)
             cues[sound.stem] = base64.b64encode(data).decode()
-    assert len(cues) == 42
+    assert len(cues) == 54
     return cues
 
 
@@ -69,6 +70,7 @@ def bundle(script, tracks, art, offline=False):
                "tracks": {k:asset(p) for k,p in tracks.items()}, "effects": feedback()}
     for name in ("league","atlas"):
         package[name] = json.loads((ROOT / f"data/{name}.json").read_text(encoding="utf8"))
+    package["atlas"]["constructs"] = json.loads((ROOT / "data/constructs.json").read_text(encoding="utf8"))
     # A room is only meaningful if the rules and move book agree exactly.
     rules = script.encode() + (ROOT/"data/league.json").read_bytes()
     package["rules"] = hashlib.sha256(rules).hexdigest()[:16]

@@ -10,7 +10,7 @@
 
 Paso de tarima finta hacia atrás antes de avanzar. Alterna con Redoble rasante para vencer la guardia alta. Bis de espejo responde de cerca. Si lo anticipan, el agarre atraviesa tu contraataque.
 
-La cinta de notas acompaña una finta corta. El tambor de Redoble rasante viaja a ras del suelo. El espejo responde a un ataque cercano. El micrófono asciende para interceptar un salto. El definitivo lanza una larga onda de sonido con espirales de metal y notas. La versión de cuerpo animado y la actuación vocal siguen pendientes.
+La cinta de notas acompaña una finta corta. El tambor de Redoble rasante viaja a ras del suelo. El espejo responde a un ataque cercano. El micrófono asciende para interceptar un salto. El definitivo lanza una larga onda de sonido con espirales de metal y notas. El autómata Resonador ejecuta el ataque. Se escucha el primer grito de [esta grabación](https://tuna.voicemod.net/sound/ea2cb320-c5f8-411d-b42b-0372b940a512) a velocidad original. El contexto de combate es ficticio.
 
 <!-- MOVES -->
 | Técnica y ensayo | Táctil | Clásico | Inicio | Activo | Recuperación | Daño base |

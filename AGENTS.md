@@ -10,7 +10,7 @@ Construye POLITIFIGHTER como juego original de lucha 2D arcade. Usa Godot 4.x y 
 6. Ejecuta pruebas, exporta build y registra resultados reales. Nunca afirmar que se probó algo sin evidencia.
 
 ## Reglas
-Sátira transversal, sin propaganda, sin atribuir delitos inventados ni citas falsas. Ataques fantásticos no gráficos; no representar violencia real. Investigar biografías y referencias con fuentes y registrar licencias. No estereotipos nacionales, raciales o religiosos. No usar voz clonada; actuación caricaturesca original. Separar hechos documentados de ficción. Mantener CHANGELOG y decisiones técnicas. Si faltan assets, etiquetarlos como pendientes y continuar con prototipos explícitos.
+Sátira transversal, sin propaganda, sin atribuir delitos inventados ni citas falsas. Ataques fantásticos no gráficos; no representar violencia real. Investigar biografías y referencias con fuentes y registrar licencias. No estereotipos nacionales, raciales o religiosos. Usar solo voces de archivo con autorización y procedencia registrada. No crear ni clonar voces. Separar hechos documentados de ficción. Mantener CHANGELOG y decisiones técnicas. Si faltan assets, etiquetarlos como pendientes y continuar con prototipos explícitos.
 
 
 ## Requisito prioritario de personajes
@@ -18,7 +18,7 @@ Leer docs/CHARACTER_LIKENESS.md. Fidelidad facial y corporal obligatoria para lo
 
 ## Estado de la primera versión
 
-La escena principal es `scenes/boot.tscn`. Las reglas compartidas viven en `src/combat`, los comandos en `src/input` y los cuatro conjuntos jugables en `data/league.json`. Mantener las identidades políticas, la sátira ficticia y las ilustraciones editoriales fijas separadas de las energías controlables. La animación de figuras públicas requiere material aportado por el usuario.
+La escena principal es `scenes/boot.tscn`. Las reglas compartidas viven en `src/combat`, los comandos en `src/input` y los cuatro conjuntos jugables en `data/league.json`. Mantener las identidades políticas, la sátira ficticia y las ilustraciones editoriales fijas separadas de los autómatas animados. Tras cambiar una hoja de combate, ejecutar `node tools/measure_constructs.cjs` y revisar las 16 poses con `--report`. La animación de figuras públicas requiere material aportado por el usuario.
 
 Para iterar, consultar [arquitectura](docs/ARCHITECTURE.md), [control de calidad](docs/QA.md) y [plan de producción](docs/ROADMAP.md). Al cambiar la simulación, comparar los mismos cruces en Godot y en el destino portátil. Al cambiar el dibujo o los controles, revisar capturas y comprobar teclado, mando, multitáctil, pausas y reanudación. Dejar resultados, limitaciones y fallos en [el registro de pruebas](docs/TEST_LOG.md).
 

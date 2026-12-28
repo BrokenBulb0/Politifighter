@@ -2,9 +2,9 @@
 
 ## Primera versión · Sesión extraordinaria
 
-El primer lote se concentra en Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno. Hay un [duelo en Quito y otro en Buenos Aires](media/duelos.mp4), pruebas a ciegas de perfiles y retratos, cinco modos locales, [sala web por invitación](ROOMS.md), entrenamiento con avance y retroceso fotograma a fotograma y repeticiones. El combate tiene lugar entre poderes con formas y reglas propias. Los cuatro retratos y las ilustraciones de cuerpo entero permanecen fijos.
+El primer lote se concentra en Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno. Hay un [duelo en Quito y otro en Buenos Aires](media/duelos.mp4), pruebas a ciegas de perfiles y retratos, cinco modos locales, [sala web por invitación](ROOMS.md), entrenamiento con avance y retroceso fotograma a fotograma y repeticiones. El combate tiene lugar entre autómatas con cuerpos animados y poderes propios. Los cuatro retratos y las ilustraciones de cuerpo entero permanecen fijos.
 
-### Trabajo abierto antes de ampliar la plantilla
+### Trabajo abierto durante la ampliación sudamericana
 
 | Prioridad | Entregable | Comprobación de salida |
 |---|---|---|
