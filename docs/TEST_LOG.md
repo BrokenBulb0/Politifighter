@@ -257,3 +257,5 @@
 
 - El trabajo de macOS [cc53b56](https://github.com/BrokenBulb0/Politifighter/actions/runs/52171170083) recibió ENOTFOUND al subir el artefacto. El portal retuvo la revisión anterior. Pasaron las pruebas de navegador, Godot y Android.
 - Pasaron 94 pruebas de Node. Se ejercitaron los 24 capítulos, los cinco poderes de cada protagonista del primer lote, las ocho rutas y la recuperación desde el progreso guardado. La prueba de avance acorta el cierre de las rondas de manera controlada. También cubre derrota, repetición, datos dañados y una descarga interrumpida de las portadas. Godot comprobó las ocho aperturas y la paridad de 16 duelos. [Libros](qa/books.png) y [capítulo de Correa](qa/chapter.png) dibujados en CoreGraphics.
+
+- La [sesión móvil de Chromium](https://github.com/BrokenBulb0/Politifighter/actions/runs/52197873568) pasó de la historia de Correa a Técnicas y completó la prueba. El control posterior buscaba el progreso de Bucaram. Ahora se comprueba la identidad al entrar al ensayo y que el único progreso guardado sea el de Correa. Se incluyeron las rutas públicas de la biblioteca y el libro de Moreno.

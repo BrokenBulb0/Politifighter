@@ -134,9 +134,10 @@ async function verify(name){
         await tap(382,319);await wait('guide');
         await tap(431,111);await wait('fight');
         await page.waitForFunction(()=>pfInspect().mode==='drill'&&!pfInspect().demo&&pfInspect().tick>3);
-        assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')||'{}').drills?.[0]||0),0);
+        assert.equal((await state()).pick[0],2,'Técnicas must keep the selected story lead');
+        assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')||'{}').drills?.[2]||0),0);
         await tap(531+(await state()).w/2-320,252);await wait('mastered');
-        assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')).drills[0]),1);
+        assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')).drills.slice(0,4)),[0,0,1,0]);
         await tap(389,302);await wait('guide');await tap(553,325);await wait('home');
         await tap(476,319);await wait('gallery');
         await tap(324,320);await tap(422,320);await wait('blind');
@@ -231,7 +232,7 @@ async function verify(name){
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
-        for(const [query,screen] of [['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?historia','books'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
           if(screen==='ready'){
