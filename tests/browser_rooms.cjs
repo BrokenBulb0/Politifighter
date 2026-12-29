@@ -48,10 +48,14 @@ module.exports=async function testRooms(browser,base,capture){
     assert.ok(reply.startsWith('PF1.'));
     await host.locator('#answerIn').fill(reply);
     await host.locator('#connectGuest').click();
-    await Promise.all(pages.map(p=>p.locator('#readyToFight').waitFor()));
+    await Promise.all(pages.map(p=>p.locator('#readyToFight').waitFor({timeout:35000})));
     for(const p of pages){
       assert.ok(await p.evaluate(()=>Array.from(document.querySelectorAll('#room input[type=text]')).every(el=>!el.value)));
       await wait(p,()=>Array.from(document.querySelectorAll('#confirmedRoom img')).every(i=>i.naturalWidth>0));
+      assert.match(await p.locator('#leftName').innerText(),/bucaram/i);
+      assert.match(await p.locator('#rightName').innerText(),/milei/i);
+      assert.match(await p.locator('#leftPowers').innerText(),/correa/i);
+      assert.match(await p.locator('#rightPowers').innerText(),/moreno/i);
       assert.ok(await p.locator('#room').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     }
     await guest.screenshot({path:path.join(capture,'chromium-room.png')});

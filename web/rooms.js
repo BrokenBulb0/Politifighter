@@ -155,20 +155,11 @@ function PFRooms(g,bundle,actions){
   function faceoff(){
     clearTimeout(link.expiry);clearTimeout(link.timeout);
     for(const [seat,side] of ['left','right'].entries()){
-      const k=g.db[link.sides[seat].seat].kit;
-      const face=el(side+'Face'),crop=g.atlas[k.id];
-      // One still per seat. The figure and its slot have independent aspect ratios.
-      if(crop.stance){
-        const [x,y,w,h]=crop.duel,sideSize=Math.max(w,h);
-        face.style.width=(100*crop.canvas[0]/sideSize)+'%';
-        face.style.left=(100*((sideSize-w)/2-x)/sideSize)+'%';
-        face.style.top=(100*(sideSize-h-y)/sideSize)+'%';
-        face.src=bundle.images[crop.stance];
-      }else{
-        if(face.style){face.style.left='';face.style.top='';face.style.width=''}
-        face.src=bundle.images['duel-'+k.id];
-      }
-      el(side+'Name').textContent='J'+(seat+1)+' · '+k.short;
+      const chosen=link.sides[seat].seat,other=link.sides[1-seat].seat;
+      const fighter=g.db[PF.actors.owner(chosen,seat,other)].kit;
+      el(side+'Face').src=bundle.images['duel-'+fighter.id];
+      el(side+'Name').textContent='J'+(seat+1)+' · '+fighter.short;
+      el(side+'Powers').textContent=chosen<PF.actors.STARS.length?'Técnicas propias':'Poderes de '+g.db[chosen].kit.short;
     }
     ready.disabled=false;
     panel('confirmedRoom');
@@ -187,9 +178,17 @@ function PFRooms(g,bundle,actions){
       ch.close();return;
     }
     peer.channel=ch;
-    ch.onopen=()=>{
-      if(link===peer&&!send(greet(peer)))cancel('No se pudo confirmar la sala.');
+    // J1 initiates. A remote data channel can already be open when it is
+    // delivered to J2. Answer only after validating J1's greeting. This
+    // also proves J1 has installed its message listener before J2 sends.
+    const handshake=()=>{
+      if(link!==peer||peer.sent||ch.readyState!=='open'||!peer.sides[1])return;
+      if(peer.seat===1&&!peer.hello)return;
+      peer.sent=true;
+      if(!send(greet(peer)))cancel('No se pudo confirmar la sala.');
+      else if(peer.hello)faceoff();
     };
+    ch.onopen=handshake;
     ch.onclose=ch.onerror=()=>{
       if(link===peer)cancel('Conexión cerrada. No se asignó una victoria.');
     };
@@ -202,7 +201,9 @@ function PFRooms(g,bundle,actions){
       if(p[0]==='bye'){cancel('El rival salió de la sala.');return}
       if(!peer.hello){
         if(JSON.stringify(p)!==JSON.stringify(greet(peer))){cancel('Los datos de la sala no coinciden.');return}
-        peer.hello=true;faceoff();return;
+        peer.hello=true;
+        if(peer.sent)faceoff();else handshake();
+        return;
       }
       if(!peer.fighting){
         if(p.length!==1||p[0]!=='go'||peer.them){cancel('No se pudo confirmar el inicio.');return}
@@ -212,6 +213,7 @@ function PFRooms(g,bundle,actions){
       if(!A.receive(g,p)){cancel('Se perdió la sincronización. Combate descartado.');return}
       service();
     };
+    handshake();
   }
   function gather(peer){
     const pc=peer.pc;

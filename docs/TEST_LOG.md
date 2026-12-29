@@ -295,3 +295,8 @@
 - En [c885f98](https://github.com/BrokenBulb0/Politifighter/actions/runs/52477051448) pasaron Godot, Chromium, WebKit y Android. El simulador Intel tardó 3 min 35 s en arrancar y no confirmó la primera captura. Pages conservó la entrega anterior.
 - Se añadieron avisos nativos de arranque y errores de navegación, comprobación de los fotogramas antes de la captura y un único reintento limitado al arranque previo al guion. Se conserva la exigencia de las tres capturas y la reanudación en el simulador. Se cambió el ejecutor a Apple Silicon.
 - En local pasaron la sintaxis del guion de pruebas, la compilación de macOS y las dos de iOS. La autoprueba de JavaScriptCore alcanzó 1.914 pasos y un marcador de 2 a 0. Se comprobó la firma de desarrollo de simulador y la integridad de los dos ZIP. El APK pasó las verificaciones v1, v2 y v3 y bundletool validó el AAB de depuración sin firma.
+
+### Confirmación de la sala privada
+
+- En [48c0879](https://github.com/BrokenBulb0/Politifighter/actions/runs/52536974211) J2 confirmó el enlace y J1 quedó comprobando la conexión. La prueba WebRTC de Chromium agotó su espera. Pasaron Godot y Android. La validación de Apple dependía de la web y no llegó a ejecutarse.
+- Se cambió el intercambio inicial para que J2 responda al mensaje validado de J1 aunque reciba el canal abierto antes de instalar el manejador. El selector de la sala distingue al luchador de los poderes prestados. Se probaron la recepción normal del evento de apertura, el canal ya abierto y un evento tardío. Las 107 pruebas locales de Node pasaron. La prueba con dos navegadores reales corre en GitHub Actions porque el entorno local impide abrir el puerto de prueba.

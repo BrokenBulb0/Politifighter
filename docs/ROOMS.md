@@ -16,6 +16,8 @@ El juego solamente admite una descripción con un canal de datos, descarta las d
 
 ## Simulación compartida
 
+J1 inicia el intercambio de confirmación. J2 responde una sola vez tras comprobar que coinciden la versión, el identificador, los puestos, la plaza y las asistencias. Así se admite que el navegador entregue el canal de J2 ya abierto. La previa identifica a los luchadores y el origen de las técnicas invitadas. Ambos jugadores deben confirmar antes de empezar.
+
 - [El canal de datos ordenado y fiable](https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/createDataChannel) entrega las órdenes de un puesto. Cada cliente lee el perfil de controles de su dispositivo. Los dos puestos conservan por separado su asistencia de combos.
 - [La sesión](../src/net/session.gd) acepta secuencias consecutivas y las entrega al [módulo de predicción](../src/net/rollback.gd). Las simulaciones comparan cada 120 pasos un resumen del estado. Es una comprobación de divergencias y no constituye una garantía contra trampas. Se descartan órdenes no válidas, sesiones incompatibles y resultados discrepantes.
 - La predicción puede adelantar el dibujo ocho pasos. Al alcanzar el límite se espera y se conserva el primer ataque solicitado. Audio, vibración, registro y repeticiones consumen entradas confirmadas. Los cambios de ronda esperan a que se conozcan los dos comandos. El resultado se registra al recibir el acuse del otro par.

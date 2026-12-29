@@ -31,7 +31,7 @@ test('Reject broken, expired, overlong and audio/video offers before starting ne
   for(const bad of [null,false,{},'abc','PF1.%%%%','PF1.'+btoa('{}'),'PF1.'+'b'.repeat(29000)])assert.throws(()=>codec.read(bad,'offer'));
 });
 
-test('Two room controllers negotiate a session, pause, resume and clean up when one user leaves',async()=>{
+for(const timing of ['open','already open','delayed event'])test('Room handshake, pause and leave with remote channel '+timing,async()=>{
   // Only mock the transport and DOM. The full browser smoke uses real RTCPeerConnections.
   const calls=[];
   class PC{
@@ -46,7 +46,9 @@ test('Two room controllers negotiate a session, pause, resume and clean up when 
       if(desc.type==='answer'){
         const joined=calls[1],ch=joined.createDataChannel('pf-duel-1');
         joined.ondatachannel({channel:ch});ch.peer=this.channel;this.channel.peer=ch;
-        this.channel.onopen();ch.onopen();
+        if(timing==='open')ch.onopen();
+        this.channel.onopen();
+        if(timing==='delayed event')setImmediate(()=>ch.onopen());
       }
     }
     close(){this.closed=true}
@@ -83,9 +85,13 @@ test('Two room controllers negotiate a session, pause, resume and clean up when 
   await guest.el('makeCode').onclick();
   host.el('answerIn').value=guest.el('shareOut').value;
   await host.el('connectGuest').onclick();
-  await flush();
+  await flush();await flush();
   for(const {el} of [host,guest]){
     assert.equal(el('confirmedRoom').hidden,false);
+    assert.equal(el('leftFace').src,PF_ASSETS.images['duel-bucaram']);
+    assert.equal(el('rightFace').src,PF_ASSETS.images['duel-milei']);
+    assert.equal(el('leftPowers').textContent,'Poderes de '+host.g.db[2].kit.short);
+    assert.equal(el('rightPowers').textContent,'Poderes de '+host.g.db[3].kit.short);
     for(const id of ['shareOut','offerIn','answerIn'])assert.equal(el(id).value,'');
   }
   host.el('readyToFight').onclick();await flush();

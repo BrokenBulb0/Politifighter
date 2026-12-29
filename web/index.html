@@ -56,6 +56,7 @@
     #room .window img{image-rendering:pixelated;position:absolute;display:block;width:100%;max-width:none;left:0;top:0}
     #room .face-off div:last-child .window{transform:scaleX(-1)}
     #room .face-off b{font-size:18px;font-style:italic;color:var(--gold)}
+    #room .face-off span{display:block;color:var(--gold);font-size:12px;overflow-wrap:anywhere}
     #room .face-off strong{display:block;margin-top:3px}
     #room .wide{width:100%}
     #room .grow{flex:1}
@@ -100,7 +101,7 @@
       <button id="resetCode">Empezar de nuevo</button>
     </div>
     <div id="confirmedRoom" class="stack" hidden>
-      <div class="face-off"><div><div class="window"><img alt="" id="leftFace"></div><strong id="leftName"></strong></div><b>VS</b><div><div class="window"><img alt="" id="rightFace"></div><strong id="rightName"></strong></div></div>
+      <div class="face-off"><div><div class="window"><img alt="" id="leftFace"></div><strong id="leftName"></strong><span id="leftPowers"></span></div><b>VS</b><div><div class="window"><img alt="" id="rightFace"></div><strong id="rightName"></strong><span id="rightPowers"></span></div></div>
       <div class="line"><p id="whoAmI" class="grow"></p><button id="readyToFight" class="gold">Estoy listo</button></div>
     </div>
   </dialog>
