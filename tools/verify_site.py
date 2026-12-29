@@ -55,7 +55,7 @@ if __name__=="__main__":
                 "capturas/android-restored.png", "jugar/index.html", "capturas/chromium-room.png", "descargas/Politifighter-offline.zip",
                 *["assets/fighters/"+code+"/"+file+"."+art for code in ("arg-1","ecu-1","ecu-2","ecu-3") for file in ("portrait","duel")]]
     required.extend(f"assets/fighters/{who}/combate.{art}" for who in ("ecu-1", "arg-1"))
-    required.extend(["capturas/godot-fight.png", "capturas/duelos.mp4", f"assets/fx/gritos.{art}"])
+    required.extend(["capturas/godot-mayo.png", "capturas/godot-impact.png", "capturas/godot-fight.png", "capturas/duelos.mp4", f"assets/fx/gritos.{art}"])
     if release.get("ios_captures"):
         required.extend("capturas/ios-"+key+".png" for key in ("home","fight","pause"))
     if any("constructs/" in path for path in files):

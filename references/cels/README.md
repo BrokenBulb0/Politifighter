@@ -4,6 +4,8 @@ La captura de juego que adjuntó el usuario contenía ambos retratos en el marca
 
 ImageGen produjo nueve hojas de nueve gestos de cuerpo entero y una de cuatro primeros planos para cada luchador. Las filas de cada hoja corporal se leen de izquierda a derecha. Los planos del grito se leen de arriba abajo. Los archivos son los originales de producción. El [empaquetador](../../tools/pack_fighters.cjs) separa las siluetas por conectividad, aplica las [escalas y puntos de apoyo](anchors.json) y guarda dos atlas de combate y una textura compartida para las expresiones. [Actors](../../src/view/actors.gd) elige cada dibujo en función del estado y los tiempos de la simulación. Los rectángulos de combate se calculan aparte. Ejecutar `node tools/pack_fighters.cjs --check` con Sharp instalado para comparar los atlas y las coordenadas con los originales.
 
+Cada entrada de `anchors.json` indica la altura del dibujo en unidades de juego y el pivote horizontal en porcentaje del ancho. Los diez dibujos de contacto por luchador incluyen un tercer valor con la altura del golpe desde los pies. El empaquetador comprueba que haya píxeles visibles en los últimos siete puntos de alcance a esa altura. Las estelas y los destellos toman la medida del cuerpo que está en pantalla, incluso si usa un poder invitado.
+
 Las pruebas de [reconocimiento independiente](../../docs/CHARACTER_LIKENESS.md) siguen pendientes.
 
 ## Instrucciones de producción

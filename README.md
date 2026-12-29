@@ -1,12 +1,16 @@
 # POLITIFIGHTER
 
-[**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+[**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
 
-**Bucaram y Milei ya luchan en la plaza.** Entra con [Abdalá Bucaram en Quito](https://brokenbulb0.github.io/Politifighter/?combate=bucaram) o [Javier Milei en Buenos Aires](https://brokenbulb0.github.io/Politifighter/?combate=mayo). Pulsa **Combatir** para desafiar a la CPU o **Entrenar** para practicar con energía ilimitada.
+**Plaza de Mayo.** [Juega con Abdalá Bucaram contra Javier Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) o [empieza del lado de Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=mayo). Pulsa **Combatir** para desafiar a la CPU o **Entrenar** para practicar con energía ilimitada.
 
-[![Bucaram y Milei en Plaza Grande con interfaz para dos pulgares](docs/qa/fight.png)](https://brokenbulb0.github.io/Politifighter/?combate=bucaram)
+[![Bucaram conecta un puño medio frente a la Casa Rosada](docs/qa/mayo-real-golpe.png)](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=bucaram-mayo)
 
-[**Ver ambos duelos con sonido**](https://brokenbulb0.github.io/Politifighter/capturas/duelos.mp4) · [Ensayar ¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) · [Ensayar la motosierra](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-5) · [Práctica en Quito](https://brokenbulb0.github.io/Politifighter/?duelo=quito) · [Práctica en Plaza de Mayo](https://brokenbulb0.github.io/Politifighter/?duelo=mayo)
+**Plaza Grande.** Elige a [Bucaram](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram) o a [Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=milei-quito) en Quito.
+
+[![Bucaram y Milei en Plaza Grande con interfaz para dos pulgares](docs/qa/fight.png)](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram)
+
+[**Ver ambos duelos con sonido**](https://brokenbulb0.github.io/Politifighter/capturas/duelos.mp4) · [Ensayar ¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) · [Ensayar la motosierra](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-5) · [Práctica en Quito](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=quito) · [Práctica en Plaza de Mayo](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=bucaram-mayo)
 
 En **Sesión extraordinaria**, una urna parlante reclama su turno y el pleno deroga la gravedad. Es una sátira ficticia. Hay dos luchadores animados con [81 poses de cuerpo entero y cuatro primeros planos por persona](references/cels/README.md). Los rostros parten de la captura que aportó el usuario. El parecido espera una prueba independiente.
 
@@ -16,9 +20,9 @@ En **Contra CPU → Poderes invitados**, puedes cambiar quién ejecuta las técn
 
 Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU con tres dificultades, versus local, entrenamiento con cajas de colisión e historial de partidas.
 
-Si todavía aparecen los robots de una versión anterior, abre la [entrada directa al combate](https://brokenbulb0.github.io/Politifighter/jugar/?combate=mayo). Para actualizar la copia instalada, vuelve a la portada y pulsa **Actualizar** cuando aparezca.
+Si todavía aparecen los robots de una versión anterior, abre la [entrada directa al combate](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) con conexión. Para actualizar la copia instalada, vuelve a la portada y pulsa **Actualizar** cuando aparezca. Una vez instalada la versión actual, puedes volver a abrir los enlaces de combate sin red.
 
-En **Galería → Cuerpo** puedes [reconocer a los luchadores en acción](https://brokenbulb0.github.io/Politifighter/?prueba=combate). La prueba usa el mismo combate, sin nombres, voces ni marcador. Puedes pausar o avanzar un cuadro. Los resultados se guardan solo en tu dispositivo al completar ambas respuestas.
+En **Galería → Cuerpo** puedes [reconocer a los luchadores en acción](https://brokenbulb0.github.io/Politifighter/jugar/?prueba=combate). La prueba usa el mismo combate, sin nombres, voces ni marcador. Puedes pausar o avanzar un cuadro. Los resultados se guardan solo en tu dispositivo al completar ambas respuestas.
 
 En **Galería** hay 25 ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La prueba sin nombres permite elegir los [perfiles del duelo](https://brokenbulb0.github.io/Politifighter/?prueba=duelo) o los [retratos de galería](https://brokenbulb0.github.io/Politifighter/?prueba=rostros). Cada jugador piensa en un nombre, lo revela e indica si acertó. Solo se guardan las rondas completas en ese dispositivo. Cada conjunto de dibujos tiene su propio recuento.
 

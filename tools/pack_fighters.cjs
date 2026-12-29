@@ -105,10 +105,11 @@ async function pack(id,dir){
     const cels=await bounds(file);
     assert.equal(points.length,9);
     for(const [i,cel] of cels.entries()){
-      const [h,pivot]=points[i];
-      cells.push({...cel,h,pivot});
+      const [h,pivot,contact]=points[i];
+      cells.push({...cel,h,pivot,contact});
     }
   }
+  assert.equal(cells.filter(c=>c.contact!==undefined).length,10,id+' normal attacks');
   let layout;
   for(let pct=200;pct>=120;pct-=5){
     layout=shelves(cells,pct/100);
@@ -141,7 +142,20 @@ async function pack(id,dir){
     }else{
       images.push({input:pixels,raw:{width:w,height:h,channels:4},left:x,top:y});
     }
-    result.push([[x,y,w,h],cell.h,cell.pivot]);
+    const entry=[[x,y,w,h],cell.h,cell.pivot];
+    if(cell.contact!==undefined){
+      // In logical units above the feet. Check the actual silhouette at the
+      // leading edge of this fist or foot, even when the sheet is repacked.
+      const scale=h/cell.h;
+      const row=Math.round(h-cell.contact*scale);
+      let visible=false;
+      for(let j=row-2;j<=row+2;j++)for(let k=w-Math.ceil(7*scale);k<w;k++){
+        if(j>=0&&j<h&&pixels[4*(j*w+k)+3]>=130)visible=true;
+      }
+      assert.ok(visible,id+' misplaced contact #'+i);
+      entry.push(cell.contact);
+    }
+    result.push(entry);
   }
   if(!check){
     const create={width:size,height,channels:4,background:{r:0,g:0,b:0,alpha:0}};

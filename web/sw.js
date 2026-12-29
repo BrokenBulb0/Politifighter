@@ -67,7 +67,20 @@ self.addEventListener("fetch",event=>{
     if(match)return match;
     if(req.mode==="navigate"){
       const path=new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length);
-      if(path===''||path==='referencias/')return (await cache.match('./'+path+'index.html'))||fetch(req);
+      if(path==='jugar/'||path==='jugar/index.html'){
+        // Always prefer the fresh entry with the current program. If the
+        // network is unavailable, boot our verified, installed revision.
+        let network;
+        try{
+          network=await fetch(req,{cache:'no-cache'});
+          if(network.ok)return network;
+        }catch(error){/* Continue with the last complete install. */}
+        const shell=await cache.match(resolve('index.html'));
+        if(!shell)return network||Response.error();
+        const html=(await shell.text()).replace('<head>','<head><base href="../">');
+        return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}});
+      }
+      if(path===''||path==='referencias/')return (await cache.match(resolve(path+'index.html')))||fetch(req);
     }
     return fetch(req);
   })());

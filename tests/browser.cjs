@@ -8,11 +8,14 @@ const root=path.resolve(__dirname,'../builds/web');
 const capture=path.resolve(__dirname,'../builds/browser');
 fs.mkdirSync(capture,{recursive:true});
 const mime={'.webp':'image/webp','.ttf':'font/ttf','.png':'image/png','.js':'text/javascript','.webmanifest':'application/manifest+json','.html':'text/html','.mp3':'audio/mpeg','.wav':'audio/wav'};
-let updateSerial=0,artRequests=0;
+let updateSerial=0,artRequests=0,entryUnavailable=false;
 const timings=[];
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   const prefix='/Politifighter/';
+  if(entryUnavailable&&url.pathname===prefix+'jugar/'){
+    res.writeHead(503,{'Cache-Control':'no-store'}).end();return;
+  }
   const local=path.resolve(root,url.pathname.slice(prefix.length)+(url.pathname.endsWith('/')?'index.html':''));
   if (!url.pathname.startsWith(prefix)||!local.startsWith(root+path.sep)||!fs.existsSync(local)||!fs.statSync(local).isFile()){
     res.writeHead(404).end();return;
@@ -235,6 +238,14 @@ async function verify(name){
         await wait('home');
         await context.setOffline(true);await page.reload();await wait('home');
         assert.ok(await page.evaluate(()=>Array.from(document.fonts).some(face=>face.family==='CabildoPF'&&face.status==='loaded')));
+        // Some Chromium versions keep the worker online when its tab goes
+        // offline. Reject this single navigation from the test origin too.
+        entryUnavailable=true;
+        try{await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/jugar/?duelo=bucaram-mayo')}
+        finally{entryUnavailable=false}
+        await page.waitForSelector('#game[data-screen="fight"]');
+        assert.match(await page.locator('#game').getAttribute('aria-label'),/ABDALÁ BUCARAM contra JAVIER MILEI en PLAZA DE MAYO/);
+        assert.equal(await page.evaluate(()=>document.querySelectorAll('script[src]').length),2);
         await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/?prueba=rostros');
         await page.waitForSelector('#game[data-screen="blind"]');
         assert.equal(await page.evaluate(()=>typeof pfInspect),'undefined');
@@ -269,8 +280,19 @@ async function verify(name){
       }
       const base='http://127.0.0.1:'+server.address().port+'/Politifighter/';
       if(w===1280){
-        await page.goto(base+'jugar/?combate=bucaram');
+        for(const [query,match] of [
+          ['duelo=bucaram-mayo',/ABDALÁ BUCARAM contra JAVIER MILEI en PLAZA DE MAYO/],
+          ['duelo=milei-quito',/JAVIER MILEI contra ABDALÁ BUCARAM en PLAZA GRANDE/],
+          ['duelo=mayo',/JAVIER MILEI contra ABDALÁ BUCARAM en PLAZA DE MAYO/]
+        ]){
+          await page.goto(base+'jugar/?'+query);
+          await page.waitForSelector('#game[data-screen="fight"]');
+          assert.match(await page.locator('#game').getAttribute('aria-label'),match);
+          assert.equal(await page.evaluate(()=>document.querySelectorAll('script[src]').length),0);
+        }
+        await page.goto(base+'jugar/?combate=bucaram-mayo');
         await page.waitForSelector('#game[data-screen="ready"]');
+        assert.match(await page.locator('#game').getAttribute('aria-label'),/ABDALÁ BUCARAM contra JAVIER MILEI en PLAZA DE MAYO/);
         assert.deepEqual(await page.evaluate(()=>Object.keys(PF_ASSETS.images).filter(k=>k.startsWith('actor-')).sort()),['actor-bucaram','actor-milei']);
         await page.keyboard.press('Enter');
         await page.waitForSelector('#game[data-screen="fight"]');

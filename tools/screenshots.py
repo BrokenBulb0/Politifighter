@@ -12,6 +12,8 @@ WEB = Path("builds/web")
 SHOTS = WEB / "capturas"
 SOURCE = Path("builds/frames")
 LABELS = {
+    "godot-mayo": "Abdalá Bucaram contra Javier Milei · Plaza de Mayo",
+    "godot-impact": "Puño medio de Bucaram · contacto",
     "chromium-region": "Poderes invitados · pantalla táctil",
     "chromium-archivo": "Archivo visual · fuentes por país",
     "godot-sur": "Sudamérica · 25 repertorios de los doce países",
@@ -114,11 +116,11 @@ def main():
     release["files"]["descargas/"+standalone.name] = digest
     lines.append(f"""<nav aria-label="Jugar">
 <a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
-<a href="../jugar/?combate=bucaram">Bucaram contra Milei</a><a href="../?sudamerica">Poderes invitados</a><a href="../referencias/">Archivo visual</a>
-<a href="../?combate=quito">Combatir en Quito</a><a href="../?combate=mayo">Combatir en Buenos Aires</a>
+<a href="../jugar/?combate=bucaram-mayo">Bucaram contra Milei</a><a href="../?sudamerica">Poderes invitados</a><a href="../referencias/">Archivo visual</a>
+<a href="../jugar/?combate=quito">Combatir en Quito</a><a href="../jugar/?combate=mayo">Combatir en Buenos Aires</a>
 <a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
-<a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
-<a href="../?voces">Archivo sonoro</a><a href="../?galeria">Galería</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
+<a href="../jugar/?duelo=quito">Entrenar en Quito</a><a href="../jugar/?duelo=bucaram-mayo">Entrenar en Buenos Aires</a>
+<a href="../?voces">Archivo sonoro</a><a href="../?galeria">Galería</a><a href="../jugar/?prueba=combate">Reconocer luchadores</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
 <nav aria-label="Agarres">
 <a href="../?ensayo=bucaram-6">Aprender el agarre</a><a href="../?ensayo=milei-7">Cambiar de lado</a>
 <a href="../?ensayo=moreno-8">Practicar el escape</a></nav>

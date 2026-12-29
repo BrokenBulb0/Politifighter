@@ -25,6 +25,10 @@ Se solicitaron a Sound dos instrumentales originales para las plazas, con refere
 
 La hoja de [estelas](../assets/fx/strokes.png) aporta cuatro trazos por participante, para el puño, la patada, la guardia y el desplazamiento rápido. Se conserva la proporción de cada recorte. La longitud de los ataques sigue el alcance de las cajas, incluido el bono de plataforma. El arco se atenúa al pasar por los ojos de una figura durante el salto.
 
+Los diez ataques normales de cada luchador tienen una altura de contacto medida en el dibujo activo. La estela pasa por detrás de ambos cuerpos. Al conectar, el destello se fija a la altura del puño o del calzado y se mantiene en el punto de choque mientras el rival retrocede. En defensa se limita al borde de la guardia. Los primeros planos y las partículas se dibujan por separado.
+
+[Impacto](qa/impact.png) · [Bloqueo](qa/guard.png) · [Defensa precisa](qa/perfect.png) · [Puño medio en Plaza de Mayo](qa/mayo-real-golpe.png)
+
 ## Ronda y resultado
 
 Los [cuatro marcos de anuncio](../assets/ui/ribbons.png) tienen el fondo vacío para componer el texto con Cabildo. Los laureles presentan el número de ronda y los rayos señalan la salida. El sello rojo acompaña el K. O., tiempo agotado o empate. Si la ronda tiene ganador, la cinta de estrellas anuncia el lado ganador durante los últimos 65 pasos. [Muestra de salida](qa/signal.png).

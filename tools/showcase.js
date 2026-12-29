@@ -15,7 +15,23 @@ function demoState(){
 function scene(name){
   const g=demoState();
   let extra=0;
-  if(name==='home'){g.motion=29}
+  if(name.startsWith('mayo-real')){
+    extra=93;
+    g.cfg.pad.touch=false;
+    Game.matchup(g,0,true,1);
+    for(let i=0;i<133;i++)Game.tick(g,0,0);
+    if(name.endsWith('golpe')){
+      for(let i=0;i<57;i++)Game.tick(g,Buttons.R,0);
+      for(let i=0;i<12;i++)Game.tick(g,Buttons.MP,0);
+    }else if(name.endsWith('grito')){
+      for(let i=0;i<24;i++)Game.tick(g,Buttons.X,0);
+    }else if(name.endsWith('super')){
+      for(let i=0;i<28;i++)Game.tick(g,Buttons.X,0);
+    }else if(name.endsWith('mando')){
+      for(let i=0;i<9;i++)Game.tick(g,Buttons.G,0);
+    }
+  }
+  else if(name==='home'){g.motion=29}
   else if(/^body[01]-[0-9]+$/.test(name)){
     const [id,steps]=name.slice(4).split('-').map(Number);
     Game.action(g,'test_body',id^1);

@@ -17,10 +17,11 @@ function fixture(){
       return {async match(path){return files.get(path)?.clone()},async put(path,res){files.set(path,res)}};
     },
   };
-  function launch(index,broken='',retry=false){
+  function launch(index,broken='',retry=false,navigate){
     const events={};
     const self={registration:{scope},addEventListener:(kind,fn)=>events[kind]=fn,clients:{claim:()=>{}}};
     const fetch=async(url,options)=>{
+      if(typeof url!=='string')return navigate(url,options);
       assert.ok(url.startsWith(scope));
       const file=url.slice(scope.length);
       fetches.push(file);
@@ -30,10 +31,11 @@ function fixture(){
     vm.runInNewContext(sw.replace(/(const current=base\+"[^"]+)/,'$1-v'+index),{
       self,caches,fetch,crypto:webcrypto,Response,Headers,URL
     });
-    return async kind=>{
+    return async (kind,path)=>{
       let completion;
-      events[kind]({waitUntil:p=>completion=p});
-      await completion;
+      const request={method:'GET',mode:'navigate',url:scope+path,headers:new Headers()};
+      events[kind]({request,respondWith:p=>completion=p,waitUntil:p=>completion=p});
+      return completion;
     };
   }
   return {stores,fetches,launch};
@@ -62,4 +64,36 @@ test('a partial or corrupt release cannot erase the last playable cache',async()
   await assert.rejects(bad('install'),/Incomplete release/);
   assert.deepEqual([...stores.keys()],[previous]);
   assert.ok(stores.get(previous).has(scope+'bundle.js'));
+});
+
+test('direct play prefers fresh code and can start from the installed release without network',async()=>{
+  const {stores,launch}=fixture();
+  let mode='online',requests=0;
+  const app=launch(1,'',false,async(req,options)=>{
+    requests++;
+    assert.ok(req.url.startsWith(scope+'jugar/'));
+    assert.equal(options.cache,'no-cache');
+    if(mode==='offline')throw new Error('no connection');
+    if(mode==='unavailable')return new Response('retry later',{status:503});
+    return new Response('new build');
+  });
+  await app('install');await app('activate');
+  for(const path of ['jugar/?duelo=bucaram-mayo','jugar/index.html?combate=milei-quito']){
+    mode='online';
+    assert.equal(await (await app('fetch',path)).text(),'new build');
+    for(mode of ['offline','unavailable']){
+      const res=await app('fetch',path);
+      assert.equal(res.ok,true);
+      assert.match(res.headers.get('Content-Type'),/^text\/html/);
+      const page=await res.text();
+      const base=new URL(page.match(/<base href="([^"]+)"/)[1],scope+path);
+      assert.equal(base.href,scope);
+      const scripts=[...page.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
+      assert.deepEqual(scripts,['bundle.js','runtime.js']);
+      for(const script of scripts)assert.ok([...stores.values()][0].has(new URL(script,base).href));
+    }
+  }
+  assert.equal(requests,6);
+  assert.ok((await (await app('fetch','?duelo=mayo')).text()).includes('<script src="bundle.js">'));
+  assert.equal(requests,6);
 });

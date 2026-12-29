@@ -418,7 +418,7 @@ static func contact_flash(v, g, fx, x, y, u):
 static func effect(v, g, fx, pan, quality):
 	var u = fx.age/float(fx.life)
 	var x = fx.x/4.0-64-pan
-	var y = 281-fx.y/4.0
+	var y = BASELINE-fx.y/4.0
 	var color = fx.col
 	if g.cfg.calm:
 		if fx.kind == "discharge":
@@ -640,6 +640,15 @@ static func grapple(v,g,f,pan):
 		surge(v,edge,at-face*width*0.35,y,5,g.db[f.id].kit.accent,alpha*0.69)
 	grapple_art(v,g,f.id,step,at,y,width,face,alpha)
 
+static func attack_trail(v,g,f,pan):
+	if f.mode != "active" or not Body.IMPACT.has(f.move):
+		return
+	var length = B.reach(f,B.move_data(g.db,f))
+	var x = roundi(f.x/4.0)-64-pan+f.face*length
+	var y = BASELINE-roundi(f.y/4.0)-Body.contact_height(g,f)
+	var kick = f.move in ["lk","mk","hk","ck","ak"]
+	trail(v,g,f.id,1 if kick else 0,x,y,length,f.face,0.72)
+
 static func draw_pressure(v, g, f, pan):
 	var kit = g.db[f.id].kit
 	var x = roundi(f.x/4.0)-64-pan
@@ -668,26 +677,14 @@ static func draw_pressure(v, g, f, pan):
 		trail(v,g,f.id,3,x+kit.wide*f.dash_x,mid,71+mini(f.dash,10)*2,f.dash_x,0.91)
 	if f.move != "":
 		var m = B.move_data(g.db,f)
-		var footwork = f.move in ["lk","mk","hk","ck","ak"]
-		var origin = foot if footwork else lead
-		if f.mode in ["startup","active"] and m.level != "throw" and m.power > 0:
+		if f.mode in ["startup","active"] and m.level != "throw" and m.power >= 4 and f.move != "super":
 			var strength = 1.0 if f.mode == "active" else f.age/float(m.start)
-			var ty = y-(m.top+m.bottom)*0.5
-			var length = B.reach(f,m)*(0.23+0.77*strength*strength)
-			var tx = x+face*length
-			if m.power >= 4:
-				tx = x+face*29
-				ty = y-63
-			if m.power <= 3:
-				if f.mode == "active":
-					trail(v,g,f.id,1 if footwork else 0,tx,ty,length,face,0.72)
-			elif f.move != "super":
-				energy(v,g,f.id,origin[0],origin[1],15+strength*16,0.42+0.29*strength)
+			energy(v,g,f.id,lead[0],lead[1],15+strength*16,0.42+0.29*strength)
 		if m.tag == "taunt":
 			for j in range(3):
 				var theta = t*0.19+j*TAU/3.0
 				energy(v,g,f.id,lead[0]+cos(theta)*32,lead[1]+sin(theta)*32,18,0.96,j)
-		if m.level != "throw" and not charging(f,m):
+		if m.level != "throw" and not Body.IMPACT.has(f.move) and not charging(f,m):
 			power(v,g,f,m,x,y,kit)
 	if f.id == 3 and f.mode in ["walk","dash","jump"]:
 		var nozzle = x-direction*43
@@ -1097,6 +1094,8 @@ static func draw(v, g):
 	round_banner(v,g)
 	for f in g.s.fighters:
 		Body.shadow(v,g,f,pan)
+	for f in g.s.fighters:
+		attack_trail(v,g,f,pan)
 	var front = 1 if g.s.fighters[1].mode == "active" or g.s.fighters[1].y > 0 else 0
 	Body.draw(v,g,g.s.fighters[1-front],pan)
 	Body.draw(v,g,g.s.fighters[front],pan)

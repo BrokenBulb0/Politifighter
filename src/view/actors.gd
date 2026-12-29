@@ -181,6 +181,29 @@ static func position(g,f,pan,frame):
 		anchor = w-B.reach(f,B.move_data(g.db,f))
 	return [x-(anchor if f.face > 0 else w-anchor),y-h,w,h]
 
+# Only the rendering layer uses these offsets. The simulation, replay
+# journal and rollback snapshots never depend on pixels in the atlas.
+static func contact_height(g,f):
+	return g.atlas.actors[STARS[index(g,f)]][IMPACT[f.move]][3]
+
+static func contact_point(g,event):
+	if event.kind not in ["hit","block","parry"] or event.detail == "armor":
+		return []
+	var seat = event.side if event.kind == "hit" else 1-event.side
+	var a = g.s.fighters[seat]
+	if a.mode != "active" or not IMPACT.has(a.move):
+		return []
+	var m = B.move_data(g.db,a)
+	if m.tag != event.detail:
+		return []
+	var b = g.s.fighters[1-seat]
+	# At point blank the limb crosses the target. Keep sparks on the
+	# target, and in front of a guard. Never extend past the artwork.
+	var edge = 0 if event.kind == "hit" else g.db[b.id].kit.wide*4
+	var distance = clampi((b.x-a.x)*a.face-edge,0,(B.reach(a,m)-3)*4)
+	var y = clampi(a.y+4*contact_height(g,a),b.y+16,B.hurt(g.db,b)[0][3])
+	return [a.x+a.face*distance,y]
+
 static func shadow(v,g,f,pan):
 	var x = roundi(f.x/4.0)-64-pan
 	var span = 58 if f.tumble or f.mode == "ko" else 51

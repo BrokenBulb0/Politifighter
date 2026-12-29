@@ -696,7 +696,8 @@ test('the leading pixel of each regular attack follows the collision data from e
     g.pan=seat?13.4:-23.1;
     const box=B.strike(g.db,f);
     const cut=PF_ASSETS.atlas.strokes[id*4+(move[1]==='k'?1:0)];
-    const shots=draw(g).filter(op=>op[1]==='strokes'&&op[2]===cut);
+    const layers=draw(g);
+    const shots=layers.filter(op=>op[1]==='strokes'&&op[2]===cut);
     assert.equal(shots.length,1,id+'/'+seat+'/'+move);
     const [, , ,x,y,w,h,flip,opacity]=shots[0];
     assert.equal(flip,seat===1);assert.equal(opacity,.72);
@@ -705,7 +706,11 @@ test('the leading pixel of each regular attack follows the collision data from e
     assert.equal(flip?bx:bx+bw,box[flip?0:2]/4-64-Math.round(g.pan),[id,seat,move,buff].join('/'));
     assert.equal(by+bh,PF.arena.BASELINE-f.y/4);
     assert.equal((flip?x:x+w),box[flip?0:2]/4-64-Math.round(g.pan));
-    assert.ok(Math.abs(y+h/2-(PF.arena.BASELINE-(box[1]+box[3])/8))<=.5);
+    const actor=PF.actors.STARS[PF.actors.index(g,f)];
+    const height=g.atlas.actors[actor][cel][3];
+    assert.ok(Number.isInteger(height));
+    assert.ok(Math.abs(y+h/2-(by+bh-height))<=.5);
+    assert.ok(layers.indexOf(shots[0])<layers.findIndex(op=>op[1]==='actor-'+actor));
   }
   for(let id=0;id<4;id++){
     const g=make();g.mode='local';g.pick=[id,0];A.start(g);wait(g,91);
@@ -1501,4 +1506,35 @@ test('the new /jugar/ route carries its own program even when a previous install
     assert.ok(entry.includes(program.replaceAll('</script','<\\/script')));
   }
   assert.ok(entry.includes('actor-milei')&&entry.includes('actor-bucaram')&&!entry.includes('assets/constructs/'));
+});
+
+test('every normal locks hit, guard and parry flashes to the attacking drawing, including borrowed techniques',()=>{
+  for(const [id,actor] of [[0,0],[1,1],[2,1],[3,0]])for(const seat of [0,1]){
+    for(const move of Object.keys(PF.actors.IMPACT))for(const kind of ['hit','block','parry']){
+      const g=make();g.mode='local';g.pick[seat]=id;g.pick[1-seat]=actor^1;
+      A.start(g);wait(g,100);
+      const a=g.s.fighters[seat],b=g.s.fighters[1-seat],m=g.db[id].book[move];
+      const label=[id,actor,seat,move,kind].join('/');
+      const guard=kind==='hit'?0:C.G|(m.level==='low'?C.D:0);
+      if(kind==='block')wait(g,4,seat?guard:0,seat?0:guard);
+      const distance=m.reach+10;
+      a.x=1536-a.face*distance*2;b.x=1536+a.face*distance*2;
+      if(move[0]==='a'){a.y=150;a.vy=-24}
+      a.move=move;a.age=m.start;a.mode='startup';
+      if(id===3)a.buff=90;
+      A.tick(g,seat?guard:0,seat?0:guard);
+      const flash=g.fx.find(e=>e.kind===kind);
+      assert.ok(flash,label+' '+g.fx.map(e=>e.kind).join(','));
+      const cells=g.atlas.actors[PF.actors.STARS[actor]];
+      const height=cells[PF.actors.IMPACT[move]][3];
+      const y=Math.min(a.y+height*4,B.hurt(g.db,b)[0][3]);
+      assert.equal(flash.y,y,label);
+      const tip=a.x+a.face*4*(B.reach(a,m)-3);
+      const limit=b.x-a.face*(kind==='hit'?0:g.db[b.id].kit.wide*4);
+      assert.equal(flash.x,a.face>0?Math.min(tip,limit):Math.max(tip,limit),label);
+      const saved=[flash.x,flash.y];
+      wait(g,3);
+      assert.deepEqual([flash.x,flash.y],saved,label);
+    }
+  }
 });

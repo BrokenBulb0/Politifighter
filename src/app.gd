@@ -282,7 +282,12 @@ static func update_fx(g):
 			weight = B.move_data(g.db,f).power
 		if e.kind in ["hit","block","parry","tech","dash","land","jump"]:
 			var span = 53+7*weight if e.kind == "hit" else (58 if e.kind == "block" else 68)
-			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":e.x,"y":e.y,"span":span,"face":f.face,"col":col})
+			var point = Cast.contact_point(g,e)
+			if point.size() == 0:
+				point = [e.x,e.y]
+			elif e.kind == "hit":
+				span = 39+6*weight
+			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":point[0],"y":point[1],"span":span,"face":f.face,"col":col})
 		Cues.event(g,e,id,weight)
 	Cues.scene(g)
 

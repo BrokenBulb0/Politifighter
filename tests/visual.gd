@@ -78,6 +78,14 @@ func run():
 	App.action(g,"stage",0)
 	tick(130)
 	await shot("fight")
+	g.cfg.pad.touch = false
+	App.matchup(g,0,true,1)
+	tick(133)
+	await shot("mayo")
+	tick(57,Cmd.R)
+	tick(12,Cmd.MP)
+	await shot("impact")
+	g.cfg.pad.touch = true
 	var names = ["wave","storm","mind","platform"]
 	for i in range(4):
 		g.mode = "training"
@@ -149,7 +157,7 @@ func run():
 	tick(1,Cmd.X)
 	tick(32)
 	await shot("caracas")
-	if surface.textures.has("editions") or captures != 25:
+	if surface.textures.has("editions") or captures != 27:
 		push_error("Incomplete visual test")
 		failed = true
 	quit(1 if failed else 0)

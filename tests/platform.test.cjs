@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const bundle=fs.readFileSync('builds/web/bundle.js','utf8');
 const runtime=fs.readFileSync('builds/web/runtime.js','utf8');
 
-async function shell(w,h,mobile=true,saved={},insets={},resources={}){
+async function shell(w,h,mobile=true,saved={},insets={},resources={},onImage=null){
   const target=()=>({
     listeners:{},style:{},dataset:{},hidden:false,
     setAttribute(k,v){this[k]=v},
@@ -16,7 +16,10 @@ async function shell(w,h,mobile=true,saved={},insets={},resources={}){
   const controls=[];
   const canvas=Object.assign(target(),{
     getContext(){return new Proxy({},{get:(o,key)=>o[key]||((...args)=>{
-      if(key==='drawImage'){for(const num of args.slice(1))assert.ok(Number.isFinite(num));}
+      if(key==='drawImage'){
+        for(const num of args.slice(1))assert.ok(Number.isFinite(num));
+        if(onImage)onImage(...args);
+      }
       if(key==='fillText'&&controls.length<200)controls.push(args[0]);
     })})},
     getBoundingClientRect(){
@@ -376,4 +379,39 @@ test('mobile regional menu releases all twelve plates and loads exactly the sele
   ui.tap(320,69);await settle();assert.equal(ui.state().screen,'pause');
   ui.tap(310,326);await settle();assert.equal(ui.state().screen,'home');
   assert.equal(ui.state().art.ready,23);
+});
+
+test('the Plaza de Mayo links paint human combat sheets in the requested order and change poses during play',async()=>{
+  for(const [search,lead,rival,city] of [
+    ['?duelo=bucaram-mayo','ecu-1','arg-1','PLAZA DE MAYO'],
+    ['?combate=bucaram-mayo','ecu-1','arg-1','PLAZA DE MAYO'],
+    ['?duelo=mayo','arg-1','ecu-1','PLAZA DE MAYO'],
+    ['?duelo=milei-quito','arg-1','ecu-1','PLAZA GRANDE'],
+    ['?combate=quito','ecu-1','arg-1','PLAZA GRANDE']
+  ]){
+    const images=[];
+    const location={protocol:'https:',hostname:'example.test',search,pathname:'/Politifighter/jugar/'};
+    const ui=await shell(844,390,true,{},{},{location},(im,...rect)=>{
+      assert.doesNotMatch(im.src,/constructs/);
+      const actor=/fighters\/(ecu-1|arg-1)\/combate\./.exec(im.src);
+      if(actor)images.push([actor[1],...rect]);
+    });
+    const panel=ui.nodes['#game'];
+    if(search.includes('combate')){
+      assert.equal(panel.dataset.screen,'ready',search);
+      ui.key('Enter');
+    }
+    ui.frames(3);
+    assert.equal(panel.dataset.screen,'fight',search);
+    assert.ok(panel['aria-label'].includes(city));
+    images.length=0;
+    ui.frames(60);
+    for(const id of [lead,rival]){
+      const poses=images.filter(e=>e[0]===id);
+      assert.equal(poses.length,60,search);
+      assert.ok(new Set(poses.map(e=>e.slice(1,5).join())).size>=4);
+      // The right sprite uses a mirrored canvas transform. Both are full bodies.
+      assert.ok(poses.every(e=>e[8]>100&&(id===lead?e[5]>0:e[5]===0)),search);
+    }
+  }
 });

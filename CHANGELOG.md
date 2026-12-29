@@ -81,3 +81,9 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Entrada de combate con código independiente de la caché anterior. Comprobación de los atlas de los dos presidentes al publicar. El simulador de iPhone conserva su control de calidad en paralelo.
 - Prueba a ciegas de los dos cuerpos con pausa y avance de un fotograma. Los datos de reconocimiento se conservan por separado.
 - Archivo de 21 grabaciones con «One clear condition» de la entrevista de Forbes Burnham de 1971.
+
+## 29 de diciembre de 2026 · Puños y patadas en Plaza de Mayo
+
+- La entrada [Bucaram contra Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) respeta el lado de cada jugador y la plaza. La versión instalada puede abrir enlaces directos sin conexión. Los lectores de pantalla reciben los dos nombres y el escenario al entrar.
+- Los veinte golpes normales fijan los destellos y las estelas a la altura del puño o la bota de cada dibujo. Los efectos se detienen en la guardia. Se conservan el alcance, el daño, las ventanas de bloqueo y las entradas de las repeticiones.
+- Se añaden capturas del combate en Buenos Aires y comprobaciones de los cuerpos dibujados por el navegador al abrir los enlaces públicos.

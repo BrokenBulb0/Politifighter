@@ -194,7 +194,13 @@
     if(canvas.dataset.screen!==g.screen){
       showUpgrade();
       canvas.dataset.screen=g.screen;
-      canvas.setAttribute('aria-label','Politifighter · '+g.screen+'. Usa flechas y Enter para elegir. Escape para volver o pausar.');
+      if(g.screen==='fight'||g.screen==='ready'){
+        const left=PF.actors.fighter(g,0).name,right=PF.actors.fighter(g,1).name;
+        const intro=g.screen==='ready'?'Pulsa Enter para combatir.':'Pulsa Escape para pausar.';
+        canvas.setAttribute('aria-label',`Politifighter · ${left} contra ${right} en ${PF.arena.NAMES[g.stage]}. ${intro}`);
+      }else{
+        canvas.setAttribute('aria-label','Politifighter · '+g.screen+'. Usa flechas y Enter para elegir. Escape para volver o pausar.');
+      }
     }
     ctx.globalAlpha=1;ctx.fillStyle='#0d1028';ctx.fillRect(-offset,-g.above,logicalWidth,logicalHeight);
     A.draw(v,g);
@@ -452,11 +458,12 @@
       if(hero<0||hero>=4)A.action(g,'books');
       else A.action(g,'cover',hero);
     }
-    const duel=/^\?(duelo|combate)=([a-z]+)$/.exec(location.search);
+    const duel=/^\?(duelo|combate)=([a-z]+)(?:-(quito|mayo))?$/.exec(location.search);
     if(duel){
       const lead=duel[2]==='quito'?0:duel[2]==='mayo'?1:g.db.findIndex(d=>d.kit.id===duel[2]);
-      if(lead>=0){
-        A.matchup(g,lead,duel[1]==='duelo',duel[2]==='mayo'?1:-1);
+      const stage=PF.arena.STAGES.indexOf(duel[3]||duel[2]);
+      if(lead>=0&&(!duel[3]||!PF.arena.STAGES.includes(duel[2]))){
+        A.matchup(g,lead,duel[1]==='duelo',stage);
       }
     }
     const link=/^\?(ensayo|tecnicas|galeria)=([a-z]+)(?:-([1-8]))?$/.exec(location.search);
