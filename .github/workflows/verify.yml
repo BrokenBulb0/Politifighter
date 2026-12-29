@@ -168,7 +168,7 @@ jobs:
     name: macOS universal y simulador iOS
     if: github.event_name != 'pull_request'
     needs: web
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6

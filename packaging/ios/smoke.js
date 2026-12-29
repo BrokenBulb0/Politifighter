@@ -2,6 +2,7 @@
 // layout, with scripted PointerEvents. This does not assert physical touch input.
 (async()=>{
   const report=word=>window.webkit.messageHandlers.pfSmoke.postMessage(word);
+  report("webview");
   const delay=ms=>new Promise(r=>setTimeout(r,ms));
   const canvas=document.getElementById('game');
   async function expect(name,extra=()=>true){
@@ -22,7 +23,11 @@
     }
   }
   async function snapshot(name){
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    report('drawing '+name);
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('No animation frame for '+name)),40000);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timer);resolve()}));
+    });
     window.pfShotStatus='pending';
     report(name);
     const until=performance.now()+40000;

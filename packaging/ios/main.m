@@ -9,6 +9,22 @@
 @end
 
 @implementation GameSurface
+#if TARGET_OS_SIMULATOR
+- (void)reportSmoke:(NSString *)state {
+    if (![NSProcessInfo.processInfo.arguments containsObject:@"--pf-smoke"]) return;
+    NSURL *dir = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+    [state writeToURL:[dir URLByAppendingPathComponent:@"smoke.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+- (void)webView:(WKWebView *)view didFailProvisionalNavigation:(WKNavigation *)nav withError:(NSError *)err {
+    [self reportSmoke:[NSString stringWithFormat:@"error opening local WebKit page %ld",(long)err.code]];
+}
+- (void)webView:(WKWebView *)view didFailNavigation:(WKNavigation *)nav withError:(NSError *)err {
+    [self reportSmoke:[NSString stringWithFormat:@"error loading local WebKit page %ld",(long)err.code]];
+}
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)view {
+    [self reportSmoke:@"error WebKit content process stopped"];
+}
+#endif
 - (void)loadView {
     WKWebViewConfiguration *cfg = [WKWebViewConfiguration new];
     cfg.allowsInlineMediaPlayback = YES;
@@ -16,10 +32,12 @@
     [cfg.userContentController addScriptMessageHandler:self name:@"pfHaptic"];
 #if TARGET_OS_SIMULATOR
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--pf-smoke"]) {
+        [self reportSmoke:@"launch"];
         [cfg.userContentController addScriptMessageHandler:self name:@"pfSmoke"];
         NSURL *script = [NSBundle.mainBundle URLForResource:@"smoke" withExtension:@"js"];
         NSString *test = [NSString stringWithContentsOfURL:script encoding:NSUTF8StringEncoding error:nil];
         if (test) [cfg.userContentController addUserScript:[[WKUserScript alloc] initWithSource:test injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES]];
+        else [self reportSmoke:@"error missing simulator smoke test"];
     }
 #endif
     self.browser = [[WKWebView alloc] initWithFrame:CGRectZero configuration:cfg];
@@ -48,7 +66,7 @@
     if (message.frameInfo.mainFrame && [message.name isEqual:@"pfSmoke"] && [message.body isKindOfClass:NSString.class]) {
         NSString *state = message.body;
         NSURL *dir = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
-        [state writeToURL:[dir URLByAppendingPathComponent:@"smoke.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [self reportSmoke:state];
         if ([@[@"home",@"fight",@"pause"] containsObject:state]) {
             NSURL *file = [dir URLByAppendingPathComponent:[state stringByAppendingString:@".png"]];
             [self.browser takeSnapshotWithConfiguration:nil completionHandler:^(UIImage *img, NSError *err) {

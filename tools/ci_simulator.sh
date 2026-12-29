@@ -38,16 +38,31 @@ trap cleanup EXIT
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$work/Politifighter.app"
 data=$(xcrun simctl get_app_container "$udid" "$app" data)
-xcrun simctl launch "$udid" "$app" --pf-smoke
-state=loading
-for round in {1..260}; do
-    if [[ -s "$data/Documents/smoke.txt" ]]; then
-        current=$(cat "$data/Documents/smoke.txt")
-        if [[ "$state" != "$current" ]]; then printf 'PF_SIMULATOR %s\n' "$current"; fi
-        state=$current
-        if [[ "$state" == ok || "$state" == error* ]]; then break; fi
+# A cold simulator can start the app before the WebKit process is available.
+# Only a stall before JS starts is retryable. Never skip a failed assertion.
+for attempt in 1 2; do
+    state=loading
+    if (( attempt == 2 )); then
+        xcrun simctl io "$udid" screenshot "$out/cold-boot.png" || true
+        xcrun simctl terminate "$udid" "$app" || true
+        rm -f "$data/Documents/smoke.txt"
     fi
-    sleep 1
+    xcrun simctl launch "$udid" "$app" --pf-smoke
+    started=$SECONDS
+    limit=$((started+300))
+    while (( SECONDS < limit )); do
+        if [[ -s "$data/Documents/smoke.txt" ]]; then
+            current=$(cat "$data/Documents/smoke.txt")
+            if [[ "$state" != "$current" ]]; then
+                printf 'PF_SIMULATOR %d %ds %s\n' "$attempt" "$((SECONDS-started))" "$current"
+            fi
+            state=$current
+            if [[ "$state" == ok || "$state" == error* ]]; then break; fi
+        fi
+        if [[ "$state" == loading || "$state" == launch ]] && (( SECONDS-started >= 120 )); then break; fi
+        sleep 1
+    done
+    if [[ "$state" != loading && "$state" != launch ]]; then break; fi
 done
 echo "$state" | tee "$out/result.txt"
 for name in home fight pause; do

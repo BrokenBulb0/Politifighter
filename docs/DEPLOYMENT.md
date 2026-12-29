@@ -57,7 +57,7 @@ bash tools/ios.sh
 
 [verify.yml](../.github/workflows/verify.yml) se ejecuta con solicitudes de cambio, envíos a main y ejecución manual. Las solicitudes de cambio prueban web y Godot sin publicar. Las compilaciones de main añaden la validación del APK en emulador y la preparación de los paquetes Apple con su simulador.
 
-Para Apple se usa la [imagen de macOS 15 en Intel](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md), que permite probar el binario universal con un simulador x86_64.
+Para Apple se usa [macOS 15 en Apple Silicon](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idruns-on). Los binarios universales incluyen arm64 y x86_64. Se prueba en el simulador arm64. Se registra el inicio del proceso y de WebKit antes de comprobar portada, combate, contactos simultáneos, pausa y reanudación. Si el simulador no inicia WebKit, se permite un segundo arranque limpio. Un error de navegación o una prueba fallida detienen la publicación.
 
 El trabajo de Pages espera el éxito de la PWA, Godot, Android y Apple. Una demora en el simulador mantiene la versión anterior en línea hasta que se complete la validación. Solo el trabajo de publicación necesita permisos de escritura de Pages y de identidad del despliegue. La fuente configurada en Settings → Pages es GitHub Actions, siguiendo la [guía de flujos de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 

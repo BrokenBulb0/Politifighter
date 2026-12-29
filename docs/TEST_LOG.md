@@ -289,3 +289,9 @@
 - Se comprobó el catálogo de 71 fichas, las 247 referencias, 150 técnicas, 158 efectos y 20 voces. El empaquetador verificó 81 dibujos por luchador, dos atlas de 2048 × 2009 y 2048 × 1913 y los primeros planos en una textura común.
 - Se revisaron las capturas locales de selección, carga, golpe, defensa, agarre, entrenamiento y ambos escenarios. Se decodificó el [vídeo de dos partidas](media/duelos.mp4) completo con FFmpeg, 900 imágenes de 1280 × 720 a 30 fps con audio estéreo de 44.100 Hz. La mezcla previa a la codificación registró 160 eventos y un pico de 0,380.
 - Pendientes el reconocimiento independiente sin nombre de los cuerpos y la ergonomía en teléfonos físicos. Los 23 invitados tienen ilustraciones fijas y poderes asignables.
+
+### Verificación del arranque en iPhone
+
+- En [c885f98](https://github.com/BrokenBulb0/Politifighter/actions/runs/52477051448) pasaron Godot, Chromium, WebKit y Android. El simulador Intel tardó 3 min 35 s en arrancar y no confirmó la primera captura. Pages conservó la entrega anterior.
+- Se añadieron avisos nativos de arranque y errores de navegación, comprobación de los fotogramas antes de la captura y un único reintento limitado al arranque previo al guion. Se conserva la exigencia de las tres capturas y la reanudación en el simulador. Se cambió el ejecutor a Apple Silicon.
+- En local pasaron la sintaxis del guion de pruebas, la compilación de macOS y las dos de iOS. La autoprueba de JavaScriptCore alcanzó 1.914 pasos y un marcador de 2 a 0. Se comprobó la firma de desarrollo de simulador y la integridad de los dos ZIP. El APK pasó las verificaciones v1, v2 y v3 y bundletool validó el AAB de depuración sin firma.
