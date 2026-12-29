@@ -15,7 +15,7 @@ El [archivo consultable](https://brokenbulb0.github.io/Politifighter/referencias
 
 ## Estado del primer lote
 
-La [hoja de referencias](../references/ROSTROS.md) registra las fuentes visuales. Hay dos piezas estáticas originales por participante. El marcador utiliza una zona del retrato de la galería. Los [dibujos de duelo](../references/DUEL.md) muestran una postura de guardia propia en la [selección](qa/select.png). Se deben reconocer también de perfil. Los autómatas fantásticos de [Quito](qa/fight.png) y [Buenos Aires](qa/wide.png) son diseños independientes. No cuentan como pruebas de parecido.
+La [hoja de referencias](../references/ROSTROS.md) registra las fuentes visuales. Hay dos piezas estáticas originales por participante. El marcador utiliza una zona del retrato de la galería. Los [dibujos de duelo](../references/DUEL.md) muestran una postura de guardia propia en la [selección](qa/select.png). Se deben reconocer también de perfil. Los luchadores de [Quito](qa/fight.png) y [Buenos Aires](qa/wide.png) son Bucaram y Milei. Comparar los [dibujos de combate](../references/cels/README.md) sin el marcador en guardia, salto, impacto, carga y desenlace. Registrar la confusión por pose además de la prueba de retratos. Los poderes invitados carecen de animación corporal del invitado.
 
 | Ilustración | Elementos que hay que reconocer sin texto |
 |---|---|

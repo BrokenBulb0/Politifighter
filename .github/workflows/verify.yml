@@ -34,7 +34,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pf/node_modules"
           node tools/measure_guards.cjs
           node tools/measure_bursts.cjs
-          node tools/measure_constructs.cjs --check
+          node tools/pack_fighters.cjs --check
           PF_WEBP=1 python3 tools/build_web.py
           node --check builds/web/bundle.js
           node --check builds/web/runtime.js

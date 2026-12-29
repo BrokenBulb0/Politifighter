@@ -1,8 +1,8 @@
 # Horacio Cartes · El Empresario
 
-Paraguay · 2013 · Naipe
+Paraguay · 2013 · Poderes invitados
 
-[Retrato](../sur/surcuatro.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia4.png) · [Máquina Naipe](../../constructs/naipe.png)
+[Retrato](../sur/surcuatro.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia4.png)
 
 El empresario Horacio Cartes presidió el club de fútbol Libertad de Asunción antes de llegar a la presidencia de Paraguay. Fuente en [cidob.org](https://www.cidob.org/lider-politico/horacio-cartes-jara). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#pry-2).
 

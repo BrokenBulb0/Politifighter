@@ -19,7 +19,8 @@ for kit in FIGHTERS[4:]:
     body = PORTRAITS[kit["id"]]["stance"]
     ART[body] = "assets/fighters/sur/" + body + ".png"
 ART.update({f"ultimas{i}": f"assets/fx/ultimas{i}.png" for i in range(7)})
-ART.update({"bot-"+kit["machine"]: f"assets/constructs/{kit['machine']}.png" for kit in FIGHTERS})
+ART.update({"actor-"+kit["id"]: f"assets/fighters/{kit['roster_id']}/combate.png" for kit in FIGHTERS[:2]})
+ART["gritos"] = "assets/fx/gritos.png"
 ART["editions"] = "assets/ui/editions.png"
 ART["grapples"] = "assets/fx/grapples.png"
 ART["strokes"] = "assets/fx/strokes.png"
@@ -84,7 +85,7 @@ def bundle(script, tracks, art, offline=False):
     for name in ("league","atlas"):
         package[name] = json.loads((ROOT / f"data/{name}.json").read_text(encoding="utf8"))
     package["atlas"]["recordings"] = json.loads((ROOT / "data/recordings.json").read_text(encoding="utf8"))
-    package["atlas"]["constructs"] = json.loads((ROOT / "data/constructs.json").read_text(encoding="utf8"))
+    package["atlas"]["actors"] = json.loads((ROOT / "data/actors.json").read_text(encoding="utf8"))
     # A room is only meaningful if the rules and move book agree exactly.
     rules = script.encode() + (ROOT/"data/league.json").read_bytes()
     package["rules"] = hashlib.sha256(rules).hexdigest()[:16]

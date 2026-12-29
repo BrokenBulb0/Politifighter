@@ -68,3 +68,10 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Archivo de 17 voces reales. Las ocho restantes continúan en investigación. Se conserva cada corte con su fuente y contexto.
 - Archivo visual local y edición pública de enlaces para las 71 fichas de los 35 países. Se comprobaron 247 referencias, entre ellas un monumento señalado como tal.
 - Controles y formatos de guardado compatibles con la versión de cuatro participantes. Los dígitos del selector de la sala y la simulación aceptan ahora los 25 índices.
+
+## 29 de diciembre de 2026 · Bucaram contra Milei
+
+- Dos luchadores animados a partir de la referencia visual adjunta. Cada uno tiene 81 dibujos de cuerpo entero y cuatro expresiones para el inicio de su definitivo. Se retiraron los autómatas.
+- Dos estilos propios y 23 repertorios invitados. El marcador, la selección y el historial identifican quién pelea y qué técnicas eligió. Se conservan 150 técnicas con agarres y 200 ensayos.
+- Nuevos extractos de Evo Morales, Fernando Lugo y José Mujica con subtítulos y crédito individual. El archivo alcanza 20 grabaciones.
+- Se actualizó el vídeo de muestra, se corrigió la inicialización del duelo en Plaza de Mayo y se añadieron comprobaciones de las hojas de animación, la accesibilidad de los remates y la navegación del selector.

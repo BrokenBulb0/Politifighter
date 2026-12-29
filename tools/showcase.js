@@ -116,7 +116,7 @@ function scene(name){
     for(let i=0;i<(name.endsWith('burst')?67:42);i++)Game.tick(g,0,Buttons.X);
   }else if(['wave','mind','discharge','storm','platform','boxes','touch'].includes(name)){
     g.mode='training';g.stage=['storm','platform','touch'].includes(name)?0:1;
-    g.pick={wave:[0,1],mind:[2,3],discharge:[2,3],storm:[1,2],platform:[3,0],boxes:[3,1],touch:[1,0]}[name];
+    g.pick={wave:[0,1],mind:[2,3],discharge:[2,3],storm:[1,0],platform:[3,0],boxes:[3,1],touch:[1,0]}[name];
     Game.start(g);
     for(let i=0;i<100;i++)Game.tick(g,0,0);
     if(name==='touch'){
@@ -132,7 +132,7 @@ function scene(name){
     }
   }else if(/^tech_[0-3]_[0-3]$/.test(name)){
     const [,id,slot]=name.split('_').map(Number);
-    g.mode='training';g.stage=id%2;g.pick=[id,(id+1)%4];
+    g.mode='training';g.stage=id%2;g.pick=[id,id^1];
     Game.start(g);
     for(let i=0;i<92;i++)Game.tick(g,0,0);
     const m=g.db[id].book['s'+slot];
@@ -191,7 +191,7 @@ function scene(name){
       g.screen='blind';g.duel_test=true;g.blind=Number(name.at(-1));
     }
     if(name==='settings')g.section=1;
-    if(name==='select')g.focus=2;
+    if(name==='select')g.focus=0;
     if(name==='guide')g.guide=1;
     if(name==='tactics'){g.screen='guide';g.guide_tab=2;g.guide=2}
     if(name==='basics'){g.screen='guide';g.guide_tab=1;g.guide=3}
@@ -213,7 +213,7 @@ Game.start(duel);
 let bots=[Opponent.init(),Opponent.init()];
 function videoFrame(index,onSound){
   if(index===450){
-    duel.pick=[2,3];duel.stage=1;
+    duel.pick=[1,0];duel.stage=1;
     Game.start(duel);bots=[Opponent.init(),Opponent.init()];
   }
   for(let i=0;i<2;i++){

@@ -1,8 +1,8 @@
 # Evo Morales · El Cocalero
 
-Bolivia · 2006 · Brote
+Bolivia · 2006 · Poderes invitados
 
-[Retrato](../sur/suruno.png), arriba a la derecha · [Cuerpo entero](../sur/guardia1.png) · [Máquina Brote](../../constructs/brote.png)
+[Retrato](../sur/suruno.png), arriba a la derecha · [Cuerpo entero](../sur/guardia1.png)
 
 Antes de llegar a la presidencia de Bolivia en 2006, Evo Morales fue dirigente sindical de los productores de coca del Chapare. Fuente en [cidob.org](https://www.cidob.org/lider-politico/evo-morales-ayma). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#bol-1).
 
@@ -12,7 +12,7 @@ Una raíz pide reemplazar al cordón de seguridad. Cada intento por cruzarla aca
 
 Raíz de retorno acerca al rival. Deja que termine su aturdimiento y prueba el agarre si se protege. Corteza viva resiste un golpe durante la preparación. Los agarres y las definitivas rompen esa defensa.
 
-Grabación de voz pendiente. Este participante solo reproduce efectos.
+[Escuchar la voz y ver el crédito](https://brokenbulb0.github.io/Politifighter/?voces=morales)
 
 ## Técnicas a 60 Hz
 

@@ -1,8 +1,8 @@
 # Alan García · El Orador
 
-Perú · 2006 · Octava
+Perú · 2006 · Poderes invitados
 
-[Retrato](../sur/surcuatro.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia4.png) · [Máquina Octava](../../constructs/octava.png)
+[Retrato](../sur/surcuatro.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia4.png)
 
 Alan García fue elegido presidente de Perú en 1985 y de nuevo en 2006. Fuente en [cidob.org](https://www.cidob.org/lider-politico/alan-garcia-perez). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#per-2).
 

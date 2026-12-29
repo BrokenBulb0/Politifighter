@@ -35,7 +35,7 @@ func label(title,_x,_y,sz,_color,_align=0,_w=0,_style=0):
 
 func image(id,src,x,y,w,h,flip=false,alpha=1.0):
 	operation_count += 1
-	check(Boot.ASSETS.has(id) or id=="editions" or id.begins_with("bot-") or id.begins_with("ultimas") or id.begins_with("sur") or id.begins_with("guardia"),"Unknown texture "+id)
+	check(Boot.ASSETS.has(id) or id=="editions" or id.begins_with("ultimas") or id.begins_with("sur") or id.begins_with("guardia"),"Unknown texture "+id)
 	check(w > 0 and h > 0 and alpha >= 0 and alpha <= 1.0,"Invalid texture dimensions")
 	if id in ["bucaram","milei","correa","moreno"] or id.begins_with("duel-") or id.begins_with("sur") or id.begins_with("guardia"):
 		stills.append([id,src,x,y,w,h,flip,alpha])
@@ -101,6 +101,8 @@ func check_screens(g):
 	for i in range(4):
 		var match_vm = g.duplicate(true)
 		press(match_vm,"mode","training")
+		if i > 0:
+			press(match_vm,"region")
 		press(match_vm,"fighter",i)
 		press(match_vm,"fighter",(i+1)%4)
 		press(match_vm,"stage",i%2)
@@ -398,9 +400,16 @@ func check_menus(g):
 	App.go(sample,"select",1)
 	render_frame(sample)
 	App.steer(sample,13)
-	check(sample.focus == 3,"D-pad should retain the selection column")
+	check(sample.expanded and sample.focus == 6,"D-pad should retain the guest column")
 	App.steer(sample,14)
-	check(sample.focus == 2,"Left across a row")
+	check(sample.focus == 5,"Left across the guest row")
+	press(sample,"region")
+	App.go(sample,"select",1)
+	render_frame(sample)
+	App.steer(sample,13)
+	check(not sample.expanded and sample.focus == 3,"D-pad should retain the fighter column")
+	App.steer(sample,14)
+	check(sample.focus == 2,"Left across the fighter row")
 	check(App.menu_stick(0.8,-0.11,-1) == 15 and App.menu_stick(0.45,0.0,15) == 15,"Stick hysteresis")
 	check(App.menu_stick(-0.1,0.2,15) == -1,"Stick neutral")
 	sample.capture = 4

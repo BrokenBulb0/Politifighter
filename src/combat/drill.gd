@@ -11,8 +11,8 @@ const ESCAPE = 7
 const TOTAL = 8
 # Last clean intercept against the adjacent opponent's neutral jump. The
 # executable sweep in tests/application.cjs checks both edges at every tick.
-const LAST_AIR = [27,27,24,24,27,25,23,26,21,23,26,23,25,18,21,22,22,24,24,24,25,25,22,21,22]
-const KEEP = ["screen","mode","s","pick","stage","motion","pan","shake","film","caster","fx","boxes","focus",
+const LAST_AIR = [27,26,24,25,27,25,23,26,21,23,26,23,25,18,21,22,22,24,24,24,25,25,22,21,22]
+const KEEP = ["screen","mode","s","pick","players","stage","motion","pan","shake","film","caster","fx","boxes","focus",
 	"resume","cpu","back_to","lab","tape","notice","notice_text","guide","guide_tab"]
 
 static func enter(g, slot):
@@ -23,7 +23,9 @@ static func enter(g, slot):
 	g.mode = "drill"
 	var kit = g.db[g.guide].kit
 	g.stage = kit.get("stage",1 if g.guide == 1 else 0)
-	g.pick = [g.guide,kit.get("foe",(g.guide+1)%4)]
+	var actor = g.players[0] if g.guide == g.pick[0] else -1
+	g.players = [actor,1-actor if actor >= 0 else -1]
+	g.pick = [g.guide,kit.get("foe",g.guide^1)]
 	g.fx = []
 	g.boxes = false
 	g.resume = 0

@@ -19,7 +19,6 @@
     else volatileStorage=true;
   }
   const extras=new Set(Object.keys(bundle.images).filter(k=>k.startsWith('sur')||k.startsWith('guardia')||k.startsWith('ultimas')));
-  for(const d of g.db.slice(4))extras.add('bot-'+d.kit.machine);
   const textures=PFTextures(bundle.images,mobile,extras);
   const audio={}, keys=new Set(), held=new Set();
   const listen=document.querySelector('#listen');
@@ -160,7 +159,7 @@
     return false;
   }
   // Resolve a scene transition before consuming a tick or an input. The
-  // optional portrait, ability and machine sheets are released together.
+  // optional portrait and ability sheets are released together.
   const retained=new Set();
   let requestingArt=false,artKey='';
   function canIllustrate(){
@@ -431,9 +430,13 @@
     if(location.search==='?prueba=duelo')A.action(g,'test_duel',Math.floor(Math.random()*24));
     const studio=/^\?voces(?:=([a-z]+))?$/.exec(location.search);
     if(studio){
-      A.action(g,'voices');
-      const who=g.db.findIndex(entry=>entry.kit.id===studio[1]&&entry.kit.voice);
-      if(who>=0)g.listen_id=who;
+      const who=g.db.findIndex(entry=>entry.kit.id===studio[1]);
+      if(who>=0&&!g.db[who].kit.voice){
+        A.action(g,'gallery');g.guide=who;A.note(g,'Voz pendiente');
+      }else{
+        A.action(g,'voices');
+        if(who>=0)g.listen_id=who;
+      }
     }
     if(location.search==='?galeria')A.action(g,'gallery');
     if(location.search==='?sudamerica'){
@@ -450,8 +453,10 @@
     }
     const duel=/^\?(duelo|combate)=([a-z]+)$/.exec(location.search);
     if(duel){
-      const lead=duel[2]==='quito'?0:duel[2]==='mayo'?2:g.db.findIndex(d=>d.kit.id===duel[2]);
-      if(lead>=0)A.matchup(g,lead,duel[1]==='duelo');
+      const lead=duel[2]==='quito'?0:duel[2]==='mayo'?1:g.db.findIndex(d=>d.kit.id===duel[2]);
+      if(lead>=0){
+        A.matchup(g,lead,duel[1]==='duelo',duel[2]==='mayo'?1:-1);
+      }
     }
     const link=/^\?(ensayo|tecnicas|galeria)=([a-z]+)(?:-([1-8]))?$/.exec(location.search);
     if(link){
@@ -470,7 +475,7 @@
     // Load portraits next so selecting fighters can overlap the final FX sheets.
     const title=entry==='home',preview=entry==='ready';
     const first=title||preview?[PF.arena.STAGES[g.stage],'plaza-life','broadcast',
-      ...g.pick.map(n=>g.atlas[g.db[n].kit.id].stance||'duel-'+g.db[n].kit.id),...(title?['logo']:[])]:reading()?g.db.slice(0,4).map(d=>d.kit.id):textures.keys;
+      'actor-bucaram','actor-milei',...(title?['logo']:[])]:reading()?g.db.slice(0,4).map(d=>d.kit.id):textures.keys;
     const optional=PF.screens.extra_art(g).filter(k=>extras.has(k));
     for(const k of optional)retained.add(k);
     const initial=[...new Set([...first,...optional])];
@@ -505,7 +510,7 @@
     if(tier!==2){
       progress.max=textures.keys.length;
       const fighters=g.db.slice(0,4).flatMap(d=>[d.kit.id,'duel-'+d.kit.id]);
-      const remaining=[...fighters,'logo',...PF.arena.STAGES,'plaza-life','broadcast'].filter(key=>!textures.has(key));
+      const remaining=[...fighters,'actor-bucaram','actor-milei','logo',...PF.arena.STAGES,'plaza-life','broadcast'].filter(key=>!textures.has(key));
       await textures.load(remaining,quality,progress);tier=1;
       await textures.load(textures.keys.filter(key=>!textures.has(key)),quality,progress);
       tier=2;

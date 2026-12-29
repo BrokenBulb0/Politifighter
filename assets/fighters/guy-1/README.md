@@ -1,8 +1,8 @@
 # Irfaan Ali · El Anfitrión
 
-Guyana · 2023 · Caldero
+Guyana · 2023 · Poderes invitados
 
-[Retrato](../sur/surtres.png), arriba a la derecha · [Cuerpo entero](../sur/guardia3.png) · [Máquina Caldero](../../constructs/caldero.png)
+[Retrato](../sur/surtres.png), arriba a la derecha · [Cuerpo entero](../sur/guardia3.png)
 
 Irfaan Ali fue ministro de Vivienda y Agua de Guyana antes de asumir la presidencia en 2020. Fuente en [op.gov.gy](https://op.gov.gy/presidents-biography/). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#guy-1).
 

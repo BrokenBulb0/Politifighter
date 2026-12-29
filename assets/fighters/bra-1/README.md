@@ -1,8 +1,8 @@
 # Luiz Inácio Lula da Silva · El Metalúrgico
 
-Brasil · 2023 · Forja
+Brasil · 2023 · Poderes invitados
 
-[Retrato](../sur/suruno.png), abajo a la derecha · [Cuerpo entero](../sur/guardia1.png) · [Máquina Forja](../../constructs/forja.png)
+[Retrato](../sur/suruno.png), abajo a la derecha · [Cuerpo entero](../sur/guardia1.png)
 
 Luiz Inácio Lula da Silva trabajó como tornero y fue dirigente del sindicato de metalúrgicos de São Bernardo do Campo y Diadema. Fuente en [gov.br](https://www.gov.br/secretariageral/pt-br/centrais-de-conteudo/biblioteca-da-pr/galeria-dos-ex-presidentes/luiz-inacio-lula-da-silva/biografia-completa). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#bra-1).
 

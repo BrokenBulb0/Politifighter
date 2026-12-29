@@ -1,4 +1,5 @@
 extends RefCounted
+const Cast = preload("res://src/view/actors.gd")
 const Campaign = preload("res://src/modes/campaign.gd")
 const Cues = preload("res://src/audio/cues.gd")
 const B = preload("res://src/combat/bout.gd")
@@ -32,7 +33,7 @@ static func defaults(mobile):
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
-		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
+		"s":B.create(0,1),"stage":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"book_id":0,"chapter":{},"covers":true,"expanded":false,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
@@ -96,7 +97,9 @@ static func go(g, screen, focus=0):
 		g.tape = J.empty()
 		g.room = {}
 		g.mode = "cpu"
-	if screen == "select" and focus >= 4 and not g.expanded:
+	if screen == "home":
+		g.players = [-1,-1]
+	if screen == "select" and focus >= Cast.STARS.size() and not g.expanded:
 		focus = 0
 	g.screen = screen
 	g.listening = 0
@@ -145,14 +148,15 @@ static func interrupt(g):
 
 # Direct links enter a ready screen so the CPU cannot play before the
 # player has seen the matchup and unlocked the browser audio context.
-static func matchup(g, leader, training=false):
+static func matchup(g, leader, training=false, plaza=-1):
 	if leader < 0 or leader >= g.db.size():
 		return
 	g.mode = "training" if training else "cpu"
+	g.players = [-1,-1]
 	var kit = g.db[leader].kit
 	g.pick = [leader,kit.get("foe",leader^1)]
-	g.stage = kit.get("stage",int(leader/2.0))
-	g.expanded = leader >= 4
+	g.stage = plaza if plaza >= 0 else kit.get("stage",int(leader/2.0))
+	g.expanded = leader >= Cast.STARS.size()
 	g.series = 0
 	g.seat = 0
 	g.lesson = 0
@@ -281,6 +285,8 @@ static func update_fx(g):
 static func record(g):
 	var s = g.s
 	var entry = {"a":g.pick[0],"b":g.pick[1],"arena":g.stage,"mode":g.mode,"win":s.winner,"p":s.points.duplicate(),"seconds":int(s.ticks/60.0)}
+	if g.players[0] >= 0 or g.players[1] >= 0:
+		entry["players"] = g.players.duplicate()
 	if not g.tape.full:
 		g.tape.summary = J.summary(s)
 		if J.valid(g.tape):
@@ -296,6 +302,7 @@ static func record(g):
 static func restart_replay(g,row):
 	g.replay = J.start(row)
 	g.s = B.create(row.a,row.b)
+	g.players = row.get("players",[-1,-1]).duplicate()
 	g.pick = [row.a,row.b]
 	g.mode = row.mode
 	g.stage = row.arena
@@ -316,7 +323,7 @@ static func review(g, index):
 		note(g,"Repetición incompatible")
 		return
 	g.original = {}
-	for k in ["screen","mode","s","stage","pick","motion","pan","shake","film","caster","fx","focus","boxes"]:
+	for k in ["screen","mode","s","stage","pick","players","motion","pan","shake","film","caster","fx","focus","boxes"]:
 		g.original[k] = g[k]
 	restart_replay(g,entry)
 
@@ -386,6 +393,7 @@ static func join(g,seat,left,right,stage,assist_left,assist_right):
 	g.series = 0
 	g.lesson = 0
 	g.stage = stage
+	g.players = [-1,-1]
 	g.pick = [left,right]
 	start(g)
 	g.s.fighters[0].pad.assisted = assist_left
@@ -580,6 +588,7 @@ static func hit_index(g, x, y):
 
 static func page(g, route, index):
 	if Campaign.open_page(g,g.book_id,route,index):
+		g.players = [-1,-1]
 		go(g,"chapter")
 
 static func action(g, act, arg: Variant=0):
@@ -602,22 +611,40 @@ static func action(g, act, arg: Variant=0):
 		page(g,g.chapter.route,arg)
 	elif act == "mode":
 		g.mode = arg
-		g.expanded = g.pick[0] >= 4 or g.pick[1] >= 4
+		g.expanded = g.screen in ["ready","result"] and g.pick[0] >= Cast.STARS.size()
+		if not g.expanded:
+			g.pick = [Cast.cast(g,0),Cast.cast(g,1)]
+			g.players = [-1,-1]
 		g.seat = 0
 		g.series = 0
 		g.lesson = 0
 		go(g,"select",g.pick[0])
 	elif act == "region":
 		g.expanded = not g.expanded
-		go(g,"select",g.pick[g.seat] if g.expanded else mini(g.pick[g.seat],3))
+		if g.expanded:
+			g.players[g.seat] = Cast.cast(g,g.seat)
+		go(g,"select",g.pick[g.seat] if g.expanded else Cast.cast(g,g.seat))
+	elif act == "partner" and g.screen == "select" and g.expanded:
+		var n = g.players[g.seat]
+		g.players[g.seat] = 1-(n if n >= 0 else Cast.cast(g,g.seat))
 	elif act == "fighter" and J.bounded(arg,0,g.db.size()-1):
+		if arg < Cast.STARS.size():
+			g.players[g.seat] = -1
+		elif g.players[g.seat] < 0:
+			g.players[g.seat] = Cast.owner(arg,g.seat,g.pick[1-g.seat])
 		g.pick[g.seat] = arg
 		if g.seat == 0 and g.mode not in ["arcade","tutorial"]:
 			g.seat = 1
+			if not g.expanded:
+				g.pick[1] = 1-arg
+			else:
+				g.players[1] = 1-Cast.cast(g,0)
 			go(g,"select",g.pick[1])
 		else:
+			if g.mode in ["tutorial","arcade"]:
+				g.players[1] = 1-Cast.cast(g,0)
 			if g.mode == "tutorial":
-				g.pick[1] = g.db[arg].kit.get("foe",(arg+1)%4)
+				g.pick[1] = g.db[arg].kit.get("foe",arg^1)
 			if g.mode == "arcade":
 				g.ladder = [(arg+1)%4,(arg+2)%4,(arg+3)%4]
 				if g.expanded or arg >= 4:
@@ -709,9 +736,9 @@ static func action(g, act, arg: Variant=0):
 		g.device = (g.device+1)%4
 	elif act == "page":
 		g.bind_page = 1-g.bind_page
-	elif act == "help":
+	elif act in ["help","card"]:
 		g.guide_tab = 0
-		g.guide = g.pick[0]
+		g.guide = arg if act == "card" else g.pick[0]
 		g.back_to = g.screen
 		go(g,"guide")
 	elif act == "drill" and g.screen == "guide" and arg >= 0 and arg < Drill.TOTAL:

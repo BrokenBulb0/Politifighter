@@ -1,8 +1,8 @@
 # Fernando Lugo · El Obispo
 
-Paraguay · 2008 · Repique
+Paraguay · 2008 · Poderes invitados
 
-[Retrato](../sur/surtres.png), abajo a la derecha · [Cuerpo entero](../sur/guardia3.png) · [Máquina Repique](../../constructs/repique.png)
+[Retrato](../sur/surtres.png), abajo a la derecha · [Cuerpo entero](../sur/guardia3.png)
 
 Fernando Lugo fue obispo de la diócesis de San Pedro antes de llegar a la presidencia de Paraguay en 2008. Fuente en [cidob.org](https://www.cidob.org/lider-politico/fernando-lugo-mendez). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#pry-1).
 
@@ -12,7 +12,7 @@ La campana astral repica cada vez que alguien pide silencio. Su sonido cambia de
 
 Contracanto responde al contacto y carga tu energía. Lanza Doble llamada cuando el rival dude en atacar. Toque de queda tarda en salir. Alcanzará a quien espere de pie incluso a media distancia.
 
-Grabación de voz pendiente. Este participante solo reproduce efectos.
+[Escuchar la voz y ver el crédito](https://brokenbulb0.github.io/Politifighter/?voces=lugo)
 
 ## Técnicas a 60 Hz
 

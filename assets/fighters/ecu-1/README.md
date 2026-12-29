@@ -1,6 +1,8 @@
 # Abdalá Bucaram · El Loco
 
-[Ver dibujo de combate](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=quito) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=bucaram) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=bucaram) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
+[81 poses](combate.png) · [Fuentes de animación](../../../references/cels/README.md)
+
+[Ver concepto de cuerpo entero](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=bucaram) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=bucaram) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=bucaram) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
 
 ![Bucaram en la galería](../../../docs/qa/bucaram.png)
 
@@ -10,7 +12,7 @@
 
 Paso de tarima finta hacia atrás antes de avanzar. Alterna con Redoble rasante para vencer la guardia alta. Bis de espejo responde de cerca. Si lo anticipan, el agarre atraviesa tu contraataque.
 
-La cinta de notas acompaña una finta corta. El tambor de Redoble rasante viaja a ras del suelo. El espejo responde a un ataque cercano. El micrófono asciende para interceptar un salto. El definitivo lanza una larga onda de sonido con espirales de metal y notas. El autómata Resonador ejecuta el ataque. Se escucha el primer grito de [esta grabación](https://tuna.voicemod.net/sound/ea2cb320-c5f8-411d-b42b-0372b940a512) a velocidad original. El contexto de combate es ficticio.
+La cinta de notas acompaña una finta corta. El tambor de Redoble rasante viaja a ras del suelo. El espejo responde a un ataque cercano. El micrófono asciende para interceptar un salto. El definitivo lanza una larga onda de sonido con espirales de metal y notas. Se escucha el primer grito de [esta grabación](https://tuna.voicemod.net/sound/ea2cb320-c5f8-411d-b42b-0372b940a512) a velocidad original. El contexto de combate es ficticio.
 
 <!-- MOVES -->
 | Técnica y ensayo | Táctil | Clásico | Inicio | Activo | Recuperación | Daño base |

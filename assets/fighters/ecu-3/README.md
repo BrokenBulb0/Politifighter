@@ -1,6 +1,8 @@
 # Lenín Moreno · El Estratega
 
-[Ver dibujo de combate](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=mayo) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=moreno) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=moreno) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
+Poderes invitados de Lenín Moreno. Elige a Bucaram o Milei para ejecutarlos.
+
+[Ver concepto de cuerpo entero](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=moreno) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=moreno) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=moreno) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
 
 ![Moreno en la galería](../../../docs/qa/moreno.png)
 

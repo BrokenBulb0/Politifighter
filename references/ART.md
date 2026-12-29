@@ -146,9 +146,13 @@ Use case: original hand-pixeled VFX sprite atlas, production game art. A single 
 
 </details>
 
+## Animación de luchadores
+
+[Hojas de Bucaram y Milei e instrucciones de producción](cels/README.md). Los siguientes diseños mecánicos se retiraron del juego el 29 de diciembre. Se conserva su registro histórico.
+
 ## Hojas de autómatas · primer grupo
 
-Se conservan los PNG transparentes originales de ImageGen en [assets/constructs](../assets/constructs). Los 16 dibujos de cada hoja incluyen los estados corporales del luchador mecánico. Los retratos no se usaron para generar los movimientos.
+Se conservan los PNG transparentes originales de ImageGen en [el archivo de la versión anterior](https://github.com/BrokenBulb0/Politifighter/tree/524dbc3/assets/constructs). Los 16 dibujos de cada hoja incluyen los estados corporales del luchador mecánico. Los retratos no se usaron para generar los movimientos.
 
 ### resonador
 

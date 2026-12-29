@@ -1,8 +1,8 @@
 # Víctor Paz Estenssoro · El Reformista
 
-Bolivia · 1985 · Pliego
+Bolivia · 1985 · Poderes invitados
 
-[Retrato](../sur/suruno.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia1.png) · [Máquina Pliego](../../constructs/pliego.png)
+[Retrato](../sur/suruno.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia1.png)
 
 Víctor Paz Estenssoro fue elegido cuatro veces presidente de Bolivia. Inició su último mandato en 1985. Fuente en [cidob.org](https://www.cidob.org/lider-politico/victor-paz-estenssoro). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#bol-2).
 

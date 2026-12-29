@@ -32,7 +32,7 @@ def validate(rows):
     kits = json.loads((ROOT / "data/league.json").read_text(encoding="utf8"))["kits"]
     assert len(kits) == 25
     assert {k["roster_id"] for k in kits} == {r["id"] for r in rows if r["iso3"] in SOUTH}
-    assert len({k["id"] for k in kits}) == len({k["machine"] for k in kits}) == len(kits)
+    assert len({k["id"] for k in kits}) == len({k["timbre"] for k in kits}) == len(kits)
     atlas = json.loads((ROOT / "data/atlas.json").read_text(encoding="utf8"))
     recordings = json.loads((ROOT / "references/voice.json").read_text(encoding="utf8"))
     assert {k["id"] for k in kits if k.get("voice")} == set(recordings)
@@ -45,7 +45,8 @@ def validate(rows):
         assert [m["name"] for m in row["special_moves"]] == kit["titles"][:4]
         assert [m["input"] for m in row["special_moves"]] == ["236P","214P","214K","623P"]
         assert row["super_input"] == "236236P"
-        assert (ROOT / "assets/constructs" / (kit["machine"] + ".png")).is_file()
+        if kit["id"] in ("bucaram", "milei"):
+            assert (ROOT / "assets/fighters" / kit["roster_id"] / "combate.png").is_file()
         faces = atlas[kit["id"]]
         if "sheet" in faces:
             assert (ROOT / "assets/fighters/sur" / (faces["sheet"] + ".png")).is_file()

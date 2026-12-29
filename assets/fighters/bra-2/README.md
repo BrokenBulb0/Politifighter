@@ -1,8 +1,8 @@
 # Jair Bolsonaro · El Capitán
 
-Brasil · 2019 · Sonar
+Brasil · 2019 · Poderes invitados
 
-[Retrato](../sur/surdos.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia2.png) · [Máquina Sonar](../../constructs/sonar.png)
+[Retrato](../sur/surdos.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia2.png)
 
 Jair Bolsonaro fue capitán del Ejército de Brasil y diputado federal antes de asumir la presidencia en 2019. Fuente en [biblioteca.presidencia.gov.br](https://www.biblioteca.presidencia.gov.br/presidencia/ex-presidentes/bolsonaro/Bolsonaro). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#bra-2).
 

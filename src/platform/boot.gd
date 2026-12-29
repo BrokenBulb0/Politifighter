@@ -4,6 +4,9 @@ const Game = preload("res://src/app.gd")
 const Pace = preload("res://src/platform/pacing.gd")
 const Touch = preload("res://src/input/touch.gd")
 const ASSETS = {
+	"gritos":"res://assets/fx/gritos.png",
+	"actor-bucaram":"res://assets/fighters/ecu-1/combate.png",
+	"actor-milei":"res://assets/fighters/arg-1/combate.png",
 	"grapples":"res://assets/fx/grapples.png",
 	"strokes":"res://assets/fx/strokes.png",
 	"impact":"res://assets/fx/impact.png",
@@ -70,7 +73,7 @@ static func unpack(value):
 static func read_json(path):
 	var data = unpack(JSON.parse_string(FileAccess.get_file_as_string(path)))
 	if path == "res://data/atlas.json":
-		data.constructs = unpack(JSON.parse_string(FileAccess.get_file_as_string("res://data/constructs.json")))
+		data.actors = unpack(JSON.parse_string(FileAccess.get_file_as_string("res://data/actors.json")))
 		data.recordings = unpack(JSON.parse_string(FileAccess.get_file_as_string("res://data/recordings.json")))
 	return data
 
@@ -407,9 +410,7 @@ func _draw():
 	for key in needed:
 		if textures.has(key):
 			continue
-		if key.begins_with("bot-"):
-			textures[key] = load("res://assets/constructs/"+key.substr(4)+".png")
-		elif key.begins_with("sur") or key.begins_with("guardia"):
+		if key.begins_with("sur") or key.begins_with("guardia"):
 			textures[key] = load("res://assets/fighters/sur/"+key+".png")
 		else:
 			textures[key] = load("res://assets/fx/"+key+".png")

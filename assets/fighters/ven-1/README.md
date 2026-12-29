@@ -1,8 +1,8 @@
 # Hugo Chávez · El Comandante
 
-Venezuela · 2006 · Antena
+Venezuela · 2006 · Poderes invitados
 
-[Retrato](../sur/surcinco.png), abajo a la derecha · [Cuerpo entero](../sur/guardia5.png) · [Máquina Antena](../../constructs/antena.png)
+[Retrato](../sur/surcinco.png), abajo a la derecha · [Cuerpo entero](../sur/guardia5.png)
 
 Hugo Chávez condujo el programa de radio y televisión Aló Presidente durante su presidencia de Venezuela. Fuente en [cidob.org](https://www.cidob.org/lider-politico/hugo-chavez-frias). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#ven-1).
 

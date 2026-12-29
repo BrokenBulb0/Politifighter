@@ -1,8 +1,8 @@
 # Ronald Venetiaan · El Matemático
 
-Surinam · 2005 · Órbita
+Surinam · 2005 · Poderes invitados
 
-[Retrato](../sur/surcuatro.png), abajo a la derecha · [Cuerpo entero](../sur/guardia4.png) · [Máquina Órbita](../../constructs/orbita.png)
+[Retrato](../sur/surcuatro.png), abajo a la derecha · [Cuerpo entero](../sur/guardia4.png)
 
 Ronald Venetiaan estudió matemáticas en la Universidad de Leiden antes de dedicarse a la docencia y la política en Surinam. Fuente en [gov.sr](https://gov.sr/oud-president-ronald-venetiaan-overladen/). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#sur-1).
 

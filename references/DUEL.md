@@ -1,6 +1,6 @@
 ## Ilustraciones de duelo · 27 de diciembre de 2026
 
-Se generó una ilustración fija por participante con la herramienta integrada ImageGen. Cada PNG mide 1254 × 1254 y tiene transparencia. Estas piezas se conservan para la portada, la selección, la presentación y la prueba a ciegas de perfil. Los combatientes animados de la plaza tienen sus propios dibujos en `assets/constructs`. Cada petición usó el texto común seguido del texto de la ficha. [Fuentes de observación](ROSTROS.md).
+Se generó una ilustración fija por participante con la herramienta integrada ImageGen. Cada PNG mide 1254 × 1254 y tiene transparencia. Estas piezas se conservan para la portada, la selección, la presentación y la prueba a ciegas de perfil. Los combatientes animados de la plaza tienen sus propios dibujos en [el registro de animación](cels/README.md). Cada petición usó el texto común seguido del texto de la ficha. [Fuentes de observación](ROSTROS.md).
 
 ### Dirección común
 

@@ -1,8 +1,8 @@
 # Juan Domingo Perón · El General
 
-Argentina · 1952 · Clarín
+Argentina · 1952 · Poderes invitados
 
-[Retrato](../sur/suruno.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia1.png) · [Máquina Clarín](../../constructs/clarin.png)
+[Retrato](../sur/suruno.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia1.png)
 
 Militar de carrera, Juan Domingo Perón fue elegido presidente argentino en tres ocasiones. Fuente en [casarosada.gob.ar](https://www.casarosada.gob.ar/la-casa-rosada/bustos-presidenciales/50907-juan-domingo-peron-1895-1974). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#arg-2).
 

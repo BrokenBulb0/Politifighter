@@ -1,8 +1,8 @@
 # José Mujica · El Austero
 
-Uruguay · 2012 · Termo
+Uruguay · 2012 · Poderes invitados
 
-[Retrato](../sur/surcinco.png), arriba a la derecha · [Cuerpo entero](../sur/guardia5.png) · [Máquina Termo](../../constructs/termo.png)
+[Retrato](../sur/surcinco.png), arriba a la derecha · [Cuerpo entero](../sur/guardia5.png)
 
 José Mujica fue ministro de Ganadería, Agricultura y Pesca de Uruguay. Presidió el país de 2010 a 2015. Fuente en [gub.uy](https://www.gub.uy/presidencia/comunicacion/noticias/uruguay-luto-murio-expresidente-jose-pepe-mujica). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#ury-1).
 
@@ -12,7 +12,7 @@ El mate de madera controla los turnos de una ronda interminable. Quien se salta 
 
 Bombilla larga golpea desde lejos. Cebada corta devuelve energía si intercepta un golpe. Ronda de mate corta el avance por abajo. Guarda el súper para encadenar presión con alcance extra.
 
-Grabación de voz pendiente. Este participante solo reproduce efectos.
+[Escuchar la voz y ver el crédito](https://brokenbulb0.github.io/Politifighter/?voces=mujica)
 
 ## Técnicas a 60 Hz
 

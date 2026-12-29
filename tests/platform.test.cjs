@@ -191,11 +191,11 @@ test('keyboard, stick and D-pad retain selection columns and suppress repeated d
   ui.key('ArrowDown');assert.equal(ui.state().focus,2);
   press(15);assert.equal(ui.state().focus,3);
   axis(0,-0.98);assert.equal(ui.state().focus,1);
-  press(0);ui.frames(6);assert.equal(ui.state().focus,1);
-  axis(0,0);axis(0,0.94);assert.equal(ui.state().focus,3);
-  axis(0,0);axis(-0.81,0.07);assert.equal(ui.state().focus,2);
+  press(0);ui.frames(6);assert.equal(ui.state().focus,0);
+  axis(0,0);axis(0,0.94);assert.equal(ui.state().focus,2);
+  axis(0,0);axis(0,-0.99);assert.equal(ui.state().focus,0);
   axis(0,0);ui.key('NumpadEnter');assert.equal(ui.state().screen,'stage');
-  assert.deepEqual([...ui.state().pick],[1,2]);
+  assert.deepEqual([...ui.state().pick],[1,0]);
   ui.key('Tab');assert.equal(ui.state().focus,1);
   ui.window.emit('keydown',{code:'Tab',shiftKey:true});assert.equal(ui.state().focus,0);
 });
@@ -231,12 +231,12 @@ test('a slow network displays the title, then the selector, without running a hi
   ui.key('Enter');assert.equal(ui.state().pick[0],0);
   releaseCards();await new Promise(r=>setImmediate(r));ui.frames(2);
   assert.equal(ui.state().tier,1);assert.equal(ui.state().screen,'select');assert.equal(ui.state().waiting,false);
-  ui.key('ArrowDown');ui.key('Enter');ui.key('Enter');
+  ui.key('ArrowRight');ui.key('Enter');ui.key('Enter');
   assert.equal(ui.state().screen,'stage');
   ui.key('Enter');assert.equal(ui.state().screen,'fight');assert.equal(ui.nodes['#boot'].hidden,false);
   ui.key('KeyJ');ui.frames(300);assert.equal(ui.state().tick,0);
   releaseFX();await new Promise(r=>setImmediate(r));ui.frames(4);
-  assert.equal(ui.state().art.ready,24);assert.equal(calls,24);assert.equal(ui.state().waiting,false);
+  assert.equal(ui.state().art.ready,23);assert.equal(calls,23);assert.equal(ui.state().waiting,false);
   assert.ok(ui.state().tick<5);assert.equal(ui.state().held,0);
   ui.frames(110);assert.ok(ui.state().tick>100);
 });
@@ -253,21 +253,21 @@ test('medium and low textures restore original dimensions after a rapid graphics
   const ui=await shell(844,390,true,{}, {},{Image:Atlas,createImageBitmap:resize});
   const settle=async()=>{await new Promise(resolve=>setImmediate(resolve));ui.frames(3)};
   const memory=()=>ui.state().art.pixels*4/1048576;
-  assert.equal(ui.state().art.scaled,20);
-  assert.ok(memory()<55&&memory()>53);
+  assert.equal(ui.state().art.scaled,19);
+  assert.ok(memory()<57&&memory()>56);
   ui.tap(475,278);ui.tap(551,79); // graphics
   ui.tap(183,128);await settle();
-  assert.equal(ui.state().art.scaled,24);assert.ok(memory()<37&&memory()>35);
+  assert.equal(ui.state().art.scaled,23);assert.ok(memory()<39&&memory()>38);
   ui.tap(280,128);ui.tap(280,128);ui.tap(280,128);await settle();
-  assert.equal(ui.state().art.scaled,0);assert.equal(ui.state().art.pixels,37744888);
-  assert.equal(ui.state().art.retuning,false);assert.ok(closes>=24);
+  assert.equal(ui.state().art.scaled,0);assert.equal(ui.state().art.pixels,40011368);
+  assert.equal(ui.state().art.retuning,false);assert.ok(closes>=23);
 });
 
 test('unsupported resize options retain playable full-size originals',async()=>{
   for(const fn of [undefined,async()=>{throw Error('unsupported')},async im=>({width:im.width,height:im.height,close(){}})]){
     const ui=await shell(844,390,true,{}, {},{
       Image:class{async decode(){this.width=1024;this.height=1024}},createImageBitmap:fn});
-    assert.equal(ui.state().art.ready,24);assert.equal(ui.state().art.scaled,0);
+    assert.equal(ui.state().art.ready,23);assert.equal(ui.state().art.scaled,0);
     ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
     ui.frames(111);assert.equal(ui.state().mode,'training');
   }
@@ -346,10 +346,10 @@ test('Story art is loaded only for the books and released on entering combat, in
     const next=async()=>{await new Promise(r=>setImmediate(r));ui.frames(2)};
     assert.equal(count,0);ui.tap(490,118);ui.tap(477,172);
     await next();assert.equal(ui.state().screen,'books');assert.equal(count,1);
-    assert.equal(ui.state().art.ready,missing?24:25);
+    assert.equal(ui.state().art.ready,missing?23:24);
     ui.tap(410,147);ui.tap(470,249);assert.equal(ui.state().screen,'chapter');
     ui.tap(364,309);await next();assert.equal(ui.state().screen,'fight');
-    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,24);
+    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,23);
     assert.equal(count,1);
   }
 });
@@ -366,14 +366,14 @@ test('mobile regional menu releases all twelve plates and loads exactly the sele
   ui.tap(498,201);ui.tap(358,318);
   await settle();
   assert.ok(ui.state().expanded);
-  assert.equal(ui.state().art.ready,36);
+  assert.equal(ui.state().art.ready,35);
   ui.tap(438,144);ui.tap(582,314);await settle();
   assert.equal(ui.state().screen,'stage');assert.deepEqual([...ui.state().pick],[7,24]);
-  assert.equal(ui.state().art.ready,24);
+  assert.equal(ui.state().art.ready,23);
   ui.tap(128,160);await settle();ui.frames(114);
-  assert.equal(ui.state().screen,'fight');assert.equal(ui.state().art.ready,30);
+  assert.equal(ui.state().screen,'fight');assert.equal(ui.state().art.ready,25);
   assert.ok(ui.state().tick>=100);
   ui.tap(320,69);await settle();assert.equal(ui.state().screen,'pause');
   ui.tap(310,326);await settle();assert.equal(ui.state().screen,'home');
-  assert.equal(ui.state().art.ready,24);
+  assert.equal(ui.state().art.ready,23);
 });

@@ -6,7 +6,7 @@ Se mantiene Godot 4.4.1 con GDScript y el renderizador de compatibilidad. Altern
 
 ## 02 · Personajes y efectos
 
-Cada político del primer lote tiene dos ilustraciones estáticas originales. Se retiraron los primeros prototipos de autómatas y después se probaron dos campos de energía. La plaza actual muestra un luchador mecánico distinto por cada político, con 16 poses corporales originales y contacto anclado al fotograma activo. La obra mantiene separadas la capa de retratos y la simulación. La animación de figuras públicas requiere material visual que aporte el usuario. La prueba de reconocimiento sin los nombres sigue abierta.
+La captura adjunta del usuario incluyó los retratos de Bucaram y Milei. Se adaptaron a [dos series de animación](../references/cels/README.md) y se retiraron los cuerpos mecánicos de todas las plataformas. Para conservar las 150 técnicas existentes se separó la elección de luchador de la de poderes invitados. Las fichas de los invitados siguen teniendo imágenes fijas. Hay que disponer de material visual aportado por el usuario para animar a cada figura restante. La prueba de reconocimiento sin nombres sigue abierta.
 
 ## 03 · Entrada común
 

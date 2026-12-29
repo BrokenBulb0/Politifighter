@@ -1,8 +1,8 @@
 # Álvaro Uribe · El Jinete
 
-Colombia · 2002–2010 · Galope
+Colombia · 2002–2010 · Poderes invitados
 
-[Retrato](../sur/surtres.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia3.png) · [Máquina Galope](../../constructs/galope.png)
+[Retrato](../sur/surtres.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia3.png)
 
 Álvaro Uribe fue gobernador de Antioquia y presidente de Colombia en dos períodos consecutivos. Fuente en [cidob.org](https://www.cidob.org/lider-politico/alvaro-uribe-velez). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#col-2).
 

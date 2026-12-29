@@ -89,6 +89,25 @@
     "rights": "Dominio público en Argentina",
     "sha256": "66d1fbd170a88efa89e554da854e965ac7548f9cc52a5e77df966ae8719b745f"
   },
+  "morales": {
+    "file": "evo1.mp3",
+    "sample": "humanidad",
+    "phrase": "Para bien de la humanidad",
+    "start_ms": 1320002,
+    "end_ms": 1321210,
+    "title": "Inauguración del XVII Consejo Presidencial Andino",
+    "source": "https://archive.org/details/EvoTarija",
+    "context": "https://www.comunidadandina.org/notas-de-prensa/en-medio-de-gran-expectativa-se-inicia-xvii-cumbre-presidencial-andina/",
+    "credit": "EvoTarija · Internet Archive",
+    "label": "Consejo Presidencial Andino · 2007",
+    "rights": "Dominio público según la ficha",
+    "use": "Cierre de las palabras de apertura del encuentro en Tarija. El recorte conserva el sentido de su deseo para la reunión. El vínculo con Vendaval de hojas es una asociación del juego. La indicación de dominio público es del depositante y debe revisarse para distribución comercial.",
+    "license": "https://archive.org/details/EvoTarija",
+    "original_sha256": "a8ae2265ed9b315bbc3334d80eed99b36b43ef151794c1af0fcf848b4ed75036",
+    "playback_percent": 100,
+    "cutoff": 3520,
+    "sha256": "00446c694d533ec7c9154c5b9fd0f84c41b88afdb4ec75509251d29473ad2425"
+  },
   "lula": {
     "file": "lulaspeech.webm",
     "sample": "seguranca",
@@ -221,6 +240,24 @@
     ],
     "sha256": "298e6320dc6c174898b63e720911c9a1032c75d9369c99bb9e05c515a9626e1b"
   },
+  "lugo": {
+    "file": "fp.mp3",
+    "sample": "resplandezca",
+    "phrase": "Resplandezca",
+    "start_ms": 1405450,
+    "end_ms": 1407140,
+    "title": "Primera intervención en la Asamblea General de la ONU, 24 de septiembre de 2008",
+    "source": "https://archive.org/details/PresidentFernandoLugo-U.n.FirstParticipation",
+    "context": "https://www.un.org/es/ga/63/generaldebate/24sept08.shtml",
+    "credit": "Gunter Krone · Internet Archive",
+    "label": "Naciones Unidas · Nueva York, 2008",
+    "rights": "Dominio público según la ficha",
+    "use": "En el discurso pide que la amistad resplandezca frente a la hostilidad. La palabra se extrae sin empalmes de su intervención antes de los comentarios del periodista. Se asocia por ficción al destello de Campanada astral. La declaración de dominio público corresponde a la ficha del depositante y queda pendiente de revisión comercial.",
+    "license": "https://archive.org/details/PresidentFernandoLugo-U.n.FirstParticipation",
+    "original_sha256": "7a203f9a79f11829ebda9e40232654c33b1459cd184136b5753c08b558931a0d",
+    "playback_percent": 100,
+    "sha256": "877c0e1830f8ab601dae8e5b99ab8f982ea17709351cd26cc962386b3e4c62b2"
+  },
   "garcia": {
     "file": "garciadebate.ogg",
     "sample": "errores",
@@ -260,6 +297,24 @@
       66999999
     ],
     "sha256": "c5061419ce5be7067f886abb2abd3997b9bbb676dab67fb6d57da8d6daf1537f"
+  },
+  "mujica": {
+    "file": "mujica.webm",
+    "sample": "vecina",
+    "phrase": "Y mucho más con la vecina",
+    "start_ms": 75155,
+    "end_ms": 76910,
+    "title": "Cumbre del Mercosur, Brasilia, 7 de diciembre de 2012",
+    "source": "https://commons.wikimedia.org/wiki/File%3APresidente_do_Uruguai%2C_Jos%C3%A9_Pepe_Mujica%2C_fala_sobre_os_planos_para_o_Mercosul.webm",
+    "context": "https://www.youtube.com/watch?v=phNETSZvykM",
+    "credit": "EBC na Rede · Wikimedia Commons",
+    "label": "Cumbre del Mercosur · 2012",
+    "rights": "CC BY 3.0",
+    "use": "Mujica responde a una pregunta de periodistas sobre su relación con las presidentas de Brasil y Argentina. El fragmento conserva sus palabras y la conversación de fondo. El uso al activar Escudo de mate es ficticio.",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "original_sha256": "3cf070c7d4392bcb3790531ef4959f9505f3cb5f0dc2ba3b4bdca2080d5643d6",
+    "playback_percent": 100,
+    "sha256": "0aa66ebee88b51331c6d58c7b06f1b75f3df045d00dc6978d0834f715b43e118"
   },
   "vazquez": {
     "file": "vazquezVOA.mp3",

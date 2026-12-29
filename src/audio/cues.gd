@@ -5,7 +5,7 @@ const SAMPLES = ["menu","ok","pause","start","fight","jump","dash","hit","block"
 	"dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","spin","shield","hydro","wave","storm","mind","platform",
 	"discharge","shutter","wings","scooter","crowd","quito_air","mayo_air",
 	"hook","smash","heel","low","braced","clamp","ground","step","swing","arc","gust",
-	"ahora","libertad","olvidar","sistema","honras","seguranca","honra","negarlo","protect","revivida","diferencia","trust","errores","momentum","imprescindible","piedra","venga",
+	"vecina","resplandezca","humanidad","ahora","libertad","olvidar","sistema","honras","seguranca","honra","negarlo","protect","revivida","diferencia","trust","errores","momentum","imprescindible","piedra","venga",
 	"toque","gala","tacon","ala","marcha",
 	"raiz","surco","corteza","brote","vendaval",
 	"hoja","pagina","pliegue","margen","decretos",

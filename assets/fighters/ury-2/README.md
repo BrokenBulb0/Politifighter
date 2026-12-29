@@ -1,8 +1,8 @@
 # Tabaré Vázquez · El Médico
 
-Uruguay · 2015 · Pulso
+Uruguay · 2015 · Poderes invitados
 
-[Retrato](../sur/surcinco.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia5.png) · [Máquina Pulso](../../constructs/pulso.png)
+[Retrato](../sur/surcinco.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia5.png)
 
 Tabaré Vázquez se especializó en radioterapia y trabajó como docente de la Facultad de Medicina de Uruguay. Fuente en [archivo.presidencia.gub.uy](https://archivo.presidencia.gub.uy/_web/noticias/2005/03/2005030104.htm). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#ury-2).
 

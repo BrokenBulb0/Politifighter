@@ -125,10 +125,10 @@ async function verify(name){
       }
       if(w===667){
         await tap(490,118);await wait('circuits');await tap(477,172);await wait('books');
-        await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,25);
+        await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,24);
         await tap(410,147);await wait('cover');await tap(470,249);await wait('chapter');
         await tap(364,309);await wait('fight');
-        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,24);
+        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,23);
         await page.keyboard.press('Escape');await wait('pause');
         await tap(308,241);await wait('home');
         await tap(382,319);await wait('guide');
@@ -158,8 +158,8 @@ async function verify(name){
       await wait('fight');
       const active=await state();
       assert.equal(active.mode,'training');
-      assert.equal(active.tier,2);assert.equal(active.art.ready,24);
-      assert.ok(active.art.pixels>0&&active.art.pixels<=37744888);
+      assert.equal(active.tier,2);assert.equal(active.art.ready,23);
+      assert.ok(active.art.pixels>0&&active.art.pixels<=40011368);
       if(!phone)assert.equal(active.art.scaled,0);
       console.log('PF_ATLAS',name,w,JSON.stringify(active.art));
       await page.waitForFunction(()=>pfInspect().tick>99);
@@ -266,7 +266,7 @@ async function verify(name){
         await page.goto(base+'?qa');await wait('home');
         await tap(498,201);await wait('select');
         await tap(358,318);
-        await page.waitForFunction(()=>pfInspect().expanded&&pfInspect().art.ready===36&&!pfInspect().waiting);
+        await page.waitForFunction(()=>pfInspect().expanded&&pfInspect().art.ready===35&&!pfInspect().waiting);
         // Lula and Maduro occupy different sheets. Neither should keep the
         // twelve menu sheets resident through the fight.
         await tap(438,144);
@@ -276,9 +276,9 @@ async function verify(name){
         assert.deepEqual((await state()).pick,[7,24]);
         await tap(128,160);await wait('fight');
         await page.waitForFunction(()=>pfInspect().tick>100);
-        assert.equal((await state()).art.ready,30);
+        assert.equal((await state()).art.ready,25);
         await tap(320,69);await wait('pause');await tap(310,326);await wait('home');
-        assert.equal((await state()).art.ready,24);
+        assert.equal((await state()).art.ready,23);
       }
       if(w===1280||w===844){
         await page.goto(base+'referencias/#ecu-1');

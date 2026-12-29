@@ -1,8 +1,8 @@
 # Gustavo Petro · El Tribuno
 
-Colombia · 2022 · Trueno
+Colombia · 2022 · Poderes invitados
 
-[Retrato](../sur/surdos.png), abajo a la derecha · [Cuerpo entero](../sur/guardia2.png) · [Máquina Trueno](../../constructs/trueno.png)
+[Retrato](../sur/surdos.png), abajo a la derecha · [Cuerpo entero](../sur/guardia2.png)
 
 Gustavo Petro, economista de formación, fue alcalde de Bogotá antes de asumir la presidencia de Colombia en 2022. Fuente en [presidencia.gov.co](https://www.presidencia.gov.co/gobierno/Paginas/presidente.aspx). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#col-1).
 

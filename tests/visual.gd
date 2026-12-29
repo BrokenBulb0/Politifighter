@@ -81,7 +81,7 @@ func run():
 	var names = ["wave","storm","mind","platform"]
 	for i in range(4):
 		g.mode = "training"
-		g.pick = [i,(i+1)%4]
+		g.pick = [i,i^1]
 		g.stage = [1,0,1,0][i]
 		App.start(g)
 		tick(100)

@@ -1,8 +1,8 @@
 # Chan Santokhi · El Inspector
 
-Surinam · 2020 · Lumen
+Surinam · 2020 · Poderes invitados
 
-[Retrato](../sur/surcinco.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia5.png) · [Máquina Lumen](../../constructs/lumen.png)
+[Retrato](../sur/surcinco.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia5.png)
 
 Chan Santokhi trabajó en la policía de Surinam y fue ministro de Justicia y Policía antes de asumir la presidencia en 2020. Fuente en [gov.sr](https://gov.sr/minister-van-justitie-en-politie-betuigt-medeleven-bij-overlijden-gewezen-president/). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#sur-2).
 

@@ -1,6 +1,8 @@
 # Javier Milei · General Ancap
 
-[Ver dibujo de combate](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=quito) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=milei) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=milei) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
+[81 poses](combate.png) · [Fuentes de animación](../../../references/cels/README.md)
+
+[Ver concepto de cuerpo entero](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=milei) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=milei) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=milei) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
 
 ![Milei en la galería](../../../docs/qa/milei.png)
 

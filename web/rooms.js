@@ -58,7 +58,7 @@ function PFRooms(g,bundle,actions){
   const create=el('makeCode'),connect=el('connectGuest'),ready=el('readyToFight');
   let guest=false,link=null;
   for(const [i,row] of g.db.entries()){
-    picked.add(new Option(row.kit.name,String(i)));
+    picked.add(new Option(i<2?row.kit.name:'Poderes de '+row.kit.name,String(i)));
   }
   const mark=text=>{el('roomState').textContent=text};
   function panel(name){
@@ -90,7 +90,7 @@ function PFRooms(g,bundle,actions){
     if(!guest)return;
     try{
       const invite=code.read(input.value,'offer');
-      mark(g.db[invite.seat].kit.name+' te espera en '+PF.arena.NAMES[invite.stage]+(invite.stun?' · Internet':' · Red local'));
+      mark((invite.seat<2?g.db[invite.seat].kit.name:'Poderes de '+g.db[invite.seat].kit.name)+' · '+PF.arena.NAMES[invite.stage]+(invite.stun?' · Internet':' · Red local'));
       if(invite.stun&&!useStun.checked)mark(el('roomState').textContent+' · Activa Internet si estás en otra red.');
     }catch(error){mark(error.message)}
   }

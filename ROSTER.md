@@ -1,6 +1,6 @@
 # Plantilla de 71 figuras políticas de 35 países
 
-El primer grupo reúne a Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno. La [selección de Sudamérica](https://brokenbulb0.github.io/Politifighter/?sudamerica) amplía el grupo a los 25 participantes de los doce países soberanos de la región. Cada figura política dirige una máquina de combate propia. El retrato del líder es una ilustración fija. Quedan 46 fichas editoriales fuera del combate. Los poderes y los duelos son ficción satírica.
+Abdalá Bucaram y Javier Milei luchan con animaciones propias. La [selección de Sudamérica](https://brokenbulb0.github.io/Politifighter/?sudamerica) reúne sus dos repertorios y los poderes invitados de otros 23 dirigentes de doce países, incluidos Rafael Correa y Lenín Moreno. Estos últimos tienen retrato y dibujo de cuerpo entero fijos. Quedan 46 fichas editoriales fuera del combate. Los poderes y los duelos son ficción satírica.
 
 La [base editorial](data/roster.json) se cruza con las [técnicas jugables](data/league.json) en cada compilación. El [archivo visual](references/FOTOS.md) reúne 247 referencias con enlaces a cada publicación. El [protocolo visual](docs/CHARACTER_LIKENESS.md) sigue abierto. Ningún personaje tiene aprobación final.
 

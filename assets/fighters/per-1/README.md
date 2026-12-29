@@ -1,8 +1,8 @@
 # Alberto Fujimori · El Ingeniero
 
-Perú · DÉCADA DE 1990 · Plano
+Perú · DÉCADA DE 1990 · Poderes invitados
 
-[Retrato](../sur/surcuatro.png), arriba a la derecha · [Cuerpo entero](../sur/guardia4.png) · [Máquina Plano](../../constructs/plano.png)
+[Retrato](../sur/surcuatro.png), arriba a la derecha · [Cuerpo entero](../sur/guardia4.png)
 
 Alberto Fujimori fue ingeniero agrónomo y rector de la Universidad Nacional Agraria La Molina antes de su elección en 1990. Fuente en [cidob.org](https://www.cidob.org/lider-politico/alberto-fujimori). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#per-1).
 

@@ -18,7 +18,7 @@ Leer docs/CHARACTER_LIKENESS.md. Fidelidad facial y corporal obligatoria para lo
 
 ## Estado de la primera versión
 
-La escena principal es `scenes/boot.tscn`. Las reglas compartidas viven en `src/combat`, los comandos en `src/input` y los 25 conjuntos jugables en `data/league.json`. Mantener las identidades políticas, la sátira ficticia y las ilustraciones editoriales fijas separadas de los autómatas animados. Tras cambiar una hoja de combate, ejecutar `node tools/measure_constructs.cjs` y revisar las 16 poses con `--report`. La animación de figuras públicas requiere material aportado por el usuario.
+La escena principal es `scenes/boot.tscn`. Las reglas compartidas viven en `src/combat`, los comandos en `src/input` y los 25 repertorios en `data/league.json`. Los dos luchadores de `src/view/actors.gd` proceden de los rostros de la captura aportada por el usuario. Mantener la identidad del luchador y el crédito de los poderes invitados en la previa, el marcador, el historial y la repetición. Conservar [las fuentes de animación](references/cels/README.md). Si cambia una hoja o ancla, ejecutar `node tools/pack_fighters.cjs` y validar con `--check`. Comparar las poses en el suelo, el contacto, el cruce de lado, los remates y el modo de movimiento reducido. Para animar a otras figuras públicas se requiere material visual aportado por el usuario.
 
 El [archivo visual](references/FOTOS.md) documenta los 71 nombres. Los archivos de consulta locales permanecen en `builds/referencias/`, separados de la edición publicada de enlaces. Verificar el inventario con `python3 tools/portraits.py`, las ilustraciones regionales con `node tools/measure_guards.cjs` y los efectos con `node tools/measure_bursts.cjs`.
 

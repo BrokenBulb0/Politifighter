@@ -1,8 +1,8 @@
 # Gabriel Boric · El Orador
 
-Chile · 2022 · Marea
+Chile · 2022 · Poderes invitados
 
-[Retrato](../sur/surdos.png), arriba a la derecha · [Cuerpo entero](../sur/guardia2.png) · [Máquina Marea](../../constructs/marea.png)
+[Retrato](../sur/surdos.png), arriba a la derecha · [Cuerpo entero](../sur/guardia2.png)
 
 Nacido en Punta Arenas, Gabriel Boric presidió la Federación de Estudiantes de la Universidad de Chile antes de ser diputado. Fuente en [bcn.cl](https://www.bcn.cl/historiapolitica/resenas_biograficas/wiki/Gabriel_Boric_Font). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#chl-1).
 

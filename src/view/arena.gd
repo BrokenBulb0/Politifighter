@@ -1,5 +1,5 @@
 extends RefCounted
-const Body = preload("res://src/view/construct.gd")
+const Body = preload("res://src/view/actors.gd")
 const B = preload("res://src/combat/bout.gd")
 const T = preload("res://src/input/touch.gd")
 const TestPad = preload("res://src/input/calibration.gd")
@@ -32,8 +32,7 @@ static func star(v, x, y, radius, n, rot, col, alpha=1.0):
 	v.poly(pts,col,alpha)
 
 static func illustration(v, g, id, center, foot, height, flip=false):
-	# Each editorial portrait is a fixed illustration. The combat timeline
-	# belongs to the independent energy fields, never to a person's artwork.
+	# A still from the editorial gallery. In the arena Actors selects cels.
 	if g.atlas[id].has("sheet"):
 		var size = mini(height,206)
 		var left = roundi(center-size*0.5)
@@ -71,13 +70,14 @@ static func station(seat):
 static func face_off(v, g):
 	for f in g.s.fighters:
 		var x = station(f.seat)
-		var h = HEIGHTS[f.id] if f.id < 4 else 176
+		var actor = Body.index(g,f)
+		var h = HEIGHTS[actor]
 		var side = 1-f.seat*2
 		v.oval(x,BASELINE,roundi(h*0.56),9,INK,0.41)
 		v.oval(x,BASELINE-1,roundi(h*0.48),5,INK,0.42)
 		for k in [-1,1]:
 			v.oval(x+k*h*0.36,BASELINE-1,24,4,INK,0.6)
-		stance(v,g,g.db[f.id].kit.id,x,BASELINE,h,side < 0)
+		Body.preview(v,g,actor,x,BASELINE,h,side < 0)
 
 static func bystander(v, g, first, frame, x, foot, height, flip=false):
 	var sheet = g.atlas["plaza-life"]
@@ -343,10 +343,10 @@ static func special(v, g, f, m, x, y, age, slot):
 		# The four anti-airs rise vertically along a short arc.
 		var height = m.top-m.bottom
 		var end_y = y-m.top+30
-		var cx = x+face*(m.reach-21-8*wave)
+		var cx = x+face*(m.reach-4 if f.id < 2 else m.reach-21-8*wave)
 		v.edge(x+face*10,y-m.bottom,cx,end_y,9,c,alpha*0.4)
 		v.edge(x+face*10,y-m.bottom,cx,end_y,2,W,alpha*0.92)
-		var span = 65+wave*26
+		var span = 47+wave*12 if f.id < 2 else 65+wave*26
 		technique(v,g,f.id,slot,cx,end_y+height*0.34*(1.0-u),span,face,alpha)
 		energy(v,g,f.id,cx,end_y-8,32+wave*16,alpha*0.64)
 	elif slot == 2 and f.id != 1:
@@ -381,7 +381,8 @@ static func special(v, g, f, m, x, y, age, slot):
 		elif m.tag == "vault":
 			arc = -20*wave
 		elif m.tag == "saw":
-			span = 55+sin(t*1.1)*4
+			cx = x+face*(m.reach-11)
+			span = 47+sin(t*1.1)*4
 			energy(v,g,f.id,cx,cy,span*1.6,alpha*0.72)
 		if m.tag in ["rush","slide","dance"] and g.cfg.quality > 0 and not g.cfg.calm:
 			for i in range(3):
@@ -468,7 +469,7 @@ static func power(v, g, f, m, x, y, kit):
 	if age <= 0:
 		if m.power >= 4 and m.level != "throw":
 			var r = 5+int(15*f.age/float(m.start))
-			var cast = Body.socket(g,f,roundi(g.pan))
+			var cast = Body.socket(g,f,roundi(f.x/4.0)-64-x)
 			hand = cast[0]
 			mid = cast[1]
 			energy(v,g,f.id,hand,mid,2.3*r,0.88)
@@ -487,7 +488,7 @@ static func power(v, g, f, m, x, y, kit):
 	var alpha = clampf((m.active+5-age)*0.2,0.0,1.0)
 	if m.tag == "wave":
 		var end_x = x+face*m.reach
-		var start = Body.socket(g,f,roundi(g.pan))
+		var start = Body.socket(g,f,roundi(f.x/4.0)-64-x)
 		hand = start[0]
 		var mouth = start[1]
 		if absf(end_x-hand) < 18:
@@ -527,7 +528,7 @@ static func power(v, g, f, m, x, y, kit):
 			v.edge(px,py,px+face*25,py-3,3,W,alpha)
 			v.edge(px-face*9,py+7,px+face*19,py+5,1,GOLD,alpha)
 	elif m.tag == "storm":
-		var tip = x+face*113
+		var tip = x+face*119
 		v.edge(x+face*15,mid+6,tip,mid-4,21,k,0.62*alpha)
 		v.edge(x+face*15,mid+6,tip,mid-4,11,INK,alpha)
 		v.edge(x+face*15,mid+6,tip,mid-4,4,c,alpha)
@@ -537,12 +538,12 @@ static func power(v, g, f, m, x, y, kit):
 				var ty = mid+6-(tx-x)*face*0.11+d*7
 				v.poly([tx,ty,tx+face*7,ty+d*11,tx+face*9,ty],c,alpha)
 		var spin = (2 if u < 0.62 else 3) if g.cfg.calm else [1,2,3,2][int(t/2.0)%4]
-		finale(v,g,1,x+face*70,mid,136+sin(t*0.4)*9,spin,face,alpha)
+		finale(v,g,1,x+face*93,mid+3,99+sin(t*0.4)*8,spin,face,alpha)
 		if g.cfg.quality > 0 and not g.cfg.calm:
 			for i in range(2):
 				var theta = i*PI+t*0.29
-				var dx = face*(71+cos(theta)*55)
-				finale(v,g,1,x+dx,mid+sin(theta)*47,41,i,face,alpha)
+				var dx = face*(94+cos(theta)*42)
+				finale(v,g,1,x+dx,mid+sin(theta)*45,34,i,face,alpha)
 	elif m.tag == "mind":
 		if g.s.fighters[1-f.seat].hold > 0:
 			return
@@ -686,7 +687,7 @@ static func draw_pressure(v, g, f, pan):
 			for j in range(3):
 				var theta = t*0.19+j*TAU/3.0
 				energy(v,g,f.id,lead[0]+cos(theta)*32,lead[1]+sin(theta)*32,18,0.96,j)
-		if m.level != "throw":
+		if m.level != "throw" and not charging(f,m):
 			power(v,g,f,m,x,y,kit)
 	if f.id == 3 and f.mode in ["walk","dash","jump"]:
 		var nozzle = x-direction*43
@@ -818,36 +819,43 @@ static func hud(v, g):
 	var s = g.s
 	for f in s.fighters:
 		var i = f.seat
-		var kit = g.db[f.id].kit
+		var kit = g.db[Body.index(g,f)].kit
 		var d = 1-2*i
 		var origin = 0 if i == 0 else 640
 		var left = 9 if i == 0 else 354
-		var edge = origin+d*61
+		var edge = origin+d*74
 		var col = GOLD if i == 0 else SKY
-		slant(v,left,9,277,46,-7*d,INK,0.94)
-		var pic_x = 12 if i == 0 else 586
-		v.box(pic_x,10,42,42,kit.accent)
-		portrait(v,g,kit.id,pic_x,10,42,i == 1)
-		v.label(kit.name,edge,20,15,W,-d,137,1)
+		slant(v,left,7,277,49,-7*d,INK,0.96)
+		var pic_x = 9 if i == 0 else 573
+		# The two editorial faces stay still at either end of the nameplates.
+		v.box(pic_x-3,4,64,64,INK)
+		v.box(pic_x-1,6,60,60,col)
+		v.box(pic_x,7,58,58,kit.accent)
+		portrait(v,g,kit.id,pic_x,7,58,i == 1)
+		v.label(kit.name,edge,19,15,W,-d,135,1)
+		if f.id >= Body.STARS.size():
+			slant(v,edge if i == 0 else edge-131,53,131,14,4,INK,0.95)
+			v.label("Poderes de "+g.db[f.id].kit.short,edge+6*d,60,10,g.db[f.id].kit.light,-d,120,1)
 		var tag = "J1" if i == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
 		if g.live and i == g.seat:
 			tag = "TÚ "+tag
-		v.label(tag,origin+264*d,20,11,col,d,39,1)
+		v.label(tag,origin+273*d,19,11,col,d,35,1)
 		var hp = f.hp/1000.0
 		var meter = f.meter/100.0
-		var start = 61 if i == 0 else 368
-		v.box(start,30,211,12,"#9e3345")
-		v.box(start+(211-211*hp if i == 0 else 0),30,211*hp,12,col if hp > 0.27 else RED)
-		v.box(start,30,211,3,W,0.39)
+		var start = 74 if i == 0 else 367
+		var length = 199
+		v.box(start,29,length,13,"#9e3345")
+		v.box(start+(length*(1-hp) if i == 0 else 0),29,length*hp,13,col if hp > 0.27 else RED)
+		v.box(start,29,length,3,W,0.39)
 		for j in range(1,10):
-			v.box(start+roundi(j*21.1),30,1,12,INK,0.3)
-		v.box(start,45,211,5,"#323755")
-		v.box(start+(0 if i == 0 else 211-211*meter),45,211*meter,5,W if meter >= 1 and g.motion%20 < 10 and not g.cfg.calm else kit.accent)
+			v.box(start+roundi(j*19.9),29,1,13,INK,0.3)
+		v.box(start,45,length,6,"#323755")
+		v.box(start+(length*(1-meter) if i == 0 else 0),45,length*meter,6,W if meter >= 1 and g.motion%20 < 10 and not g.cfg.calm else kit.accent)
 		for j in range(2):
-			diamond(v,origin+(207+j*13)*d,20,5,col if s.points[i] > j else "#5a5d79")
+			diamond(v,origin+(217+j*12)*d,19,4,col if s.points[i] > j else "#717897")
 		if f.meter >= 100 and g.mode not in ["tutorial","drill"]:
-			slant(v,pic_x,56,54,14,4,kit.accent)
-			v.label("MAX",pic_x+28,63,11,INK,0,48,1)
+			slant(v,pic_x-1,65,60,14,4,INK)
+			v.label("MAX",pic_x+29,72,11,GOLD,0,48,1)
 		if f.combo > 1 and f.stun > 0 and g.mode not in ["tutorial","drill"] and not (g.mode == "training" and g.lab.open):
 			var cx = 640-origin-d*170
 			slant(v,cx-34,54,66,22,4,INK,0.91)
@@ -1033,6 +1041,44 @@ static func psychic_backdrop(v,g,pan):
 		if fx.kind == "discharge":
 			effect(v,g,fx,pan,g.cfg.quality)
 
+static func charging(f,m):
+	return f.move == "super" and f.id < Body.STARS.size() and f.age <= m.start
+
+# Brief animated close-up, registered to startup and active frames. Keep it
+# behind the fighters, beside the pause control and clear of the life bars.
+static func close_up(v,g,pan):
+	if g.film <= 0:
+		return
+	for f in g.s.fighters:
+		if f.move != "super" or f.id >= Body.STARS.size():
+			continue
+		var m = B.move_data(g.db,f)
+		var tail = f.age-m.start
+		if tail > 7:
+			continue
+		var sign_dir = f.face
+		var x = roundi(f.x/4.0)-64-pan
+		var y = BASELINE-roundi(f.y/4.0)
+		if not g.cfg.calm:
+			var row = clampi(int((f.age-1)*4.0/m.start),0,3)
+			var intro = mini(4,f.age)
+			var ratio = minf(intro/4.0,(8-tail)/7.0)
+			var h = maxi(1,roundi(62*ratio))
+			var left = 31 if sign_dir > 0 else 351
+			var mid = 124 if g.mode in ["drill","tutorial"] else 93
+			var top = mid-roundi(h*0.5)
+			var edge = g.db[f.id].kit.light
+			var cell = (f.id*4+row)*128+64-h
+			v.box(-g.border,top-2,640+2*g.border,h+4,INK,0.52*ratio)
+			slant(v,left-4,top-3,265,h+6,8,INK)
+			slant(v,left-3,top-2,262,h+4,7,edge)
+			v.image("gritos",[3,cell,506,h*2],left,top,258,h,sign_dir < 0,1.0)
+			for j in [0,1,2]:
+				var px = left+(251 if sign_dir > 0 else -12)+sign_dir*j*9
+				slant(v,px,top-2,6,h+4,9,edge if j == 1 else INK)
+		if charging(f,m):
+			power(v,g,f,m,x,y,g.db[f.id].kit)
+
 static func draw(v, g):
 	var pan = roundi(g.pan)
 	if g.shake > 0 and not g.cfg.calm:
@@ -1047,6 +1093,7 @@ static func draw(v, g):
 			var yy = (i*67)%295+27
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
 	psychic_backdrop(v,g,pan)
+	close_up(v,g,pan)
 	round_banner(v,g)
 	for f in g.s.fighters:
 		Body.shadow(v,g,f,pan)
@@ -1094,6 +1141,7 @@ static func draw(v, g):
 		var span = 192 if tight else 226
 		var top = 332 if caption else 310
 		slant(v,cx-span*0.5-3,top,span,19,6,INK,0.94)
-		v.label("«"+kit.phrase+"»",cx,top+9,13,"#fff9e4",0,span-13)
+		var source = kit.short+"  " if quote >= Body.STARS.size() else ""
+		v.label(source+"«"+kit.phrase+"»",cx,top+9,13,"#fff9e4",0,span-13)
 	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open and not caption and quote < 0:
 		coach(v,g)

@@ -183,7 +183,7 @@ function preview(person){
  $('related').hidden=!person.game;
  if(!person.art)return;
  link($('related'),'Ficha de juego ↗',home+'?galeria='+person.game);
- link($('related'),'Combate ↗',home+'?combate='+person.game);
+ link($('related'),['bucaram','milei'].includes(person.game)?'Combate ↗':'Probar poderes ↗',home+'?combate='+person.game);
  const canvas=$('portrait'), image=new Image(), ctx=canvas.getContext('2d');
  canvas.setAttribute('aria-label','Caricatura de '+person.name);
  ctx.clearRect(0,0,canvas.width,canvas.height);

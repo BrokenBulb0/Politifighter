@@ -272,7 +272,7 @@ def plaza(name):
     return f
 
 
-# The actuator, material and envelope identify each of the regional machines.
+# Material, timbre and envelope distinguish the regional move sets.
 # These are nonmusical mechanical transients. No speech or borrowed recordings.
 def south_book():
     kits = json.loads((PATH.parents[2]/"data/league.json").read_text())["kits"][4:]
@@ -285,7 +285,7 @@ SOUTH = south_book()
 
 def regional(name):
     kit,slot,m,prop = SOUTH[name]
-    device = kit["machine"]
+    device = kit["timbre"]
     span = .85 if slot == 4 else .245+m[1]*.009+m[2]*.003
     f = Field(name,span)
     pitch = kit["tone"]/100

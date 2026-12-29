@@ -1,8 +1,8 @@
 # Michelle Bachelet · La Estratega
 
-Chile · 2014 · Égida
+Chile · 2014 · Poderes invitados
 
-[Retrato](../sur/surdos.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia2.png) · [Máquina Égida](../../constructs/egida.png)
+[Retrato](../sur/surdos.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia2.png)
 
 Médica de formación, Michelle Bachelet fue ministra de Salud y de Defensa de Chile antes de su primera presidencia. Fuente en [bcn.cl](https://www.bcn.cl/historiapolitica/resenas_parlamentarias/wiki/Michelle_Bachelet_Jeria). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#chl-2).
 

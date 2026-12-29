@@ -34,6 +34,12 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 «Tres honras» · 14260 a 16220 ms de [Plaza de Mayo, transmisión de Radio Nacional](https://commons.wikimedia.org/wiki/File:JuanDomingoPeron-RadioNacional.ogg). Radio Nacional Argentina. La ficha del archivo identifica la transmisión histórica como de dominio público en Argentina.
 
+## Evo Morales
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=morales) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=morales-5)
+
+«Para bien de la humanidad» · 1320002 a 1321210 ms de [Inauguración del XVII Consejo Presidencial Andino](https://archive.org/details/EvoTarija). EvoTarija · Internet Archive. [Dominio público según la ficha](https://archive.org/details/EvoTarija). Cierre de las palabras de apertura del encuentro en Tarija. El recorte conserva el sentido de su deseo para la reunión. El vínculo con Vendaval de hojas es una asociación del juego. La indicación de dominio público es del depositante y debe revisarse para distribución comercial.
+
 ## Luiz Inácio Lula Da Silva
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=lula) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=lula-5)
@@ -76,6 +82,12 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 «Mutual trust» · 174125 a 175614 ms de [Rueda de prensa de Irfaan Ali y Marco Rubio en Georgetown, 27 de marzo de 2025](https://www.dvidshub.net/video/956868/secretary-rubio-holds-joint-press-availability-with-guyanese-president-irfaan-ali). U.S. Department of State · DVIDS. [DVIDS · Dominio público](https://www.dvidshub.net/video/956868/secretary-rubio-holds-joint-press-availability-with-guyanese-president-irfaan-ali). Conferencia conjunta sobre cooperación bilateral. Crédito y estado de uso según la ficha de DVIDS. La muestra de origen y su huella corresponden al tramo inicial de 246000000 bytes del MP4.
 
+## Fernando Lugo
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=lugo) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=lugo-5)
+
+«Resplandezca» · 1405450 a 1407140 ms de [Primera intervención en la Asamblea General de la ONU, 24 de septiembre de 2008](https://archive.org/details/PresidentFernandoLugo-U.n.FirstParticipation). Gunter Krone · Internet Archive. [Dominio público según la ficha](https://archive.org/details/PresidentFernandoLugo-U.n.FirstParticipation). En el discurso pide que la amistad resplandezca frente a la hostilidad. La palabra se extrae sin empalmes de su intervención antes de los comentarios del periodista. Se asocia por ficción al destello de Campanada astral. La declaración de dominio público corresponde a la ficha del depositante y queda pendiente de revisión comercial.
+
 ## Alan García
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=garcia) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=garcia-5)
@@ -87,6 +99,12 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=santokhi) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=santokhi-5)
 
 «A good momentum» · 96702 a 97951 ms de [Rueda de prensa de Chan Santokhi y Marco Rubio en Paramaribo, 27 de marzo de 2025](https://www.dvidshub.net/video/956887/secretary-rubio-holds-joint-press-availability-with-surinamese-president-chandrikapersad-santokhi-parimaribo-suriname). U.S. Department of State · DVIDS. [DVIDS · Dominio público](https://www.dvidshub.net/video/956887/secretary-rubio-holds-joint-press-availability-with-surinamese-president-chandrikapersad-santokhi-parimaribo-suriname). Conferencia conjunta sobre cooperación bilateral. Crédito y estado de uso según la ficha de DVIDS. La muestra de origen y su huella corresponden al tramo inicial de 67000000 bytes del MP4.
+
+## José Mujica
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=mujica) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=mujica-5)
+
+«Y mucho más con la vecina» · 75155 a 76910 ms de [Cumbre del Mercosur, Brasilia, 7 de diciembre de 2012](https://commons.wikimedia.org/wiki/File%3APresidente_do_Uruguai%2C_Jos%C3%A9_Pepe_Mujica%2C_fala_sobre_os_planos_para_o_Mercosul.webm). EBC na Rede · Wikimedia Commons. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Mujica responde a una pregunta de periodistas sobre su relación con las presidentas de Brasil y Argentina. El fragmento conserva sus palabras y la conversación de fondo. El uso al activar Escudo de mate es ficticio.
 
 ## Tabaré Vázquez
 

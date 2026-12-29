@@ -1,8 +1,8 @@
 # Forbes Burnham · El Fundador
 
-Guyana · DÉCADA DE 1970 · Muralla
+Guyana · DÉCADA DE 1970 · Poderes invitados
 
-[Retrato](../sur/surtres.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia3.png) · [Máquina Muralla](../../constructs/muralla.png)
+[Retrato](../sur/surtres.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia3.png)
 
 Forbes Burnham fue primer ministro de Guyana en la independencia de 1966 y ocupó la presidencia ejecutiva desde 1980. Fuente en [parliament.gov.gy](https://www.parliament.gov.gy/documents/resolutions/2829-resolution_no._67.pdf#page=1). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#guy-2).
 

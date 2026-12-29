@@ -1,8 +1,8 @@
 # Nicolás Maduro · El Conductor
 
-Venezuela · 2013 · Expreso
+Venezuela · 2013 · Poderes invitados
 
-[Retrato](../sur/surseis.png), hoja individual · [Cuerpo entero](../sur/guardia6.png) · [Máquina Expreso](../../constructs/expreso.png)
+[Retrato](../sur/surseis.png), hoja individual · [Cuerpo entero](../sur/guardia6.png)
 
 Antes de su carrera política, Nicolás Maduro trabajó como conductor de autobús y dirigente sindical en Caracas. Fuente en [cidob.org](https://www.cidob.org/lider-politico/nicolas-maduro-moros). [Referencias y concepto](../../../references/SUDAMERICA.md) · [Consultar fotos públicas](https://brokenbulb0.github.io/Politifighter/referencias/#ven-2).
 

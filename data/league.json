@@ -22,7 +22,7 @@
       "episodes":["El micrófono impugna el orden del día. La urna le concede tres minutos y dos coros.","El eco presenta una moción de réplica. Se aprueba dos veces antes de llegar a la plaza.","El reloj se declara instrumento de percusión. Si suena la última campanada, empieza el bis."],
       "strategy":["Rompe el ritmo","Paso de tarima finta hacia atrás antes de avanzar. Alterna con Redoble rasante para vencer la guardia alta.","Bis de espejo responde de cerca. Si lo anticipan, el agarre atraviesa tu contraataque."],
       "grapple":{"name":"Lazo de tarima","lift":31,"push":16,"hint":"El cable lanza al rival en un arco corto."},
-      "machine":"resonador","id":"bucaram","voice":"ahora","phrase":"¡Y ahora!","phrase_frames":85,"roster_id":"ecu-1","name":"ABDALÁ BUCARAM","short":"BUCARAM","alias":"El Loco","country":"Ecuador","role":"RITMO Y ENGAÑO","accent":"#ff6044","light":"#ffce58",
+      "timbre":"resonador","id":"bucaram","voice":"ahora","phrase":"¡Y ahora!","phrase_frames":85,"roster_id":"ecu-1","name":"ABDALÁ BUCARAM","short":"BUCARAM","alias":"El Loco","country":"Ecuador","role":"RITMO Y ENGAÑO","accent":"#ff6044","light":"#ffce58",
       "height":128,"wide":23,"walk":10,"dash":25,"jump":49,"bonus":0,
       "titles":["Paso de tarima","Redoble rasante","Bis de espejo","Micrófono al cielo","¡Y AHORA!"],
       "specials":{
@@ -39,7 +39,7 @@
       "episodes":["La urna presenta un presupuesto de cien minutos. La motosierra propone dejarlo en noventa y nueve segundos.","Se recorta el peso del expediente. También el de la plaza, que empieza a flotar.","El reloj cotiza cada segundo al doble. La motosierra exige cerrar la sesión antes del próximo cambio."],
       "strategy":["Cierra el espacio","Entra con Corte de caja cuando el rival retroceda. A corta distancia, alterna el agarre con Motosierra iónica.","La motosierra tarda en recuperarse si falla. Reserva Alza vertical para frenar un salto."],
       "grapple":{"name":"Cadena de valor","lift":24,"push":14,"hint":"La cadena te deja cerca para volver a presionar."},
-      "machine":"cizalla","id":"milei","voice":"libertad","phrase":"¡Viva la libertad, carajo!","phrase_frames":87,"roster_id":"arg-1","name":"JAVIER MILEI","short":"MILEI","alias":"General Ancap","country":"Argentina","role":"PRESIÓN VELOZ","accent":"#55f2ac","light":"#c4ff5a",
+      "timbre":"cizalla","id":"milei","voice":"libertad","phrase":"¡Viva la libertad, carajo!","phrase_frames":87,"roster_id":"arg-1","name":"JAVIER MILEI","short":"MILEI","alias":"General Ancap","country":"Argentina","role":"PRESIÓN VELOZ","accent":"#55f2ac","light":"#c4ff5a",
       "height":135,"wide":20,"walk":13,"dash":31,"jump":52,"bonus":-4,
       "titles":["Motosierra iónica","Corte de caja","Salto de tasa","Alza vertical","TORMENTA DE MOTOSIERRA ENERGÉTICA"],
       "specials":{
@@ -56,7 +56,7 @@
       "episodes":["La urna se conecta a una transmisión del sábado. De la pantalla sale una pregunta con derecho a réplica.","El micrófono capta un pensamiento fuera de turno. El acta entera queda suspendida sobre la plaza.","La última pregunta se niega a terminar. Hay que devolverla al micrófono antes de que se cierre la señal."],
       "strategy":["Controla la distancia","Onda Sabatina viaja por la plaza. Enlace Mental acerca al rival para encadenar golpes cortos.","Si saltan la onda, usa Megáfono Astral. Guarda el influjo para un rival que haya fallado un ataque."],
       "grapple":{"name":"Órbita mental","lift":35,"push":12,"hint":"La órbita eleva al rival más alto con poco empuje."},
-      "machine":"oraculo","id":"correa","voice":"olvidar","phrase":"Jamás olvidar","phrase_frames":52,"roster_id":"ecu-2","name":"RAFAEL CORREA","short":"CORREA","alias":"El Sabatino","country":"Ecuador","role":"CONTROL PSÍQUICO","accent":"#c084ff","light":"#63faff",
+      "timbre":"oraculo","id":"correa","voice":"olvidar","phrase":"Jamás olvidar","phrase_frames":52,"roster_id":"ecu-2","name":"RAFAEL CORREA","short":"CORREA","alias":"El Sabatino","country":"Ecuador","role":"CONTROL PSÍQUICO","accent":"#c084ff","light":"#63faff",
       "height":140,"wide":19,"walk":9,"dash":24,"jump":51,"bonus":2,
       "titles":["Onda Sabatina","Enlace Mental","Réplica Psíquica","Megáfono Astral","INFLUJO PSÍQUICO"],
       "specials":{
@@ -73,7 +73,7 @@
       "episodes":["La urna convoca una mesa redonda. La plataforma lee el plano al revés y pone la mesa a girar.","Una comisión pierde el interruptor de gravedad. Las turbinas mantienen en su sitio los escaños.","El protocolo exige un aterrizaje por unanimidad. Queda una plaza en el aire y un único voto pendiente."],
       "strategy":["Defiende y responde","Escudo de Diálogo absorbe el impacto y refuerza el siguiente avance. Usa Giro de Gabinete contra guardias altas.","El súper mejora durante seis segundos el alcance de los golpes normales. Aprovecha el turbo para acercarte."],
       "grapple":{"name":"Pinza hidráulica","lift":28,"push":32,"hint":"La pinza empuja más lejos para recuperar terreno."},
-      "machine":"bastion","id":"moreno","voice":"sistema","phrase":"Sistema de inteligencia","phrase_frames":76,"roster_id":"ecu-3","name":"LENÍN MORENO","short":"MORENO","alias":"El Estratega","country":"Ecuador","role":"DEFENSA MÓVIL","accent":"#56b5ff","light":"#ff934f",
+      "timbre":"bastion","id":"moreno","voice":"sistema","phrase":"Sistema de inteligencia","phrase_frames":76,"roster_id":"ecu-3","name":"LENÍN MORENO","short":"MORENO","alias":"El Estratega","country":"Ecuador","role":"DEFENSA MÓVIL","accent":"#56b5ff","light":"#ff934f",
       "height":109,"wide":26,"walk":11,"dash":33,"jump":49,"bonus":5,
       "titles":["Turbo Presidencial","Giro de Gabinete","Escudo de Diálogo","Impulso Hidráulico","PROTOCOLO PRESIDENCIAL X"],
       "specials":{
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id":"peron","machine":"clarin","roster_id":"arg-2","name":"JUAN DOMINGO PERÓN","short":"PERÓN","alias":"El General","country":"Argentina","role":"AVANCE A COMPÁS","accent":"#4bb8ef","light":"#ffe78a","voice":"honras","phrase":"Tres honras","phrase_frames":118,
+      "id":"peron","timbre":"clarin","roster_id":"arg-2","name":"JUAN DOMINGO PERÓN","short":"PERÓN","alias":"El General","country":"Argentina","role":"AVANCE A COMPÁS","accent":"#4bb8ef","light":"#ffe78a","voice":"honras","phrase":"Tres honras","phrase_frames":118,
       "height":128,"wide":22,"walk":11,"dash":28,"jump":46,"bonus":1,"strength":98,"tone":107,"foe":1,"stage":1,
       "term":"ARGENTINA  /  1952","fact":"Militar de carrera, Juan Domingo Perón fue elegido presidente argentino en tres ocasiones.","fiction":"Un cóndor de latón desfila por la cornisa. Su clarín da la orden de avanzar y el eco se toma la orden al pie de la letra.",
       "closing":"El clarín pide silencio. El eco presenta la misma moción tres veces.",
@@ -104,7 +104,8 @@
       }
     },
     {
-      "id":"morales","machine":"brote","roster_id":"bol-1","name":"EVO MORALES","short":"MORALES","alias":"El Cocalero","country":"Bolivia","role":"ARRASTRE Y RAÍCES","accent":"#7ab349","light":"#d7ff7f",
+      "id":"morales","timbre":"brote","roster_id":"bol-1","name":"EVO MORALES","short":"MORALES","alias":"El Cocalero","country":"Bolivia","role":"ARRASTRE Y RAÍCES","accent":"#7ab349","light":"#d7ff7f",
+      "voice":"humanidad","phrase":"Para bien de la humanidad","phrase_frames":73,
       "height":132,"wide":25,"walk":9,"dash":21,"jump":45,"bonus":6,"strength":105,"tone":84,"foe":6,"stage":0,
       "term":"BOLIVIA  /  2006","fact":"Antes de llegar a la presidencia de Bolivia en 2006, Evo Morales fue dirigente sindical de los productores de coca del Chapare.","fiction":"Una raíz pide reemplazar al cordón de seguridad. Cada intento por cruzarla acaba en un abrazo de madera.",
       "closing":"El pleno echa raíces. Habrá que regarlo por turnos.",
@@ -123,7 +124,7 @@
       }
     },
     {
-      "id":"paz","machine":"pliego","roster_id":"bol-2","name":"VÍCTOR PAZ ESTENSSORO","short":"PAZ","alias":"El Reformista","country":"Bolivia","role":"CAMBIO DE DISTANCIA","accent":"#e18a5a","light":"#fff4b6",
+      "id":"paz","timbre":"pliego","roster_id":"bol-2","name":"VÍCTOR PAZ ESTENSSORO","short":"PAZ","alias":"El Reformista","country":"Bolivia","role":"CAMBIO DE DISTANCIA","accent":"#e18a5a","light":"#fff4b6",
       "height":122,"wide":19,"walk":11,"dash":27,"jump":51,"bonus":3,"strength":96,"tone":124,"foe":5,"stage":1,
       "term":"BOLIVIA  /  1985","fact":"Víctor Paz Estenssoro fue elegido cuatro veces presidente de Bolivia. Inició su último mandato en 1985.","fiction":"Cada artículo del decreto se dobla hasta formar una grulla. El último pliegue cambia la dirección del debate.",
       "closing":"Se aprueba el documento. La grulla lo confunde con el plano de salida.",
@@ -142,7 +143,7 @@
       }
     },
     {
-      "id":"lula","machine":"forja","roster_id":"bra-1","name":"LUIZ INÁCIO LULA DA SILVA","short":"LULA","alias":"El Metalúrgico","country":"Brasil","role":"RESISTENCIA Y CASTIGO","accent":"#ff643b","light":"#ffd081","voice":"seguranca","phrase":"Falta de segurança","phrase_frames":93,
+      "id":"lula","timbre":"forja","roster_id":"bra-1","name":"LUIZ INÁCIO LULA DA SILVA","short":"LULA","alias":"El Metalúrgico","country":"Brasil","role":"RESISTENCIA Y CASTIGO","accent":"#ff643b","light":"#ffd081","voice":"seguranca","phrase":"Falta de segurança","phrase_frames":93,
       "height":124,"wide":24,"walk":9,"dash":22,"jump":43,"bonus":2,"strength":106,"tone":76,"foe":8,"stage":1,
       "term":"BRASIL  /  2023","fact":"Luiz Inácio Lula da Silva trabajó como tornero y fue dirigente del sindicato de metalúrgicos de São Bernardo do Campo y Diadema.","fiction":"El horno de la plaza convierte los minutos de intervención en lingotes. Su puño de acero gana fuerza cuando intercepta otro golpe.",
       "closing":"La sesión entra en receso. El horno exige horas extra.",
@@ -161,7 +162,7 @@
       }
     },
     {
-      "id":"bolsonaro","machine":"sonar","roster_id":"bra-2","name":"JAIR BOLSONARO","short":"BOLSONARO","alias":"El Capitán","country":"Brasil","role":"SONAR Y DISTANCIA","accent":"#75bc48","light":"#fff494","voice":"honra","phrase":"É uma honra","phrase_frames":67,
+      "id":"bolsonaro","timbre":"sonar","roster_id":"bra-2","name":"JAIR BOLSONARO","short":"BOLSONARO","alias":"El Capitán","country":"Brasil","role":"SONAR Y DISTANCIA","accent":"#75bc48","light":"#fff494","voice":"honra","phrase":"É uma honra","phrase_frames":67,
       "height":130,"wide":20,"walk":10,"dash":26,"jump":52,"bonus":5,"strength":97,"tone":116,"foe":7,"stage":0,
       "term":"BRASIL  /  2019","fact":"Jair Bolsonaro fue capitán del Ejército de Brasil y diputado federal antes de asumir la presidencia en 2019.","fiction":"El sonar de un murciélago mecánico pasa revista a cada rincón. La onda regresa con un informe de varias páginas.",
       "closing":"Se ordena romper filas. Los ecos se quedan a esperar la orden por escrito.",
@@ -180,7 +181,7 @@
       }
     },
     {
-      "id":"boric","machine":"marea","roster_id":"chl-1","name":"GABRIEL BORIC","short":"BORIC","alias":"El Orador","country":"Chile","role":"PRESIÓN EN OLEADAS","accent":"#08bcbb","light":"#a1f9ff","voice":"negarlo","phrase":"¿Quién podría negarlo?","phrase_frames":64,
+      "id":"boric","timbre":"marea","roster_id":"chl-1","name":"GABRIEL BORIC","short":"BORIC","alias":"El Orador","country":"Chile","role":"PRESIÓN EN OLEADAS","accent":"#08bcbb","light":"#a1f9ff","voice":"negarlo","phrase":"¿Quién podría negarlo?","phrase_frames":64,
       "height":121,"wide":21,"walk":13,"dash":29,"jump":52,"bonus":-1,"strength":95,"tone":121,"foe":10,"stage":0,
       "term":"CHILE  /  2022","fact":"Nacido en Punta Arenas, Gabriel Boric presidió la Federación de Estudiantes de la Universidad de Chile antes de ser diputado.","fiction":"Un tiburón de cobre lee el acta de la asamblea. Cuando llega al punto de asuntos varios, la sala se llena de olas.",
       "closing":"Se levanta la sesión. Con la marea sube también la mesa.",
@@ -199,7 +200,7 @@
       }
     },
     {
-      "id":"bachelet","machine":"egida","roster_id":"chl-2","name":"MICHELLE BACHELET","short":"BACHELET","alias":"La Estratega","country":"Chile","role":"DEFENSA Y AGARRE","accent":"#e769a2","light":"#ffd7ef","voice":"protect","phrase":"Action to protect","phrase_frames":79,
+      "id":"bachelet","timbre":"egida","roster_id":"chl-2","name":"MICHELLE BACHELET","short":"BACHELET","alias":"La Estratega","country":"Chile","role":"DEFENSA Y AGARRE","accent":"#e769a2","light":"#ffd7ef","voice":"protect","phrase":"Action to protect","phrase_frames":79,
       "height":116,"wide":24,"walk":9,"dash":23,"jump":45,"bonus":2,"strength":102,"tone":91,"foe":9,"stage":1,
       "term":"CHILE  /  2014","fact":"Médica de formación, Michelle Bachelet fue ministra de Salud y de Defensa de Chile antes de su primera presidencia.","fiction":"Un armadillo de cuarzo abre una mesa de consenso dentro del escudo. Si nadie cede, se enrolla y se lleva la mesa.",
       "closing":"El escudo se abre por unanimidad. El acta queda debajo.",
@@ -218,7 +219,7 @@
       }
     },
     {
-      "id":"petro","machine":"trueno","roster_id":"col-1","name":"GUSTAVO PETRO","short":"PETRO","alias":"El Tribuno","country":"Colombia","role":"RAYOS Y ATRACCIÓN","accent":"#9655e2","light":"#ffe267","voice":"revivida","phrase":"Una patria revivida","phrase_frames":145,
+      "id":"petro","timbre":"trueno","roster_id":"col-1","name":"GUSTAVO PETRO","short":"PETRO","alias":"El Tribuno","country":"Colombia","role":"RAYOS Y ATRACCIÓN","accent":"#9655e2","light":"#ffe267","voice":"revivida","phrase":"Una patria revivida","phrase_frames":145,
       "height":122,"wide":21,"walk":10,"dash":25,"jump":49,"bonus":2,"strength":99,"tone":105,"foe":12,"stage":0,
       "term":"COLOMBIA  /  2022","fact":"Gustavo Petro, economista de formación, fue alcalde de Bogotá antes de asumir la presidencia de Colombia en 2022.","fiction":"Una tormenta reserva el balcón. Tras cada relámpago, el trueno intenta añadir una nota al discurso.",
       "closing":"La nube promete dispersarse al terminar la última aclaración.",
@@ -237,7 +238,7 @@
       }
     },
     {
-      "id":"uribe","machine":"galope","roster_id":"col-2","name":"ÁLVARO URIBE","short":"URIBE","alias":"El Jinete","country":"Colombia","role":"CONTRAGOLPE MÓVIL","accent":"#d48748","light":"#ffdda2","voice":"diferencia","phrase":"La gran diferencia","phrase_frames":65,
+      "id":"uribe","timbre":"galope","roster_id":"col-2","name":"ÁLVARO URIBE","short":"URIBE","alias":"El Jinete","country":"Colombia","role":"CONTRAGOLPE MÓVIL","accent":"#d48748","light":"#ffdda2","voice":"diferencia","phrase":"La gran diferencia","phrase_frames":65,
       "height":129,"wide":22,"walk":11,"dash":32,"jump":48,"bonus":0,"strength":99,"tone":88,"foe":11,"stage":1,
       "term":"COLOMBIA  /  2002–2010","fact":"Álvaro Uribe fue gobernador de Antioquia y presidente de Colombia en dos períodos consecutivos.","fiction":"Un caballo de bronce cronometra el debate con sus cascos. Al primer tropiezo toma el carril de la réplica.",
       "closing":"El caballo pide otra vuelta. Esta vez el juez se sube a la montura.",
@@ -256,7 +257,7 @@
       }
     },
     {
-      "id":"ali","machine":"caldero","roster_id":"guy-1","name":"IRFAAN ALI","short":"ALI","alias":"El Anfitrión","country":"Guyana","role":"PINZAS Y VAPOR","accent":"#e6813e","light":"#ffdc81","voice":"trust","phrase":"Mutual trust","phrase_frames":90,
+      "id":"ali","timbre":"caldero","roster_id":"guy-1","name":"IRFAAN ALI","short":"ALI","alias":"El Anfitrión","country":"Guyana","role":"PINZAS Y VAPOR","accent":"#e6813e","light":"#ffdc81","voice":"trust","phrase":"Mutual trust","phrase_frames":90,
       "height":118,"wide":26,"walk":9,"dash":23,"jump":48,"bonus":7,"strength":103,"tone":97,"foe":14,"stage":0,
       "term":"GUYANA  /  2023","fact":"Irfaan Ali fue ministro de Vivienda y Agua de Guyana antes de asumir la presidencia en 2020.","fiction":"El anfitrión pone al fuego un caldero con pinzas. Invitar a toda la plaza a la mesa exige acercarla a la cocina.",
       "closing":"El banquete empieza sin cubiertos. El caldero se niega a soltar las pinzas.",
@@ -275,7 +276,7 @@
       }
     },
     {
-      "id":"burnham","machine":"muralla","roster_id":"guy-2","name":"FORBES BURNHAM","short":"BURNHAM","alias":"El Fundador","country":"Guyana","role":"MURALLA Y RECHAZO","accent":"#cf665a","light":"#ffc8aa",
+      "id":"burnham","timbre":"muralla","roster_id":"guy-2","name":"FORBES BURNHAM","short":"BURNHAM","alias":"El Fundador","country":"Guyana","role":"MURALLA Y RECHAZO","accent":"#cf665a","light":"#ffc8aa",
       "height":136,"wide":26,"walk":8,"dash":20,"jump":42,"bonus":7,"strength":108,"tone":69,"foe":13,"stage":1,
       "term":"GUYANA  /  DÉCADA DE 1970","fact":"Forbes Burnham fue primer ministro de Guyana en la independencia de 1966 y ocupó la presidencia ejecutiva desde 1980.","fiction":"Las palabras del pleno se convierten en ladrillos. La tribuna empuja a los demás hasta que queda sitio para un solo orador.",
       "closing":"El discurso acaba por fin. Hay que abrir una puerta para salir.",
@@ -294,7 +295,8 @@
       }
     },
     {
-      "id":"lugo","machine":"repique","roster_id":"pry-1","name":"FERNANDO LUGO","short":"LUGO","alias":"El Obispo","country":"Paraguay","role":"RÉPLICA Y ECO","accent":"#945bea","light":"#ffd892",
+      "id":"lugo","timbre":"repique","roster_id":"pry-1","name":"FERNANDO LUGO","short":"LUGO","alias":"El Obispo","country":"Paraguay","role":"RÉPLICA Y ECO","accent":"#945bea","light":"#ffd892",
+      "voice":"resplandezca","phrase":"Resplandezca","phrase_frames":102,
       "height":125,"wide":22,"walk":10,"dash":23,"jump":45,"bonus":4,"strength":101,"tone":89,"foe":16,"stage":0,
       "term":"PARAGUAY  /  2008","fact":"Fernando Lugo fue obispo de la diócesis de San Pedro antes de llegar a la presidencia de Paraguay en 2008.","fiction":"La campana astral repica cada vez que alguien pide silencio. Su sonido cambia de bando al tocar el suelo.",
       "closing":"Se suspende la sesión por exceso de puntualidad. La campana ya dio las doce de mañana.",
@@ -313,7 +315,7 @@
       }
     },
     {
-      "id":"cartes","machine":"naipe","roster_id":"pry-2","name":"HORACIO CARTES","short":"CARTES","alias":"El Empresario","country":"Paraguay","role":"FICHAS Y RESERVA","accent":"#d24354","light":"#ffc54b",
+      "id":"cartes","timbre":"naipe","roster_id":"pry-2","name":"HORACIO CARTES","short":"CARTES","alias":"El Empresario","country":"Paraguay","role":"FICHAS Y RESERVA","accent":"#d24354","light":"#ffc54b",
       "height":123,"wide":22,"walk":10,"dash":25,"jump":46,"bonus":3,"strength":98,"tone":129,"foe":15,"stage":1,
       "term":"PARAGUAY  /  2013","fact":"El empresario Horacio Cartes presidió el club de fútbol Libertad de Asunción antes de llegar a la presidencia de Paraguay.","fiction":"Una ruleta de sobremesa arbitra cada jugada. Las fichas pagan en energía y el árbitro acepta cambios hasta el último segundo.",
       "closing":"El acta cierra con saldo a favor. A nadie le queda claro de quién.",
@@ -332,7 +334,7 @@
       }
     },
     {
-      "id":"fujimori","machine":"plano","roster_id":"per-1","name":"ALBERTO FUJIMORI","short":"FUJIMORI","alias":"El Ingeniero","country":"Perú","role":"TRAYECTORIAS CORTAS","accent":"#14a8d6","light":"#b8f9ff",
+      "id":"fujimori","timbre":"plano","roster_id":"per-1","name":"ALBERTO FUJIMORI","short":"FUJIMORI","alias":"El Ingeniero","country":"Perú","role":"TRAYECTORIAS CORTAS","accent":"#14a8d6","light":"#b8f9ff",
       "height":118,"wide":19,"walk":13,"dash":31,"jump":50,"bonus":-2,"strength":96,"tone":126,"foe":18,"stage":0,
       "term":"PERÚ  /  DÉCADA DE 1990","fact":"Alberto Fujimori fue ingeniero agrónomo y rector de la Universidad Nacional Agraria La Molina antes de su elección en 1990.","fiction":"Un escarabajo con patas de compás redibuja los límites de la plaza. Entre dos puntos siempre encuentra un atajo.",
       "closing":"El plano está listo. La plaza se movió mientras lo medían.",
@@ -351,7 +353,7 @@
       }
     },
     {
-      "id":"garcia","machine":"octava","roster_id":"per-2","name":"ALAN GARCÍA","short":"GARCÍA","alias":"El Orador","country":"Perú","role":"VOZ Y PRESIÓN","accent":"#e5523a","light":"#fce99b","voice":"errores","phrase":"Terribles errores","phrase_frames":97,
+      "id":"garcia","timbre":"octava","roster_id":"per-2","name":"ALAN GARCÍA","short":"GARCÍA","alias":"El Orador","country":"Perú","role":"VOZ Y PRESIÓN","accent":"#e5523a","light":"#fce99b","voice":"errores","phrase":"Terribles errores","phrase_frames":97,
       "height":134,"wide":24,"walk":10,"dash":25,"jump":46,"bonus":5,"strength":104,"tone":79,"foe":17,"stage":1,
       "term":"PERÚ  /  2006","fact":"Alan García fue elegido presidente de Perú en 1985 y de nuevo en 2006.","fiction":"La voz de un toro de bronce ocupa hasta la última fila. Un gesto del director convierte el murmullo en una octava de empuje.",
       "closing":"La presidencia cierra el debate. El eco reserva cinco minutos más.",
@@ -370,7 +372,7 @@
       }
     },
     {
-      "id":"venetiaan","machine":"orbita","roster_id":"sur-1","name":"RONALD VENETIAAN","short":"VENETIAAN","alias":"El Matemático","country":"Surinam","role":"CONTROL ORBITAL","accent":"#6e6be0","light":"#fff093",
+      "id":"venetiaan","timbre":"orbita","roster_id":"sur-1","name":"RONALD VENETIAAN","short":"VENETIAAN","alias":"El Matemático","country":"Surinam","role":"CONTROL ORBITAL","accent":"#6e6be0","light":"#fff093",
       "height":126,"wide":22,"walk":10,"dash":26,"jump":49,"bonus":3,"strength":100,"tone":108,"foe":20,"stage":0,
       "term":"SURINAM  /  2005","fact":"Ronald Venetiaan estudió matemáticas en la Universidad de Leiden antes de dedicarse a la docencia y la política en Surinam.","fiction":"Una estrella exige demostrar que la plaza es redonda. Para resolver la ecuación, su anillo trae al rival hasta el centro.",
       "closing":"La comisión resuelve la ecuación. Falta encontrar la incógnita que se fue a almorzar.",
@@ -389,7 +391,7 @@
       }
     },
     {
-      "id":"santokhi","machine":"lumen","roster_id":"sur-2","name":"CHAN SANTOKHI","short":"SANTOKHI","alias":"El Inspector","country":"Surinam","role":"INTERCEPCIÓN","accent":"#a357ce","light":"#8cf6ff","voice":"momentum","phrase":"A good momentum","phrase_frames":75,
+      "id":"santokhi","timbre":"lumen","roster_id":"sur-2","name":"CHAN SANTOKHI","short":"SANTOKHI","alias":"El Inspector","country":"Surinam","role":"INTERCEPCIÓN","accent":"#a357ce","light":"#8cf6ff","voice":"momentum","phrase":"A good momentum","phrase_frames":75,
       "height":121,"wide":22,"walk":11,"dash":27,"jump":48,"bonus":2,"strength":99,"tone":119,"foe":19,"stage":0,
       "term":"SURINAM  /  2020","fact":"Chan Santokhi trabajó en la policía de Surinam y fue ministro de Justicia y Policía antes de asumir la presidencia en 2020.","fiction":"Una araña de cristal cubre la plaza con hilos de luz. El primer roce activa un informe en siete colores.",
       "closing":"El inspector exige apagar las luces. El arcoíris pide una orden por cada color.",
@@ -408,7 +410,8 @@
       }
     },
     {
-      "id":"mujica","machine":"termo","roster_id":"ury-1","name":"JOSÉ MUJICA","short":"MUJICA","alias":"El Austero","country":"Uruguay","role":"ESPERA Y DISTANCIA","accent":"#59b899","light":"#ffd97d",
+      "id":"mujica","timbre":"termo","roster_id":"ury-1","name":"JOSÉ MUJICA","short":"MUJICA","alias":"El Austero","country":"Uruguay","role":"ESPERA Y DISTANCIA","accent":"#59b899","light":"#ffd97d",
+      "voice":"vecina","phrase":"Y mucho más con la vecina","phrase_frames":106,
       "height":115,"wide":23,"walk":9,"dash":22,"jump":43,"bonus":5,"strength":103,"tone":94,"foe":22,"stage":1,
       "term":"URUGUAY  /  2012","fact":"José Mujica fue ministro de Ganadería, Agricultura y Pesca de Uruguay. Presidió el país de 2010 a 2015.","fiction":"El mate de madera controla los turnos de una ronda interminable. Quien se salta la fila recibe una ráfaga de vapor.",
       "closing":"La mesa acuerda ahorrar tiempo. El reloj se apaga hasta el lunes.",
@@ -427,7 +430,7 @@
       }
     },
     {
-      "id":"vazquez","machine":"pulso","roster_id":"ury-2","name":"TABARÉ VÁZQUEZ","short":"VÁZQUEZ","alias":"El Médico","country":"Uruguay","role":"PRESIÓN Y RECARGA","accent":"#ff5850","light":"#9bf6ff","voice":"imprescindible","phrase":"Imprescindible","phrase_frames":101,
+      "id":"vazquez","timbre":"pulso","roster_id":"ury-2","name":"TABARÉ VÁZQUEZ","short":"VÁZQUEZ","alias":"El Médico","country":"Uruguay","role":"PRESIÓN Y RECARGA","accent":"#ff5850","light":"#9bf6ff","voice":"imprescindible","phrase":"Imprescindible","phrase_frames":101,
       "height":125,"wide":21,"walk":12,"dash":31,"jump":50,"bonus":0,"strength":96,"tone":112,"foe":21,"stage":1,
       "term":"URUGUAY  /  2015","fact":"Tabaré Vázquez se especializó en radioterapia y trabajó como docente de la Facultad de Medicina de Uruguay.","fiction":"El monitor de la plaza detecta que el reloj de la ronda ha perdido un latido. Una descarga lo pone a correr.",
       "closing":"Se firma el parte. El reloj necesita menos café y más descansos.",
@@ -446,7 +449,7 @@
       }
     },
     {
-      "id":"chavez","machine":"antena","roster_id":"ven-1","name":"HUGO CHÁVEZ","short":"CHÁVEZ","alias":"El Comandante","country":"Venezuela","role":"CADENA Y CERCO","accent":"#9257da","light":"#ffe955","voice":"piedra","phrase":"La piedra fundamental","phrase_frames":111,
+      "id":"chavez","timbre":"antena","roster_id":"ven-1","name":"HUGO CHÁVEZ","short":"CHÁVEZ","alias":"El Comandante","country":"Venezuela","role":"CADENA Y CERCO","accent":"#9257da","light":"#ffe955","voice":"piedra","phrase":"La piedra fundamental","phrase_frames":111,
       "height":128,"wide":23,"walk":10,"dash":25,"jump":47,"bonus":4,"strength":103,"tone":85,"foe":24,"stage":0,
       "term":"VENEZUELA  /  2006","fact":"Hugo Chávez condujo el programa de radio y televisión Aló Presidente durante su presidencia de Venezuela.","fiction":"Un televisor de válvulas abre una línea directa. La señal atrae a quien se aleje antes del cierre de transmisión.",
       "closing":"Se apaga la pantalla. La radio anuncia una edición extraordinaria.",
@@ -465,7 +468,7 @@
       }
     },
     {
-      "id":"maduro","machine":"expreso","roster_id":"ven-2","name":"NICOLÁS MADURO","short":"MADURO","alias":"El Conductor","country":"Venezuela","role":"ARRANQUE Y FRENADA","accent":"#ef4b38","light":"#ffce63","voice":"venga","phrase":"¡Venga por mí!","phrase_frames":102,
+      "id":"maduro","timbre":"expreso","roster_id":"ven-2","name":"NICOLÁS MADURO","short":"MADURO","alias":"El Conductor","country":"Venezuela","role":"ARRANQUE Y FRENADA","accent":"#ef4b38","light":"#ffce63","voice":"venga","phrase":"¡Venga por mí!","phrase_frames":102,
       "height":131,"wide":25,"walk":9,"dash":30,"jump":44,"bonus":3,"strength":105,"tone":74,"foe":23,"stage":1,
       "term":"VENEZUELA  /  2013","fact":"Antes de su carrera política, Nicolás Maduro trabajó como conductor de autobús y dirigente sindical en Caracas.","fiction":"Un autobús holográfico cumple todas las rutas a la vez. Se detiene donde alguien levanta la guardia.",
       "closing":"La última parada coincide con la salida. El pleno exige la devolución del pasaje.",

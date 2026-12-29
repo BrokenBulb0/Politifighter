@@ -12,22 +12,22 @@ WEB = Path("builds/web")
 SHOTS = WEB / "capturas"
 SOURCE = Path("builds/frames")
 LABELS = {
-    "chromium-region": "Selección sudamericana · pantalla táctil",
+    "chromium-region": "Poderes invitados · pantalla táctil",
     "chromium-archivo": "Archivo visual · fuentes por país",
-    "godot-sur": "Sudamérica · 25 participantes de los doce países",
-    "godot-mujica": "Uruguay · previa de Mujica y Vázquez",
+    "godot-sur": "Sudamérica · 25 repertorios de los doce países",
+    "godot-mujica": "Uruguay · poderes de Mujica y Vázquez",
     "godot-bachelet": "Michelle Bachelet · ilustración y ficha de galería",
     "godot-profiles": "Reconocimiento sin nombre ni país",
-    "godot-caracas": "Entrenamiento · Maduro y Chávez en la plaza",
+    "godot-caracas": "Entrenamiento · poderes de Maduro y Chávez",
     "godot-fight": "Bucaram y Milei en Quito",
-    "godot-mind": "Correa y Moreno en Buenos Aires",
+    "godot-mind": "Poderes de Correa y Moreno en Buenos Aires",
     "godot-ready": "Milei frente a Bucaram · previa del combate",
     "godot-coach": "Ayuda de alcance y encadenamiento",
     "godot-select": "Selección",
     "godot-grip0": "Bucaram · Lazo de tarima",
     "godot-grip1": "Milei · Cadena de valor",
-    "godot-grip2": "Correa · Órbita mental",
-    "godot-grip3": "Moreno · Pinza hidráulica",
+    "godot-grip2": "Poder invitado de Correa · Órbita mental",
+    "godot-grip3": "Poder invitado de Moreno · Pinza hidráulica",
     "godot-books": "Historia · los cuatro libros",
     "godot-chapter": "Historia · primera página de la ruta de Correa",
     "godot-quest": "Historia · reto opcional de poder",
@@ -42,7 +42,7 @@ LABELS = {
 }
 LABELS.update({
     "chromium-lobby": "Sala privada · Selección en el navegador",
-    "chromium-room": "Sala privada · Correa frente a Moreno en dos navegadores",
+    "chromium-room": "Sala privada · poderes de Correa y Moreno en dos navegadores",
     "android-home": "Android · Inicio",
     "ios-home": "iOS · Inicio",
     "android-fight": "Android · Entrenamiento en Godot",
@@ -105,7 +105,7 @@ def main():
     release["files"]["descargas/"+standalone.name] = digest
     lines.append(f"""<nav aria-label="Jugar">
 <a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
-<a href="../?sudamerica">25 participantes</a><a href="../referencias/">Archivo visual</a>
+<a href="../?sudamerica">Poderes invitados</a><a href="../referencias/">Archivo visual</a>
 <a href="../?combate=quito">Combatir en Quito</a><a href="../?combate=mayo">Combatir en Buenos Aires</a>
 <a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
 <a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
@@ -127,7 +127,7 @@ En móvil puedes abrir el juego en línea una vez y añadirlo a tu pantalla de i
     lines.append("""<h2>Dos plazas · 30 segundos</h2>
 <video controls preload="none" playsinline poster="godot-fight.png" aria-label="Partidas de muestra de POLITIFIGHTER">
 <source src="duelos.mp4" type="video/mp4"></video>
-<p>Bucaram y Milei en Quito. A los 15 segundos, Correa y Moreno en Buenos Aires.
+<p>Bucaram y Milei en Quito. A los 15 segundos, intercambian lados en Buenos Aires.
 <a href="duelos.mp4" download>Descargar el vídeo</a></p>
 <p><small>Grabación de muestra con entradas de CPU. El render compartido se ejecutó con JavaScriptCore y CoreGraphics a 30 fotogramas por segundo. Se oyen los efectos del juego.</small></p>""")
     records = json.loads((SOURCE/"timing.json").read_text())

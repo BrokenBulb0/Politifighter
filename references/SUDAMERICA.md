@@ -2,7 +2,7 @@
 
 Las fichas del primer grupo están enlazadas en el [catálogo](../ROSTER.md). Estas 21 incorporaciones amplían la selección regional. El texto histórico de cada ficha se limita al hecho señalado. Las presentaciones, técnicas y resultados de las partidas se escribieron para la ficción.
 
-Se consultaron las fotografías enlazadas como referencia de época, facciones y vestuario. El proyecto no empaqueta esas fotografías. Los retratos se dibujaron con ImageGen como ilustraciones estáticas. Los autómatas son diseños independientes sin partes humanas. Se registran el concepto original y su ubicación en cada hoja para que otra persona pueda evaluar el reconocimiento y pedir cambios. La selección y las previas usan las nuevas ilustraciones de cuerpo entero. Falta validar el parecido con personas que conozcan a cada participante.
+Se consultaron las fotografías enlazadas como referencia de época, facciones y vestuario. El proyecto no empaqueta esas fotografías. Los retratos se dibujaron con ImageGen como ilustraciones estáticas. Los 21 repertorios regionales se pueden asignar a Bucaram o Milei. Se registran el concepto original y su ubicación en cada hoja para que otra persona pueda evaluar el reconocimiento y pedir cambios. La selección usa las ilustraciones de cuerpo entero. La previa muestra quién ejecutará las técnicas. Falta validar el parecido con personas que conozcan a cada participante.
 
 [Instrucciones de producción](ART.md) · [Procedencia del sonido](VOICES.md) · [Criterios de parecido](../docs/CHARACTER_LIKENESS.md)
 
@@ -15,7 +15,7 @@ Militar de carrera, Juan Domingo Perón fue elegido presidente argentino en tres
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Juan Domingo Perón](https://brokenbulb0.github.io/Politifighter/referencias/#arg-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia1.png)
 
-[Hoja de retratos](../assets/fighters/sur/suruno.png), arriba a la izquierda. [Hoja de Clarín](../assets/constructs/clarin.png).
+[Hoja de retratos](../assets/fighters/sur/suruno.png), arriba a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -30,7 +30,7 @@ Antes de llegar a la presidencia de Bolivia en 2006, Evo Morales fue dirigente s
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Evo Morales](https://brokenbulb0.github.io/Politifighter/referencias/#bol-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia1.png)
 
-[Hoja de retratos](../assets/fighters/sur/suruno.png), arriba a la derecha. [Hoja de Brote](../assets/constructs/brote.png).
+[Hoja de retratos](../assets/fighters/sur/suruno.png), arriba a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -45,7 +45,7 @@ Víctor Paz Estenssoro fue elegido cuatro veces presidente de Bolivia. Inició s
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Víctor Paz Estenssoro](https://brokenbulb0.github.io/Politifighter/referencias/#bol-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia1.png)
 
-[Hoja de retratos](../assets/fighters/sur/suruno.png), abajo a la izquierda. [Hoja de Pliego](../assets/constructs/pliego.png).
+[Hoja de retratos](../assets/fighters/sur/suruno.png), abajo a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -60,7 +60,7 @@ Luiz Inácio Lula da Silva trabajó como tornero y fue dirigente del sindicato d
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Luiz Inácio Lula da Silva](https://brokenbulb0.github.io/Politifighter/referencias/#bra-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia1.png)
 
-[Hoja de retratos](../assets/fighters/sur/suruno.png), abajo a la derecha. [Hoja de Forja](../assets/constructs/forja.png).
+[Hoja de retratos](../assets/fighters/sur/suruno.png), abajo a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -75,7 +75,7 @@ Jair Bolsonaro fue capitán del Ejército de Brasil y diputado federal antes de 
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Jair Bolsonaro](https://brokenbulb0.github.io/Politifighter/referencias/#bra-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia2.png)
 
-[Hoja de retratos](../assets/fighters/sur/surdos.png), arriba a la izquierda. [Hoja de Sonar](../assets/constructs/sonar.png).
+[Hoja de retratos](../assets/fighters/sur/surdos.png), arriba a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -90,7 +90,7 @@ Nacido en Punta Arenas, Gabriel Boric presidió la Federación de Estudiantes de
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Gabriel Boric](https://brokenbulb0.github.io/Politifighter/referencias/#chl-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia2.png)
 
-[Hoja de retratos](../assets/fighters/sur/surdos.png), arriba a la derecha. [Hoja de Marea](../assets/constructs/marea.png).
+[Hoja de retratos](../assets/fighters/sur/surdos.png), arriba a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -105,7 +105,7 @@ Médica de formación, Michelle Bachelet fue ministra de Salud y de Defensa de C
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Michelle Bachelet](https://brokenbulb0.github.io/Politifighter/referencias/#chl-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia2.png)
 
-[Hoja de retratos](../assets/fighters/sur/surdos.png), abajo a la izquierda. [Hoja de Égida](../assets/constructs/egida.png).
+[Hoja de retratos](../assets/fighters/sur/surdos.png), abajo a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -120,7 +120,7 @@ Gustavo Petro, economista de formación, fue alcalde de Bogotá antes de asumir 
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Gustavo Petro](https://brokenbulb0.github.io/Politifighter/referencias/#col-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia2.png)
 
-[Hoja de retratos](../assets/fighters/sur/surdos.png), abajo a la derecha. [Hoja de Trueno](../assets/constructs/trueno.png).
+[Hoja de retratos](../assets/fighters/sur/surdos.png), abajo a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -135,7 +135,7 @@ Gustavo Petro, economista de formación, fue alcalde de Bogotá antes de asumir 
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Álvaro Uribe](https://brokenbulb0.github.io/Politifighter/referencias/#col-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia3.png)
 
-[Hoja de retratos](../assets/fighters/sur/surtres.png), arriba a la izquierda. [Hoja de Galope](../assets/constructs/galope.png).
+[Hoja de retratos](../assets/fighters/sur/surtres.png), arriba a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -150,7 +150,7 @@ Irfaan Ali fue ministro de Vivienda y Agua de Guyana antes de asumir la presiden
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Irfaan Ali](https://brokenbulb0.github.io/Politifighter/referencias/#guy-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia3.png)
 
-[Hoja de retratos](../assets/fighters/sur/surtres.png), arriba a la derecha. [Hoja de Caldero](../assets/constructs/caldero.png).
+[Hoja de retratos](../assets/fighters/sur/surtres.png), arriba a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -165,7 +165,7 @@ Forbes Burnham fue primer ministro de Guyana en la independencia de 1966 y ocup�
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Forbes Burnham](https://brokenbulb0.github.io/Politifighter/referencias/#guy-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia3.png)
 
-[Hoja de retratos](../assets/fighters/sur/surtres.png), abajo a la izquierda. [Hoja de Muralla](../assets/constructs/muralla.png).
+[Hoja de retratos](../assets/fighters/sur/surtres.png), abajo a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -180,7 +180,7 @@ Fernando Lugo fue obispo de la diócesis de San Pedro antes de llegar a la presi
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Fernando Lugo](https://brokenbulb0.github.io/Politifighter/referencias/#pry-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia3.png)
 
-[Hoja de retratos](../assets/fighters/sur/surtres.png), abajo a la derecha. [Hoja de Repique](../assets/constructs/repique.png).
+[Hoja de retratos](../assets/fighters/sur/surtres.png), abajo a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -195,7 +195,7 @@ El empresario Horacio Cartes presidió el club de fútbol Libertad de Asunción 
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Horacio Cartes](https://brokenbulb0.github.io/Politifighter/referencias/#pry-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia4.png)
 
-[Hoja de retratos](../assets/fighters/sur/surcuatro.png), arriba a la izquierda. [Hoja de Naipe](../assets/constructs/naipe.png).
+[Hoja de retratos](../assets/fighters/sur/surcuatro.png), arriba a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -210,7 +210,7 @@ Alberto Fujimori fue ingeniero agrónomo y rector de la Universidad Nacional Agr
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Alberto Fujimori](https://brokenbulb0.github.io/Politifighter/referencias/#per-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia4.png)
 
-[Hoja de retratos](../assets/fighters/sur/surcuatro.png), arriba a la derecha. [Hoja de Plano](../assets/constructs/plano.png).
+[Hoja de retratos](../assets/fighters/sur/surcuatro.png), arriba a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -225,7 +225,7 @@ Alan García fue elegido presidente de Perú en 1985 y de nuevo en 2006.
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Alan García](https://brokenbulb0.github.io/Politifighter/referencias/#per-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia4.png)
 
-[Hoja de retratos](../assets/fighters/sur/surcuatro.png), abajo a la izquierda. [Hoja de Octava](../assets/constructs/octava.png).
+[Hoja de retratos](../assets/fighters/sur/surcuatro.png), abajo a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -240,7 +240,7 @@ Ronald Venetiaan estudió matemáticas en la Universidad de Leiden antes de dedi
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Ronald Venetiaan](https://brokenbulb0.github.io/Politifighter/referencias/#sur-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia4.png)
 
-[Hoja de retratos](../assets/fighters/sur/surcuatro.png), abajo a la derecha. [Hoja de Órbita](../assets/constructs/orbita.png).
+[Hoja de retratos](../assets/fighters/sur/surcuatro.png), abajo a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -255,7 +255,7 @@ Chan Santokhi trabajó en la policía de Surinam y fue ministro de Justicia y Po
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Chan Santokhi](https://brokenbulb0.github.io/Politifighter/referencias/#sur-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia5.png)
 
-[Hoja de retratos](../assets/fighters/sur/surcinco.png), arriba a la izquierda. [Hoja de Lumen](../assets/constructs/lumen.png).
+[Hoja de retratos](../assets/fighters/sur/surcinco.png), arriba a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -270,7 +270,7 @@ José Mujica fue ministro de Ganadería, Agricultura y Pesca de Uruguay. Presidi
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de José Mujica](https://brokenbulb0.github.io/Politifighter/referencias/#ury-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia5.png)
 
-[Hoja de retratos](../assets/fighters/sur/surcinco.png), arriba a la derecha. [Hoja de Termo](../assets/constructs/termo.png).
+[Hoja de retratos](../assets/fighters/sur/surcinco.png), arriba a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -285,7 +285,7 @@ Tabaré Vázquez se especializó en radioterapia y trabajó como docente de la F
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Tabaré Vázquez](https://brokenbulb0.github.io/Politifighter/referencias/#ury-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia5.png)
 
-[Hoja de retratos](../assets/fighters/sur/surcinco.png), abajo a la izquierda. [Hoja de Pulso](../assets/constructs/pulso.png).
+[Hoja de retratos](../assets/fighters/sur/surcinco.png), abajo a la izquierda.
 
 **Concepto gráfico de la ilustración**
 
@@ -300,7 +300,7 @@ Hugo Chávez condujo el programa de radio y televisión Aló Presidente durante 
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Hugo Chávez](https://brokenbulb0.github.io/Politifighter/referencias/#ven-1) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia5.png)
 
-[Hoja de retratos](../assets/fighters/sur/surcinco.png), abajo a la derecha. [Hoja de Antena](../assets/constructs/antena.png).
+[Hoja de retratos](../assets/fighters/sur/surcinco.png), abajo a la derecha.
 
 **Concepto gráfico de la ilustración**
 
@@ -315,7 +315,7 @@ Antes de su carrera política, Nicolás Maduro trabajó como conductor de autob�
 **Referencias visuales**
 [Consultar fotos, encuadres y procedencia de Nicolás Maduro](https://brokenbulb0.github.io/Politifighter/referencias/#ven-2) · [Ilustración de cuerpo entero](../assets/fighters/sur/guardia6.png)
 
-[Hoja de retratos](../assets/fighters/sur/surseis.png), hoja individual. [Hoja de Expreso](../assets/constructs/expreso.png).
+[Hoja de retratos](../assets/fighters/sur/surseis.png), hoja individual.
 
 **Concepto gráfico de la ilustración**
 
