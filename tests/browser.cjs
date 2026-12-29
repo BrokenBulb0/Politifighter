@@ -143,6 +143,12 @@ async function verify(name){
         await tap(324,320);await tap(422,320);await wait('blind');
         for(let i=0;i<4;i++){await tap(466,198);await tap(464,240)}
         await wait('recognition');await tap(544,312);await wait('gallery');
+        await tap(515,320);await wait('blind');
+        await tap(376,314);await tap(470,314);
+        for(let i=0;i<2;i++){await tap(456,193);await tap(475,192)}
+        await wait('recognition');
+        assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')).bodies.slice(0,2)),[[1,1],[1,1]]);
+        await tap(544,312);await wait('gallery');
         await tap(557,321);await wait('home');
       }
       if(phone){
@@ -252,7 +258,7 @@ async function verify(name){
         await page.keyboard.press('Enter');
         await page.keyboard.press('Escape');
         await page.waitForSelector('#game[data-screen="home"]');
-        for(const [query,screen] of [['?sudamerica','select'],['?galeria=chavez','gallery'],['?voces=maduro','voices'],['?tecnicas=venetiaan','guide'],['?ensayo=petro-5','fight'],['?combate=mujica','ready'],['?historia','books'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?prueba=combate','blind'],['?sudamerica','select'],['?galeria=chavez','gallery'],['?voces=maduro','voices'],['?tecnicas=venetiaan','guide'],['?ensayo=petro-5','fight'],['?combate=mujica','ready'],['?historia','books'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
           if(screen==='ready'){
@@ -262,6 +268,13 @@ async function verify(name){
         }
       }
       const base='http://127.0.0.1:'+server.address().port+'/Politifighter/';
+      if(w===1280){
+        await page.goto(base+'jugar/?combate=bucaram');
+        await page.waitForSelector('#game[data-screen="ready"]');
+        assert.deepEqual(await page.evaluate(()=>Object.keys(PF_ASSETS.images).filter(k=>k.startsWith('actor-')).sort()),['actor-bucaram','actor-milei']);
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('#game[data-screen="fight"]');
+      }
       if(w===667){
         await page.goto(base+'?qa');await wait('home');
         await tap(498,201);await wait('select');

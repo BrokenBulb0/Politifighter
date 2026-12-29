@@ -277,6 +277,7 @@
     },
     {
       "id":"burnham","timbre":"muralla","roster_id":"guy-2","name":"FORBES BURNHAM","short":"BURNHAM","alias":"El Fundador","country":"Guyana","role":"MURALLA Y RECHAZO","accent":"#cf665a","light":"#ffc8aa",
+      "voice":"condition","phrase":"One clear condition","phrase_frames":102,
       "height":136,"wide":26,"walk":8,"dash":20,"jump":42,"bonus":7,"strength":108,"tone":69,"foe":13,"stage":1,
       "term":"GUYANA  /  DÉCADA DE 1970","fact":"Forbes Burnham fue primer ministro de Guyana en la independencia de 1966 y ocupó la presidencia ejecutiva desde 1980.","fiction":"Las palabras del pleno se convierten en ladrillos. La tribuna empuja a los demás hasta que queda sitio para un solo orador.",
       "closing":"El discurso acaba por fin. Hay que abrir una puerta para salir.",

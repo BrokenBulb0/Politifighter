@@ -12,7 +12,7 @@ Las palabras del pleno se convierten en ladrillos. La tribuna empuja a los demá
 
 Contrafuerte protege la preparación de un golpe largo. El empuje deja al rival al alcance de otra presión. Puerta levadiza cubre la zona alta. Prefiere Cimiento si el rival bloquea de pie.
 
-Grabación de voz pendiente. Este participante solo reproduce efectos.
+[Escuchar la voz y ver el crédito](https://brokenbulb0.github.io/Politifighter/?voces=burnham)
 
 ## Técnicas a 60 Hz
 

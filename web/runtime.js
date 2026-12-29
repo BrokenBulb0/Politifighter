@@ -427,6 +427,7 @@
     }
     const progress=document.querySelector('#progress');
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
+    if(location.search==='?prueba=combate')A.action(g,'test_body',Math.floor(Math.random()*2));
     if(location.search==='?prueba=duelo')A.action(g,'test_duel',Math.floor(Math.random()*24));
     const studio=/^\?voces(?:=([a-z]+))?$/.exec(location.search);
     if(studio){

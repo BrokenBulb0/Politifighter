@@ -16,6 +16,11 @@ function scene(name){
   const g=demoState();
   let extra=0;
   if(name==='home'){g.motion=29}
+  else if(/^body[01]-[0-9]+$/.test(name)){
+    const [id,steps]=name.slice(4).split('-').map(Number);
+    Game.action(g,'test_body',id^1);
+    for(let j=0;j<steps;j++)Game.tick(g,0,0);
+  }
   else if(name==='sur'||name==='duplex'){
     Game.action(g,'mode','cpu');Game.action(g,'region');
     if(name==='duplex')Game.action(g,'fighter',9);

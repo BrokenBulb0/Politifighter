@@ -52,8 +52,14 @@ if __name__=="__main__":
     if art not in ("png", "webp"):
         raise SystemExit("Unknown image type")
     required = ["index.html","referencias/index.html","app.webmanifest","sw.js","runtime.js","bundle.js",
-                "capturas/android-restored.png", "capturas/ios-fight.png", "capturas/chromium-room.png", "descargas/Politifighter-offline.zip",
+                "capturas/android-restored.png", "jugar/index.html", "capturas/chromium-room.png", "descargas/Politifighter-offline.zip",
                 *["assets/fighters/"+code+"/"+file+"."+art for code in ("arg-1","ecu-1","ecu-2","ecu-3") for file in ("portrait","duel")]]
+    required.extend(f"assets/fighters/{who}/combate.{art}" for who in ("ecu-1", "arg-1"))
+    required.extend(["capturas/godot-fight.png", "capturas/duelos.mp4", f"assets/fx/gritos.{art}"])
+    if release.get("ios_captures"):
+        required.extend("capturas/ios-"+key+".png" for key in ("home","fight","pause"))
+    if any("constructs/" in path for path in files):
+        raise SystemExit("Obsolete fighter art in the public build")
     if not all(s in files for s in required):
         raise SystemExit("Incomplete release")
     with ThreadPoolExecutor(max_workers=4) as pool:

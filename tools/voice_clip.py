@@ -33,8 +33,13 @@ def trim(info, path, ffmpeg):
         raise ValueError("Unreviewed source file for " + info["sample"])
     # Decode only through the selected passage. No splicing of words. Seeking
     # to a short lead-in lets the filters settle without reading the full show.
-    lead = 0 if info.get("decode_from_start") else max(0, info["start_ms"] // 1000 - 2)
-    first = samples(info["start_ms"] - lead*1000)
+    # A reviewed demuxed window may start part way through the source.
+    # Keep the public time codes absolute and seek within the local file.
+    start = info["start_ms"] - info.get("file_start_ms", 0)
+    if start < 0:
+        raise ValueError("Cut precedes source window for " + info["sample"])
+    lead = 0 if info.get("decode_from_start") else max(0, start // 1000 - 2)
+    first = samples(start - lead*1000)
     count = samples(info["end_ms"] - info["start_ms"])
     # Some WebM time bases don't map a seek to zero to the first packet.
     seek = ["-ss", str(lead)] if lead or not info.get("decode_from_start") else []

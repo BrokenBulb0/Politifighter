@@ -139,6 +139,16 @@ def build():
     service = service.replace("__HASHES__", encoded)
     publish_text(DEST/"sw.js", service)
     hashes["sw.js"] = hashlib.sha256(service.encode()).hexdigest()
+    # An older installed PWA looks up root scripts ignoring the query string.
+    # A fresh navigation path with inline code reaches this revision even when
+    # the old service worker is serving matches. Reuse the same art URLs.
+    entry = (DEST/"index.html").read_text(encoding="utf8").replace("<head>", '<head>\n  <base href="../">')
+    for name in ("bundle.js","runtime.js"):
+        contents = (DEST/name).read_text(encoding="utf8").replace("</script","<\\/script")
+        entry = entry.replace(f'<script src="{name}"></script>',"<script>"+contents+"</script>")
+    (DEST/"jugar").mkdir(exist_ok=True)
+    publish_text(DEST/"jugar/index.html",entry)
+    hashes["jugar/index.html"] = hashlib.sha256((DEST/"jugar/index.html").read_bytes()).hexdigest()
     release = {"commit":os.environ.get("GITHUB_SHA","local"),
                "art":Path(art["logo"]).suffix.lstrip("."),
                "files":hashes}

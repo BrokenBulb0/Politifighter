@@ -240,6 +240,36 @@
     ],
     "sha256": "298e6320dc6c174898b63e720911c9a1032c75d9369c99bb9e05c515a9626e1b"
   },
+  "burnham": {
+    "file": "burn-1134.aac",
+    "sample": "condition",
+    "phrase": "One clear condition",
+    "start_ms": 1131510,
+    "end_ms": 1133210,
+    "title": "Black Journal 33 · Guyana: Nation Building, 5 de octubre de 1971",
+    "source": "https://archive.org/details/286-899-guyana-nation-building",
+    "context": "https://americanarchive.org/catalog/cpb-aacip_512-t14th8cn3p",
+    "credit": "Black Journal · Stan Lathan · 1971",
+    "label": "Guyana · Entrevista a Forbes Burnham, 1971",
+    "rights": "Marca de dominio público del depositante",
+    "use": "En la entrevista Burnham comenta una condición para que participe la inversión extranjera. El cierre de la muralla es una acción ficticia. El recorte procede del audio de la copia 286-899. La [catalogación del programa](https://americanarchive.org/catalog/cpb-aacip_512-t14th8cn3p) y la identificación de USAID por el depositante son datos de procedencia. La marca del depositante requiere revisión antes de distribución comercial.",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "original_sha256": "27c53159e403df6fab4d65bce8b953d4378137bdf5de1256ec965cef77c934c0",
+    "playback_percent": 100,
+    "file_start_ms": 1128020,
+    "decode_from_start": true,
+    "cutoff": 6100,
+    "research_window": {
+      "source": "286-899 Guyana Nation Building.mp4",
+      "range_bytes": [
+        308882333,
+        312375963
+      ],
+      "first_audio_packet": 1128.0195833333332,
+      "format": "Audio AAC a 48 kHz sin recompresión. Paquetes con tiempo de inicio en [1128, 1141) s, cabeceras ADTS."
+    },
+    "sha256": "c8bd1438255041cb6e110b4a6f16890f3ed5cc0a15a24bab80bb89006c6c4bb8"
+  },
   "lugo": {
     "file": "fp.mp3",
     "sample": "resplandezca",

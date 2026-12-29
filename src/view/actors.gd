@@ -222,3 +222,38 @@ static func socket(g,f,pan,foot=false):
 		return [box[0]+roundi(box[2]*(at_hand[0] if f.face > 0 else 100-at_hand[0])/100.0),box[1]+roundi(box[3]*at_hand[1]/100.0)]
 	var low = f.mode == "crouch" or (f.mode == "blockstun" and (f.pad.held & C.D) != 0)
 	return [x+f.face*36,y-(49 if low else 82)]
+
+# An isolated bout makes the same fighter pose decisions as a match. The
+# invisible opponent stays out of range. No sound, captions, RNG or user tape.
+const STUDY_LENGTH = 240
+
+static func study_step(g):
+	var s = g.study.s
+	if s.ticks >= STUDY_LENGTH:
+		g.study.s = B.create(s.fighters[0].id,s.fighters[1].id,true,false)
+		s = g.study.s
+	var t = s.ticks
+	var input = 0
+	if t >= 44 and t < 67:
+		input = C.G
+	elif t == 76:
+		input = C.MP
+	elif t == 114:
+		input = C.HK
+	elif t == 166:
+		input = C.SHOW
+	B.step(s,g.db,input,0)
+
+static func study_draw(v,g):
+	var s = g.study.s
+	var sample = {"s":s,"players":[-1,-1],"cfg":g.cfg,"db":g.db,"atlas":g.atlas,"motion":s.ticks}
+	var f = s.fighters[0]
+	var frame = pose(sample,f)
+	var box = position(sample,f,0,frame)
+	var id = STARS[f.id]
+	var rect = g.atlas.actors[id][frame][0]
+	var x = roundi((box[0]-roundi(f.x/4.0)+64)*1.4)
+	var w = roundi(box[2]*1.4)
+	var h = roundi(box[3]*1.4)
+	v.oval(161,317,88,8,"#0d0c22",0.6)
+	v.image("actor-"+id,rect,161+x,317-h,w,h,false,1.0)

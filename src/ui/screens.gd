@@ -604,8 +604,9 @@ static func gallery(v, g):
 	button(v,g,238,301,47,38,"‹","book",-1)
 	button(v,g,295,301,47,38,"›","book",1)
 	v.label("PRUEBA A CIEGAS",450,288,11,GOLD,0,185,1)
-	button(v,g,352,301,94,38,"Retratos","test_art",0,true)
-	button(v,g,456,301,87,38,"Perfiles","test_duel",0,true)
+	button(v,g,352,301,58,38,"Cara","test_art",0,true)
+	button(v,g,418,301,57,38,"Perfil","test_duel",0,true)
+	button(v,g,483,301,62,38,"Cuerpo","test_body",0,true)
 	button(v,g,553,301,61,38,"Salir","back")
 	button(v,g,51,306,138,34,"Archivo sonoro" if kit.has("voice") else "Técnicas","voices" if kit.has("voice") else "card",g.guide)
 
@@ -616,11 +617,20 @@ static func test_face(v,g,id,x,y,size):
 		A.portrait(v,g,id,x,y,size,false)
 
 static func blind(v, g):
-	header(v,g,"¿Quién es?",("DUELO     " if g.duel_test else "RETRATO     ")+"0"+str(g.blind+1)+"   /   04")
+	var group = "EN COMBATE" if g.body_test else ("PERFIL" if g.duel_test else "RETRATO")
+	header(v,g,"¿Quién es?",group+"     0"+str(g.blind+1)+"   /   0"+str(g.order.size()))
 	var kit = g.db[g.order[g.blind]].kit
-	v.box(32,71,263,263,INK)
-	v.box(36,75,255,255,"#404772")
-	test_face(v,g,kit.id,36,75,255)
+	if g.body_test:
+		A.slant(v,12,66,284,268,17,INK)
+		A.slant(v,17,70,275,259,17,"#404772")
+		A.slant(v,76,70,77,259,115,"#4b5181")
+		A.slant(v,166,70,11,259,115,"#525a89")
+		Cast.study_draw(v,g)
+		v.box(19,330,roundi(273*g.study.s.ticks/float(Cast.STUDY_LENGTH)),3,SKY)
+	else:
+		v.box(32,71,263,263,INK)
+		v.box(36,75,255,255,"#404772")
+		test_face(v,g,kit.id,36,75,255)
 	if g.duel_test:
 		# The same beveled frame hides uniform trim and equipment in every crop.
 		v.poly([36,219,36,330,209,330],INK)
@@ -635,25 +645,35 @@ static func blind(v, g):
 		v.label("¿Lo reconociste antes de verlo?",466,139,14,GOLD,0,264,1)
 		button(v,g,339,171,249,41,"Sí, acerté","assess",1)
 		button(v,g,339,223,249,41,"No lo reconocí","assess",0)
-	button(v,g,488,302,115,33,"Volver","back")
+	if g.body_test:
+		button(v,g,323,296,101,41,"Reproducir" if g.study.paused else "Pausar","study_pause")
+		button(v,g,433,296,84,41,"+1 cuadro","study_frame")
+		button(v,g,526,296,82,41,"Volver","back")
+	else:
+		button(v,g,488,302,115,33,"Volver","back")
 
 static func recognition(v, g):
-	header(v,g,"Rostros del duelo" if g.duel_test else "Prueba de retratos","SOLO EN ESTE DISPOSITIVO")
+	var title = "Cuerpos en combate" if g.body_test else ("Rostros del duelo" if g.duel_test else "Prueba de retratos")
+	header(v,g,title,"SOLO EN ESTE DISPOSITIVO")
 	v.label("PARTICIPANTE",41,82,12,SKY,-1,185,1)
 	v.label("ESTA RONDA",337,82,12,SKY,0,116,1)
 	v.label("ACIERTOS / INTENTOS",523,82,12,SKY,0,162,1)
-	for j in range(4):
+	for j in range(g.order.size()):
 		var who = g.order[j]
 		var kit = g.db[who].kit
 		var y = 98+j*43
-		var stat = g.cfg.profiles[who] if g.duel_test else g.cfg.recognition[who]
+		var stat = g.cfg.bodies[who] if g.body_test else (g.cfg.profiles[who] if g.duel_test else g.cfg.recognition[who])
 		v.box(30,y,582,39,NAVY)
 		test_face(v,g,kit.id,34,y+2,35)
 		v.label(kit.name,82,y+19,15,W,-1,170,1)
 		v.label("Acierto" if g.answers[who] else "Revisar",337,y+19,14,GOLD if g.answers[who] else LI,0,110,1)
 		v.label(str(stat[0])+" / "+str(stat[1]),523,y+19,14,W,0,161,1)
 	v.label("Resultados declarados por el jugador.",31,307,12,LI,-1,262)
-	button(v,g,313,291,163,38,"Nueva prueba","test_duel" if g.duel_test else "test_art")
+	if g.body_test:
+		for j in range(g.order.size()):
+			var id = g.order[j]
+			button(v,g,30+294*j,206,285,48,"Jugar con "+g.db[id].kit.short,"challenge_body",id,true)
+	button(v,g,313,291,163,38,"Nueva prueba","test_body" if g.body_test else ("test_duel" if g.duel_test else "test_art"))
 	button(v,g,488,291,116,38,"Galería","back")
 
 static func historical_name(g, rec, seat):

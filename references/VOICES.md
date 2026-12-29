@@ -82,6 +82,12 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 «Mutual trust» · 174125 a 175614 ms de [Rueda de prensa de Irfaan Ali y Marco Rubio en Georgetown, 27 de marzo de 2025](https://www.dvidshub.net/video/956868/secretary-rubio-holds-joint-press-availability-with-guyanese-president-irfaan-ali). U.S. Department of State · DVIDS. [DVIDS · Dominio público](https://www.dvidshub.net/video/956868/secretary-rubio-holds-joint-press-availability-with-guyanese-president-irfaan-ali). Conferencia conjunta sobre cooperación bilateral. Crédito y estado de uso según la ficha de DVIDS. La muestra de origen y su huella corresponden al tramo inicial de 246000000 bytes del MP4.
 
+## Forbes Burnham
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=burnham) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=burnham-5)
+
+«One clear condition» · 1131510 a 1133210 ms de [Black Journal 33 · Guyana: Nation Building, 5 de octubre de 1971](https://archive.org/details/286-899-guyana-nation-building). Black Journal · Stan Lathan · 1971. [Marca de dominio público del depositante](https://creativecommons.org/publicdomain/mark/1.0/). En la entrevista Burnham comenta una condición para que participe la inversión extranjera. El cierre de la muralla es una acción ficticia. El recorte procede del audio de la copia 286-899. La [catalogación del programa](https://americanarchive.org/catalog/cpb-aacip_512-t14th8cn3p) y la identificación de USAID por el depositante son datos de procedencia. La marca del depositante requiere revisión antes de distribución comercial.
+
 ## Fernando Lugo
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=lugo) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=lugo-5)

@@ -1461,3 +1461,44 @@ test('the Plaza de Mayo deep link initializes the same match as manual stage sel
   assert.equal(direct.stage,1);assert.deepEqual(direct.pick,[1,0]);
   assert.deepEqual(direct.s,manual.s);
 });
+
+test('anonymous body previews use a separate live bout, save complete rounds and honor reduced motion',()=>{
+  for (const id of [0,1]){
+    const g=make();A.action(g,'gallery');g.guide=24;g.time=0;g.cfg.calm=id===1;
+    const before=structuredClone(g.s);
+    A.action(g,'test_body',id^1);
+    assert.deepEqual(g.order,[id,1-id]);
+    const f=g.study.s.fighters[0];
+    wait(g,5);assert.equal(g.study.s.ticks,id?0:5);
+    press(g,'study_frame');
+    const t=g.study.s.ticks;wait(g,5);assert.equal(g.study.s.ticks,t);
+    press(g,'study_pause');
+    const seen=new Set();
+    for(let i=0;i<240;i++){
+      const ops=draw(g),figures=ops.filter(o=>o[0]==='image'&&o[1].startsWith('actor-'));
+      assert.equal(figures.length,1);const [,key,cell,x,y,w,h]=figures[0];
+      assert.equal(key,'actor-'+g.db[id].kit.id);
+      assert.ok(x>=18&&x+w<=309&&y>=68&&y+h<=320);
+      assert.ok(!ops.some(o=>o[0]==='label'&&o[1].toUpperCase().includes(g.db[id].kit.short.toUpperCase())));
+      seen.add(cell.join());A.tick(g,C.P|C.X,C.K);
+    }
+    assert.equal(f.id,id);assert.equal(seen.size,g.cfg.calm?16:25);assert.deepEqual(g.s,before);
+    press(g,'reveal');press(g,'assess',1);assert.ok(g.cfg.bodies.every(row=>row[1]===0));
+    press(g,'reveal');press(g,'assess',0);assert.equal(g.screen,'recognition');
+    const copy=make();assert.ok(A.restore(copy,structuredClone(g.cfg)));
+    assert.deepEqual(copy.cfg.bodies[id],[1,1]);assert.deepEqual(copy.cfg.bodies[1-id],[0,1]);
+    assert.ok(copy.cfg.profiles.every(q=>q[1]===0));
+    press(g,'challenge_body',id);assert.equal(g.screen,'ready');assert.equal(g.pick[0],id);
+  }
+});
+
+test('the new /jugar/ route carries its own program even when a previous installation caches root scripts',()=>{
+  const entry=fs.readFileSync('builds/web/jugar/index.html','utf8');
+  assert.ok(entry.includes('<base href="../">'));
+  assert.ok(!entry.includes('<script src='));
+  for(const name of ['bundle','runtime']){
+    const program=fs.readFileSync('builds/web/'+name+'.js','utf8');
+    assert.ok(entry.includes(program.replaceAll('</script','<\\/script')));
+  }
+  assert.ok(entry.includes('actor-milei')&&entry.includes('actor-bucaram')&&!entry.includes('assets/constructs/'));
+});

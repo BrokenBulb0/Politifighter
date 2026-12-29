@@ -123,7 +123,7 @@ static func restore(cfg,saved):
 		for i in range(saved.drills.size()):
 			if J.bounded(saved.drills[i],0,255):
 				cfg.drills[i] = saved.drills[i]
-	for group in ["recognition","profiles"]:
+	for group in ["recognition","profiles","bodies"]:
 		if vector(saved.get(group,0),4) or vector(saved.get(group,0),cfg[group].size()):
 			for i in range(saved[group].size()):
 				var rec = saved[group][i]

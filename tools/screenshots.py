@@ -79,7 +79,7 @@ figure{margin:0}img{display:block;width:100%;border:1px solid #38416d}figcaption
 </style>
 <header><a href="../">‹ Volver al juego</a><h1>POLITIFIGHTER</h1>
 <p>Capturas de la versión publicada. Abre una imagen para verla en su resolución original.
-Los controles se probaron en el emulador de Android 14, el simulador de iPhone y ventanas de distintos tamaños. Falta validar el juego en teléfonos físicos.</p>
+Los controles se probaron en el emulador de Android 14 y en Chromium y WebKit a tres tamaños. Falta validar el juego en teléfonos físicos.</p>
 """
 
 def main():
@@ -88,7 +88,16 @@ def main():
     if release["commit"] != revision:
         raise ValueError("Captures and runtime must match")
     SHOTS.mkdir(exist_ok=True)
+    # Only include complete simulator captures from this very run. The Apple
+    # validation remains mandatory for its packages and reports independently.
+    ios_status = SOURCE / "ios" / "result.txt"
+    ios_ok = ios_status.is_file() and ios_status.read_text().strip() == "ok"
+    labels = {key:value for key,value in LABELS.items() if ios_ok or not key.startswith("ios-")}
+    release["ios_captures"] = ios_ok
     lines = [HEADER, f'<a href="https://github.com/BrokenBulb0/Politifighter/commit/{revision}">Versión {revision[:7]}</a></header>']
+    if not ios_ok:
+        run = int(os.environ.get("GITHUB_RUN_ID", "0"))
+        lines.append(f'<p>Las pruebas de iPhone se publican por separado en <a href="https://github.com/BrokenBulb0/Politifighter/actions/runs/{run}">GitHub Actions · control-iOS</a>.</p>')
     # Never publish the instrumentation, ADB traces or app containers.
     public = WEB / "descargas"
     public.mkdir(exist_ok=True)
@@ -105,7 +114,7 @@ def main():
     release["files"]["descargas/"+standalone.name] = digest
     lines.append(f"""<nav aria-label="Jugar">
 <a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
-<a href="../?sudamerica">Poderes invitados</a><a href="../referencias/">Archivo visual</a>
+<a href="../jugar/?combate=bucaram">Bucaram contra Milei</a><a href="../?sudamerica">Poderes invitados</a><a href="../referencias/">Archivo visual</a>
 <a href="../?combate=quito">Combatir en Quito</a><a href="../?combate=mayo">Combatir en Buenos Aires</a>
 <a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
 <a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
@@ -147,10 +156,10 @@ El rendimiento en teléfonos puede variar.</p>
                      f'<td>{int(row["ms"])} ms</td><td>{int(row["steps"])}</td>'
                      f'<td>{float(row["medianMs"]):g} ms</td><td>{float(row["p95Ms"]):g} ms</td></tr>')
     lines.append("</tbody></table></details>")
-    for engines, title in [(("android", "ios"), "Android 14 e iPhone · entornos virtuales"),
+    for engines, title in [(("android", "ios"), "Android 14 e iPhone · entornos virtuales" if ios_ok else "Android 14 · emulador"),
                            (("godot",), "Godot 4.4.1 · Linux"), (("chromium","webkit"), "Navegadores")]:
         lines.append(f"<h2>{title}</h2><section>")
-        for key, caption in LABELS.items():
+        for key, caption in labels.items():
             engine, suffix = key.split("-",1)
             if engine not in engines:
                 continue
@@ -179,10 +188,10 @@ El rendimiento en teléfonos puede variar.</p>
         lines.append("</section>")
     (SHOTS/"index.html").write_text("\n".join(lines)+"\n</html>\n",encoding="utf8")
     # Verify every published frame against the artifact from this run.
-    for name in ("index.html", "duelos.mp4", *(key+".png" for key in LABELS)):
+    for name in ("index.html", "duelos.mp4", *(key+".png" for key in labels)):
         release["files"]["capturas/"+name] = hashlib.sha256((SHOTS / name).read_bytes()).hexdigest()
     (WEB / "release.json").write_text(json.dumps(release,indent=2)+"\n",encoding="utf8")
-    print(f"{len(LABELS)} screenshots for {revision[:7]}")
+    print(f"{len(labels)} screenshots for {revision[:7]}")
 
 if __name__ == "__main__":
     main()

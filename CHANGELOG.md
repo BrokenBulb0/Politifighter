@@ -75,3 +75,9 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Dos estilos propios y 23 repertorios invitados. El marcador, la selección y el historial identifican quién pelea y qué técnicas eligió. Se conservan 150 técnicas con agarres y 200 ensayos.
 - Nuevos extractos de Evo Morales, Fernando Lugo y José Mujica con subtítulos y crédito individual. El archivo alcanza 20 grabaciones.
 - Se actualizó el vídeo de muestra, se corrigió la inicialización del duelo en Plaza de Mayo y se añadieron comprobaciones de las hojas de animación, la accesibilidad de los remates y la navegación del selector.
+
+## 29 de diciembre de 2026 · Acceso directo
+
+- Entrada de combate con código independiente de la caché anterior. Comprobación de los atlas de los dos presidentes al publicar. El simulador de iPhone conserva su control de calidad en paralelo.
+- Prueba a ciegas de los dos cuerpos con pausa y avance de un fotograma. Los datos de reconocimiento se conservan por separado.
+- Archivo de 21 grabaciones con «One clear condition» de la entrevista de Forbes Burnham de 1971.

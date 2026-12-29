@@ -167,7 +167,6 @@ jobs:
   mac:
     name: macOS universal y simulador iOS
     if: github.event_name != 'pull_request'
-    needs: web
     runs-on: macos-15
     timeout-minutes: 25
     steps:
@@ -198,7 +197,7 @@ jobs:
   publish:
     name: Publicar en GitHub Pages
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [web, godot, mac, emulator]
+    needs: [web, godot, emulator]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -232,7 +231,8 @@ jobs:
           path: builds/frames/android
       - uses: actions/download-artifact@v8
         with:
-          name: control-iOS
+          pattern: control-iOS
+          merge-multiple: true
           path: builds/frames/ios
       - uses: actions/download-artifact@v8
         with:

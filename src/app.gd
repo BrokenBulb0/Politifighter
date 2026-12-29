@@ -29,7 +29,7 @@ static func defaults(mobile):
 		faces.append([0,0])
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
 		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"ambience":50,"voice":100,"subtitles":true,"level":1,
-		"fps":false,"books":Campaign.empty(),"history":[],"drills":drills,"recognition":faces,"profiles":faces.duplicate(true),"language":0,"played":false,"version":1}
+		"fps":false,"books":Campaign.empty(),"history":[],"drills":drills,"recognition":faces,"profiles":faces.duplicate(true),"bodies":faces.duplicate(true),"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
@@ -38,7 +38,7 @@ static func create(data, atlas, mobile=false):
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"book_id":0,"chapter":{},"covers":true,"expanded":false,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
-		"order":[0,1,2,3],"duel_test":false,"blind":0,"revealed":false,"answers":[0,0,0,0]}
+		"order":[0,1,2,3],"duel_test":false,"body_test":false,"study":{},"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
 static func restore(g,saved):
 	var clean = defaults(g.mobile)
@@ -92,6 +92,10 @@ static func clear_input(g):
 static func go(g, screen, focus=0):
 	if g.screen in ["calibrate","pad_report"] and screen not in ["calibrate","pad_report"]:
 		g.trial = {}
+	if screen == "blind" and g.body_test:
+		g.study = {"s":B.create(g.order[g.blind],1-g.order[g.blind],true,false),"paused":g.cfg.calm}
+	elif not g.study.is_empty():
+		g.study = {}
 	if screen == "home" and g.live:
 		g.live = false
 		g.tape = J.empty()
@@ -452,6 +456,8 @@ static func tick(g, p1, p2):
 	g.time += 1
 	g.listening = maxi(0,g.listening-1)
 	g.notice = maxi(0,g.notice-1)
+	if g.screen == "blind" and g.body_test and not g.study.paused:
+		Cast.study_step(g)
 	if g.screen == "replay":
 		review_tick(g)
 		return
@@ -765,15 +771,20 @@ static func action(g, act, arg: Variant=0):
 	elif act == "gallery":
 		g.guide = g.pick[0]
 		go(g,"gallery")
-	elif act in ["test_art","test_duel"]:
+	elif act == "challenge_body" and g.screen == "recognition" and g.body_test and arg in g.order:
+		matchup(g,arg)
+	elif act in ["test_art","test_duel","test_body"]:
+		g.body_test = act == "test_body"
 		g.duel_test = act == "test_duel"
 		# A different order without perturbing the combat RNG.
 		g.order = [0,1,2,3]
-		if g.guide >= 4:
+		if g.body_test:
+			g.order = [0,1]
+		elif g.guide >= 4:
 			var first = mini(g.db.size()-4,int(g.guide/4.0)*4)
 			g.order = [first,first+1,first+2,first+3]
 		var salt = (g.time*7+arg)%24
-		for i in range(3,0,-1):
+		for i in range(g.order.size()-1,0,-1):
 			var j = salt%(i+1)
 			salt = int(salt/float(i+1))
 			var held = g.order[j]
@@ -785,20 +796,27 @@ static func action(g, act, arg: Variant=0):
 			g.answers.append(0)
 		g.revealed = false
 		go(g,"blind")
-	elif act == "reveal":
+	elif act in ["study_pause","study_frame"] and g.screen == "blind" and g.body_test:
+		if act == "study_frame":
+			g.study.paused = true
+			Cast.study_step(g)
+		else:
+			g.study.paused = not g.study.paused
+	elif act == "reveal" and g.screen == "blind":
 		g.revealed = true
 		g.focus = 0
 		g.hot.clear()
-	elif act == "assess" and g.screen == "blind" and g.revealed and g.blind < 4:
+	elif act == "assess" and g.screen == "blind" and g.revealed and g.blind < g.order.size() and J.bounded(arg,0,1):
 		var id = g.order[g.blind]
 		g.answers[id] = arg
 		g.blind += 1
 		g.revealed = false
-		if g.blind == 4:
-			var stats = cfg.profiles if g.duel_test else cfg.recognition
+		if g.blind == g.order.size():
+			var stats = cfg.bodies if g.body_test else (cfg.profiles if g.duel_test else cfg.recognition)
 			for i in g.order:
-				stats[i][0] += g.answers[i]
-				stats[i][1] += 1
+				if stats[i][1] < 1000000:
+					stats[i][0] += g.answers[i]
+					stats[i][1] += 1
 			g.dirty = true
 			go(g,"recognition")
 		else:
