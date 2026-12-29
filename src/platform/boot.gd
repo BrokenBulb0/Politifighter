@@ -400,17 +400,19 @@ func _draw():
 			game.covers = textures.editions != null
 	else:
 		textures.erase("editions")
-	var needed = []
-	if game.screen in ["fight","pause","result","replay"]:
-		for f in game.s.fighters:
-			var machine = game.db[f.id].kit.machine
-			var texture_id = "bot-"+machine
-			needed.append(texture_id)
-			if not textures.has(texture_id):
-				textures[texture_id] = load("res://assets/constructs/"+machine+".png")
+	var needed = Game.UI.extra_art(game)
 	for key in textures.keys():
-		if key.begins_with("bot-") and key not in needed:
+		if not ASSETS.has(key) and key != "editions" and key not in needed:
 			textures.erase(key)
+	for key in needed:
+		if textures.has(key):
+			continue
+		if key.begins_with("bot-"):
+			textures[key] = load("res://assets/constructs/"+key.substr(4)+".png")
+		elif key.begins_with("sur") or key.begins_with("guardia"):
+			textures[key] = load("res://assets/fighters/sur/"+key+".png")
+		else:
+			textures[key] = load("res://assets/fx/"+key+".png")
 	Game.draw(self,game)
 	if OS.has_feature("pf_smoke") and OS.is_debug_build():
 		var tag = game.screen+"."+str(game.seat)+"."+game.s.phase

@@ -6,7 +6,7 @@ const vm=require('node:vm');
 require('../builds/web/bundle.js');
 const source=fs.readFileSync('web/rooms.js','utf8');
 const api=vm.runInNewContext(source+';PFInvites',{atob,btoa});
-const codec=api(PF_ASSETS.rules);
+const codec=api(PF_ASSETS.rules,PF_ASSETS.league.kits.length);
 const sdp=['v=0','m=application 9 UDP/DTLS/SCTP webrtc-datachannel','a=fingerprint:QA',
   'a=ice-ufrag:local','a=ice-pwd:dummy','a=candidate:example',''].join('\r\n');
 const offer={role:'offer',id:'23'.repeat(12),seat:0,stage:1,assist:true,stun:false,expires:Date.now()+900000,sdp};
@@ -14,7 +14,7 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 test('Private invite link, independent guest profile and reply tied to a specific room',()=>{
   const link='https://example.invalid/Politifighter/?sala#sala='+codec.pack(offer);
   assert.deepEqual(plain(codec.read(link,'offer')),offer);
-  const guest={...offer,role:'answer',seat:3,assist:false};
+  const guest={...offer,role:'answer',seat:24,assist:false};
   const answer=codec.pack(guest);
   assert.deepEqual(plain(codec.read(answer,'answer',offer)),guest);
   for(const changed of [{stage:0},{expires:Date.now() + 1000},{id:'cd'.repeat(12)}]){
@@ -25,7 +25,7 @@ test('Private invite link, independent guest profile and reply tied to a specifi
 });
 
 test('Reject broken, expired, overlong and audio/video offers before starting negotiation',()=>{
-  const fields=[{expires:Date.now()-30},{expires:Date.now()+1e8},{seat:4},{assist:1},{stage:0.1},{stun:1},{sdp:sdp+'m=video 9 test\r\n'},
+  const fields=[{expires:Date.now()-30},{expires:Date.now()+1e8},{seat:25},{assist:1},{stage:0.1},{stun:1},{sdp:sdp+'m=video 9 test\r\n'},
     {sdp:sdp.replace('application','audio')},{sdp:sdp.replace('a=candidate','no')},{sdp:sdp.repeat(999)},{sdp:sdp+'\u0000'}];
   for(const bad of fields)assert.throws(()=>codec.pack({...offer,...bad}));
   for(const bad of [null,false,{},'abc','PF1.%%%%','PF1.'+btoa('{}'),'PF1.'+'b'.repeat(29000)])assert.throws(()=>codec.read(bad,'offer'));

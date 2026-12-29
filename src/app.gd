@@ -21,16 +21,21 @@ const DEFAULT_PAD = [14,15,12,13,2,0,3,4,5,1,6,7,10,11,8]
 static func defaults(mobile):
 	var pad = T.settings()
 	pad.touch = mobile
+	var drills = []
+	var faces = []
+	for i in range(Drill.LAST_AIR.size()):
+		drills.append(0)
+		faces.append([0,0])
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
 		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"ambience":50,"voice":100,"subtitles":true,"level":1,
-		"fps":false,"books":Campaign.empty(),"history":[],"drills":[0,0,0,0],"recognition":[[0,0],[0,0],[0,0],[0,0]],"profiles":[[0,0],[0,0],[0,0],[0,0]],"language":0,"played":false,"version":1}
+		"fps":false,"books":Campaign.empty(),"history":[],"drills":drills,"recognition":faces,"profiles":faces.duplicate(true),"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
-		"book_id":0,"chapter":{},"covers":true,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
+		"book_id":0,"chapter":{},"covers":true,"expanded":false,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
@@ -91,6 +96,8 @@ static func go(g, screen, focus=0):
 		g.tape = J.empty()
 		g.room = {}
 		g.mode = "cpu"
+	if screen == "select" and focus >= 4 and not g.expanded:
+		focus = 0
 	g.screen = screen
 	g.listening = 0
 	if screen == "pause" and g.cfg.fps:
@@ -142,8 +149,10 @@ static func matchup(g, leader, training=false):
 	if leader < 0 or leader >= g.db.size():
 		return
 	g.mode = "training" if training else "cpu"
-	g.pick = [leader,leader^1]
-	g.stage = int(leader/2.0)
+	var kit = g.db[leader].kit
+	g.pick = [leader,kit.get("foe",leader^1)]
+	g.stage = kit.get("stage",int(leader/2.0))
+	g.expanded = leader >= 4
 	g.series = 0
 	g.seat = 0
 	g.lesson = 0
@@ -224,7 +233,7 @@ static func lesson_step(g):
 				success = true
 			elif g.lesson == 3 and e.kind in ["block","parry"]:
 				success = true
-			elif g.lesson == 5 and e.kind == "hit" and (e.detail == "orb" or a.move in ["s0","s1","s2","s3"]):
+			elif g.lesson == 5 and e.kind == "hit" and (e.detail == g.db[a.id].book.s0.tag or a.move in ["s0","s1","s2","s3"]):
 				success = true
 			elif g.lesson == 6 and e.kind == "hit" and a.move == "super":
 				success = true
@@ -554,8 +563,8 @@ static func steer(g, code):
 		if score < cost:
 			best = i
 			cost = score
-	if best < 0 and g.screen == "select" and code == 12 and g.focus < 2:
-		best = count-1
+	if best < 0 and g.screen == "select" and code == 12 and g.focus < 2 and not g.expanded:
+		best = 4
 	if best < 0:
 		navigate(g,direction)
 	else:
@@ -593,20 +602,27 @@ static func action(g, act, arg: Variant=0):
 		page(g,g.chapter.route,arg)
 	elif act == "mode":
 		g.mode = arg
+		g.expanded = g.pick[0] >= 4 or g.pick[1] >= 4
 		g.seat = 0
 		g.series = 0
 		g.lesson = 0
 		go(g,"select",g.pick[0])
-	elif act == "fighter":
+	elif act == "region":
+		g.expanded = not g.expanded
+		go(g,"select",g.pick[g.seat] if g.expanded else mini(g.pick[g.seat],3))
+	elif act == "fighter" and J.bounded(arg,0,g.db.size()-1):
 		g.pick[g.seat] = arg
 		if g.seat == 0 and g.mode not in ["arcade","tutorial"]:
 			g.seat = 1
 			go(g,"select",g.pick[1])
 		else:
 			if g.mode == "tutorial":
-				g.pick[1] = (arg+1)%4
+				g.pick[1] = g.db[arg].kit.get("foe",(arg+1)%4)
 			if g.mode == "arcade":
 				g.ladder = [(arg+1)%4,(arg+2)%4,(arg+3)%4]
+				if g.expanded or arg >= 4:
+					var foe = g.db[arg].kit.get("foe",(arg+1)%4)
+					g.ladder = [foe,(arg+8)%g.db.size(),(arg+17)%g.db.size()]
 				g.pick[1] = g.ladder[0]
 			go(g,"stage",g.stage)
 	elif act == "stage":
@@ -705,7 +721,7 @@ static func action(g, act, arg: Variant=0):
 		run_drill(g,arg,true)
 	elif act == "next_style" and g.mode == "drill":
 		Drill.leave(g)
-		g.guide = (g.guide+1)%4
+		g.guide = (g.guide+1)%g.db.size()
 		g.focus = 2
 	elif act == "drill_back" and g.mode == "drill":
 		Drill.leave(g)
@@ -718,7 +734,7 @@ static func action(g, act, arg: Variant=0):
 	elif act == "guide_tab":
 		g.guide_tab = arg
 	elif act == "book":
-		g.guide = (g.guide+arg+4)%4
+		g.guide = (g.guide+arg+g.db.size())%g.db.size()
 	elif act == "gallery":
 		g.guide = g.pick[0]
 		go(g,"gallery")
@@ -726,6 +742,9 @@ static func action(g, act, arg: Variant=0):
 		g.duel_test = act == "test_duel"
 		# A different order without perturbing the combat RNG.
 		g.order = [0,1,2,3]
+		if g.guide >= 4:
+			var first = mini(g.db.size()-4,int(g.guide/4.0)*4)
+			g.order = [first,first+1,first+2,first+3]
 		var salt = (g.time*7+arg)%24
 		for i in range(3,0,-1):
 			var j = salt%(i+1)
@@ -734,7 +753,9 @@ static func action(g, act, arg: Variant=0):
 			g.order[j] = g.order[i]
 			g.order[i] = held
 		g.blind = 0
-		g.answers = [0,0,0,0]
+		g.answers = []
+		for i in range(g.db.size()):
+			g.answers.append(0)
 		g.revealed = false
 		go(g,"blind")
 	elif act == "reveal":
@@ -748,7 +769,7 @@ static func action(g, act, arg: Variant=0):
 		g.revealed = false
 		if g.blind == 4:
 			var stats = cfg.profiles if g.duel_test else cfg.recognition
-			for i in range(4):
+			for i in g.order:
 				stats[i][0] += g.answers[i]
 				stats[i][1] += 1
 			g.dirty = true

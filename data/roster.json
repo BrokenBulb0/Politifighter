@@ -70,34 +70,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Marcha de ecos — versión menor",
+        "name": "Doble toque",
         "input": "236P",
-        "role": "signature"
+        "role": "chain"
       },
       {
-        "name": "Réplica de El General",
+        "name": "Paso de gala",
+        "input": "214P",
+        "role": "overhead"
+      },
+      {
+        "name": "Talón de bronce",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "low"
       },
       {
-        "name": "Entrada de El General",
+        "name": "Saludo de ala",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -121,34 +130,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Vendaval de hojas — versión menor",
+        "name": "Raíz de retorno",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de El Cocalero",
+        "name": "Surco profundo",
+        "input": "214P",
+        "role": "low"
+      },
+      {
+        "name": "Corteza viva",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "armor"
       },
       {
-        "name": "Entrada de El Cocalero",
+        "name": "Brote andino",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -172,34 +190,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Remolino de decretos — versión menor",
+        "name": "Hoja suelta",
         "input": "236P",
-        "role": "signature"
+        "role": "projectile"
       },
       {
-        "name": "Réplica de El Reformista",
+        "name": "Salto de página",
+        "input": "214P",
+        "role": "overhead"
+      },
+      {
+        "name": "Pliegue inverso",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "evasion"
       },
       {
-        "name": "Entrada de El Reformista",
+        "name": "Margen superior",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -223,34 +250,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Puño de acero — versión menor",
+        "name": "Martillo al rojo",
         "input": "236P",
-        "role": "signature"
+        "role": "armor"
       },
       {
-        "name": "Réplica de El Metalúrgico",
+        "name": "Volante de torno",
+        "input": "214P",
+        "role": "rotation"
+      },
+      {
+        "name": "Yunque vivo",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "counter"
       },
       {
-        "name": "Entrada de El Metalúrgico",
+        "name": "Chispa de acero",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -274,34 +310,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Saludo sónico — versión menor",
+        "name": "Eco de revista",
         "input": "236P",
-        "role": "signature"
+        "role": "projectile"
       },
       {
-        "name": "Réplica de El Capitán",
+        "name": "Vuelo rasante",
+        "input": "214P",
+        "role": "lunge"
+      },
+      {
+        "name": "Retirada sónica",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "evasion"
       },
       {
-        "name": "Entrada de El Capitán",
+        "name": "Ala de guardia",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -325,34 +370,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Ola de discursos — versión menor",
+        "name": "Resaca",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de El Orador",
+        "name": "Rompeolas",
+        "input": "214P",
+        "role": "overhead"
+      },
+      {
+        "name": "Quilla baja",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "low"
       },
       {
-        "name": "Entrada de El Orador",
+        "name": "Aleta austral",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -376,34 +430,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Escudo de consenso — versión menor",
+        "name": "Pinza de cuarzo",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de La Estratega",
+        "name": "Ronda de consultas",
+        "input": "214P",
+        "role": "armor"
+      },
+      {
+        "name": "Cúpula rosa",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "counter"
       },
       {
-        "name": "Entrada de La Estratega",
+        "name": "Espina de cristal",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -427,34 +490,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Tormenta de balcón — versión menor",
+        "name": "Cable de nube",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de El Tribuno",
+        "name": "Debate eléctrico",
+        "input": "214P",
+        "role": "charge"
+      },
+      {
+        "name": "Frente frío",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "low"
       },
       {
-        "name": "Entrada de El Tribuno",
+        "name": "Pararrayos",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -478,34 +550,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Cabalgata espectral — versión menor",
+        "name": "Doble trote",
         "input": "236P",
-        "role": "signature"
+        "role": "chain"
       },
       {
-        "name": "Réplica de El Jinete",
+        "name": "Salto de valla",
+        "input": "214P",
+        "role": "overhead"
+      },
+      {
+        "name": "Riendas tensas",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "counter"
       },
       {
-        "name": "Entrada de El Jinete",
+        "name": "Coz de bronce",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -712,34 +793,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Banquete giratorio — versión menor",
+        "name": "Pinza de mesa",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de El Anfitrión",
+        "name": "Carro de servicio",
+        "input": "214P",
+        "role": "low"
+      },
+      {
+        "name": "Tapa a presión",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "rotation"
       },
       {
-        "name": "Entrada de El Anfitrión",
+        "name": "Chorro de vapor",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -763,34 +853,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Muralla de discursos — versión menor",
+        "name": "Contrafuerte",
         "input": "236P",
-        "role": "signature"
+        "role": "armor"
       },
       {
-        "name": "Réplica de El Fundador",
+        "name": "Cimiento",
+        "input": "214P",
+        "role": "low"
+      },
+      {
+        "name": "Puerta levadiza",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "overhead"
       },
       {
-        "name": "Entrada de El Fundador",
+        "name": "Torre de guardia",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -814,34 +913,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Campanada astral — versión menor",
+        "name": "Doble llamada",
         "input": "236P",
-        "role": "signature"
+        "role": "chain"
       },
       {
-        "name": "Réplica de El Obispo",
+        "name": "Toque de queda",
+        "input": "214P",
+        "role": "low"
+      },
+      {
+        "name": "Contracanto",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "counter"
       },
       {
-        "name": "Entrada de El Obispo",
+        "name": "Mediodía",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -865,34 +973,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Escudo de fichas — versión menor",
+        "name": "Ficha al vuelo",
         "input": "236P",
-        "role": "signature"
+        "role": "projectile"
       },
       {
-        "name": "Réplica de El Empresario",
+        "name": "Pase largo",
+        "input": "214P",
+        "role": "overhead"
+      },
+      {
+        "name": "Saldo a favor",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "charge"
       },
       {
-        "name": "Entrada de El Empresario",
+        "name": "Ficha de canto",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -916,34 +1033,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Enjambre de diagramas — versión menor",
+        "name": "Línea recta",
         "input": "236P",
-        "role": "signature"
+        "role": "lunge"
       },
       {
-        "name": "Réplica de El Ingeniero",
+        "name": "Diagonal",
+        "input": "214P",
+        "role": "overhead"
+      },
+      {
+        "name": "Cota cero",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "low"
       },
       {
-        "name": "Entrada de El Ingeniero",
+        "name": "Eje vertical",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -967,34 +1093,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Verbo supersónico — versión menor",
+        "name": "Voz de mando",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de El Orador",
+        "name": "Embate de atril",
+        "input": "214P",
+        "role": "chain"
+      },
+      {
+        "name": "Pecho de bronce",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "armor"
       },
       {
-        "name": "Entrada de El Orador",
+        "name": "Octava mayor",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -1018,34 +1153,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Geometría orbital — versión menor",
+        "name": "Centro de masa",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de El Matemático",
+        "name": "Radio doble",
+        "input": "214P",
+        "role": "rotation"
+      },
+      {
+        "name": "Tangente",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "low"
       },
       {
-        "name": "Entrada de El Matemático",
+        "name": "Punto cenital",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -1069,34 +1213,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Red de luz — versión menor",
+        "name": "Hilo de luz",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de El Inspector",
+        "name": "Cruce de prismas",
+        "input": "214P",
+        "role": "overhead"
+      },
+      {
+        "name": "Sensor de retorno",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "counter"
       },
       {
-        "name": "Entrada de El Inspector",
+        "name": "Faro vertical",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -1120,34 +1273,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Escudo de mate — versión menor",
+        "name": "Bombilla larga",
         "input": "236P",
-        "role": "signature"
+        "role": "poke"
       },
       {
-        "name": "Réplica de El Austero",
+        "name": "Ronda de mate",
+        "input": "214P",
+        "role": "low"
+      },
+      {
+        "name": "Cebada corta",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "counter"
       },
       {
-        "name": "Entrada de El Austero",
+        "name": "Silbido de termo",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -1171,34 +1333,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Pulso de diagnóstico — versión menor",
+        "name": "Latido doble",
         "input": "236P",
-        "role": "signature"
+        "role": "charge"
       },
       {
-        "name": "Réplica de El Médico",
+        "name": "Visita urgente",
+        "input": "214P",
+        "role": "lunge"
+      },
+      {
+        "name": "Reanimación",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "restore"
       },
       {
-        "name": "Entrada de El Médico",
+        "name": "Impulso vital",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -1222,34 +1393,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Aló, ráfaga de palabras — versión menor",
+        "name": "Línea directa",
         "input": "236P",
-        "role": "signature"
+        "role": "pull"
       },
       {
-        "name": "Réplica de El Comandante",
+        "name": "Cadena abierta",
+        "input": "214P",
+        "role": "overhead"
+      },
+      {
+        "name": "Corte de señal",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "low"
       },
       {
-        "name": "Entrada de El Comandante",
+        "name": "Antena al cielo",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",
@@ -1273,34 +1453,43 @@
     "normal_moves": [
       "jab",
       "cross",
+      "heavy_punch",
       "low_kick",
+      "mid_kick",
       "high_kick",
       "crouch_punch",
       "sweep",
+      "jump_punch",
       "jump_kick",
-      "throw"
+      "throw",
+      "taunt"
     ],
     "special_moves": [
       {
-        "name": "Autobús holográfico — versión menor",
+        "name": "Parada a pedido",
         "input": "236P",
-        "role": "signature"
+        "role": "armor"
       },
       {
-        "name": "Réplica de El Conductor",
+        "name": "Vía expresa",
+        "input": "214P",
+        "role": "lunge"
+      },
+      {
+        "name": "Freno de mano",
         "input": "214K",
-        "role": "defensive counter"
+        "role": "low"
       },
       {
-        "name": "Entrada de El Conductor",
+        "name": "Paso elevado",
         "input": "623P",
         "role": "anti-air"
       }
     ],
     "super_input": "236236P",
-    "status": "concept_unverified",
+    "status": "playable_powers_static_art_pending_review",
     "visual_requirements": {
-      "reference_status": "pending",
+      "reference_status": "partial",
       "likeness_required": true,
       "reference_views": [
         "front",

@@ -28,6 +28,11 @@ static func library(data):
 						m.top -= 7
 						if key in ["lk","mk","hk","ck","ak"]:
 							m.tag = "piston" if key != "ck" else "spin_low"
+					if kit.has("strength"):
+						m.damage = int(m.damage*kit.strength/100.0)
+				if kit.has("mod") and kit.mod.has(key):
+					for prop in kit.mod[key].keys():
+						m[prop] = kit.mod[key][prop]
 				book[key] = m
 		result.append({"kit":kit, "book":book})
 	return result
@@ -38,7 +43,7 @@ static func seat(id, side, energy, casual):
 	return {"id":id, "seat":side, "hp":1000, "meter":energy, "x":CENTER+(side*2-1)*448, "y":0,
 		"face":1-2*side, "vx":0, "vy":0, "push":0, "move":"", "mode":"idle", "age":0,
 		"hit":false, "landed":false, "stun":0, "tumble":false, "inv":0, "dash":0, "dash_x":0,
-		"reverse":false, "hold":0, "combo":0, "chain":0, "buff":0, "counter":0, "spark":0, "pad":pad}
+		"reverse":false, "hold":0, "armor":0, "beat":0, "combo":0, "chain":0, "buff":0, "counter":0, "spark":0, "pad":pad}
 
 static func create(a, b, training=false, intro=true):
 	var energy = 100 if training else 0
@@ -65,6 +70,8 @@ static func restart(s):
 static func cancel(f):
 	f.move = ""
 	f.reverse = false
+	f.armor = 0
+	f.beat = 0
 	f.age = 0
 	f.hit = false
 	f.landed = false
@@ -111,6 +118,9 @@ static func begin(s, db, f, key):
 		f.move = key
 		f.reverse = key == "throw" and c.back_throw and s.rules >= 2
 		var m = move_data(db,f)
+		f.armor = m.get("armor",0)
+		if m.has("inv"):
+			f.inv = m.inv
 		if m.tag in ["lift","rake","hydro","megaphone"]:
 			f.inv = 4
 		emit(s,"start",f.seat,f.x,f.y,m.tag)
@@ -125,8 +135,22 @@ static func update_attack(s, db, f):
 		f.mode = "recovery"
 	elif age > 0:
 		f.mode = "active"
+	# Hitstop freezes the age clock. Re-arm only at the authored beat,
+	# never on subsequent ticks within the same window.
+	if age > 1 and m.has("beats") and age in m.beats:
+		f.hit = false
+		f.beat += 1
+		emit(s,"beat",f.seat,f.x,f.y,m.tag)
 	if age == 1:
+		f.armor = 0
 		emit(s,"active",f.seat,f.x,f.y,m.tag)
+		if m.has("shot"):
+			var flight = m.shot
+			s.shots.append({"owner":f.seat,"x":f.x+f.face*157,"y":flight[1],"dx":f.face*flight[0],"life":flight[2]})
+			f.hit = true
+		if m.has("jump"):
+			f.vy = m.jump
+			f.vx = f.face*m.get("drift",0)
 		if m.tag == "orb":
 			s.shots.append({"owner":f.seat,"x":f.x+f.face*170,"y":260,"dx":f.face*23,"life":87})
 			f.hit = true
@@ -136,12 +160,16 @@ static func update_attack(s, db, f):
 			f.vy = 26 if m.tag != "hydro" else 32
 			f.vx = 8*f.face
 	if age > -5 and age <= m.active:
-		if m.tag in ["rush","turbo","storm"]:
+		if m.has("run"):
+			f.x += m.run*f.face
+		elif m.tag in ["rush","turbo","storm"]:
 			f.x += 31*f.face
 		elif m.tag in ["slide","dance","spin","saw","vault"]:
 			f.x += 13*f.face
 		elif m.tag == "drive" and age <= 1:
 			f.x += 6*f.face
+	if f.age <= 4 and m.has("retreat"):
+		f.x -= f.face*m.retreat
 	if m.tag == "dance" and f.age <= 4:
 		f.x -= 10*f.face
 	if m.tag == "vault" and f.age <= 5:
@@ -278,8 +306,12 @@ static func hurt(db, f):
 	var h = kit.height*4-44
 	if f.mode == "crouch" or f.move in ["cp","ck"] or (f.pad.held & C.D) != 0 and f.mode == "blockstun":
 		h = int(h*0.57)
-	if f.move != "" and move_data(db,f).tag == "slide":
-		h = 192
+	if f.move != "":
+		var attack = move_data(db,f)
+		if attack.tag == "slide":
+			h = 192
+		elif attack.has("dip") and f.mode != "recovery":
+			h = attack.dip*4
 	if f.y > 0:
 		h -= 40
 	var boxes = [[f.x-w,f.y+28,f.x+w,f.y+h]]
@@ -301,10 +333,10 @@ static func strike(db, f, inspect=false):
 	if f.move == "" or f.mode != "active" or (f.hit and not inspect):
 		return []
 	var m = move_data(db,f)
-	if m.level == "none" or m.tag == "orb":
+	if m.level == "none" or m.tag == "orb" or m.has("shot"):
 		return []
 	var width = 4*reach(f,m)
-	var near = -width if m.tag == "spin" else 0
+	var near = -width if m.tag == "spin" or m.get("both",false) else 0
 	var x1 = f.x + f.face*near
 	var x2 = f.x + f.face*width
 	return [mini(x1,x2),f.y+4*m.bottom,maxi(x1,x2),f.y+4*m.top]
@@ -358,8 +390,26 @@ static func interrupt(f):
 	f.inv = 0
 	f.hold = 0
 
+static func counters(m):
+	return m.tag in ["reprise","shield","reflect"] or m.get("reply",false)
+
+# Damage in the guide is the full sum, including the rounding remainder.
+static func portion(m, beat):
+	if not m.has("beats"):
+		return m.damage
+	var count = float(m.beats.size())
+	return int((beat+1)*m.damage/count)-int(beat*m.damage/count)
+
+static func reward(f, m):
+	f.meter = mini(100,f.meter+m.get("charge",0))
+	f.hp = mini(1000,f.hp+m.get("heal",0))
+	f.buff = maxi(f.buff,m.get("boost",0))
+
 static func contact(s, db, a, b, key, bullet=false):
 	var m = db[a.id].book[key]
+	var beat = 0 if bullet else a.beat
+	var last_hit = not m.has("beats") or beat+1 >= m.beats.size()
+	var value = portion(m,beat)
 	var sign_dir = 1 if a.x <= b.x else -1
 	var px = b.x-sign_dir*62
 	var py = b.y+4*clampi(m.bottom+20,26,db[b.id].kit.height-15)
@@ -368,9 +418,17 @@ static func contact(s, db, a, b, key, bullet=false):
 	if m.level == "throw" and b.pad.tech > 0:
 		break_throw(s)
 		return
+	if b.mode == "startup" and b.armor > 0 and m.level != "throw" and m.power < 6:
+		b.armor -= 1
+		b.hp = maxi(0,b.hp-int(value*0.35))
+		b.spark = 4
+		s.freeze = 5
+		s.quiet = 0
+		emit(s,"block",b.seat,px,py,"armor")
+		return
 	if b.mode == "active" and b.move != "" and m.level != "throw":
 		var reply = move_data(db,b)
-		if reply.tag in ["shield","reflect","reprise"]:
+		if counters(reply):
 			s.freeze = 8
 			b.meter = mini(100,b.meter+13)
 			b.inv = 10
@@ -379,12 +437,20 @@ static func contact(s, db, a, b, key, bullet=false):
 				b.buff = maxi(90,b.buff)
 				b.hp = mini(1000,b.hp+18)
 				return
+			if reply.get("reply",false):
+				reward(b,reply)
+				if reply.damage == 0:
+					return
+				if not bullet and absi(a.x-b.x) >= reply.reach*4:
+					return
 			if bullet or absi(a.x-b.x) < reply.reach*4:
 				interrupt(a)
 				a.mode = "hitstun"
 				a.hp = maxi(0,a.hp-reply.damage)
 				a.stun = reply.stun
 				a.push = -sign_dir*reply.push
+				if reply.has("draw"):
+					a.push = sign_dir*reply.draw
 				a.combo = 1
 				b.counter = 32
 				b.landed = true
@@ -396,12 +462,12 @@ static func contact(s, db, a, b, key, bullet=false):
 		var perfect = b.pad.guard_age <= 2 and b.stun == 0 and (b.pad.held & C.G) != 0
 		b.stun = 4 if perfect else m.lock
 		b.mode = "blockstun"
-		b.push = sign_dir * (3 if perfect else maxi(5,m.push))
+		b.push = sign_dir * (3 if perfect or not last_hit else maxi(5,m.push))
 		b.meter = mini(100,b.meter+(11 if perfect else 5))
 		a.meter = mini(100,a.meter+(0 if key == "super" else 4))
 		s.freeze = 6
 		if not perfect and m.power >= 4:
-			b.hp = maxi(1,b.hp-int(m.damage/16.0))
+			b.hp = maxi(1,b.hp-int(value/16.0))
 		if perfect and not bullet:
 			a.push = -sign_dir*10
 			a.x = clampi(a.x+2*a.push,FLOOR_LEFT,FLOOR_RIGHT)
@@ -411,19 +477,27 @@ static func contact(s, db, a, b, key, bullet=false):
 	if punish:
 		a.counter = 32
 	var count = b.combo + 1 if b.mode == "hitstun" else 1
-	var scaling = maxi(44,100-13*(count-1)) + (12 if punish else 0)
+	var scaling = maxi(44,100-13*maxi(0,count-1-beat)) + (12 if punish else 0)
 	if a.buff > 0 and m.power < 4:
 		scaling += 9
 	interrupt(b)
 	b.combo = count
-	b.hp = maxi(0,b.hp-int(m.damage*scaling/100.0))
-	b.meter = mini(100,b.meter+8+int(m.damage/22.0))
+	b.hp = maxi(0,b.hp-int(value*scaling/100.0))
+	b.meter = mini(100,b.meter+(8 if last_hit else 1)+int(value/22.0))
 	if key != "super":
-		a.meter = mini(100,a.meter+9+int(m.damage/18.0))
+		a.meter = mini(100,a.meter+(9 if last_hit else 1)+int(value/18.0))
 	b.stun = m.stun + (3 if punish else 0)
 	b.mode = "hitstun"
 	b.spark = 5
-	b.push = sign_dir * m.push
+	b.push = sign_dir * (m.push if last_hit else 2)
+	if last_hit and m.power >= 4:
+		reward(a,m)
+		if m.has("draw"):
+			b.push = -sign_dir*m.draw
+		if m.has("launch"):
+			b.tumble = true
+			b.mode = "knockdown"
+			b.vy = m.launch
 	if m.tag == "pull":
 		b.push = -sign_dir*49
 	if m.tag == "mind":
@@ -444,7 +518,7 @@ static func contact(s, db, a, b, key, bullet=false):
 	if not bullet and a.move == key:
 		a.landed = true
 		a.chain = m.power if m.power < 3 else 0
-	s.freeze = maxi(s.freeze,clampi(5+m.power,6,12))
+	s.freeze = maxi(s.freeze,clampi(5+m.power,6,12) if last_hit else 4)
 	s.quiet = 0
 	emit(s,"hit",a.seat,px,py,m.tag)
 

@@ -33,18 +33,20 @@ def trim(info, path, ffmpeg):
         raise ValueError("Unreviewed source file for " + info["sample"])
     # Decode only through the selected passage. No splicing of words. Seeking
     # to a short lead-in lets the filters settle without reading the full show.
-    lead = max(0, info["start_ms"] // 1000 - 2)
+    lead = 0 if info.get("decode_from_start") else max(0, info["start_ms"] // 1000 - 2)
     first = samples(info["start_ms"] - lead*1000)
     count = samples(info["end_ms"] - info["start_ms"])
-    raw = subprocess.check_output([ffmpeg, "-nostdin", "-v", "error", "-ss", str(lead),
+    # Some WebM time bases don't map a seek to zero to the first packet.
+    seek = ["-ss", str(lead)] if lead or not info.get("decode_from_start") else []
+    raw = subprocess.check_output([ffmpeg, "-nostdin", "-v", "error", *seek,
                                    "-i", str(path), "-vn", "-t", str((first+count)/RATE+.2),
-                                   "-af", "highpass=f=105,lowpass=f=8350",
+                                   "-af", "highpass=f=105,lowpass=f="+str(info.get("cutoff", 8350)),
                                    "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"])
     src = array.array("h", raw)
     if sys.byteorder != "little":
         src.byteswap()
     cut = src[first:first+count]
-    assert len(cut) == count
+    assert len(cut) == count, (path.name, len(cut), count)
     scale = 29400 / max(map(abs, cut))
     signal = [s * scale for s in cut]
     tail = info.get("fade_ms", 85) / 1000.0

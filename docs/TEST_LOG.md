@@ -273,3 +273,10 @@
 - 98 pruebas en Node. La prueba táctil de la nueva pantalla recorre todos los registros, comprueba la atribución, interrumpe, vuelve a reproducir, entra al ensayo, conmuta subtítulos y vuelve a Galería y Créditos. En Godot 4.4.1, cero fallos nativos y paridad en 38 269 pasos. [Vista de reproducción](qa/listen.png).
 
 - [105470b](https://github.com/BrokenBulb0/Politifighter/actions/runs/52309911158) pasó navegador y Apple. El trabajo de Godot se canceló durante la descarga del repositorio. El emulador Android y Pages quedaron sin ejecutar. La siguiente ejecución excluye la documentación del primer intento de descarga de Godot y admite un reintento completo.
+
+## 28 de diciembre de 2026 · Sudamérica y archivo visual
+
+- Godot 4.4.1 en modo headless terminó con `PF_NATIVE failures=0`. La comparación con el destino portátil coincidió en 62 cruces, 11.637 puntos de control y 151.755 pasos. Los 25 participantes completaron las demostraciones y los intentos de las ocho pruebas de entrenamiento cada uno.
+- El conjunto local de Node pasó 102 de 102. Incluye 25 fichas y dos pruebas de reconocimiento por entrada, navegación de todas las celdas, toques y descarga de recursos al volver al menú. En el adaptador de pruebas, el título conserva 24 texturas, el selector abre 36 y el combate de Lula contra Maduro conserva 30.
+- Se verificaron 150 técnicas con agarres, 25 hojas mecánicas con 16 poses, las 21 figuras regionales de cuerpo entero, 112 cuadros de efectos, 175 archivos PCM con 17 voces reales y 247 entradas de referencia. El ZIP de consulta pasó lectura de integridad y tiene 260 archivos. Las imágenes de consulta se mantienen locales.
+- Revisión visual del render compartido con JavaScriptCore a 1280 × 720. [Selector](qa/sur.png) y [previa de Uruguay](qa/uruguay.png). El entorno local sin pantalla emitió avisos de llavero y de conexión al demonio de Android. Las mediciones móviles y las pruebas de parecido con participantes humanos permanecen abiertas.

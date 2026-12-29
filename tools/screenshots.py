@@ -12,6 +12,13 @@ WEB = Path("builds/web")
 SHOTS = WEB / "capturas"
 SOURCE = Path("builds/frames")
 LABELS = {
+    "chromium-region": "Selección sudamericana · pantalla táctil",
+    "chromium-archivo": "Archivo visual · fuentes por país",
+    "godot-sur": "Sudamérica · 25 participantes de los doce países",
+    "godot-mujica": "Uruguay · previa de Mujica y Vázquez",
+    "godot-bachelet": "Michelle Bachelet · ilustración y ficha de galería",
+    "godot-profiles": "Reconocimiento sin nombre ni país",
+    "godot-caracas": "Entrenamiento · Maduro y Chávez en la plaza",
     "godot-fight": "Bucaram y Milei en Quito",
     "godot-mind": "Correa y Moreno en Buenos Aires",
     "godot-ready": "Milei frente a Bucaram · previa del combate",
@@ -98,6 +105,7 @@ def main():
     release["files"]["descargas/"+standalone.name] = digest
     lines.append(f"""<nav aria-label="Jugar">
 <a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
+<a href="../?sudamerica">25 participantes</a><a href="../referencias/">Archivo visual</a>
 <a href="../?combate=quito">Combatir en Quito</a><a href="../?combate=mayo">Combatir en Buenos Aires</a>
 <a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
 <a href="../?duelo=quito">Entrenar en Quito</a><a href="../?duelo=mayo">Entrenar en Buenos Aires</a>
@@ -157,6 +165,8 @@ El rendimiento en teléfonos puede variar.</p>
                 valid = w > h and h >= 360
             elif engine == "godot":
                 valid = (w,h) == (1280,720)
+            elif suffix in ("region","archivo"):
+                valid = (w,h) == ((667,375) if suffix == "region" else (1280,720))
             elif suffix in ("lobby","room"):
                 valid = (w,h) == ((844,390) if suffix == "lobby" else (667,375))
             else:

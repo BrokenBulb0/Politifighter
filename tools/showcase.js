@@ -16,6 +16,33 @@ function scene(name){
   const g=demoState();
   let extra=0;
   if(name==='home'){g.motion=29}
+  else if(name==='sur'||name==='duplex'){
+    Game.action(g,'mode','cpu');Game.action(g,'region');
+    if(name==='duplex')Game.action(g,'fighter',9);
+    g.focus=name==='duplex'?13:4;
+  }
+  else if(/^(face|foto|perfil|libro|poder|voz)[0-9]+(-[0-9]+)?$/.test(name)){
+    const [,kind,id,when]=/([a-z]+)([0-9]+)(?:-([0-9]+))?/.exec(name);
+    const n=Number(id),kit=g.db[n].kit;
+    if(kind==='face')Game.matchup(g,n);
+    else if(kind==='foto'){
+      Game.action(g,'gallery');g.guide=n;
+    }else if(kind==='libro'){
+      Game.action(g,'help');g.guide=n;
+    }else if(kind==='voz'){
+      Game.action(g,'voices');g.listen_id=n;Game.action(g,'listen');
+      for(let t=0;t<22;t++)Game.tick(g,0,0);
+    }else{
+      g.mode='training';g.pick=[n,kit.foe??(n^1)];g.stage=kit.stage??(n>>1);
+      Game.start(g);
+      for(let i=0;i<95;i++)Game.tick(g,0,0);
+      if(kind==='poder'){
+        const dist=Math.min(165,kit.specials.super[4]+7);
+        g.s.fighters[0].x=1536-dist*2;g.s.fighters[1].x=1536+dist*2;
+        for(let t=0;t<Number(when??(kit.specials.super[0]+9));t++)Game.tick(g,t?0:Buttons.X,0);
+      }
+    }
+  }
   else if(name==='voices'||name==='listen'){
     Game.action(g,'voices');
     if(name==='listen'){

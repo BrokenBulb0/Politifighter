@@ -23,3 +23,7 @@ Las imágenes originales se conservan como PNG. La PWA publicada y el HTML desca
 ## 06 · Verificación en móvil
 
 Se usan Android 14 x86_64 sobre Mesa y la aplicación WebKit del simulador de iPhone. Las comprobaciones cubren la selección, el combate y la pausa. El emulador recibe la entrada del sistema y verifica también la vuelta tras HOME. En iOS se usan punteros sintéticos en la vista web. Para acreditar ergonomía, vibración, latencia y consumo se mantienen pruebas separadas en dispositivos reales.
+
+## 28 de diciembre · Referencias y participantes
+
+Se mantiene Godot 4 con el destino portátil de reglas compartidas. La ampliación regional conserva la división entre arte editorial y simulación. Un retrato visible en prensa aporta referencias de época y forma. Los archivos de investigación se separan de los recursos distribuidos. Para las figuras públicas animadas aún hace falta material visual proporcionado por el usuario. No se ha certificado ningún parecido ni se han incorporado voces simuladas.

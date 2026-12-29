@@ -18,7 +18,9 @@ Leer docs/CHARACTER_LIKENESS.md. Fidelidad facial y corporal obligatoria para lo
 
 ## Estado de la primera versión
 
-La escena principal es `scenes/boot.tscn`. Las reglas compartidas viven en `src/combat`, los comandos en `src/input` y los cuatro conjuntos jugables en `data/league.json`. Mantener las identidades políticas, la sátira ficticia y las ilustraciones editoriales fijas separadas de los autómatas animados. Tras cambiar una hoja de combate, ejecutar `node tools/measure_constructs.cjs` y revisar las 16 poses con `--report`. La animación de figuras públicas requiere material aportado por el usuario.
+La escena principal es `scenes/boot.tscn`. Las reglas compartidas viven en `src/combat`, los comandos en `src/input` y los 25 conjuntos jugables en `data/league.json`. Mantener las identidades políticas, la sátira ficticia y las ilustraciones editoriales fijas separadas de los autómatas animados. Tras cambiar una hoja de combate, ejecutar `node tools/measure_constructs.cjs` y revisar las 16 poses con `--report`. La animación de figuras públicas requiere material aportado por el usuario.
+
+El [archivo visual](references/FOTOS.md) documenta los 71 nombres. Los archivos de consulta locales permanecen en `builds/referencias/`, separados de la edición publicada de enlaces. Verificar el inventario con `python3 tools/portraits.py`, las ilustraciones regionales con `node tools/measure_guards.cjs` y los efectos con `node tools/measure_bursts.cjs`.
 
 Para iterar, consultar [arquitectura](docs/ARCHITECTURE.md), [control de calidad](docs/QA.md) y [plan de producción](docs/ROADMAP.md). Al cambiar la simulación, comparar los mismos cruces en Godot y en el destino portátil. Al cambiar el dibujo o los controles, revisar capturas y comprobar teclado, mando, multitáctil, pausas y reanudación. Dejar resultados, limitaciones y fallos en [el registro de pruebas](docs/TEST_LOG.md).
 

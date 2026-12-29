@@ -4,6 +4,7 @@ No speech, musical samples, tracks or recordings. The unit impulse generators
 model friction, resonant materials, motor teeth and short air transients.
 """
 import array
+import json
 import math
 import random
 import sys
@@ -271,7 +272,139 @@ def plaza(name):
     return f
 
 
+# The actuator, material and envelope identify each of the regional machines.
+# These are nonmusical mechanical transients. No speech or borrowed recordings.
+def south_book():
+    kits = json.loads((PATH.parents[2]/"data/league.json").read_text())["kits"][4:]
+    return {row[12]: (kit, slot, row, kit["mod"][key])
+            for kit in kits for slot,(key,row) in enumerate(kit["specials"].items())}
+
+
+SOUTH = south_book()
+
+
+def regional(name):
+    kit,slot,m,prop = SOUTH[name]
+    device = kit["machine"]
+    span = .85 if slot == 4 else .245+m[1]*.009+m[2]*.003
+    f = Field(name,span)
+    pitch = kit["tone"]/100
+    speed = (.88,1.15,.76,1.39,1.01)[slot]
+    root = 189*pitch*speed
+    snap = .022 if slot in (1,3) else .006
+    if device == "clarin":
+        f.air(.003,span*.66,.71,1120,4800,.018,3,19)
+        for gain in [1.0,2.13,4.69]:
+            f.bend(snap,span*.7,.49/gain,root*gain*.47,root*gain*1.6,.021,2.7,.12,.042)
+    elif device in ("brote","termo"):
+        # Splitting branch and dry leaves vs a hollow wooden cup and silver lip.
+        f.bend(.004,.178,.61,root*1.82,root*.48,.001,5,.02,.07)
+        count = 16 if device == "brote" else 6
+        for _ in range(count):
+            f.air(f.rng.random()*span*.52,.067,.54,770,7330,.001,5.4)
+        if device=="termo":
+            f.latch(snap,root*4.5,.45,.22)
+            f.air(.064,.24,.63,200,1300,.019,3,44)
+    elif device == "pliego":
+        for i in range(5):
+            f.air(.014*i,.083,.87-i*.122,930,6480,.0012,3.5)
+        f.air(.057,span*.71,.89,940,4170,.031,5,52*speed)
+    elif device == "forja":
+        f.latch(.003,root*1.7,1.12,.298)
+        f.rotor(.008,span*.59,.64,55,107*speed,.87)
+        for _ in range(13):
+            f.latch(.041+f.rng.random()*.18,f.rng.uniform(2000,3700),.13,.043)
+    elif device == "sonar":
+        for t in [0,.031,.094,.146]:
+            f.bend(t,span*.31,.31,root*5.1,root*1.31,.002,3,.11,.076)
+            f.air(t,.114,.31,949,5990,.013,2.7)
+    elif device == "marea":
+        f.air(0,span,.86,95,4900,.036,2.8,11.3*speed)
+        for _ in range(16):
+            f.bend(f.rng.uniform(.02,span*.63),.052,.17,root*.7,root*f.rng.uniform(2,8),.001,4,.009)
+    elif device in ("egida","lumen"):
+        for i in range(10):
+            at = i**1.4*.0062
+            f.latch(at,root*f.rng.uniform(2.14,7.28),.54-i*.02,.14)
+        if device == "lumen":
+            f.bend(.01,span*.61,.42,root*.45,root*6,.024,2.35,.36)
+        else:
+            f.air(.055,.19,1.26,500,6240,.001,5.3)
+    elif device == "trueno":
+        f.air(0,.066,1.72,650,8320,.001,5.6)
+        f.air(.04,span*.93,1.33,39,440,.034,3.7,24*speed)
+        for _ in range(4):
+            f.thump(f.rng.uniform(.03,.19),.58)
+    elif device == "galope":
+        for t in [.007,.046,.131,.16]:
+            f.latch(t,root*1.15,.6,.086)
+            f.thump(t,.6,.13)
+    elif device == "caldero":
+        f.air(.011,span*.85,1.03,600,4430,.07,2,24)
+        f.latch(.009,root*1.52,.65,.25)
+        for _ in range(12):
+            f.bend(f.rng.random()*span*.56,.069,.24,80,root*1.66,.003,2,.11)
+    elif device == "muralla":
+        f.thump(.003,1.2,.32)
+        for i in range(9):
+            f.air(f.rng.uniform(.012,.142),.12,.88,70,1930,.001,4.1)
+            f.latch(.024+.017*i,root*f.rng.uniform(.91,1.75),.39,.09)
+    elif device == "repique":
+        f.latch(.004,root,.6,.16)
+        for p in [1,2.76,4.07,6.38]:
+            f.bend(.011,span*.96,.58/math.sqrt(p),root*1.06*p,root*p,.001,2.8,.012)
+    elif device == "naipe":
+        for i in range(10):
+            f.latch(i*.01+i*i*.002,root*f.rng.uniform(2.4,4.7),.49,.05)
+    elif device == "plano":
+        f.bend(.008,.16,.33,root*4,root,.003,4,.19,.32)
+        f.air(.038,.259,.87,2310,8060,.05,3,88)
+        f.latch(.106,root,.9,.114)
+    elif device == "octava":
+        f.rotor(.008,span*.66,.45,47,93*speed,.45)
+        f.bend(.022,span*.82,.34,317,69*speed,.031,2.6,.26,.1)
+        f.air(.004,span*.42,1.1,400,2900,.003,3.1,45)
+    elif device == "orbita":
+        for ratio in [.92,1.14,1.7]:
+            f.bend(0,span*.86,.22,root*ratio*4,root*ratio*.24,.022,2.4,.37,.021)
+        f.air(.041,span*.78,.71,110,2300,.071,3.9,22*speed)
+    elif device == "pulso":
+        f.thump(.001,1,.19)
+        f.thump(.103,.66,.16)
+        f.bend(.005,.097,.26,root*3.7,root*3,.005,3)
+        f.air(.11,span*.4,.66,1300,7590,.002,4)
+    elif device == "antena":
+        for i in range(5):
+            f.air(i*.029,.061,.8,128,8730,.003,2)
+        f.bend(.024,span*.7,.35,root*.29,root*6.16,.013,3,.84,.155)
+    elif device == "expreso":
+        f.rotor(.002,span*.86,.94,33,88*speed,.58)
+        f.air(.075,span*.55,.71,1170,6900,.008,2,17)
+        f.latch(.119,root*1.41,.66)
+    else:
+        raise ValueError(device)
+
+    if prop.get("draw"):
+        f.air(0,span*.59,.75,390,2900,span*.37,.6,28)
+    if prop.get("shot") or slot==3:
+        f.bend(.015,.235,.43,61,427*speed,.029,2.7,.07,.038)
+    if prop.get("armor") or prop.get("reply"):
+        f.latch(.065,root*2.15,.75)
+    if m[11]=="low":
+        f.air(.01,.224,1.3,90,1560,.024,3,67)
+    for beat in prop.get("beats",[1]):
+        f.thump((beat-1)/60 + snap,.68 if slot<4 else 1.11)
+    if slot == 4:
+        f.air(.09,.713,1.39,45,3340,.058,3.5,17.56)
+        f.bend(.052,.75,.41,174*speed,39,.004,3.6,.12,.13)
+        f.room(.21)
+    else:
+        f.room(.109)
+    return f
+
+
 GROUPS = [
+    (regional, " ".join(SOUTH)),
     (stage,"dance slide reprise lift wave"),
     (chain,"saw rush vault rake storm"),
     (psychic,"orb pull reflect megaphone mind discharge"),

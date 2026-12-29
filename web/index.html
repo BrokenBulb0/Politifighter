@@ -52,8 +52,9 @@
     #room .small{font-weight:500;color:#c5cee6;font-size:13px}
     #room #roomState{color:var(--mint);margin-top:9px;min-height:1.3em}
     #room .face-off{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center;background:linear-gradient(110deg,#582a48,#1b2249,#104059);padding:10px}
-    #room .face-off img{image-rendering:pixelated;object-fit:contain;display:block;height:clamp(70px,29vh,145px);width:100%;margin:0 auto}
-    #room .face-off img#rightFace{transform:scaleX(-1)}
+    #room .window{overflow:hidden;position:relative;width:min(100%,clamp(70px,29vh,145px));aspect-ratio:1;margin:auto}
+    #room .window img{image-rendering:pixelated;position:absolute;display:block;width:100%;max-width:none;left:0;top:0}
+    #room .face-off div:last-child .window{transform:scaleX(-1)}
     #room .face-off b{font-size:18px;font-style:italic;color:var(--gold)}
     #room .face-off strong{display:block;margin-top:3px}
     #room .wide{width:100%}
@@ -99,7 +100,7 @@
       <button id="resetCode">Empezar de nuevo</button>
     </div>
     <div id="confirmedRoom" class="stack" hidden>
-      <div class="face-off"><div><img alt="" id="leftFace"><strong id="leftName"></strong></div><b>VS</b><div><img alt="" id="rightFace"><strong id="rightName"></strong></div></div>
+      <div class="face-off"><div><div class="window"><img alt="" id="leftFace"></div><strong id="leftName"></strong></div><b>VS</b><div><div class="window"><img alt="" id="rightFace"></div><strong id="rightName"></strong></div></div>
       <div class="line"><p id="whoAmI" class="grow"></p><button id="readyToFight" class="gold">Estoy listo</button></div>
     </div>
   </dialog>

@@ -131,7 +131,25 @@ func run():
 	App.start(g)
 	tick(99)
 	await shot("quest")
-	if surface.textures.has("editions") or captures != 20:
+	App.action(g,"mode","cpu")
+	App.action(g,"region")
+	g.focus = 5
+	await shot("sur")
+	App.matchup(g,21)
+	await shot("mujica")
+	App.go(g,"gallery")
+	g.guide = 10
+	await shot("bachelet")
+	App.action(g,"test_duel")
+	await shot("profiles")
+	App.matchup(g,24,true)
+	tick(95)
+	g.s.fighters[0].x = 1350
+	g.s.fighters[1].x = 1722
+	tick(1,Cmd.X)
+	tick(32)
+	await shot("caracas")
+	if surface.textures.has("editions") or captures != 25:
 		push_error("Incomplete visual test")
 		failed = true
 	quit(1 if failed else 0)

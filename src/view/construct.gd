@@ -39,6 +39,11 @@ static func pose(g,f):
 		if at <= m.active:
 			if f.move == "throw" and f.landed:
 				return 7
+			if m.has("beats") and not (f.beat == m.beats.size()-1):
+				if at == m.beats[f.beat+1]-1 and g.s.freeze == 0:
+					return 4 if release in [5,6,7] else 8
+				if f.beat%2 == 0:
+					return 5 if release in [6,7] else (6 if release == 5 else 9)
 			return release
 		var elapsed = at-m.active
 		if f.move == "throw" and f.landed and elapsed < 9:
@@ -47,7 +52,7 @@ static func pose(g,f):
 			return release
 		if f.y > 0:
 			return 3
-		if f.move in ["ck","cp"] or m.tag == "slide":
+		if f.move in ["ck","cp"] or m.tag == "slide" or m.has("dip"):
 			return 12
 		if elapsed*4 < m.recover*3:
 			if release in [9,10,11]:

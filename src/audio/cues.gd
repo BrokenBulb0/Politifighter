@@ -4,8 +4,30 @@ extends RefCounted
 const SAMPLES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win",
 	"dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","spin","shield","hydro","wave","storm","mind","platform",
 	"discharge","shutter","wings","scooter","crowd","quito_air","mayo_air",
-	"hook","smash","heel","low","braced","clamp","ground","step","swing","arc","gust","ahora","libertad","sistema","olvidar"]
-const TONE = [100,114,132,81]
+	"hook","smash","heel","low","braced","clamp","ground","step","swing","arc","gust",
+	"ahora","libertad","olvidar","sistema","honras","seguranca","honra","negarlo","protect","revivida","diferencia","trust","errores","momentum","imprescindible","piedra","venga",
+	"toque","gala","tacon","ala","marcha",
+	"raiz","surco","corteza","brote","vendaval",
+	"hoja","pagina","pliegue","margen","decretos",
+	"martillo","torno","yunque","chispa","fundicion",
+	"sonar","rasante","retirada","batir","saludo",
+	"resaca","rompeolas","quilla","aleta","oleaje",
+	"cuarzo","ronda","cupula","espina","consenso",
+	"cable","debate","frente","rayo","balcon",
+	"trote","valla","riendas","coz","cabalgata",
+	"pinza","carro","tapa","vapor","banquete",
+	"muro","cimiento","puerta","torre","muralla",
+	"llamada","queda","contracanto","mediodia","campanada",
+	"ficha","pase","saldo","canto","fichas",
+	"recta","diagonal","cota","eje","diagramas",
+	"mando","atril","bronce","octava","verbo",
+	"masa","radio","tangente","cenit","geometria",
+	"hilo","prismas","sensor","faro","red",
+	"bombilla","mate","cebada","silbido","escudomate",
+	"latido","visita","reinicio","impulso","diagnostico",
+	"linea","cadena","cortar","antena","alo",
+	"parada","express","freno","paso","autobus"]
+const TONE = [100,114,132,81,107,84,124,76,116,121,91,105,88,97,69,89,129,126,79,108,119,94,112,85,74]
 # [attack charge rate, release transient, rate, level]. Timings come from
 # start and active ticks, including the variable startup of each technique.
 const TECHNIQUES = {
@@ -28,7 +50,28 @@ const TECHNIQUES = {
 	"wave":[96,"wave",100,44],
 	"storm":[114,"storm",100,93],
 	"mind":[130,"mind",100,88],
-	"platform":[72,"platform",100,99]
+	"platform":[72,"platform",100,99],
+	"toque":[111,"toque",100,80],"gala":[128,"gala",100,87],"tacon":[95,"tacon",100,74],"ala":[137,"ala",100,89],"marcha":[107,"marcha",100,96],
+	"raiz":[88,"raiz",100,80],"surco":[105,"surco",100,87],"corteza":[72,"corteza",100,74],"brote":[114,"brote",100,89],"vendaval":[85,"vendaval",100,96],
+	"hoja":[128,"hoja",100,80],"pagina":[145,"pagina",100,87],"pliegue":[112,"pliegue",100,74],"margen":[154,"margen",100,89],"decretos":[126,"decretos",100,96],
+	"martillo":[80,"martillo",100,80],"torno":[97,"torno",100,87],"yunque":[64,"yunque",100,74],"chispa":[106,"chispa",100,89],"fundicion":[79,"fundicion",100,96],
+	"sonar":[120,"sonar",100,80],"rasante":[137,"rasante",100,87],"retirada":[104,"retirada",100,74],"batir":[146,"batir",100,89],"saludo":[120,"saludo",100,96],
+	"resaca":[125,"resaca",100,80],"rompeolas":[142,"rompeolas",100,87],"quilla":[109,"quilla",100,74],"aleta":[151,"aleta",100,89],"oleaje":[121,"oleaje",100,96],
+	"cuarzo":[95,"cuarzo",100,80],"ronda":[112,"ronda",100,87],"cupula":[79,"cupula",100,74],"espina":[121,"espina",100,89],"consenso":[92,"consenso",100,96],
+	"cable":[109,"cable",100,80],"debate":[126,"debate",100,87],"frente":[93,"frente",100,74],"rayo":[135,"rayo",100,89],"balcon":[107,"balcon",100,96],
+	"trote":[92,"trote",100,80],"valla":[109,"valla",100,87],"riendas":[76,"riendas",100,74],"coz":[118,"coz",100,89],"cabalgata":[91,"cabalgata",100,96],
+	"pinza":[101,"pinza",100,80],"carro":[118,"carro",100,87],"tapa":[85,"tapa",100,74],"vapor":[127,"vapor",100,89],"banquete":[101,"banquete",100,96],
+	"muro":[73,"muro",100,80],"cimiento":[90,"cimiento",100,87],"puerta":[57,"puerta",100,74],"torre":[99,"torre",100,89],"muralla":[69,"muralla",100,96],
+	"llamada":[93,"llamada",100,80],"queda":[110,"queda",100,87],"contracanto":[77,"contracanto",100,74],"mediodia":[119,"mediodia",100,89],"campanada":[90,"campanada",100,96],
+	"ficha":[133,"ficha",100,80],"pase":[150,"pase",100,87],"saldo":[117,"saldo",100,74],"canto":[159,"canto",100,89],"fichas":[131,"fichas",100,96],
+	"recta":[130,"recta",100,80],"diagonal":[147,"diagonal",100,87],"cota":[114,"cota",100,74],"eje":[156,"eje",100,89],"diagramas":[129,"diagramas",100,96],
+	"mando":[83,"mando",100,80],"atril":[100,"atril",100,87],"bronce":[67,"bronce",100,74],"octava":[109,"octava",100,89],"verbo":[83,"verbo",100,96],
+	"masa":[112,"masa",100,80],"radio":[129,"radio",100,87],"tangente":[96,"tangente",100,74],"cenit":[138,"cenit",100,89],"geometria":[108,"geometria",100,96],
+	"hilo":[123,"hilo",100,80],"prismas":[140,"prismas",100,87],"sensor":[107,"sensor",100,74],"faro":[149,"faro",100,89],"red":[120,"red",100,96],
+	"bombilla":[98,"bombilla",100,80],"mate":[115,"mate",100,87],"cebada":[82,"cebada",100,74],"silbido":[124,"silbido",100,89],"escudomate":[96,"escudomate",100,96],
+	"latido":[116,"latido",100,80],"visita":[133,"visita",100,87],"reinicio":[100,"reinicio",100,74],"impulso":[142,"impulso",100,89],"diagnostico":[115,"diagnostico",100,96],
+	"linea":[89,"linea",100,80],"cadena":[106,"cadena",100,87],"cortar":[73,"cortar",100,74],"antena":[115,"antena",100,89],"alo":[89,"alo",100,96],
+	"parada":[78,"parada",100,80],"express":[95,"express",100,87],"freno":[62,"freno",100,74],"paso":[104,"paso",100,89],"autobus":[74,"autobus",100,96]
 }
 
 static func queue(g, name, tone=0):
@@ -46,35 +89,40 @@ static func event(g, e, actor, weight):
 
 static func signal_event(g, e, actor, weight):
 	var pitch = TONE[actor]
+	var material = actor%4
+	var signature = g.db[actor].book["super"].tag
+	var ultimate = e.detail == signature
 	var spoken = g.db[actor].kit.get("voice","")
 	var call = spoken != "" and g.cfg.voice > 0
 	if e.kind == "start" or e.kind == "active":
 		if e.detail == "throw":
 			if e.kind == "start":
-				g.sounds.append([["jump","tech","power","dash"][actor],[119,137,128,68][actor],51])
+				g.sounds.append([["jump","tech","power","dash"][material],[119,137,128,68][material],51])
 			else:
-				g.sounds.append(["clamp",[103,118,111,85][actor],81])
+				g.sounds.append(["clamp",[103,118,111,85][material],81])
 		elif TECHNIQUES.has(e.detail):
 			var recipe = TECHNIQUES[e.detail]
 			if e.kind == "active":
 				var gain = recipe[3]
-				if e.detail in ["wave","storm","mind","platform"]:
+				if ultimate:
 					gain = 44 if call else 96
 				g.sounds.append([recipe[1],recipe[2],gain])
-			elif not (e.detail in ["wave","storm","mind","platform"]):
+			elif not ultimate:
 				g.sounds.append(["power",recipe[0],74])
 		elif e.kind == "active":
 			if e.detail == "taunt":
-				g.sounds.append([["ok","power","parry","tech"][actor],pitch,53])
+				g.sounds.append([["ok","power","parry","tech"][material],pitch,53])
 			elif e.detail in ["piston","spin_low"]:
 				g.sounds.append(["tech",74,49])
 			else:
 				var whoosh = "arc" if e.detail in ["toe","kick","axe","sweep","air"] else "swing"
 				g.sounds.append([whoosh,pitch+23-weight*10,32+4*weight])
 	elif e.kind == "super":
-		g.sounds.append(["super",TECHNIQUES[["wave","storm","mind","platform"][actor]][0],34 if call else 94])
+		g.sounds.append(["super",TECHNIQUES[signature][0],34 if call else 94])
 		if call:
 			g.sounds.append([spoken,100,g.cfg.voice])
+	elif e.kind == "beat":
+		g.sounds.append(["arc",pitch+11,21 if call and ultimate else 40])
 	elif e.kind == "discharge":
 		g.sounds.append(["hit",72,100])
 		g.sounds.append(["discharge",100,96])
@@ -91,9 +139,9 @@ static func signal_event(g, e, actor, weight):
 			cue = "low"
 		elif e.detail in ["kick","axe","piston","air","vault"]:
 			cue = "heel"
-		g.sounds.append([cue,91+int(pitch/6.0)-4*mini(5,weight),44 if call and e.detail in ["wave","storm","mind","platform"] else 100])
+		g.sounds.append([cue,91+int(pitch/6.0)-4*mini(5,weight),44 if call and ultimate else 100])
 		if weight >= 3:
-			g.sounds.append([["fight","block","parry","tech"][actor],[128,87,144,65][actor],16 if call and e.detail in ["wave","storm","mind","platform"] else 41])
+			g.sounds.append([["fight","block","parry","tech"][material],[128,87,144,65][material],16 if call and ultimate else 41])
 	elif e.kind in ["jump","parry","tech","fight","round_end"]:
 		queue(g,e.kind,actor)
 

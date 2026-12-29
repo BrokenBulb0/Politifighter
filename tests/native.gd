@@ -35,9 +35,9 @@ func label(title,_x,_y,sz,_color,_align=0,_w=0,_style=0):
 
 func image(id,src,x,y,w,h,flip=false,alpha=1.0):
 	operation_count += 1
-	check(Boot.ASSETS.has(id) or id=="editions" or id.begins_with("bot-"),"Unknown texture "+id)
+	check(Boot.ASSETS.has(id) or id=="editions" or id.begins_with("bot-") or id.begins_with("ultimas") or id.begins_with("sur") or id.begins_with("guardia"),"Unknown texture "+id)
 	check(w > 0 and h > 0 and alpha >= 0 and alpha <= 1.0,"Invalid texture dimensions")
-	if id in ["bucaram","milei","correa","moreno"] or id.begins_with("duel-"):
+	if id in ["bucaram","milei","correa","moreno"] or id.begins_with("duel-") or id.begins_with("sur") or id.begins_with("guardia"):
 		stills.append([id,src,x,y,w,h,flip,alpha])
 
 func render_frame(g):
@@ -72,7 +72,7 @@ func check_screens(g):
 				render_frame(test_game)
 	App.go(test_game,"home")
 	press(test_game,"help")
-	for j in range(4):
+	for j in range(test_game.db.size()):
 		for chapter in range(3):
 			press(test_game,"guide_tab",chapter)
 			render_frame(test_game)
@@ -84,8 +84,8 @@ func check_screens(g):
 		press(test_game,"reveal")
 		press(test_game,"assess",j%2)
 	check(test_game.screen == "recognition","Recognition route")
-	for stat in test_game.cfg.recognition:
-		check(stat[1] == 1,"Duplicate portrait")
+	for i in range(test_game.cfg.recognition.size()):
+		check(test_game.cfg.recognition[i][1] == (1 if i in test_game.order else 0),"Unexpected portrait result")
 	press(test_game,"back")
 	press(test_game,"test_duel")
 	for j in range(4):
@@ -241,7 +241,7 @@ func check_drills(game):
 	var g = game.duplicate(true)
 	App.go(g,"home")
 	press(g,"help")
-	for id in range(4):
+	for id in range(g.db.size()):
 		for slot in range(8):
 			if slot == 0 or slot == 5:
 				press(g,"guide_tab",0 if slot == 0 else 1)
@@ -436,7 +436,7 @@ func check_books(g):
 
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
-	check(g.db.size() == 4,"Four independent kits")
+	check(g.db.size() == 25,"Sudamérica · 25 kits")
 	check_screens(g)
 	check_menus(g)
 	check_books(g)
@@ -480,8 +480,10 @@ func _initialize():
 		push_error("Cannot write state checkpoints")
 		quit(1)
 		return
-	for i in range(4):
-		for j in range(4):
+	for i in range(g.db.size()):
+		for j in range(g.db.size()):
+			if (i >= 4 or j >= 4) and j != g.db[i].kit.get("foe",-1) and j != (i+9)%g.db.size():
+				continue
 			var fight = Combat.create(i,j)
 			fight.seed = (i+1)*1709+j*37
 			var a = Opponent.init()

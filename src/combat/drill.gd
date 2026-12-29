@@ -11,7 +11,7 @@ const ESCAPE = 7
 const TOTAL = 8
 # Last clean intercept against the adjacent opponent's neutral jump. The
 # executable sweep in tests/application.cjs checks both edges at every tick.
-const LAST_AIR = [27,27,24,24]
+const LAST_AIR = [27,27,24,24,27,25,23,26,21,23,26,23,25,18,21,22,22,24,24,24,25,25,22,21,22]
 const KEEP = ["screen","mode","s","pick","stage","motion","pan","shake","film","caster","fx","boxes","focus",
 	"resume","cpu","back_to","lab","tape","notice","notice_text","guide","guide_tab"]
 
@@ -21,8 +21,9 @@ static func enter(g, slot):
 		old[k] = g[k]
 	g.drill = {"slot":slot,"old":old,"elapsed":0,"demo":true,"success":0,"input":0,"cycle":0,"reply":false}
 	g.mode = "drill"
-	g.stage = 1 if g.guide == 1 else 0
-	g.pick = [g.guide,(g.guide+1)%4]
+	var kit = g.db[g.guide].kit
+	g.stage = kit.get("stage",1 if g.guide == 1 else 0)
+	g.pick = [g.guide,kit.get("foe",(g.guide+1)%4)]
 	g.fx = []
 	g.boxes = false
 	g.resume = 0
@@ -57,7 +58,7 @@ static func reset(g, slot, demo):
 	d.elapsed = 0
 	d.cycle = 0
 	var m = move(g,slot)
-	d.reply = m.tag in ["reprise","shield","reflect"]
+	d.reply = B.counters(m)
 	d.first = 0
 	d.last = 0
 	if d.reply:
@@ -71,6 +72,10 @@ static func reset(g, slot, demo):
 		d.first = RIVAL_START-m.start
 		d.last = RIVAL_START+g.db[g.pick[1]].book.throw.start
 	var gap = 54 if slot >= THROW else 60
+	if m.has("shot"):
+		gap = 164
+	elif slot < 3 and not d.reply:
+		gap = clampi(m.reach-18+m.get("run",0)-m.get("retreat",0),60,127)
 	if m.tag in ["wave","mind","orb","pull"]:
 		gap = 146
 	elif m.tag == "platform":

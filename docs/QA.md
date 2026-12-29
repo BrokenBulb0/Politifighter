@@ -70,3 +70,9 @@ Quedan pendientes los dispositivos físicos, la audición de la mezcla con músi
 Desde el navegador se puede abrir [la prueba táctil](https://brokenbulb0.github.io/Politifighter/?controles). En el juego está en Ajustes, Pantalla táctil, Probar controles. La sesión usa las posiciones, tamaños y zona muerta guardados. Recorre la palanca sin levantar el dedo. Suelta entre instrucciones. Al final pulsa pausa y anota los resultados antes de salir.
 
 Los contactos sin asignación incluyen un toque fuera de las zonas activas o un segundo dedo sobre un botón ocupado. El contador de otros botones incluye pulsaciones de botones ajenos a la tarea. El máximo simultáneo corresponde a contactos activos sobre controles, incluidos los que sostienen la palanca. Las cifras sirven para observar una sesión y contrastar la percepción del jugador. Determinar qué fue accidental requiere preguntárselo a la persona. El juego no guarda ni transmite las muestras.
+
+## Prueba regional
+
+Abrir la [selección completa](https://brokenbulb0.github.io/Politifighter/?sudamerica), elegir dos filas y columnas diferentes, entrar en entrenamiento y regresar al título. Revisar las fórmulas de contacto en técnicas con varios impactos, cruce de lados, bloqueo y cancelación. Verificar en la [galería de Uruguay](https://brokenbulb0.github.io/Politifighter/?galeria=mujica) que la identidad sigue oculta durante la prueba de perfiles. Comprobar que el [archivo de fuentes](https://brokenbulb0.github.io/Politifighter/referencias/#ury-1) admite búsquedas sin tildes y que cada publicación conserva su pie.
+
+Ni la revisión automática de recortes ni las respuestas autodeclaradas constituyen la aceptación de parecido. El registro de riesgo incluye los móviles físicos, accesibilidad, música integrada, voces restantes, derechos de publicación comercial y evaluación independiente de los encuentros.

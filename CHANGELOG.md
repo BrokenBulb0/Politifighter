@@ -60,3 +60,11 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - El [ensayo de Bucaram](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) se inicia con un gesto para abrir el audio del navegador. Actualización del vídeo de dos duelos y de las capturas de juego.
 
 - Archivo sonoro con forma de onda del audio original, crédito, duración, reproducción, acceso al ensayo y enlaces directos por participante. Se añaden recortes de Casa Rosada, Damián Profeta y Voz de América para Milei, Correa y Moreno. Se incluyen subtítulos de voz separados del nombre de cada técnica.
+
+## 28 de diciembre de 2026 · Selección sudamericana
+
+- Selección con 25 participantes de los doce países soberanos de Sudamérica. Ecuador conserva tres. Dos ilustraciones independientes, selección, ficha, perfil anónimo y rival para cada uno.
+- 21 autómatas de fantasía adicionales, 105 técnicas especiales nuevas con sonidos propios y obtención de las texturas por pantalla. Las personas aparecen en ilustraciones fijas.
+- Archivo de 17 voces reales. Las ocho restantes continúan en investigación. Se conserva cada corte con su fuente y contexto.
+- Archivo visual local y edición pública de enlaces para las 71 fichas de los 35 países. Se comprobaron 247 referencias, entre ellas un monumento señalado como tal.
+- Controles y formatos de guardado compatibles con la versión de cuatro participantes. Los dígitos del selector de la sala y la simulación aceptan ahora los 25 índices.

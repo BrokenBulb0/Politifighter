@@ -4,11 +4,15 @@
 
 El primer lote se concentra en Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno. Hay un [duelo en Quito y otro en Buenos Aires](media/duelos.mp4), pruebas a ciegas de perfiles y retratos, cinco modos locales, [sala web por invitación](ROOMS.md), entrenamiento con avance y retroceso fotograma a fotograma y repeticiones. El combate tiene lugar entre autómatas con cuerpos animados y poderes propios. Los cuatro retratos y las ilustraciones de cuerpo entero permanecen fijos.
 
+### Expansión de desarrollo
+
+Las fichas de los doce países sudamericanos ya aparecen en la selección, los enfrentamientos y el entrenamiento. Las 21 incorporaciones tienen ilustración fija, técnicas, un autómata animado y una prueba de reconocimiento. El [archivo visual](../references/FOTOS.md) cubre los 35 países. Se mantiene la revisión independiente antes de aprobar los diseños.
+
 ### Trabajo abierto durante la ampliación sudamericana
 
 | Prioridad | Entregable | Comprobación de salida |
 |---|---|---|
-| Alta | Parecido de los cuatro participantes | Conservar resultados de revisores independientes por persona y época. Volver a dibujar los rasgos que se confundan |
+| Alta | Parecido de los 25 participantes | Conservar resultados de revisores independientes por persona y época. Volver a dibujar los rasgos que se confundan |
 | Alta | Animación humana | Pendiente material visual aportado por el usuario para animar a las figuras públicas. Revisar expresiones, entrada, guardias, gestos, impactos, victoria y derrota antes de aprobar |
 | Alta | Experiencia móvil | Probar con ambos pulgares en equipos Android y iOS físicos. Registrar pulsaciones accidentales, latencia, temperatura, memoria, regularidad de cuadros y visibilidad en cada perfil |
 | Alta | Música y mezcla | Incorporar las dos pistas originales cuando estén disponibles como archivos de audio. Escuchar las transiciones, comprobar el bucle, ajustar la mezcla y registrar la procedencia |

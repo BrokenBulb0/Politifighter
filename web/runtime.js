@@ -18,7 +18,9 @@
     if(error instanceof SyntaxError)A.note(g,'Se usarán los ajustes iniciales');
     else volatileStorage=true;
   }
-  const textures=PFTextures(bundle.images,mobile);
+  const extras=new Set(Object.keys(bundle.images).filter(k=>k.startsWith('sur')||k.startsWith('guardia')||k.startsWith('ultimas')));
+  for(const d of g.db.slice(4))extras.add('bot-'+d.kit.machine);
+  const textures=PFTextures(bundle.images,mobile,extras);
   const audio={}, keys=new Set(), held=new Set();
   const listen=document.querySelector('#listen');
   let promptDemo=false;
@@ -157,8 +159,27 @@
     }
     return false;
   }
+  // Resolve a scene transition before consuming a tick or an input. The
+  // optional portrait, ability and machine sheets are released together.
+  const retained=new Set();
+  let requestingArt=false,artKey='';
+  function canIllustrate(){
+    if(requestingArt)return false;
+    const key=g.screen+'-'+g.generation+'-'+g.expanded+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
+    if(artKey===key)return true;
+    const needed=PF.screens.extra_art(g).filter(k=>extras.has(k));
+    for(const key of retained)if(!needed.includes(key)){
+      textures.drop(key);retained.delete(key);
+    }
+    for(const key of needed)retained.add(key);
+    const missing=needed.filter(k=>!textures.has(k));
+    if(!missing.length){artKey=key;return true}
+    requestingArt=true;
+    textures.load(missing,quality).catch(failBoot).finally(()=>{requestingArt=false});
+    return false;
+  }
   function canDraw(){
-    return !failed&&canRead()&&(tier===2||g.screen===entry||(tier===1&&navigable.has(g.screen)));
+    return !failed&&canRead()&&canIllustrate()&&(tier===2||g.screen===entry||(tier===1&&navigable.has(g.screen)));
   }
   function loadingGate(){
     const block=!canDraw();
@@ -403,7 +424,7 @@
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,canLink:g.can_link,net:g.live?{seat:g.seat,tick:g.room.net.known.ticks,checked:g.room.checked,ready:g.room.ready,partner:g.room.partner,stalled:g.room.net.stalled}:null,art:textures.stats(),waiting,tier,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,canLink:g.can_link,net:g.live?{seat:g.seat,tick:g.room.net.known.ticks,checked:g.room.checked,ready:g.room.ready,partner:g.room.partner,stalled:g.room.net.stalled}:null,art:textures.stats(),waiting,tier,expanded:g.expanded,guide:g.guide,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
     }
     const progress=document.querySelector('#progress');
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
@@ -415,13 +436,16 @@
       if(who>=0)g.listen_id=who;
     }
     if(location.search==='?galeria')A.action(g,'gallery');
+    if(location.search==='?sudamerica'){
+      A.action(g,'mode','cpu');A.action(g,'region');g.focus=4;
+    }
     if(location.search==='?controles'){
       A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
     }
     const story=/^\?historia(?:=([a-z]+))?$/.exec(location.search);
     if(story){
       const hero=g.db.findIndex(d=>d.kit.id===story[1]);
-      if(hero===-1)A.action(g,'books');
+      if(hero<0||hero>=4)A.action(g,'books');
       else A.action(g,'cover',hero);
     }
     const duel=/^\?(duelo|combate)=([a-z]+)$/.exec(location.search);
@@ -446,10 +470,13 @@
     // Load portraits next so selecting fighters can overlap the final FX sheets.
     const title=entry==='home',preview=entry==='ready';
     const first=title||preview?[PF.arena.STAGES[g.stage],'plaza-life','broadcast',
-      ...g.pick.map(n=>'duel-'+g.db[n].kit.id),...(title?['logo']:[])]:reading()?g.db.map(d=>d.kit.id):textures.keys;
-    progress.max=first.length;
+      ...g.pick.map(n=>g.atlas[g.db[n].kit.id].stance||'duel-'+g.db[n].kit.id),...(title?['logo']:[])]:reading()?g.db.slice(0,4).map(d=>d.kit.id):textures.keys;
+    const optional=PF.screens.extra_art(g).filter(k=>extras.has(k));
+    for(const k of optional)retained.add(k);
+    const initial=[...new Set([...first,...optional])];
+    progress.max=initial.length;
     const cover=reading()?textures.load(['editions'],quality).catch(()=>{g.covers=false}):null;
-    await Promise.all([loadFont(),textures.load(first,quality,progress),cover]);
+    await Promise.all([loadFont(),textures.load(initial,quality,progress),cover]);
     if(first===textures.keys)tier=2;
     for(const [k,url] of Object.entries(bundle.tracks)){
       const track=new Audio(url);track.preload='none';track.loop=true;audio[k]=track;
@@ -477,7 +504,7 @@
     started=true;draw();requestAnimationFrame(loop);
     if(tier!==2){
       progress.max=textures.keys.length;
-      const fighters=g.db.flatMap(d=>[d.kit.id,'duel-'+d.kit.id]);
+      const fighters=g.db.slice(0,4).flatMap(d=>[d.kit.id,'duel-'+d.kit.id]);
       const remaining=[...fighters,'logo',...PF.arena.STAGES,'plaza-life','broadcast'].filter(key=>!textures.has(key));
       await textures.load(remaining,quality,progress);tier=1;
       await textures.load(textures.keys.filter(key=>!textures.has(key)),quality,progress);
@@ -486,11 +513,12 @@
     rooms=PFRooms(g,bundle,{wake,reset,blocked:()=>portrait,focus:()=>canvas.focus({preventScroll:true})});
     configureUpdates().catch(()=>{});
   }
-  start().catch(err=>{
+  function failBoot(err){
     failed=true;loadingGate();boot.hidden=false;
     status.textContent='No se pudo abrir la plaza. Recarga el juego.';
     const retry=document.querySelector('#retry');
     if(retry){retry.hidden=false;retry.addEventListener('click',()=>location.reload())}
     console.error(err);
-  });
+  }
+  start().catch(failBoot);
 })();

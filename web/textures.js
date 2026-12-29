@@ -1,9 +1,10 @@
 /* Atlas coordinates always refer to the originals, including blind portrait
    crops and the two stage layers. Only the resident surfaces change size. */
-function PFTextures(paths,mobile){
+function PFTextures(paths,mobile,optional){
   'use strict';
+  optional??=new Set();
   const surfaces=new Map();
-  const keys=Object.keys(paths).filter(key=>key!=='editions');
+  const keys=Object.keys(paths).filter(key=>key!=='editions'&&!optional.has(key));
   const keepMedium=new Set(['quito','mayo','finales','techniques']);
   let wanted=2,retuning=null;
   const reduced=(key,level)=>level===0||(level===1&&!keepMedium.has(key));
@@ -30,6 +31,7 @@ function PFTextures(paths,mobile){
       }catch{/* Missing resize options in a web view must not block play. */}
     }
     const chosen={image,reduced:reduce,sx:image===source?1:image.width/w,sy:image===source?1:image.height/h};
+    if(old&&surfaces.get(key)!==old){if(chosen.image!==old.image)close(chosen.image);return}
     surfaces.set(key,chosen);
     if(old&&old.image!==image)close(old.image);
   }
@@ -52,7 +54,7 @@ function PFTextures(paths,mobile){
       let target;
       do{
         target=wanted;
-        for(const key of keys){
+        for(const key of [...surfaces.keys()]){
           if(wanted!==target)break;
           if(surfaces.has(key))await prepare(key,target);
         }

@@ -353,3 +353,27 @@ test('Story art is loaded only for the books and released on entering combat, in
     assert.equal(count,1);
   }
 });
+
+test('mobile regional menu releases all twelve plates and loads exactly the selected duel resources', async()=>{
+  const ui=await shell(667,375);
+  const settle=async()=>{
+    for(let i=0;i<8;i++){
+      await new Promise(done=>setImmediate(done));ui.frames(2);
+      if(!ui.state().waiting)break;
+    }
+    assert.equal(ui.state().waiting,false);
+  };
+  ui.tap(498,201);ui.tap(358,318);
+  await settle();
+  assert.ok(ui.state().expanded);
+  assert.equal(ui.state().art.ready,36);
+  ui.tap(438,144);ui.tap(582,314);await settle();
+  assert.equal(ui.state().screen,'stage');assert.deepEqual([...ui.state().pick],[7,24]);
+  assert.equal(ui.state().art.ready,24);
+  ui.tap(128,160);await settle();ui.frames(114);
+  assert.equal(ui.state().screen,'fight');assert.equal(ui.state().art.ready,30);
+  assert.ok(ui.state().tick>=100);
+  ui.tap(320,69);await settle();assert.equal(ui.state().screen,'pause');
+  ui.tap(310,326);await settle();assert.equal(ui.state().screen,'home');
+  assert.equal(ui.state().art.ready,24);
+});

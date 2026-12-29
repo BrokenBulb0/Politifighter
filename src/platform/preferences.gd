@@ -74,7 +74,7 @@ static func geometry(src,classic):
 		pad.space = 100
 	return {"size":pad.size,"alpha":pad.alpha,"space":pad.space,"coords":pad.coords,"extras":pad.extras}
 
-static func history(dest,rows):
+static func history(dest,rows,count):
 	if typeof(rows) != TYPE_ARRAY:
 		return
 	for i in range(maxi(0,rows.size()-32),rows.size()):
@@ -83,7 +83,7 @@ static func history(dest,rows):
 			continue
 		if src.mode not in ["local","cpu","arcade","online","campaign"] or not J.bounded(src.get("win",-1),0,1):
 			continue
-		if not J.bounded(src.get("a",-1),0,3) or not J.bounded(src.get("b",-1),0,3) or not J.bounded(src.get("arena",-1),0,1):
+		if not J.bounded(src.get("a",-1),0,count-1) or not J.bounded(src.get("b",-1),0,count-1) or not J.bounded(src.get("arena",-1),0,1):
 			continue
 		if not vector(src.get("p",0),2) or not J.bounded(src.p[0],0,2) or not J.bounded(src.p[1],0,2):
 			continue
@@ -117,16 +117,16 @@ static func restore(cfg,saved):
 				if valid_bindings(saved[kind][i],kind == "keys"):
 					cfg[kind][i] = saved[kind][i].duplicate()
 	separate_keys(cfg.keys,initial_keys)
-	if vector(saved.get("drills",0),4):
-		for i in range(4):
+	if vector(saved.get("drills",0),4) or vector(saved.get("drills",0),cfg.drills.size()):
+		for i in range(saved.drills.size()):
 			if J.bounded(saved.drills[i],0,255):
 				cfg.drills[i] = saved.drills[i]
 	for group in ["recognition","profiles"]:
-		if vector(saved.get(group,0),4):
-			for i in range(4):
+		if vector(saved.get(group,0),4) or vector(saved.get(group,0),cfg[group].size()):
+			for i in range(saved[group].size()):
 				var rec = saved[group][i]
 				if vector(rec,2) and J.bounded(rec[1],0,1000000) and J.bounded(rec[0],0,rec[1]):
 					cfg[group][i] = rec.duplicate()
 	cfg.books = Campaign.restore(saved.get("books",[]))
-	history(cfg.history,saved.get("history",[]))
+	history(cfg.history,saved.get("history",[]),cfg.drills.size())
 	return true

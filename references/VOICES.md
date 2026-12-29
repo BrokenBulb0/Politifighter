@@ -27,3 +27,81 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=moreno) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-5)
 
 «Sistema de inteligencia» · 3000 a 4260 ms de [Entrevista de la Voz de América con Lenín Moreno, mayo de 2021](https://www.vozdeamerica.com/a/episode_lenin-moreno-entrevista-sobre-situaci%C3%B3n-colombia-312276/6039792.html). Voz de América · VOA. [VOA · Dominio público](https://www.voanews.com/p/5338.html). Entrevista de producción propia de VOA. Fragmento sobre información de inteligencia en una entrevista sobre Colombia, usado como señal ficticia de activación.
+
+## Juan Domingo Perón
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=peron) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=peron-5)
+
+«Tres honras» · 14260 a 16220 ms de [Plaza de Mayo, transmisión de Radio Nacional](https://commons.wikimedia.org/wiki/File:JuanDomingoPeron-RadioNacional.ogg). Radio Nacional Argentina. La ficha del archivo identifica la transmisión histórica como de dominio público en Argentina.
+
+## Luiz Inácio Lula Da Silva
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=lula) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=lula-5)
+
+«Falta de segurança» · 8400 a 9950 ms de [Declaración sobre los ataques del 8 de enero de 2023](https://commons.wikimedia.org/wiki/File:Discurso_do_presidente_Lula_durante_os_ataques_de_8_de_janeiro.webm). Canal Gov · Brasil. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Fragmento de la intervención original. Recorte y ajuste de nivel para el combate ficticio.
+
+## Jair Bolsonaro
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=bolsonaro) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=bolsonaro-5)
+
+«É uma honra» · 105778 a 106879 ms de [Pronunciamento do Presidente Jair Bolsonaro, novembro de 2022](https://commons.wikimedia.org/wiki/File:Voice_of_Jair_Bolsonaro,_November_2022.mp3). CanalGov · TV BrasilGov. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). CC BY 3.0. Breve exclamación de un pronunciamiento en portugués.
+
+## Gabriel Boric
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=boric) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=boric-5)
+
+«¿Quién podría negarlo?» · 43027 a 44088 ms de [Balance del primer año de gobierno de Gabriel Boric, 13 de marzo de 2023](https://www.vozdeamerica.com/a/el-presidente-chileno-gabriel-boric-enfrenta-su-segundo-a%C3%B1o-de-gobierno-con-crisis-ministerial/7002147.html). Voz de América · VOA. [VOA · Uso de material propio](https://www.voanews.com/p/5338.html). Voz de Boric al reconocer dificultades tras un año de mandato, dentro de la crónica de VOA. El vínculo con la técnica es ficticio. Se conserva el tono y el ritmo.
+
+## Michelle Bachelet
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=bachelet) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=bachelet-5)
+
+«Action to protect» · 33782 a 35085 ms de [COVID-19 · Shared Humanity, 2020](https://commons.wikimedia.org/wiki/File:OHCHR_-_HC_Bachelet_-_COVID-19_Shared_Humanity.webm). UN Human Rights · ACNUDH. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Fragmento de la intervención original. Recorte y ajuste de nivel para el combate ficticio.
+
+## Gustavo Petro
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=petro) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=petro-5)
+
+«Una patria revivida» · 1059060 a 1061470 ms de [Marcha por la Paz, la Democracia y la Defensa de lo Público, 9 de abril de 2013](https://commons.wikimedia.org/wiki/File:Discurso_Petro_9_abril_2013.ogg). Oscarín Orbitus. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). CC BY-SA 4.0. El fragmento editado se publica bajo esta misma licencia.
+
+## Álvaro Uribe
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=uribe) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=uribe-5)
+
+«La gran diferencia» · 83484 a 84554 ms de [Álvaro Uribe habla con la Voz de América, 25 de julio de 2012](https://www.vozdeamerica.com/a/alvaro-uribe-velez-farc-guerrilla-colombia-hugo-chavez-iran-venezuela-delincuencia-mitt-romney-barack-obama/1446919.html). Voz de América · VOA. [VOA · Uso de material propio](https://www.voanews.com/p/5338.html). Entrevista sobre la política de reinserción y el marco para la paz en Colombia. El vínculo con la técnica es ficticio. Se conserva el tono y el ritmo.
+
+## Irfaan Ali
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=ali) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=ali-5)
+
+«Mutual trust» · 174125 a 175614 ms de [Rueda de prensa de Irfaan Ali y Marco Rubio en Georgetown, 27 de marzo de 2025](https://www.dvidshub.net/video/956868/secretary-rubio-holds-joint-press-availability-with-guyanese-president-irfaan-ali). U.S. Department of State · DVIDS. [DVIDS · Dominio público](https://www.dvidshub.net/video/956868/secretary-rubio-holds-joint-press-availability-with-guyanese-president-irfaan-ali). Conferencia conjunta sobre cooperación bilateral. Crédito y estado de uso según la ficha de DVIDS. La muestra de origen y su huella corresponden al tramo inicial de 246000000 bytes del MP4.
+
+## Alan García
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=garcia) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=garcia-5)
+
+«Terribles errores» · 353808 a 355413 ms de [Debate presidencial de Perú, sección de descentralización, 21 de mayo de 2006](https://commons.wikimedia.org/wiki/File%3ADebate-presidencial-peru2006-parte4.ogg). Atribuido a Crhistianperalta · Commons. [Dominio público según la ficha](https://commons.wikimedia.org/wiki/File%3ADebate-presidencial-peru2006-parte4.ogg). El moderador cede el turno a Alan García a los 195 segundos. La frase alude a la planificación regional. La página atribuye la grabación al usuario que la subió. Confirmar la cadena de derechos antes de distribución comercial.
+
+## Chan Santokhi
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=santokhi) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=santokhi-5)
+
+«A good momentum» · 96702 a 97951 ms de [Rueda de prensa de Chan Santokhi y Marco Rubio en Paramaribo, 27 de marzo de 2025](https://www.dvidshub.net/video/956887/secretary-rubio-holds-joint-press-availability-with-surinamese-president-chandrikapersad-santokhi-parimaribo-suriname). U.S. Department of State · DVIDS. [DVIDS · Dominio público](https://www.dvidshub.net/video/956887/secretary-rubio-holds-joint-press-availability-with-surinamese-president-chandrikapersad-santokhi-parimaribo-suriname). Conferencia conjunta sobre cooperación bilateral. Crédito y estado de uso según la ficha de DVIDS. La muestra de origen y su huella corresponden al tramo inicial de 67000000 bytes del MP4.
+
+## Tabaré Vázquez
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=vazquez) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=vazquez-5)
+
+«Imprescindible» · 80760 a 82432 ms de [Tabaré Vázquez recibe la distinción de la OPS, 24 de septiembre de 2018](https://www.vozdeamerica.com/a/presidente-de-uruguay-es-reconocido-por-la-ops-tabare-vazquez/4584928.html). Voz de América · VOA. [VOA · Uso de material propio](https://www.voanews.com/p/5338.html). En el acto de reconocimiento de la OPS, Vázquez se refiere a la necesidad de adoptar decisiones políticas en materia de salud. El vínculo con la técnica es ficticio. Se conserva el tono y el ritmo.
+
+## Hugo Chávez
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=chavez) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=chavez-5)
+
+«La piedra fundamental» · 77745 a 79593 ms de [Discurso de Hugo Chávez en Buenos Aires, marzo de 2007](https://archive.org/details/HugoChavezInBuenosAires). Beatrice Murch. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Fragmento de la intervención original. Recorte y ajuste de nivel para el combate ficticio.
+
+## Nicolás Maduro
+
+[Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=maduro) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=maduro-5)
+
+«¡Venga por mí!» · 21130 a 22820 ms de [Intervención pública de Nicolás Maduro, 30 de julio de 2024](https://commons.wikimedia.org/wiki/File%3ANicol%C3%A1s_Maduro_-_%22Vengan_por_m%C3%AD%22.webm). Venezolana de Televisión · Commons. [Dominio público según la ficha](https://commons.wikimedia.org/wiki/File%3ANicol%C3%A1s_Maduro_-_%22Vengan_por_m%C3%AD%22.webm). Declaración de julio de 2024 que se dirigía a Edmundo González Urrutia. La situación de juego y el desafío al contrincante son ficción. La ficha declara dominio público en Venezuela. Revisar jurisdicciones adicionales antes de distribución comercial.

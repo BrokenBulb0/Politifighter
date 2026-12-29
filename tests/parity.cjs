@@ -9,7 +9,8 @@ const db=B.library(PF_ASSETS.league), trace=[];
 const file=process.argv[2];
 const records=file?fs.readFileSync(path.join(path.dirname(file),'states.ndjson'),'utf8').trim().split(/\r?\n/):[];
 let index=0,total=0;
-for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+for(let i=0;i<db.length;i++)for(let j=0;j<db.length;j++){
+  if((i>=4||j>=4)&&j!==db[i].kit.foe&&j!==(i+9)%db.length)continue;
   const s=B.create(i,j);s.seed=(i+1)*1709+j*37;
   const a=AI.init(),b=AI.init();
   while(s.phase!=='done'&&s.ticks<36000){
@@ -38,5 +39,5 @@ if(file){
   assert.deepEqual(JSON.parse(found.slice(9)),trace);
   assert.ok(index>total/60);
   assert.equal(index,records.length,'Extra native checkpoints');
-  console.log('Godot and portable results agree for all 16 matchups. Full checkpoints:',index,'ticks:',total);
+  console.log('Godot and portable results agree for '+trace.length+' matchups. Full checkpoints:',index,'ticks:',total);
 }

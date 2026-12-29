@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10142d">
+<meta name="referrer" content="no-referrer">
+<title>Archivo visual de las Américas · Politifighter</title>
+<style>
+:root{--sand:#fff8e6;--ink:#10142d;--yellow:#ffdd56;--red:#ff5945;--sea:#69efdc;--stone:#aeb6d1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--ink);color:var(--sand);font:16px/1.45 system-ui,-apple-system,sans-serif}
+body{margin:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
+button,input,select{color:inherit;background:none;border:0;font:inherit;border-radius:0;padding:0}
+a,button,select{touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:3px solid var(--sea);outline-offset:-3px}
+.wrap{max-width:1520px;margin:auto}
+.top{display:flex;align-items:center;gap:18px;padding:18px clamp(13px,3vw,48px);border-bottom:2px solid var(--red)}
+.mark,h1,h2,.badge,.jump,.button{font-family:Impact,"Arial Narrow",system-ui,sans-serif;font-weight:950;font-style:italic;letter-spacing:-.04em;line-height:1.05}
+.mark{font-size:1.45rem;padding-left:18px;transform:skewX(-7deg);border-left:7px solid var(--red);box-shadow:inset 5px 0 var(--yellow);text-decoration:none}
+.mark b{color:var(--yellow)}
+.top small,.overline,.badge,.strip,.jump span,.tag,.links,#total{font:800 .76rem/1.4 ui-monospace,Menlo,monospace;letter-spacing:.075em;text-transform:uppercase}
+.top small{color:var(--stone)}
+.top a:last-child{color:var(--sea);font-weight:800;margin-left:auto;font-size:.9rem}
+.layout{display:grid;grid-template-columns:minmax(235px,22%) minmax(0,1fr);align-items:start}
+aside{position:sticky;top:0;max-height:100vh;max-height:100dvh;display:flex;flex-direction:column;padding:24px 0 14px;border-right:1px solid #374268}
+.filters{padding:0 16px}
+input,select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #555f83;background:#202644;color:var(--sand)}
+#query::placeholder{color:#d4d7e4}
+select{margin:7px 0}
+#total{display:block;padding:8px 0;color:var(--sea)}
+#list{overflow:auto;scrollbar-color:var(--stone) transparent}
+#list a{display:flex;align-items:baseline;gap:10px;padding:11px 16px;min-height:46px;text-decoration:none;font-weight:680;font-size:.92rem}
+#list a span{font:750 .72rem ui-monospace,monospace;opacity:.74}
+#list a:hover{background:#242e52}
+#list [aria-current=page]{background:var(--yellow);color:var(--ink)}
+main{padding:clamp(14px,2.4vw,38px);min-width:0}
+#step{display:flex;gap:6px;align-items:center;margin-bottom:16px}
+.badge{color:var(--yellow);margin-right:auto}
+.jump,.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:9px 14px;background:#2a335c;text-decoration:none;font-size:1rem;letter-spacing:-.01em}
+.jump span{font-size:1.1rem}
+button:disabled{opacity:.43;cursor:default}
+.jump:hover:enabled,.button:hover{color:var(--ink);background:var(--sea)}
+.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,26%);padding:clamp(20px,2.6vw,44px);align-items:center;gap:18px;background:var(--sand);color:var(--ink);box-shadow:6px 6px var(--red)}
+.card.noart{display:block}
+.overline{color:#91332d}
+h1{font-size:clamp(2.15rem,4.3vw,4.6rem);margin:.2em 0 .22em;line-height:.97;overflow-wrap:anywhere;letter-spacing:-.055em}
+p{margin:.55em 0 0;max-width:72ch}
+#study{font-weight:530;font-size:clamp(1rem,1.2vw,1.19rem)}
+#art{margin:0;align-self:center;min-width:0;justify-self:center;width:100%;max-width:260px}
+canvas{display:block;max-width:100%;height:auto;background:var(--ink);image-rendering:pixelated}
+#art figcaption{margin-top:5px;font-size:.76rem;font-weight:750;text-align:center}
+.links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:1.45em;color:#283b76}
+.links a{padding-block:6px}
+h2{font-size:clamp(1.4rem,2.25vw,2.2rem);margin:1.4em 0 .6em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;align-items:start}
+.photo{margin:0;min-width:0;background:#1f2647;border-top:3px solid var(--yellow)}
+.window{background:repeating-linear-gradient(135deg,#0b0e20,#0b0e20 8px,#10142b 8px,#10142b 9px);display:block;width:100%;cursor:zoom-in}
+.window img{display:block;width:100%;height:clamp(188px,20vw,368px);object-fit:contain}
+.photo figcaption{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.photo a{font-weight:700;color:var(--sea);font-size:.85rem;overflow-wrap:anywhere}
+.tag{color:var(--yellow)}
+.photo:has(.window):hover{border-color:var(--sea)}
+.photo>a{display:flex;flex-direction:column;gap:11px;text-decoration:none;padding:18px;min-height:152px}
+.photo>a:hover{background:#303966}
+.photo>a strong{font-size:1.2rem;line-height:1.16}
+.origin{margin-top:auto;color:var(--sea);font-size:.86rem;font-weight:720;overflow-wrap:anywhere}
+small,footer{color:var(--stone)}
+footer{font-size:.84rem;border-top:1px solid #374268;margin-top:2rem;padding:16px 0 32px;max-width:100ch}
+#empty{padding:12vh 0}
+#reset{margin-top:22px}
+dialog{width:min(1200px,100%);padding:14px;max-width:100%;max-height:100vh;max-height:100dvh;border:none;background:#141a36;color:var(--sand)}
+dialog::backdrop{background:#060818ed}
+dialog img{display:block;width:100%;object-fit:contain;height:calc(100vh - 155px);height:calc(100dvh - 155px)}
+.line{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.line a{color:var(--sea);font-weight:750}
+#dismiss{background:var(--yellow);color:var(--ink)}
+#label{font-size:.95rem;margin:0;text-align:center}
+details>summary{font-weight:800;cursor:pointer;margin-bottom:8px}
+@media(max-width:830px){
+.top{padding:15px;gap:8px}.top small{display:none}.mark{font-size:1.12rem}
+.layout{display:block}aside{position:static;border:none;padding:12px 0 0}
+.filters{display:grid;grid-template-columns:1.15fr 1fr;gap:7px;padding:0 12px}
+select{margin:0}.filters>*{min-width:0}#total{grid-column:1/-1;padding:0}
+#list{display:flex;gap:4px;margin:8px 0 0;padding:0 12px}
+#list a{flex-shrink:0;white-space:nowrap;padding:9px;background:#202644}
+#list [aria-current=page]{background:var(--yellow);color:var(--ink)}
+.jump{padding:7px 10px;gap:5px;font-size:.85rem}
+.badge{font-size:.68rem}
+}
+@media(max-width:560px){
+#step{margin-bottom:10px}.card{display:block;padding:18px;box-shadow:4px 4px var(--red)}
+.card::after{content:"";display:table;clear:both}
+#art{float:right;width:34%;margin:4px 0 10px 14px}#art figcaption{font-size:.65rem}
+h1{font-size:clamp(1.75rem,7.6vw,2.5rem);letter-spacing:-.045em}
+#study{font-size:.93rem}.overline{font-size:.69rem}.links{gap:4px 15px}
+.grid{gap:10px}.window img{height:245px}.photo>a{min-height:115px}
+.top a:last-child{font-size:.78rem}.jump span{font-size:1rem}.jump{min-width:44px}
+}
+@media(max-width:370px){.jump em{display:none}.filters{grid-template-columns:1fr}}
+@media print{aside,#step,.top,.links,footer{display:none}.layout{display:block}body,.photo,.card,.photo a{color:black;background:white;box-shadow:none}.photo{break-inside:avoid}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <a href="#ecu-1" class="mark">POLITI<b>FIGHTER</b></a>
+ <small>Archivo visual de las Américas</small>
+ <a id="play" href="../?sudamerica">Jugar ↗</a>
+</header>
+<div class="layout">
+<aside aria-label="Buscar en el archivo">
+ <div class="filters">
+  <input type="search" id="query" placeholder="Nombre o país" aria-label="Buscar por nombre o país" autocomplete="off">
+  <select id="country" aria-label="Filtrar por país"><option value="">Todos los países</option></select>
+  <output id="total" aria-live="polite"></output>
+ </div>
+ <nav id="list" aria-label="Fichas del archivo"></nav>
+</aside>
+<main>
+ <div id="empty" hidden><h2>Sin coincidencias</h2><p>Prueba con un apellido o cambia el país.</p><button class="button" id="reset">Ver todo</button></div>
+ <section id="record" aria-label="Ficha de referencia">
+  <div id="step"><span class="badge" id="position"></span>
+   <button class="jump" id="prev" aria-label="Ficha anterior"><span>←</span><em>Anterior</em></button>
+   <button class="jump" id="next" aria-label="Ficha siguiente"><em>Siguiente</em><span>→</span></button>
+  </div>
+  <div class="card" id="sheet">
+   <figure id="art" style="grid-column:2;grid-row:1" hidden><canvas id="portrait" width="420" height="420"></canvas><figcaption>Ilustración del juego</figcaption></figure>
+   <div>
+    <div class="overline" id="place"></div>
+    <h1 id="person" aria-live="polite"></h1>
+    <p id="study"></p>
+    <div class="links" id="related"></div>
+   </div>
+  </div>
+  <h2 id="title">Fuentes visuales</h2>
+  <div class="grid" id="gallery"></div>
+ </section>
+ <footer><details open><summary>Sobre este archivo</summary>
+ <p id="edition"></p><p>La época indica el período de diseño. Hay tomas de otros años para estudiar expresiones, vestuario y postura. Los pies de foto describen lo que se observa en cada imagen.</p>
+ <p>La autoría y las condiciones de uso corresponden a cada fuente. Acceso público y permiso de reproducción son cuestiones distintas. Las ilustraciones del juego son caricaturas satíricas.</p>
+ </details></footer>
+</main>
+</div>
+</div>
+<dialog id="viewer" aria-labelledby="label">
+ <div class="line"><a id="origin" target="_blank" rel="noreferrer">Publicación ↗</a><button class="jump" id="hide">Ocultar nombre</button><button class="jump" id="dismiss">Cerrar</button></div>
+ <img id="full" alt="">
+ <div class="line"><button id="left" class="jump" aria-label="Imagen anterior">←</button><p id="label"></p><button id="right" class="jump" aria-label="Imagen siguiente">→</button></div>
+</dialog>
+<script>
+'use strict';
+const records=__FICHAS__, localFiles=__LOCAL__;
+const $=id=>document.getElementById(id);
+function element(tag, parent, text, cls) {
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);
+ return node;
+}
+const home=localFiles?'https://brokenbulb0.github.io/Politifighter/':'../';
+const countries=[...new Set(records.map(p=>p.country))].sort((a,b)=>a.localeCompare(b,'es'));
+const nPhotos=records.reduce((n,p)=>n+p.views.length,0);
+for(const country of countries)element('option',$('country'),country).value=country;
+$('play').href=home+'?sudamerica';
+$('edition').textContent=records.length+' personas de '+countries.length+' países y '+nPhotos+' referencias. '+
+ (localFiles?'Edición de consulta local. Pulsa una imagen para verla completa. Puedes recorrerla con las flechas del teclado.':
+ 'Cada enlace abre la publicación de origen en otra pestaña. Algunas fuentes requieren suscripción o inicio de sesión.');
+$('title').textContent=localFiles?'Hoja de referencias':'Abrir en la fuente';
+const simplify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const link=(parent,title,url)=>{
+ const a=element('a',parent,title);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+};
+let filtered=[],current,photo=0,masked=false,revision=0;
+function preview(person){
+ const ticket=++revision;
+ $('sheet').classList.toggle('noart',!person.art);
+ $('art').hidden=!person.art;
+ $('related').replaceChildren();
+ $('related').hidden=!person.game;
+ if(!person.art)return;
+ link($('related'),'Ficha de juego ↗',home+'?galeria='+person.game);
+ link($('related'),'Combate ↗',home+'?combate='+person.game);
+ const canvas=$('portrait'), image=new Image(), ctx=canvas.getContext('2d');
+ canvas.setAttribute('aria-label','Caricatura de '+person.name);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ image.onload=()=>{
+  if(ticket!==revision)return;
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(image,...person.art.clip,0,0,canvas.width,canvas.height);
+ };
+ image.onerror=()=>{if(ticket===revision){$('art').hidden=true;$('sheet').classList.add('noart')}};
+ image.src=person.art.src;
+}
+function expand(index){
+ const items=current.views;
+ photo=(index+items.length)%items.length;
+ const shot=items[photo];
+ $('full').src='fotos/'+shot.file;
+ $('origin').href=shot.page;
+ $('origin').hidden=masked;
+ $('label').textContent=(masked?'':current.name+' · ')+shot.label+' ('+(photo+1)+'/'+items.length+')';
+ $('full').alt=masked?shot.label:current.name+', '+shot.label;
+ $('hide').textContent=masked?'Ver nombre':'Ocultar nombre';
+ if(!$('viewer').open)$('viewer').showModal();
+}
+function show(person){
+ current=person;
+ if(!person)return;
+ const index=filtered.indexOf(person);
+ $('position').textContent='Ficha '+String(index+1).padStart(2,'0')+' / '+filtered.length;
+ $('prev').disabled=$('next').disabled=filtered.length<=1;
+ $('place').textContent=person.country+'  /  Diseño de época · '+person.period;
+ $('person').textContent=person.name;
+ document.title=person.name+' · Archivo visual de Politifighter';
+ $('study').textContent=person.study;
+ preview(person);
+ $('gallery').replaceChildren();
+ person.views.forEach((shot,i)=>{
+  const frame=element('figure',$('gallery'),undefined,'photo');
+  const n=String(i+1).padStart(2,'0');
+  if(localFiles){
+   const zoom=element('button',frame,undefined,'window');
+   zoom.setAttribute('aria-label','Ampliar '+shot.label);
+   const img=element('img',zoom);
+   img.alt=person.name+' · '+shot.label;
+   img.src='fotos/'+shot.file;
+   zoom.onclick=()=>expand(i);
+   const caption=element('figcaption',frame);
+   element('span',caption,'Lámina '+n,'tag');
+   element('strong',caption,shot.label);
+   link(caption,shot.source+' ↗',shot.page);
+  }else{
+   const source=link(frame,undefined,shot.page);
+   element('span',source,'Fuente '+n,'tag');
+   element('strong',source,shot.label);
+   element('span',source,shot.source+' ↗','origin');
+  }
+ });
+ const list=$('list');
+ for(const item of list.children){
+  if(item.hash==='#'+person.id){
+   item.setAttribute('aria-current','page');
+   if(list.scrollWidth>list.clientWidth){
+    list.scrollLeft=item.offsetLeft-(list.clientWidth-item.offsetWidth)/2;
+   }else if(item.offsetTop<list.offsetTop+list.scrollTop||
+     item.offsetTop+item.offsetHeight>list.scrollTop+list.offsetTop+list.clientHeight){
+    list.scrollTop=item.offsetTop-list.offsetTop-(list.clientHeight-item.offsetHeight)/2;
+   }
+  }else item.removeAttribute('aria-current');
+ }
+}
+function choose(person){
+ if(!person)return;
+ if(location.hash!=='#'+person.id){
+  try{history.replaceState(null,'','#'+person.id)}catch{location.hash=person.id}
+ }
+ show(person);
+}
+function filter(wanted){
+ const q=simplify($('query').value.trim()),country=$('country').value;
+ filtered=records.filter(p=>(!country||country===p.country)&&simplify(p.name+' '+p.country+' '+p.iso).includes(q));
+ $('total').textContent=filtered.length+' de '+records.length+' · '+(country||countries.length+' países');
+ $('list').replaceChildren();
+ for(const p of filtered){
+  const row=element('a',$('list'));
+  row.href='#'+p.id;
+  element('span',row,p.iso);
+  row.append(p.name);
+  row.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();choose(p)};
+ }
+ $('empty').hidden=filtered.length>0;
+ $('record').hidden=!filtered.length;
+ choose(filtered.find(p=>p.id===wanted)||filtered[0]);
+}
+function go(step){
+ if(filtered.length)choose(filtered[(filtered.indexOf(current)+step+filtered.length)%filtered.length]);
+}
+function init(id){
+ $('country').value='';$('query').value='';filter(id||'ecu-1');
+}
+$('prev').onclick=()=>go(-1);
+$('next').onclick=()=>go(1);
+$('query').oninput=$('country').onchange=()=>filter(current?.id);
+$('reset').onclick=()=>init('ecu-1');
+$('left').onclick=()=>expand(photo-1);
+$('right').onclick=()=>expand(photo+1);
+$('hide').onclick=()=>{masked=!masked;expand(photo)};
+$('dismiss').onclick=()=>$('viewer').close();
+$('viewer').onclose=()=>{$('full').removeAttribute('src');masked=false};
+window.addEventListener('hashchange',()=>init(location.hash.slice(1)));
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT'].includes(e.target.tagName))return;
+ const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+ if(!step)return;
+ e.preventDefault();
+ if($('viewer').open)expand(photo+step);else go(step);
+});
+init(location.hash.slice(1));
+</script>
+</body>
+</html>

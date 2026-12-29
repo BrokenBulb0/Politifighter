@@ -65,7 +65,10 @@ self.addEventListener("fetch",event=>{
     const cache=await caches.open(current);
     const match=await cache.match(req,{ignoreSearch:true});
     if(match)return match;
-    if(req.mode==="navigate"&&new URL(req.url).pathname===new URL(self.registration.scope).pathname)return (await cache.match("./index.html"))||fetch(req);
+    if(req.mode==="navigate"){
+      const path=new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length);
+      if(path===''||path==='referencias/')return (await cache.match('./'+path+'index.html'))||fetch(req);
+    }
     return fetch(req);
   })());
 });

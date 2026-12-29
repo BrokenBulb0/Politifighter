@@ -10,8 +10,8 @@ const game=()=>A.create(PF_ASSETS.league,PF_ASSETS.atlas,true);
 test('Native WAV and web PCM16 samples agree, with unique attacks and clean endings',()=>{
   const hashes=new Set();
   const releases=new Set(Object.values(FX.TECHNIQUES).map(recipe=>recipe[1]));
-  assert.equal(releases.size,20);
-  assert.equal(FX.SAMPLES.length,53+Object.keys(require('../references/voice.json')).length);
+  assert.equal(releases.size,5*PF_ASSETS.league.kits.length);
+  assert.equal(FX.SAMPLES.length,33+releases.size+Object.keys(require('../references/voice.json')).length);
   for(const name of FX.SAMPLES){
     const data=Buffer.from(PF_ASSETS.effects[name],'base64');
     const file=fs.readFileSync('assets/audio/sfx/'+name+'.wav');

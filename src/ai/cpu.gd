@@ -24,18 +24,28 @@ static func choose(bot, s, db, seat, level):
 	var front = C.R if a.face == 1 else C.L
 	var back = C.L if a.face == 1 else C.R
 	var roll_by = roll(s,100)
-	var style = db[a.id].kit.id
+	var kit = db[a.id].kit
+	var style = kit.id
+	var plan = kit.get("brain",{})
 	bot.wait = [16,9,5][level]+roll(s,6)
 	bot.held = 0
 	var danger = b.mode == "startup" or b.mode == "active" or s.shots.size() > 0
 	if danger and roll_by < [18,48,74][level] and (gap < 142 or b.move == "super" or s.shots.size() > 0):
+		if level > 0 and plan.get("style","") == "counter" and gap <= 97 and b.mode == "startup" and b.move != "throw":
+			var until = db[b.id].book[b.move].start-b.age
+			if until >= db[a.id].book.s2.start and until <= 10 and roll_by < 26*level:
+				return C.S | back
 		bot.held = C.G
 		if b.move != "" and db[b.id].book[b.move].level == "low":
 			bot.held |= C.D
 		return bot.held
 	if a.stun > 0:
 		return 0
-	if a.meter == 100 and gap < (230 if style in ["bucaram","correa"] else 120) and roll_by < 47:
+	var finish_gap = 230 if style in ["bucaram","correa"] else 120
+	if kit.has("brain"):
+		var end = db[a.id].book.super
+		finish_gap = end.reach+end.get("run",0)+8
+	if a.meter == 100 and gap < finish_gap and roll_by < 47:
 		return C.X
 	if a.y > 0 and gap < 116:
 		return C.K
@@ -43,6 +53,20 @@ static func choose(bot, s, db, seat, level):
 		return C.D | C.S
 	if a.chain > 0 and roll_by < [24,52,81][level]:
 		return C.P if a.chain == 1 else C.HK
+	if kit.has("brain"):
+		if gap <= 60 and not danger and b.stun == 0 and b.y == 0 and roll_by < plan.throwrate:
+			return C.THROW
+		if gap > 86 and gap < plan.range and s.shots.is_empty() and roll_by < plan.aggression:
+			return C.S if plan.favored == 0 else C.S | front
+		if plan.style == "space" and gap < 100 and roll_by > 79 and not danger:
+			bot.held = back
+			return back
+		if plan.style == "wall" and gap > 72 and gap < 104 and roll_by < 36:
+			return C.S
+		if plan.style == "rush" and gap < 75 and a.chain == 0 and roll_by >= 77:
+			return C.P
+		if plan.style == "tactical" and gap > 64 and gap < 126 and roll_by >= 75:
+			return C.S | back
 	if gap > 108:
 		if style == "correa" and gap > 151 and roll_by < 37 and s.shots.size() == 0:
 			return C.S

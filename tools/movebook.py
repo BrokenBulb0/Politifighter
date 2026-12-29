@@ -1,4 +1,4 @@
-"""Keep the four editorial move tables in sync with the actual frame data."""
+"""Keep the editorial move tables in sync with the actual frame data."""
 import argparse
 import json
 from pathlib import Path

@@ -8,16 +8,24 @@ import shutil
 import subprocess
 import wave
 from portable import ROOT, compile_game
+import portraits
 
 FIGHTERS = json.loads((ROOT / "data/league.json").read_text(encoding="utf8"))["kits"]
-ART = {kit["id"]: f"assets/fighters/{kit['roster_id']}/portrait.png" for kit in FIGHTERS}
+ART = {kit["id"]: f"assets/fighters/{kit['roster_id']}/portrait.png" for kit in FIGHTERS[:4]}
+PORTRAITS = json.loads((ROOT / "data/atlas.json").read_text(encoding="utf8"))
+for kit in FIGHTERS[4:]:
+    sheet = PORTRAITS[kit["id"]]["sheet"]
+    ART[sheet] = "assets/fighters/sur/" + sheet + ".png"
+    body = PORTRAITS[kit["id"]]["stance"]
+    ART[body] = "assets/fighters/sur/" + body + ".png"
+ART.update({f"ultimas{i}": f"assets/fx/ultimas{i}.png" for i in range(7)})
 ART.update({"bot-"+kit["machine"]: f"assets/constructs/{kit['machine']}.png" for kit in FIGHTERS})
 ART["editions"] = "assets/ui/editions.png"
 ART["grapples"] = "assets/fx/grapples.png"
 ART["strokes"] = "assets/fx/strokes.png"
 ART["impact"] = "assets/fx/impact.png"
 ART["techniques"] = "assets/fx/techniques.png"
-ART.update({"duel-"+kit["id"]: f"assets/fighters/{kit['roster_id']}/duel.png" for kit in FIGHTERS})
+ART.update({"duel-"+kit["id"]: f"assets/fighters/{kit['roster_id']}/duel.png" for kit in FIGHTERS[:4]})
 ART["broadcast"] = "assets/stages/broadcast.png"
 ART["finales"] = "assets/fx/finales.png"
 ART["sparks"] = "assets/fx/sparks.png"
@@ -60,7 +68,7 @@ def feedback():
                 data = bytes(converted)
             cues[sound.stem] = base64.b64encode(data).decode()
     recorded = json.loads((ROOT / "references/voice.json").read_text())
-    assert len(cues) == 53 + len(recorded)
+    assert len(cues) == 33 + sum(len(k["specials"]) for k in FIGHTERS) + len(recorded)
     for speaker, clip in recorded.items():
         kit = next(k for k in FIGHTERS if k["id"] == speaker)
         assert kit["voice"] == clip["sample"] and kit["voice"] in cues
@@ -114,11 +122,13 @@ def build():
         shutil.copyfile(source(path), DEST/path)
     for path in ("index.html","app.webmanifest"):
         shutil.copyfile(ROOT/"web"/path,DEST/path)
+    (DEST/"referencias").mkdir(exist_ok=True)
+    publish_text(DEST/"referencias/index.html", portraits.public(art))
     runtime = "\n".join((ROOT/"web"/file).read_text(encoding="utf8") for file in ("textures.js","rooms.js","runtime.js"))
     publish_text(DEST/"runtime.js", runtime)
     publish_text(DEST/"bundle.js", bundle(script,tracks,art))
     (DEST/".nojekyll").touch()
-    paths = sorted(["index.html","app.webmanifest","runtime.js","bundle.js",FONT,*ICONS,*art.values(),*tracks.values()])
+    paths = sorted(["index.html","referencias/index.html","app.webmanifest","runtime.js","bundle.js",FONT,*ICONS,*art.values(),*tracks.values()])
     hashes = {p:hashlib.sha256((DEST/p).read_bytes()).hexdigest() for p in paths}
     encoded = json.dumps(hashes, separators=(",", ":"))
     checksum = hashlib.sha256(encoded.encode())

@@ -34,20 +34,36 @@ static func star(v, x, y, radius, n, rot, col, alpha=1.0):
 static func illustration(v, g, id, center, foot, height, flip=false):
 	# Each editorial portrait is a fixed illustration. The combat timeline
 	# belongs to the independent energy fields, never to a person's artwork.
+	if g.atlas[id].has("sheet"):
+		var size = mini(height,206)
+		var left = roundi(center-size*0.5)
+		var top = roundi(foot-height*0.5-size*0.5)
+		v.box(left-4,top-4,size+8,size+8,INK,0.86)
+		v.box(left-2,top-2,size+4,size+4,GOLD)
+		portrait(v,g,id,left,top,size,flip)
+		return
 	var rect = g.atlas[id].full
 	var w = roundi(rect[2]*height/float(rect[3]))
 	v.image(id,rect,roundi(center-w*0.5),foot-height,w,height,flip,1.0)
 
 static func portrait(v, g, id, x, y, size, flip):
-	v.image(id,g.atlas[id].face,x,y,size,size,flip,1.0)
+	v.image(g.atlas[id].get("sheet",id),g.atlas[id].face,x,y,size,size,flip,1.0)
 
 # Static editorial lineup in the preview and character selection only.
 const STANCES = ["bucaram","milei","correa","moreno"]
 const HEIGHTS = [179,185,190,167]
 const BASELINE = 282
 static func stance(v, g, id, center, foot, height, flip=false):
+	if not g.atlas[id].has("duel"):
+		illustration(v,g,id,center,foot,height,flip)
+		return
 	var rect = g.atlas[id].duel
-	v.image("duel-"+id,rect,center-roundi(height*0.5),foot-height,height,height,flip,1.0)
+	var wide = roundi(height*rect[2]/float(rect[3]))
+	var tall = height
+	if wide > height*1.15:
+		wide = roundi(height*1.15)
+		tall = roundi(wide*rect[3]/float(rect[2]))
+	v.image(g.atlas[id].get("stance","duel-"+id),rect,center-roundi(wide*0.5),foot-tall,wide,tall,flip,1.0)
 
 static func station(seat):
 	return 196 if seat == 0 else 444
@@ -55,13 +71,13 @@ static func station(seat):
 static func face_off(v, g):
 	for f in g.s.fighters:
 		var x = station(f.seat)
-		var h = HEIGHTS[f.id]
+		var h = HEIGHTS[f.id] if f.id < 4 else 176
 		var side = 1-f.seat*2
 		v.oval(x,BASELINE,roundi(h*0.56),9,INK,0.41)
 		v.oval(x,BASELINE-1,roundi(h*0.48),5,INK,0.42)
 		for k in [-1,1]:
 			v.oval(x+k*h*0.36,BASELINE-1,24,4,INK,0.6)
-		stance(v,g,STANCES[f.id],x,BASELINE,h,side < 0)
+		stance(v,g,g.db[f.id].kit.id,x,BASELINE,h,side < 0)
 
 static func bystander(v, g, first, frame, x, foot, height, flip=false):
 	var sheet = g.atlas["plaza-life"]
@@ -194,9 +210,83 @@ static func stage(v, g, pan, faded=false):
 	if faded:
 		v.box(-pad,-g.above,640+2*pad,360+g.above+g.below,"#090c24",0.55)
 
+# Spark ribbons share a palette. Every participant's signature is a
+# separately painted four-cel sequence (last four slots are the first book).
+const PALETTE = [0,1,2,3,3,1,0,0,1,3,2,2,0,0,2,2,1,3,0,2,2,1,3,2,0]
+
+static func burst_name(id):
+	var row = id-4 if id >= 4 else id+21
+	return "ultimas"+str(int(row/4.0))
+
+static func burst(v,g,id,phase,x,y,span,face,opacity):
+	var row = id-4 if id >= 4 else id+21
+	var sheet = burst_name(id)
+	var cell = g.atlas[sheet][(row%4)*4+phase]
+	var scale = span/float(maxi(cell[2],cell[3]))
+	var w = maxi(1,roundi(scale*cell[2]))
+	var h = maxi(1,roundi(scale*cell[3]))
+	v.image(sheet,cell,roundi(x-w*0.5),roundi(y-h*0.5),w,h,face < 0,opacity)
+
+static func regional_power(v,g,f,m,x,y,age):
+	var ultimate = f.move == "super"
+	var face = f.face
+	var kit = g.db[f.id].kit
+	var point = Body.socket(g,f,roundi(g.pan))
+	var start = f.age/float(m.start)
+	var cy = y-(m.top+m.bottom)*0.5
+	if age <= 0:
+		var scale = 27+start*29 if not ultimate else 48+start*49
+		if f.armor > 0:
+			burst(v,g,f.id,3,x,y-kit.height*0.48,kit.height*1.16,face,0.71)
+		burst(v,g,f.id,0,point[0],point[1],scale,face,0.45+0.54*start)
+		if ultimate and not g.cfg.calm and g.cfg.quality > 0:
+			for j in range(4+g.cfg.quality*3):
+				var a = j*2.399+start*1.7
+				var rad = 18+(1.0-start)*(65+j*4)
+				var px = point[0]+cos(a)*rad
+				var py = point[1]+sin(a)*rad
+				v.edge(px,py,px+cos(a)*15,py+sin(a)*15,1+j%3,kit.light,0.81)
+		return
+	if m.has("shot") or age > m.active+8:
+		return
+	var alpha = clampf(1.0-(age-m.active)*0.125,0.0,1.0)
+	if B.counters(m):
+		burst(v,g,f.id,3,x+face*6,y-kit.height*0.47,kit.height*1.17,face,alpha)
+		return
+	var reach = B.reach(f,m)
+	var phase = 1
+	if f.hit or age*3 >= m.active*2:
+		phase = 2
+	if age > m.active:
+		phase = 3
+	var span = clampf(46+reach*0.39,62,110) if not ultimate else clampf(73+reach*0.42,119,183)
+	var end = x+face*reach
+	var center = end-face*span*0.34
+	if m.has("draw"):
+		if f.landed:
+			var rival = g.s.fighters[1-f.seat]
+			center = lerpf(center,rival.x/4.0-64-g.pan,0.67)
+		for j in [-1,1]:
+			surge(v,point,center,cy+j*12,4.4,kit.accent,alpha)
+	elif f.move == "s3":
+		cy = y-98+minf(1.0,age/float(m.active))*(-29)
+		center = x+face*(reach*0.58)
+		span += 16
+	elif m.get("both",false):
+		burst(v,g,f.id,3,x-face*reach*0.54,cy,span*0.79,-face,alpha*0.61)
+	if m.level == "low":
+		cy = minf(cy,y-span*0.34)
+	if ultimate:
+		surge(v,point,center,cy,13.0,kit.accent,alpha*0.94)
+		if not g.cfg.calm and g.cfg.quality > 0:
+			burst(v,g,f.id,3,center-face*35,cy,span*1.16,face,alpha*0.59)
+	else:
+		surge(v,point,center,cy,6.0,kit.accent,alpha*0.76)
+	burst(v,g,f.id,phase,center,cy,span,face,alpha)
+
 static func energy(v, g, kind, x, y, diameter, alpha=1.0, shift=0):
 	var slot = shift%4 if g.cfg.calm else (int(g.motion/3.0)+shift)%4
-	var cell = g.atlas.sparks[kind*4+slot]
+	var cell = g.atlas.sparks[PALETTE[kind]*4+slot]
 	var wide = maxi(1,roundi(diameter))
 	var high = roundi(wide*float(cell[3])/cell[2])
 	v.image("sparks",cell,roundi(x-wide*0.5),roundi(y-high*0.5),wide,high,false,alpha)
@@ -223,6 +313,9 @@ static func finale(v, g, kind, x, y, width, phase, face, alpha=1.0):
 	v.image("finales",cell,roundi(x-wide*0.5),roundi(y-tall*0.5),wide,tall,face < 0,alpha)
 
 static func technique(v, g, id, slot, x, y, span, face, alpha=1.0):
+	if id >= 4:
+		burst(v,g,id,[0,1,3,2,2][slot],x,y,span,face,alpha)
+		return
 	var sheet = "techniques" if slot < 4 else "finales"
 	var cell = g.atlas[sheet][id*4+(slot if slot < 4 else 2)]
 	var scale = span/float(maxi(cell[2],cell[3]))
@@ -366,6 +459,9 @@ static func power(v, g, f, m, x, y, kit):
 	var t = 0 if g.cfg.calm else g.motion
 	var c = kit.light
 	var k = kit.accent
+	if f.id >= 4 and f.move in B.KEYS:
+		regional_power(v,g,f,m,x,y,age)
+		return
 	if f.move in ["s0","s1","s2","s3"]:
 		special(v,g,f,m,x,y,age,{"s0":0,"s1":1,"s2":2,"s3":3}[f.move])
 		return
@@ -484,7 +580,7 @@ static func power(v, g, f, m, x, y, kit):
 # The front edge lands on the same x as the strike or the guard. All four
 # energy textures keep their native aspect ratio including mirrored play.
 static func trail(v, g, id, kind, tip, mid, span, face, opacity):
-	var cut = g.atlas.strokes[id*4+kind]
+	var cut = g.atlas.strokes[PALETTE[id]*4+kind]
 	var scale = span/float(cut[3] if kind == 2 else cut[2])
 	var w = maxi(1,roundi(cut[2]*scale))
 	var h = maxi(1,roundi(cut[3]*scale))
@@ -493,6 +589,9 @@ static func trail(v, g, id, kind, tip, mid, span, face, opacity):
 	v.image("strokes",cut,left,top,w,h,face < 0,opacity)
 
 static func grapple_art(v,g,id,step,x,y,width,face,opacity=1.0):
+	if id >= 4:
+		burst(v,g,id,step,x,y,width,face,opacity)
+		return
 	var tile = g.atlas.grapples[id*4+step]
 	var w = maxi(1,roundi(width))
 	var h = maxi(1,roundi(w*tile[3]/float(tile[2])))
@@ -558,6 +657,8 @@ static func draw_pressure(v, g, f, pan):
 		return [x,y]
 	var guard = f.mode in ["guard","blockstun"] or low and (f.pad.held & 128) != 0
 	var at = x+face*kit.wide
+	if f.id >= 4 and f.buff > 0:
+		burst(v,g,f.id,3,x,y-58,kit.height*1.14,face,0.37)
 	if guard:
 		surge(v,lead,at,mid,6,SKY,0.48)
 		if not g.cfg.calm:
@@ -958,8 +1059,9 @@ static func draw(v, g):
 	for shot in g.s.shots:
 		var x = shot.x/4.0-64-pan
 		var y = 282-shot.y/4.0
-		energy(v,g,2,x,y,54,0.87)
-		technique(v,g,2,0,x,y,34,1 if shot.dx > 0 else -1)
+		var sender = g.s.fighters[shot.owner].id
+		energy(v,g,sender,x,y,54,0.87)
+		technique(v,g,sender,0,x,y,34 if sender == 2 else 44,1 if shot.dx > 0 else -1)
 	var quote = -1
 	for fx in g.fx:
 		if fx.kind == "quote":

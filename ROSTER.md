@@ -1,12 +1,27 @@
 # Plantilla de 71 figuras políticas de 35 países
 
-La selección inicial contiene a Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno. Las demás 67 fichas son propuestas editoriales pendientes de investigación. Los poderes son ficticios. La comprobación de recuentos e identificadores no certifica los cargos ni la documentación histórica.
+El primer grupo reúne a Abdalá Bucaram, Javier Milei, Rafael Correa y Lenín Moreno. La [selección de Sudamérica](https://brokenbulb0.github.io/Politifighter/?sudamerica) amplía el grupo a los 25 participantes de los doce países soberanos de la región. Cada figura política dirige una máquina de combate propia. El retrato del líder es una ilustración fija. Quedan 46 fichas editoriales fuera del combate. Los poderes y los duelos son ficción satírica.
 
-La [base editorial](data/roster.json) se cruza con las [técnicas jugables](data/league.json) en cada compilación. El [protocolo visual](docs/CHARACTER_LIKENESS.md) sigue abierto. Ningún personaje tiene aprobación final.
+La [base editorial](data/roster.json) se cruza con las [técnicas jugables](data/league.json) en cada compilación. El [archivo visual](references/FOTOS.md) reúne 247 referencias con enlaces a cada publicación. El [protocolo visual](docs/CHARACTER_LIKENESS.md) sigue abierto. Ningún personaje tiene aprobación final.
 
-## Primer lote jugable
+## Sudamérica
 
-[Abdalá Bucaram](assets/fighters/ecu-1/README.md) · [Javier Milei](assets/fighters/arg-1/README.md) · [Rafael Correa](assets/fighters/ecu-2/README.md) · [Lenín Moreno](assets/fighters/ecu-3/README.md)
+| País | Participantes |
+|---|---|
+| Argentina | [Javier Milei](assets/fighters/arg-1/README.md) · [Juan Domingo Perón](assets/fighters/arg-2/README.md) |
+| Bolivia | [Evo Morales](assets/fighters/bol-1/README.md) · [Víctor Paz Estenssoro](assets/fighters/bol-2/README.md) |
+| Brasil | [Luiz Inácio Lula da Silva](assets/fighters/bra-1/README.md) · [Jair Bolsonaro](assets/fighters/bra-2/README.md) |
+| Chile | [Gabriel Boric](assets/fighters/chl-1/README.md) · [Michelle Bachelet](assets/fighters/chl-2/README.md) |
+| Colombia | [Gustavo Petro](assets/fighters/col-1/README.md) · [Álvaro Uribe](assets/fighters/col-2/README.md) |
+| Ecuador | [Abdalá Bucaram](assets/fighters/ecu-1/README.md) · [Rafael Correa](assets/fighters/ecu-2/README.md) · [Lenín Moreno](assets/fighters/ecu-3/README.md) |
+| Guyana | [Irfaan Ali](assets/fighters/guy-1/README.md) · [Forbes Burnham](assets/fighters/guy-2/README.md) |
+| Paraguay | [Fernando Lugo](assets/fighters/pry-1/README.md) · [Horacio Cartes](assets/fighters/pry-2/README.md) |
+| Perú | [Alberto Fujimori](assets/fighters/per-1/README.md) · [Alan García](assets/fighters/per-2/README.md) |
+| Surinam | [Ronald Venetiaan](assets/fighters/sur-1/README.md) · [Chan Santokhi](assets/fighters/sur-2/README.md) |
+| Uruguay | [José Mujica](assets/fighters/ury-1/README.md) · [Tabaré Vázquez](assets/fighters/ury-2/README.md) |
+| Venezuela | [Hugo Chávez](assets/fighters/ven-1/README.md) · [Nicolás Maduro](assets/fighters/ven-2/README.md) |
+
+[Arte y fuentes de Sudamérica](references/SUDAMERICA.md) · [Voces de archivo](references/VOICES.md)
 
 Cada ficha contiene la ilustración, las fuentes de referencia, los comandos simplificados y clásicos y un acceso al ensayo de cada poder. Sus tablas se verifican en cada compilación.
 

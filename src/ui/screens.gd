@@ -95,12 +95,48 @@ static func home(v, g):
 	button(v,g,436,305,83,31,"Galería","gallery")
 	button(v,g,528,305,83,31,"Historial","history")
 	v.box(-g.border,340,640+2*g.border,20+g.below,INK)
-	v.label("BUCARAM   VS   MILEI      /      SÁTIRA DE FICCIÓN",13,350,10,LI,-1,314,1)
+	v.label("25 PARTICIPANTES    /    12 PAÍSES    /    SÁTIRA",13,350,10,LI,-1,314,1)
 	v.label("TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC",625,350,10,GOLD,1,245,1)
 
+static func region_screen(v, g):
+	var active = g.focus if g.focus < g.db.size() else g.pick[g.seat]
+	var chosen = g.db[active].kit
+	var role = "J1" if g.seat == 0 else ("J2" if g.mode == "local" else "CPU")
+	header(v,g,"Sudamérica",MODES[g.mode]+"    /    "+role)
+	v.poly([0,52,280,52,202,360,0,360],chosen.accent,0.18)
+	v.poly([0,156,229,63,251,63,0,215],chosen.accent,0.25)
+	v.poly([8,208,269,92,269,110,20,216],chosen.accent,0.14)
+	for i in range(g.db.size()):
+		var kit = g.db[i].kit
+		var x = 265+(i%5)*71
+		var y = 62+int(i/5.0)*58
+		var selected = hot(g,x,y,67,55,"fighter",i)
+		var first = g.seat == 1 and i == g.pick[0]
+		var tint = GOLD if selected else (SKY if first else "#3a4165")
+		v.box(x,y,67,55,tint)
+		v.box(x+2,y+2,63,51,INK)
+		A.portrait(v,g,kit.id,x+9,y+2,49,false)
+		v.box(x+2,y+43,63,10,tint if selected else INK,1.0 if selected else 0.92)
+		v.label(kit.short,x+33,y+48,10,INK if selected else W,0,62,1)
+		if first or selected:
+			v.box(x,y,18,13,SKY if first else GOLD)
+			v.label("J1" if first else role,x+9,y+6,9,INK,0,17,1)
+	v.oval(127,215,92,7,INK,0.68)
+	A.stance(v,g,chosen.id,127,215,158,g.seat != 0)
+	A.slant(v,40,217,175,17,6,RED)
+	v.label(chosen.country.to_upper(),127,225,12,W,0,151,1)
+	v.label(chosen.name,127,246,18,W,0,238,2)
+	v.label(chosen.role,127,264,11,chosen.light,0,221,1)
+	v.label(chosen.titles[4],127,284,14,GOLD,0,235,1)
+	button(v,g,15,306,139,37,"Primer grupo","region")
+	button(v,g,164,306,76,37,"Volver","back")
+
 static func select_screen(v, g):
+	if g.expanded:
+		region_screen(v,g)
+		return
 	header(v,g,"Elige a tu luchador" if g.seat == 0 else "Elige al rival",MODES[g.mode])
-	var index = g.focus if g.focus < 4 else g.pick[g.seat]
+	var index = g.focus if g.focus < 4 else mini(g.pick[g.seat],3)
 	var selected = g.db[index].kit
 	var color = selected.accent
 	v.poly([0,55,265,55,181,332,0,332],color,0.22)
@@ -124,13 +160,13 @@ static func select_screen(v, g):
 		if g.seat == 1 and g.pick[0] == i:
 			A.slant(v,x+7,y+56,30,22,4,GOLD)
 			v.label("J1",x+24,y+67,12,INK,0,23,1)
-	v.label("SÚPER   /   "+selected.titles[4],252,275,14,GOLD,-1,357,1)
-	v.label(selected.titles[0]+"   •   "+selected.titles[1],252,297,12,LI,-1,360)
-	button(v,g,493,316,116,31,"Volver","back")
+	v.label("SÚPER   /   "+selected.titles[4],252,274,13,GOLD,-1,352,1)
+	button(v,g,493,311,116,36,"Volver","back")
 	if g.can_link and g.mode == "local" and g.seat == 0:
-		button(v,g,248,314,221,34,"Sala privada en línea","invite",0,true)
+		button(v,g,248,325,221,30,"Sala privada en línea","invite")
+		button(v,g,248,289,221,30,"Sudamérica   /   25","region",0,true)
 	else:
-		v.label("Selecciona un retrato",252,331,12,LI,-1,220)
+		button(v,g,248,300,224,44,"Sudamérica   /   25","region",0,true)
 
 static func ready(v,g):
 	A.stage(v,g,0)
@@ -276,7 +312,7 @@ static func story(v, g):
 	A.stage(v,g,0,true)
 	header(v,g,"Acta 0"+str(g.series+1),"ARCADE   /   3 DUELOS")
 	var rival = g.db[g.pick[1]].kit
-	A.illustration(v,g,rival.id,510,278,193,true)
+	A.stance(v,g,rival.id,510,278,193,true)
 	A.slant(v,20,102,359,135,18,INK,0.95)
 	v.label(SLATE[g.series],54,132,20,GOLD,-1,313,1)
 	var text = g.db[g.pick[0]].kit.episodes[g.series]
@@ -536,10 +572,13 @@ static func paragraph(v, text, x, y, width, limit, col):
 
 static func gallery(v, g):
 	var kit = g.db[g.guide].kit
-	header(v,g,"Galería de retratos","0"+str(g.guide+1)+"   /   04")
+	header(v,g,"Galería de retratos",("0" if g.guide < 9 else "")+str(g.guide+1)+"   /   "+str(g.db.size()))
 	v.poly([0,52,253,52,166,360,0,360],kit.accent,0.17)
 	v.oval(119,327,97,9,INK,0.58)
-	A.illustration(v,g,kit.id,119,331,256)
+	if g.guide < 4:
+		A.illustration(v,g,kit.id,119,331,256)
+	else:
+		A.stance(v,g,kit.id,117,287,195)
 	A.slant(v,233,62,374,49,11,INK,0.88)
 	v.label(kit.name,248,78,22,W,-1,229,1)
 	v.label(kit.alias,599,78,14,kit.accent,1,120,1)
@@ -558,7 +597,7 @@ static func gallery(v, g):
 
 static func test_face(v,g,id,x,y,size):
 	if g.duel_test:
-		v.image("duel-"+id,g.atlas[id].profile,x,y,size,size,false,1.0)
+		v.image(g.atlas[id].get("stance","duel-"+id),g.atlas[id].profile,x,y,size,size,false,1.0)
 	else:
 		A.portrait(v,g,id,x,y,size,false)
 
@@ -582,7 +621,7 @@ static func blind(v, g):
 		v.label("¿Lo reconociste antes de verlo?",466,139,14,GOLD,0,264,1)
 		button(v,g,339,171,249,41,"Sí, acerté","assess",1)
 		button(v,g,339,223,249,41,"No lo reconocí","assess",0)
-	button(v,g,488,302,115,33,"Salir","back")
+	button(v,g,488,302,115,33,"Volver","back")
 
 static func recognition(v, g):
 	header(v,g,"Rostros del duelo" if g.duel_test else "Prueba de retratos","SOLO EN ESTE DISPOSITIVO")
@@ -590,13 +629,14 @@ static func recognition(v, g):
 	v.label("ESTA RONDA",337,82,12,SKY,0,116,1)
 	v.label("ACIERTOS / INTENTOS",523,82,12,SKY,0,162,1)
 	for j in range(4):
-		var kit = g.db[j].kit
+		var who = g.order[j]
+		var kit = g.db[who].kit
 		var y = 98+j*43
-		var stat = g.cfg.profiles[j] if g.duel_test else g.cfg.recognition[j]
+		var stat = g.cfg.profiles[who] if g.duel_test else g.cfg.recognition[who]
 		v.box(30,y,582,39,NAVY)
 		test_face(v,g,kit.id,34,y+2,35)
 		v.label(kit.name,82,y+19,15,W,-1,170,1)
-		v.label("Acierto" if g.answers[j] else "Revisar",337,y+19,14,GOLD if g.answers[j] else LI,0,110,1)
+		v.label("Acierto" if g.answers[who] else "Revisar",337,y+19,14,GOLD if g.answers[who] else LI,0,110,1)
 		v.label(str(stat[0])+" / "+str(stat[1]),523,y+19,14,W,0,161,1)
 	v.label("Resultados declarados por el jugador.",31,307,12,LI,-1,262)
 	button(v,g,313,291,163,38,"Nueva prueba","test_duel" if g.duel_test else "test_art")
@@ -757,6 +797,51 @@ static func lesson(v, g):
 	A.slant(v,354,59,266,29,7,INK,0.95)
 	v.label(str(i+1)+"/7    "+LESSONS[i],149,73,15,GOLD,0,249,1)
 	v.label("¡HECHO!" if g.passed else hint,488,73,14,SKY if g.passed else W,0,251,1)
+
+# Shared residency plan. The standard set contains the first four portrait
+# pairs and stages. Keep only the extra sheets visible in the current scene.
+static func add_art(g,needed,id,body,fx):
+	var kit = g.db[id].kit
+	if body:
+		needed["bot-"+kit.machine] = true
+	if g.atlas[kit.id].has("sheet"):
+		needed[g.atlas[kit.id].sheet] = true
+		if fx:
+			needed[A.burst_name(id)] = true
+
+static func add_stance(g, needed, index):
+	var entry = g.atlas[g.db[index].kit.id]
+	if entry.has("stance"):
+		needed[entry.stance] = true
+
+static func extra_art(g):
+	var needed = {}
+	if g.screen in ["fight","pause","replay","result"]:
+		for f in g.s.fighters:
+			add_art(g,needed,f.id,true,true)
+	elif g.screen == "select" and g.expanded:
+		for i in range(4,g.db.size()):
+			add_art(g,needed,i,false,false)
+			add_stance(g,needed,i)
+	elif g.screen == "gallery":
+		add_stance(g,needed,g.guide)
+	elif g.screen in ["guide","mastered"]:
+		add_art(g,needed,g.guide,false,true)
+		add_stance(g,needed,g.guide)
+	elif g.screen in ["story","ready"]:
+		for i in g.pick:
+			add_stance(g,needed,i)
+			if g.screen == "story":
+				add_art(g,needed,i,false,false)
+	elif g.screen == "voices":
+		add_art(g,needed,g.listen_id,false,false)
+	elif g.screen in ["blind","recognition"]:
+		for i in g.order:
+			if g.duel_test:
+				add_stance(g,needed,i)
+			else:
+				add_art(g,needed,i,false,false)
+	return needed.keys()
 
 static func draw(v, g):
 	var screen = g.screen

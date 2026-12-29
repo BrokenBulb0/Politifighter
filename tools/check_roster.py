@@ -8,6 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ISOS = set("ARG ATG BHS BLZ BOL BRA BRB CAN CHL COL CRI CUB DMA DOM ECU GRD GTM GUY HND HTI JAM KNA LCA MEX NIC PAN PER PRY SLV SUR TTO URY USA VCT VEN".split())
 
 
+SOUTH = set("ARG BOL BRA CHL COL ECU GUY PER PRY SUR URY VEN".split())
+
+
 def validate(rows):
     assert len(rows) == 71
     counts = Counter(row["iso3"] for row in rows)
@@ -27,7 +30,14 @@ def validate(rows):
         assert (ROOT / "assets/fighters" / r["id"] / "README.md").is_file()
         assert (ROOT / "assets/stages" / r["iso3"].lower() / "README.md").is_file()
     kits = json.loads((ROOT / "data/league.json").read_text(encoding="utf8"))["kits"]
-    assert {k["roster_id"] for k in kits} == {"arg-1","ecu-1","ecu-2","ecu-3"}
+    assert len(kits) == 25
+    assert {k["roster_id"] for k in kits} == {r["id"] for r in rows if r["iso3"] in SOUTH}
+    assert len({k["id"] for k in kits}) == len({k["machine"] for k in kits}) == len(kits)
+    atlas = json.loads((ROOT / "data/atlas.json").read_text(encoding="utf8"))
+    recordings = json.loads((ROOT / "references/voice.json").read_text(encoding="utf8"))
+    assert {k["id"] for k in kits if k.get("voice")} == set(recordings)
+    assert [k["id"] for k in kits[:4]] == ["bucaram", "milei", "correa", "moreno"]
+    tags = set()
     for kit in kits:
         row = next(r for r in rows if r["id"] == kit["roster_id"])
         assert row["name"].upper() == kit["name"] and row["alias"] == kit["alias"]
@@ -35,7 +45,30 @@ def validate(rows):
         assert [m["name"] for m in row["special_moves"]] == kit["titles"][:4]
         assert [m["input"] for m in row["special_moves"]] == ["236P","214P","214K","623P"]
         assert row["super_input"] == "236236P"
-        assert (ROOT / "assets/fighters" / row["id"] / "portrait.png").is_file()
+        assert (ROOT / "assets/constructs" / (kit["machine"] + ".png")).is_file()
+        faces = atlas[kit["id"]]
+        if "sheet" in faces:
+            assert (ROOT / "assets/fighters/sur" / (faces["sheet"] + ".png")).is_file()
+            assert len(faces["face"]) == 4 and faces["face"][2] == faces["face"][3]
+            assert 0 <= kit["foe"] < len(kits) and kits[kit["foe"]]["id"] != kit["id"]
+            assert len(kit["poses"]) == 5 and all(0 <= p < 16 for p in kit["poses"])
+        else:
+            assert (ROOT / "assets/fighters" / row["id"] / "portrait.png").is_file()
+        assert len(kit["episodes"]) == 3 and len(kit["strategy"]) == 3
+        if "voice" in kit:
+            info = recordings[kit["id"]]
+            assert kit["voice"] == info["sample"] and kit["phrase"] == info["phrase"]
+            assert kit["phrase_frames"] == ((info["end_ms"] - info["start_ms"])*60+999)//1000
+        assert list(kit["specials"]) == ["s0","s1","s2","s3","super"]
+        for key, move in kit["specials"].items():
+            assert len(move) == 14 and move[12] not in tags, (kit["id"], move)
+            tags.add(move[12])
+            assert 0 < move[0] and 0 < move[1] and move[5] < move[6]
+            mod = kit.get("mod", {}).get(key, {})
+            beats = mod.get("beats", [1])
+            assert sorted(set(beats)) == beats and beats[0] == 1 and beats[-1] <= move[1]
+            assert "shot" not in mod or key == "s0"
+            assert not mod.get("reply") or (move[11] == "none" and move[0] <= 5)
     return counts
 
 

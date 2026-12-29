@@ -12,8 +12,9 @@ const profiles={
   correa:[375,0,359,359],moreno:[408,0,432,432]
 };
 (async()=>{
-  const out={};
-  for (const {id,roster_id} of people){
+  // Keep the regional plates and burst windows owned by the other tools.
+  const out=JSON.parse(fs.readFileSync('data/atlas.json'));
+  for (const {id,roster_id} of people.slice(0,4)){
     const {width,height}=await sharp('assets/fighters/'+roster_id+'/portrait.png').metadata();
     const face=faces[id];
     if(!face||face[0]+face[2]>width||face[1]+face[3]>height)throw Error('Review crop for '+id);

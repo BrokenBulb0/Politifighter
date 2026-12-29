@@ -13,7 +13,7 @@ const timings=[];
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   const prefix='/Politifighter/';
-  const local=path.resolve(root,url.pathname.slice(prefix.length)||'index.html');
+  const local=path.resolve(root,url.pathname.slice(prefix.length)+(url.pathname.endsWith('/')?'index.html':''));
   if (!url.pathname.startsWith(prefix)||!local.startsWith(root+path.sep)||!fs.existsSync(local)||!fs.statSync(local).isFile()){
     res.writeHead(404).end();return;
   }
@@ -252,7 +252,7 @@ async function verify(name){
         await page.keyboard.press('Enter');
         await page.keyboard.press('Escape');
         await page.waitForSelector('#game[data-screen="home"]');
-        for(const [query,screen] of [['?historia','books'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?sudamerica','select'],['?galeria=chavez','gallery'],['?voces=maduro','voices'],['?tecnicas=venetiaan','guide'],['?ensayo=petro-5','fight'],['?combate=mujica','ready'],['?historia','books'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
           if(screen==='ready'){
@@ -260,6 +260,49 @@ async function verify(name){
             await page.waitForSelector('#game[data-screen="fight"]');
           }
         }
+      }
+      const base='http://127.0.0.1:'+server.address().port+'/Politifighter/';
+      if(w===667){
+        await page.goto(base+'?qa');await wait('home');
+        await tap(498,201);await wait('select');
+        await tap(358,318);
+        await page.waitForFunction(()=>pfInspect().expanded&&pfInspect().art.ready===36&&!pfInspect().waiting);
+        // Lula and Maduro occupy different sheets. Neither should keep the
+        // twelve menu sheets resident through the fight.
+        await tap(438,144);
+        await page.waitForFunction(()=>pfInspect().pick[0]===7);
+        await page.screenshot({path:path.join(capture,name+'-region.png')});
+        await tap(582,314);await wait('stage');
+        assert.deepEqual((await state()).pick,[7,24]);
+        await tap(128,160);await wait('fight');
+        await page.waitForFunction(()=>pfInspect().tick>100);
+        assert.equal((await state()).art.ready,30);
+        await tap(320,69);await wait('pause');await tap(310,326);await wait('home');
+        assert.equal((await state()).art.ready,24);
+      }
+      if(w===1280||w===844){
+        await page.goto(base+'referencias/#ecu-1');
+        await page.waitForFunction(()=>document.querySelector('#person')?.textContent==='Abdalá Bucaram');
+        assert.equal(await page.locator('#list a').count(),71);
+        assert.equal(await page.locator('#country option').count(),36);
+        assert.equal(await page.locator('#gallery a').count(),5);
+        await page.waitForFunction(()=>document.querySelector('#portrait').getContext('2d').getImageData(200,200,1,1).data[3]>0);
+        if(w===1280)await page.screenshot({path:path.join(capture,name+'-archivo.png')});
+        await page.locator('#query').fill('vazquez');
+        assert.equal(await page.locator('#person').textContent(),'Tabaré Vázquez');
+        await page.locator('#query').fill('');
+        await page.locator('#country').selectOption({label:'Ecuador'});
+        assert.equal(await page.locator('#list a').count(),3);
+        await page.locator('#next').click();
+        assert.equal(await page.locator('#person').textContent(),'Rafael Correa');
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await page.locator('#person').textContent(),'Lenín Moreno');
+        await page.locator('#query').fill('guatemala');
+        assert.ok(await page.locator('#empty').isVisible());
+        await page.locator('#reset').click();
+        assert.equal(await page.locator('#list a').count(),71);
+        await page.setViewportSize({width:375,height:667});
+        assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
       }
       await context.close();
       console.log(name,w,h,'OK');

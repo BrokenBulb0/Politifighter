@@ -91,12 +91,14 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #ff4933}}main{{display:
 summary{{cursor:pointer}}span{{display:block;color:#ffda44}}code{{overflow-wrap:anywhere}}small,summary,footer{{color:#c8cee5}}footer{{margin-top:24px}}
 </style><header><small>SESIÓN EXTRAORDINARIA · COMPILACIONES DE DESARROLLO</small><h1>POLITIFIGHTER</h1>
 <a href="https://github.com/BrokenBulb0/Politifighter/commit/{rev}">Versión {rev[:8]}</a> · <a href="packages.json">Manifiesto</a>
-<nav><a href="Politifighter.html?combate=quito">Jugar en Quito</a>
+<nav><a href="Politifighter.html?sudamerica">Elegir entre los 25</a>
+<a href="https://brokenbulb0.github.io/Politifighter/referencias/">Archivo visual</a>
+<a href="Politifighter.html?combate=quito">Jugar en Quito</a>
 <a href="Politifighter.html?combate=mayo">Jugar en Buenos Aires</a>
 <a href="Politifighter.html?controles">Probar controles</a>
 <a href="https://brokenbulb0.github.io/Politifighter/">Abrir la web pública</a></nav>
 </header><main>{''.join(cards)}</main>
-<footer>Cuatro ilustraciones de duelo fijas, con campos de energía jugables. Los paquetes son de prueba. Quedan pendientes las firmas de distribución y la validación en dispositivos físicos.</footer></html>
+<footer>25 participantes con ilustraciones fijas y autómatas de combate. Los paquetes son de prueba. Quedan pendientes las firmas de distribución y la validación en dispositivos físicos.</footer></html>
 """
 
 

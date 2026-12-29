@@ -83,6 +83,405 @@
         "s3":[8,9,21,108,68,22,166,23,12,13,4,"mid","hydro",10],
         "super":[20,10,29,235,160,2,149,41,20,24,6,"mid","platform",14]
       }
+    },
+    {
+      "id":"peron","machine":"clarin","roster_id":"arg-2","name":"JUAN DOMINGO PERÓN","short":"PERÓN","alias":"El General","country":"Argentina","role":"AVANCE A COMPÁS","accent":"#4bb8ef","light":"#ffe78a","voice":"honras","phrase":"Tres honras","phrase_frames":118,
+      "height":128,"wide":22,"walk":11,"dash":28,"jump":46,"bonus":1,"strength":98,"tone":107,"foe":1,"stage":1,
+      "term":"ARGENTINA  /  1952","fact":"Militar de carrera, Juan Domingo Perón fue elegido presidente argentino en tres ocasiones.","fiction":"Un cóndor de latón desfila por la cornisa. Su clarín da la orden de avanzar y el eco se toma la orden al pie de la letra.",
+      "closing":"El clarín pide silencio. El eco presenta la misma moción tres veces.",
+      "episodes":["El balcón solicita permiso para entrar a la plaza. El clarín hace sitio a codazos.","La comisión de ecos cita al eco de la comisión. Se forman dos filas.","El último voto llega dos compases tarde. Hay que repetir el desfile."],
+      "strategy":["Cuenta los ecos","Doble toque da dos golpes. Si el primero conecta cerca, aprovecha el segundo para cancelar en Marcha de ecos.","Paso de gala va por arriba. Usa Talón de bronce si el rival se queda de pie."],
+      "grapple":{"name":"Vuelta de balcón","lift":30,"push":20,"hint":"El clarín traza una curva larga sobre la primera fila."},
+      "brain":{"style":"rush","range":160,"favored":1,"aggression":32,"throwrate":17},"poses":[5,11,10,7,6],
+      "titles":["Doble toque","Paso de gala","Talón de bronce","Saludo de ala","MARCHA DE ECOS"],
+      "mod":{"s0":{"beats":[1,5],"run":7},"s1":{"run":23,"jump":15,"drift":10},"s2":{"dip":48,"launch":14},"s3":{"jump":28,"drift":6,"inv":4,"launch":19},"super":{"beats":[1,6,11],"run":23,"launch":25}},
+      "specials":{
+        "s0":[8,8,16,102,83,36,98,18,12,9,4,"mid","toque",9],
+        "s1":[15,6,21,115,91,52,108,22,13,16,4,"high","gala",11],
+        "s2":[10,5,20,93,86,3,29,23,12,11,4,"low","tacon",12],
+        "s3":[7,7,24,112,69,32,166,26,13,12,4,"mid","ala",10],
+        "super":[19,14,32,303,116,16,135,39,22,23,6,"mid","marcha",10]
+      }
+    },
+    {
+      "id":"morales","machine":"brote","roster_id":"bol-1","name":"EVO MORALES","short":"MORALES","alias":"El Cocalero","country":"Bolivia","role":"ARRASTRE Y RAÍCES","accent":"#7ab349","light":"#d7ff7f",
+      "height":132,"wide":25,"walk":9,"dash":21,"jump":45,"bonus":6,"strength":105,"tone":84,"foe":6,"stage":0,
+      "term":"BOLIVIA  /  2006","fact":"Antes de llegar a la presidencia de Bolivia en 2006, Evo Morales fue dirigente sindical de los productores de coca del Chapare.","fiction":"Una raíz pide reemplazar al cordón de seguridad. Cada intento por cruzarla acaba en un abrazo de madera.",
+      "closing":"El pleno echa raíces. Habrá que regarlo por turnos.",
+      "episodes":["La plaza amanece cubierta de hojas. La mesa las acepta como firmas.","Una raíz reclama el derecho a ocupar dos escaños. La segunda raíz reclama el resto.","La última papeleta germina justo antes del escrutinio."],
+      "strategy":["Atrae y sujeta","Raíz de retorno acerca al rival. Deja que termine su aturdimiento y prueba el agarre si se protege.","Corteza viva resiste un golpe durante la preparación. Los agarres y las definitivas rompen esa defensa."],
+      "grapple":{"name":"Nudo de raíz","lift":38,"push":12,"hint":"Las ramas elevan al rival y lo dejan cerca para presionar."},
+      "brain":{"style":"clinch","range":182,"favored":0,"aggression":38,"throwrate":34},"poses":[6,8,13,7,11],
+      "titles":["Raíz de retorno","Surco profundo","Corteza viva","Brote andino","VENDAVAL DE HOJAS"],
+      "mod":{"s0":{"draw":49},"s1":{"run":14,"dip":53,"launch":21},"s2":{"armor":1,"run":6},"s3":{"launch":31,"inv":3},"super":{"both":true,"beats":[1,7,12],"launch":39,"run":5}},
+      "specials":{
+        "s0":[13,5,17,82,169,14,76,25,11,8,4,"mid","raiz",10],
+        "s1":[15,6,22,129,89,0,35,27,15,16,4,"low","surco",12],
+        "s2":[16,5,20,137,76,18,89,25,12,8,4,"mid","corteza",6],
+        "s3":[8,9,22,120,74,23,182,27,15,9,4,"mid","brote",10],
+        "super":[21,16,31,296,162,0,169,41,22,14,6,"mid","vendaval",11]
+      }
+    },
+    {
+      "id":"paz","machine":"pliego","roster_id":"bol-2","name":"VÍCTOR PAZ ESTENSSORO","short":"PAZ","alias":"El Reformista","country":"Bolivia","role":"CAMBIO DE DISTANCIA","accent":"#e18a5a","light":"#fff4b6",
+      "height":122,"wide":19,"walk":11,"dash":27,"jump":51,"bonus":3,"strength":96,"tone":124,"foe":5,"stage":1,
+      "term":"BOLIVIA  /  1985","fact":"Víctor Paz Estenssoro fue elegido cuatro veces presidente de Bolivia. Inició su último mandato en 1985.","fiction":"Cada artículo del decreto se dobla hasta formar una grulla. El último pliegue cambia la dirección del debate.",
+      "closing":"Se aprueba el documento. La grulla lo confunde con el plano de salida.",
+      "episodes":["Llega un decreto sin margen. Las palabras caen al suelo de la plaza.","La grulla busca la fe de erratas. La fe de erratas sigue volando.","Se deroga la gravedad por una ronda. La tinta aún está fresca."],
+      "strategy":["Pliega la distancia","Envía Hoja suelta a ras de suelo. Salta con Salto de página si esperan otro ataque bajo.","Pliegue inverso se repliega y vuelve con el ala extendida. El rival puede castigarte al final."],
+      "grapple":{"name":"Punto y aparte","lift":33,"push":18,"hint":"Una vuelta de página arroja al rival justo fuera del alcance corto."},
+      "brain":{"style":"space","range":316,"favored":0,"aggression":26,"throwrate":15},"poses":[5,11,9,7,9],
+      "titles":["Hoja suelta","Salto de página","Pliegue inverso","Margen superior","REMOLINO DE DECRETOS"],
+      "mod":{"s0":{"shot":[21,95,77]},"s1":{"run":21,"jump":21,"drift":13},"s2":{"retreat":21,"run":11},"s3":{"jump":23,"drift":5,"both":true,"inv":4,"launch":19},"super":{"both":true,"beats":[1,4,7,10],"launch":28}},
+      "specials":{
+        "s0":[16,2,24,77,350,5,37,19,10,10,4,"low","hoja",9],
+        "s1":[14,6,23,104,91,34,101,22,12,12,4,"high","pagina",11],
+        "s2":[12,6,17,95,122,34,97,19,10,17,4,"mid","pliegue",11],
+        "s3":[6,8,23,103,64,29,161,25,13,13,4,"mid","margen",10],
+        "super":[25,12,35,277,284,2,171,43,20,21,6,"mid","decretos",11]
+      }
+    },
+    {
+      "id":"lula","machine":"forja","roster_id":"bra-1","name":"LUIZ INÁCIO LULA DA SILVA","short":"LULA","alias":"El Metalúrgico","country":"Brasil","role":"RESISTENCIA Y CASTIGO","accent":"#ff643b","light":"#ffd081","voice":"seguranca","phrase":"Falta de segurança","phrase_frames":93,
+      "height":124,"wide":24,"walk":9,"dash":22,"jump":43,"bonus":2,"strength":106,"tone":76,"foe":8,"stage":1,
+      "term":"BRASIL  /  2023","fact":"Luiz Inácio Lula da Silva trabajó como tornero y fue dirigente del sindicato de metalúrgicos de São Bernardo do Campo y Diadema.","fiction":"El horno de la plaza convierte los minutos de intervención en lingotes. Su puño de acero gana fuerza cuando intercepta otro golpe.",
+      "closing":"La sesión entra en receso. El horno exige horas extra.",
+      "episodes":["La primera urna llega de la fundición. Todavía está al rojo vivo.","Se aprueba un turno de palabra de ocho horas. Toda la plaza pide relevo.","El campanario encarga un badajo. La forja entrega un guante de ocho toneladas."],
+      "strategy":["Espera la chispa","Yunque vivo responde al contacto y refuerza tus golpes normales por unos segundos. Un agarre atraviesa la guardia.","Volante de torno da dos vueltas y alcanza a ambos lados. Empieza lento y se castiga al fallar."],
+      "grapple":{"name":"Prensa de taller","lift":25,"push":25,"hint":"Los dos guantes comprimen el aire. Lanza bajo y lejos."},
+      "brain":{"style":"counter","range":121,"favored":1,"aggression":26,"throwrate":23},"poses":[6,9,13,7,6],
+      "titles":["Martillo al rojo","Volante de torno","Yunque vivo","Chispa de acero","PUÑO DE ACERO"],
+      "mod":{"s0":{"armor":1,"run":9},"s1":{"beats":[1,6],"run":12,"both":true},"s2":{"reply":true,"boost":162},"s3":{"jump":19,"launch":28,"inv":3},"super":{"run":19,"armor":1,"launch":21}},
+      "specials":{
+        "s0":[14,5,19,126,78,20,92,24,13,16,4,"mid","martillo",10],
+        "s1":[13,10,23,131,95,9,74,24,14,16,4,"mid","torno",11],
+        "s2":[4,8,26,96,110,0,132,22,13,15,5,"none","yunque",6],
+        "s3":[8,6,23,124,68,30,164,27,14,14,4,"mid","chispa",10],
+        "super":[23,7,38,334,97,16,124,42,23,36,6,"mid","fundicion",10]
+      }
+    },
+    {
+      "id":"bolsonaro","machine":"sonar","roster_id":"bra-2","name":"JAIR BOLSONARO","short":"BOLSONARO","alias":"El Capitán","country":"Brasil","role":"SONAR Y DISTANCIA","accent":"#75bc48","light":"#fff494","voice":"honra","phrase":"É uma honra","phrase_frames":67,
+      "height":130,"wide":20,"walk":10,"dash":26,"jump":52,"bonus":5,"strength":97,"tone":116,"foe":7,"stage":0,
+      "term":"BRASIL  /  2019","fact":"Jair Bolsonaro fue capitán del Ejército de Brasil y diputado federal antes de asumir la presidencia en 2019.","fiction":"El sonar de un murciélago mecánico pasa revista a cada rincón. La onda regresa con un informe de varias páginas.",
+      "closing":"Se ordena romper filas. Los ecos se quedan a esperar la orden por escrito.",
+      "episodes":["El sonar detecta un obstáculo en mitad del discurso. Es una coma.","A la revista de las seis asisten diecinueve ecos y una alarma fuera de tono.","La primera fila retrocede dos plazas. La última presenta una reclamación por adelantamiento."],
+      "strategy":["Marca la distancia","Eco de revista viaja rápido por el aire. Obliga a saltar y recibe al rival con Ala de guardia.","Retirada sónica cede terreno antes del golpe. Si te acorralan, el retroceso ya no te protege."],
+      "grapple":{"name":"Giro de revista","lift":27,"push":26,"hint":"El aleteo despeja una franja larga frente al sonar."},
+      "brain":{"style":"space","range":361,"favored":0,"aggression":31,"throwrate":13},"poses":[5,11,6,7,5],
+      "titles":["Eco de revista","Vuelo rasante","Retirada sónica","Ala de guardia","SALUDO SÓNICO"],
+      "mod":{"s0":{"shot":[32,260,63]},"s1":{"run":25,"dip":49},"s2":{"retreat":30},"s3":{"jump":26,"drift":-4,"launch":17,"inv":4},"super":{"beats":[1,4,7],"launch":18}},
+      "specials":{
+        "s0":[18,3,24,88,407,43,82,20,10,15,4,"mid","sonar",9],
+        "s1":[12,6,18,104,91,11,63,22,11,14,4,"mid","rasante",11],
+        "s2":[14,7,18,89,159,18,117,17,10,27,4,"mid","retirada",10],
+        "s3":[7,7,22,107,79,28,180,25,13,22,4,"mid","batir",10],
+        "super":[27,10,34,276,363,17,147,41,23,26,6,"mid","saludo",9]
+      }
+    },
+    {
+      "id":"boric","machine":"marea","roster_id":"chl-1","name":"GABRIEL BORIC","short":"BORIC","alias":"El Orador","country":"Chile","role":"PRESIÓN EN OLEADAS","accent":"#08bcbb","light":"#a1f9ff","voice":"negarlo","phrase":"¿Quién podría negarlo?","phrase_frames":64,
+      "height":121,"wide":21,"walk":13,"dash":29,"jump":52,"bonus":-1,"strength":95,"tone":121,"foe":10,"stage":0,
+      "term":"CHILE  /  2022","fact":"Nacido en Punta Arenas, Gabriel Boric presidió la Federación de Estudiantes de la Universidad de Chile antes de ser diputado.","fiction":"Un tiburón de cobre lee el acta de la asamblea. Cuando llega al punto de asuntos varios, la sala se llena de olas.",
+      "closing":"Se levanta la sesión. Con la marea sube también la mesa.",
+      "episodes":["La asamblea se declara flotante. La mesa directiva estrena salvavidas.","Un banco de peces solicita la palabra. El moderador le presta un megáfono impermeable.","El oleaje dobla la esquina y pide un minuto para la réplica."],
+      "strategy":["Surfea la guardia","Resaca tira del rival en el segundo golpe. Aprovecha el espacio corto para encadenar una normal o saltar con Rompeolas.","Quilla baja se desliza por debajo de golpes altos. Recupérate fuera del alcance de un agarre."],
+      "grapple":{"name":"Remolino austral","lift":34,"push":13,"hint":"Tras la cresta de la ola, el rival aterriza al alcance de otra entrada."},
+      "brain":{"style":"rush","range":170,"favored":1,"aggression":42,"throwrate":14},"poses":[5,11,10,7,11],
+      "titles":["Resaca","Rompeolas","Quilla baja","Aleta austral","OLA DE DISCURSOS"],
+      "mod":{"s0":{"beats":[1,5],"draw":31},"s1":{"jump":22,"drift":15,"run":26},"s2":{"run":20,"dip":41,"launch":13},"s3":{"jump":31,"drift":8,"inv":5,"launch":19},"super":{"beats":[1,5,9,13],"run":18,"launch":35}},
+      "specials":{
+        "s0":[7,8,15,85,86,31,97,23,11,5,4,"mid","resaca",9],
+        "s1":[13,6,21,108,89,47,107,22,12,14,4,"high","rompeolas",11],
+        "s2":[11,5,22,91,84,0,21,24,11,15,4,"low","quilla",12],
+        "s3":[6,8,24,102,63,29,157,24,11,12,4,"mid","aleta",10],
+        "super":[17,16,34,291,135,1,128,41,22,22,6,"mid","oleaje",11]
+      }
+    },
+    {
+      "id":"bachelet","machine":"egida","roster_id":"chl-2","name":"MICHELLE BACHELET","short":"BACHELET","alias":"La Estratega","country":"Chile","role":"DEFENSA Y AGARRE","accent":"#e769a2","light":"#ffd7ef","voice":"protect","phrase":"Action to protect","phrase_frames":79,
+      "height":116,"wide":24,"walk":9,"dash":23,"jump":45,"bonus":2,"strength":102,"tone":91,"foe":9,"stage":1,
+      "term":"CHILE  /  2014","fact":"Médica de formación, Michelle Bachelet fue ministra de Salud y de Defensa de Chile antes de su primera presidencia.","fiction":"Un armadillo de cuarzo abre una mesa de consenso dentro del escudo. Si nadie cede, se enrolla y se lleva la mesa.",
+      "closing":"El escudo se abre por unanimidad. El acta queda debajo.",
+      "episodes":["Se pide una ronda de consultas. El armadillo empieza a rodar.","Las bancadas discuten el grosor del cristal. La mesa emite un destello rosa.","El último dictamen sale del caparazón con tres votos de sobra."],
+      "strategy":["Convierte la defensa","Cúpula rosa absorbe un ataque y recupera vida. Al terminar, presiona con un agarre o con Pinza de cuarzo.","Ronda de consultas arranca protegida. Avanza cerca del suelo, aunque te pueden atrapar antes de rodar."],
+      "grapple":{"name":"Cierre de cúpula","lift":36,"push":9,"hint":"El caparazón atrapa y suelta en vertical para conservar la distancia corta."},
+      "brain":{"style":"clinch","range":152,"favored":1,"aggression":33,"throwrate":36},"poses":[6,2,13,7,13],
+      "titles":["Pinza de cuarzo","Ronda de consultas","Cúpula rosa","Espina de cristal","ESCUDO DE CONSENSO"],
+      "mod":{"s0":{"draw":40,"run":8},"s1":{"armor":1,"run":24,"dip":48,"both":true,"launch":16},"s2":{"reply":true,"heal":32,"boost":90},"s3":{"both":true,"launch":26,"inv":4},"super":{"both":true,"boost":300,"armor":1,"launch":28}},
+      "specials":{
+        "s0":[11,6,16,91,102,16,81,23,13,6,4,"mid","cuarzo",10],
+        "s1":[16,8,24,118,72,1,57,26,13,18,4,"low","ronda",10],
+        "s2":[3,11,21,0,99,1,133,21,13,8,5,"none","cupula",6],
+        "s3":[8,7,22,115,76,23,176,23,13,14,4,"mid","espina",10],
+        "super":[22,9,35,249,152,0,143,39,21,19,6,"mid","consenso",6]
+      }
+    },
+    {
+      "id":"petro","machine":"trueno","roster_id":"col-1","name":"GUSTAVO PETRO","short":"PETRO","alias":"El Tribuno","country":"Colombia","role":"RAYOS Y ATRACCIÓN","accent":"#9655e2","light":"#ffe267","voice":"revivida","phrase":"Una patria revivida","phrase_frames":145,
+      "height":122,"wide":21,"walk":10,"dash":25,"jump":49,"bonus":2,"strength":99,"tone":105,"foe":12,"stage":0,
+      "term":"COLOMBIA  /  2022","fact":"Gustavo Petro, economista de formación, fue alcalde de Bogotá antes de asumir la presidencia de Colombia en 2022.","fiction":"Una tormenta reserva el balcón. Tras cada relámpago, el trueno intenta añadir una nota al discurso.",
+      "closing":"La nube promete dispersarse al terminar la última aclaración.",
+      "episodes":["El balcón se declara en sesión permanente. La tormenta reclama su turno.","Las gotas levantan la mano a la vez. Empieza un aguacero de mociones.","Llega la cuenta de la luz. El trueno solicita un recuento."],
+      "strategy":["Reúne la tormenta","Cable de nube acerca al rival desde media distancia. Sigue con Debate eléctrico para dar dos golpes y ganar energía.","Frente frío se aparta antes de barrer. Si ya estás en la esquina, la retirada pierde terreno."],
+      "grapple":{"name":"Derivación a tierra","lift":35,"push":17,"hint":"El pararrayos descarga al rival en un arco de altura media."},
+      "brain":{"style":"tactical","range":201,"favored":0,"aggression":29,"throwrate":21},"poses":[6,5,10,7,7],
+      "titles":["Cable de nube","Debate eléctrico","Frente frío","Pararrayos","TORMENTA DE BALCÓN"],
+      "mod":{"s0":{"draw":54},"s1":{"beats":[1,6],"run":13,"charge":7},"s2":{"dip":56,"retreat":18,"launch":17},"s3":{"launch":33,"inv":4},"super":{"beats":[1,7,13],"launch":33}},
+      "specials":{
+        "s0":[15,5,19,88,192,25,96,26,12,10,4,"mid","cable",10],
+        "s1":[9,8,19,96,82,30,103,20,14,9,4,"mid","debate",9],
+        "s2":[14,6,16,87,113,3,27,23,11,17,4,"low","frente",12],
+        "s3":[8,8,25,117,67,21,203,28,12,11,4,"mid","rayo",10],
+        "super":[24,15,36,297,231,3,218,42,24,18,6,"mid","balcon",10]
+      }
+    },
+    {
+      "id":"uribe","machine":"galope","roster_id":"col-2","name":"ÁLVARO URIBE","short":"URIBE","alias":"El Jinete","country":"Colombia","role":"CONTRAGOLPE MÓVIL","accent":"#d48748","light":"#ffdda2","voice":"diferencia","phrase":"La gran diferencia","phrase_frames":65,
+      "height":129,"wide":22,"walk":11,"dash":32,"jump":48,"bonus":0,"strength":99,"tone":88,"foe":11,"stage":1,
+      "term":"COLOMBIA  /  2002–2010","fact":"Álvaro Uribe fue gobernador de Antioquia y presidente de Colombia en dos períodos consecutivos.","fiction":"Un caballo de bronce cronometra el debate con sus cascos. Al primer tropiezo toma el carril de la réplica.",
+      "closing":"El caballo pide otra vuelta. Esta vez el juez se sube a la montura.",
+      "episodes":["Un relincho abre el debate. Los cronistas lo registran como una interrupción.","Se instala una pista en el hemiciclo. Por primera vez todos van en la misma dirección.","La meta cae justo donde empieza la cola para votar."],
+      "strategy":["Cambia de paso","Riendas tensas castiga a corta distancia y atrae al rival. Si prefieres atacar, Doble trote avanza en dos tiempos.","Salto de valla supera la guardia baja. Su aterrizaje deja tiempo para un contraataque."],
+      "grapple":{"name":"Vuelta de rienda","lift":32,"push":23,"hint":"Un giro de la montura arroja al rival hacia la esquina."},
+      "brain":{"style":"counter","range":172,"favored":1,"aggression":32,"throwrate":21},"poses":[9,11,13,7,2],
+      "titles":["Doble trote","Salto de valla","Riendas tensas","Coz de bronce","CABALGATA ESPECTRAL"],
+      "mod":{"s0":{"beats":[1,6],"run":13},"s1":{"run":29,"jump":22,"drift":14,"launch":20},"s2":{"reply":true,"draw":36},"s3":{"both":true,"jump":19,"drift":-2,"inv":4,"launch":19},"super":{"beats":[1,6,12],"run":35,"launch":24}},
+      "specials":{
+        "s0":[9,9,16,102,87,11,66,20,13,13,4,"mid","trote",11],
+        "s1":[16,7,22,119,91,39,100,24,13,16,4,"high","valla",11],
+        "s2":[3,9,24,107,106,2,122,23,14,12,5,"none","riendas",6],
+        "s3":[7,7,22,114,77,24,169,26,14,23,4,"mid","coz",10],
+        "super":[18,14,39,307,103,14,120,39,23,28,6,"mid","cabalgata",10]
+      }
+    },
+    {
+      "id":"ali","machine":"caldero","roster_id":"guy-1","name":"IRFAAN ALI","short":"ALI","alias":"El Anfitrión","country":"Guyana","role":"PINZAS Y VAPOR","accent":"#e6813e","light":"#ffdc81","voice":"trust","phrase":"Mutual trust","phrase_frames":90,
+      "height":118,"wide":26,"walk":9,"dash":23,"jump":48,"bonus":7,"strength":103,"tone":97,"foe":14,"stage":0,
+      "term":"GUYANA  /  2023","fact":"Irfaan Ali fue ministro de Vivienda y Agua de Guyana antes de asumir la presidencia en 2020.","fiction":"El anfitrión pone al fuego un caldero con pinzas. Invitar a toda la plaza a la mesa exige acercarla a la cocina.",
+      "closing":"El banquete empieza sin cubiertos. El caldero se niega a soltar las pinzas.",
+      "episodes":["Los delegados piden una mesa más larga. El caldero trae una que gira.","El menú anuncia sopa de letras. Faltan la P de pausa y la S de salida.","La tapa sale disparada. El protocolo la declara plato volante."],
+      "strategy":["Sirve a corta distancia","Pinza de mesa arrastra al rival. Si espera protegido, interrumpe su guardia con un agarre tras el aturdimiento.","Tapa a presión alcanza los dos lados. Cuidado con los saltos si acabas de girar."],
+      "grapple":{"name":"Servicio doble","lift":37,"push":11,"hint":"Las dos pinzas levantan en vertical y sueltan a poca distancia."},
+      "brain":{"style":"clinch","range":157,"favored":0,"aggression":38,"throwrate":39},"poses":[6,10,9,7,9],
+      "titles":["Pinza de mesa","Carro de servicio","Tapa a presión","Chorro de vapor","BANQUETE GIRATORIO"],
+      "mod":{"s0":{"draw":46,"dip":64},"s1":{"run":20,"dip":45,"launch":17},"s2":{"both":true,"retreat":7},"s3":{"launch":34,"inv":3},"super":{"beats":[1,5,9,13],"both":true,"run":9,"launch":37}},
+      "specials":{
+        "s0":[11,6,18,84,141,8,74,26,12,7,4,"mid","pinza",10],
+        "s1":[12,7,23,110,90,0,32,25,14,17,4,"low","carro",12],
+        "s2":[10,7,21,116,96,12,106,22,11,20,4,"mid","tapa",11],
+        "s3":[9,9,21,114,78,12,191,26,12,15,4,"mid","vapor",10],
+        "super":[20,17,31,324,126,6,144,43,23,23,6,"mid","banquete",11]
+      }
+    },
+    {
+      "id":"burnham","machine":"muralla","roster_id":"guy-2","name":"FORBES BURNHAM","short":"BURNHAM","alias":"El Fundador","country":"Guyana","role":"MURALLA Y RECHAZO","accent":"#cf665a","light":"#ffc8aa",
+      "height":136,"wide":26,"walk":8,"dash":20,"jump":42,"bonus":7,"strength":108,"tone":69,"foe":13,"stage":1,
+      "term":"GUYANA  /  DÉCADA DE 1970","fact":"Forbes Burnham fue primer ministro de Guyana en la independencia de 1966 y ocupó la presidencia ejecutiva desde 1980.","fiction":"Las palabras del pleno se convierten en ladrillos. La tribuna empuja a los demás hasta que queda sitio para un solo orador.",
+      "closing":"El discurso acaba por fin. Hay que abrir una puerta para salir.",
+      "episodes":["La presidencia pide un edificio de una sola planta. Cada discurso añade un piso.","La pared tiene oídos. También quiere usar el micrófono.","La última enmienda instala un timbre a tres metros de altura."],
+      "strategy":["Hazte sitio","Contrafuerte protege la preparación de un golpe largo. El empuje deja al rival al alcance de otra presión.","Puerta levadiza cubre la zona alta. Prefiere Cimiento si el rival bloquea de pie."],
+      "grapple":{"name":"Caída del dintel","lift":22,"push":29,"hint":"Un lanzamiento bajo genera la máxima separación."},
+      "brain":{"style":"wall","range":153,"favored":1,"aggression":24,"throwrate":31},"poses":[6,10,8,7,6],
+      "titles":["Contrafuerte","Cimiento","Puerta levadiza","Torre de guardia","MURALLA DE DISCURSOS"],
+      "mod":{"s0":{"armor":1,"run":9},"s1":{"launch":18,"dip":60},"s2":{"retreat":8,"run":14},"s3":{"armor":1,"inv":1,"launch":29},"super":{"armor":1,"run":8,"launch":22}},
+      "specials":{
+        "s0":[17,6,23,139,104,20,117,26,14,29,4,"mid","muro",10],
+        "s1":[16,6,22,117,124,0,27,28,14,17,4,"low","cimiento",12],
+        "s2":[14,7,19,112,93,55,115,23,13,21,4,"high","puerta",12],
+        "s3":[10,8,22,128,82,17,190,27,13,18,4,"mid","torre",10],
+        "super":[26,12,35,318,201,0,180,45,25,41,6,"mid","muralla",10]
+      }
+    },
+    {
+      "id":"lugo","machine":"repique","roster_id":"pry-1","name":"FERNANDO LUGO","short":"LUGO","alias":"El Obispo","country":"Paraguay","role":"RÉPLICA Y ECO","accent":"#945bea","light":"#ffd892",
+      "height":125,"wide":22,"walk":10,"dash":23,"jump":45,"bonus":4,"strength":101,"tone":89,"foe":16,"stage":0,
+      "term":"PARAGUAY  /  2008","fact":"Fernando Lugo fue obispo de la diócesis de San Pedro antes de llegar a la presidencia de Paraguay en 2008.","fiction":"La campana astral repica cada vez que alguien pide silencio. Su sonido cambia de bando al tocar el suelo.",
+      "closing":"Se suspende la sesión por exceso de puntualidad. La campana ya dio las doce de mañana.",
+      "episodes":["El campanario entra en el pleno. Se necesita una grúa para darle la palabra.","Los delegados compran tapones. El acta los clasifica como material de oficina.","El eco propone guardar un minuto de silencio. Nadie consigue explicarle cómo."],
+      "strategy":["Contesta al golpe","Contracanto responde al contacto y carga tu energía. Lanza Doble llamada cuando el rival dude en atacar.","Toque de queda tarda en salir. Alcanzará a quien espere de pie incluso a media distancia."],
+      "grapple":{"name":"Vuelta del badajo","lift":34,"push":19,"hint":"El badajo arrastra al rival a lo largo de una curva amplia."},
+      "brain":{"style":"counter","range":164,"favored":1,"aggression":29,"throwrate":18},"poses":[5,10,13,7,5],
+      "titles":["Doble llamada","Toque de queda","Contracanto","Mediodía","CAMPANADA ASTRAL"],
+      "mod":{"s0":{"beats":[1,8]},"s1":{"run":8,"launch":14},"s2":{"reply":true,"charge":19},"s3":{"launch":23,"both":true,"inv":4},"super":{"beats":[1,8,15],"both":true,"launch":26}},
+      "specials":{
+        "s0":[10,10,20,103,121,25,95,21,11,17,4,"mid","llamada",9],
+        "s1":[15,7,22,109,142,1,30,23,14,19,4,"low","queda",12],
+        "s2":[2,8,27,89,135,0,137,22,13,18,5,"none","contracanto",6],
+        "s3":[8,9,23,114,77,25,172,26,14,14,4,"mid","mediodia",10],
+        "super":[24,16,34,293,258,5,135,42,21,22,6,"mid","campanada",9]
+      }
+    },
+    {
+      "id":"cartes","machine":"naipe","roster_id":"pry-2","name":"HORACIO CARTES","short":"CARTES","alias":"El Empresario","country":"Paraguay","role":"FICHAS Y RESERVA","accent":"#d24354","light":"#ffc54b",
+      "height":123,"wide":22,"walk":10,"dash":25,"jump":46,"bonus":3,"strength":98,"tone":129,"foe":15,"stage":1,
+      "term":"PARAGUAY  /  2013","fact":"El empresario Horacio Cartes presidió el club de fútbol Libertad de Asunción antes de llegar a la presidencia de Paraguay.","fiction":"Una ruleta de sobremesa arbitra cada jugada. Las fichas pagan en energía y el árbitro acepta cambios hasta el último segundo.",
+      "closing":"El acta cierra con saldo a favor. A nadie le queda claro de quién.",
+      "episodes":["Aparece una ficha de más sobre el tablero. El árbitro propone jugar la prórroga.","La comisión de juegos exige una explicación a la ruleta. Sigue dando vueltas.","La banca ofrece un premio en fichas. La propia banca se las lleva rodando."],
+      "strategy":["Ahorra para el cierre","Ficha al vuelo cubre la distancia. Si te acorralan, Saldo a favor gana energía adicional por un golpe limpio.","Pase largo entra desde lejos. El rebote deja libre el suelo para una barrida del rival."],
+      "grapple":{"name":"Cambio de mesa","lift":28,"push":23,"hint":"Un golpe de tablero aparta al rival para reanudar el juego a distancia."},
+      "brain":{"style":"space","range":328,"favored":0,"aggression":33,"throwrate":15},"poses":[5,11,6,7,13],
+      "titles":["Ficha al vuelo","Pase largo","Saldo a favor","Ficha de canto","ESCUDO DE FICHAS"],
+      "mod":{"s0":{"shot":[26,173,65]},"s1":{"run":19,"jump":24,"drift":9},"s2":{"charge":16,"retreat":10},"s3":{"jump":25,"drift":4,"charge":4,"inv":4,"launch":19},"super":{"both":true,"boost":223,"beats":[1,5,9],"launch":20}},
+      "specials":{
+        "s0":[15,2,23,76,391,22,58,18,10,14,4,"mid","ficha",9],
+        "s1":[15,6,22,109,98,42,108,23,13,17,4,"high","pase",11],
+        "s2":[9,5,17,76,84,30,97,20,11,13,4,"mid","saldo",10],
+        "s3":[7,7,24,105,69,22,175,25,12,15,4,"mid","canto",10],
+        "super":[22,11,32,268,178,6,140,40,20,22,6,"mid","fichas",6]
+      }
+    },
+    {
+      "id":"fujimori","machine":"plano","roster_id":"per-1","name":"ALBERTO FUJIMORI","short":"FUJIMORI","alias":"El Ingeniero","country":"Perú","role":"TRAYECTORIAS CORTAS","accent":"#14a8d6","light":"#b8f9ff",
+      "height":118,"wide":19,"walk":13,"dash":31,"jump":50,"bonus":-2,"strength":96,"tone":126,"foe":18,"stage":0,
+      "term":"PERÚ  /  DÉCADA DE 1990","fact":"Alberto Fujimori fue ingeniero agrónomo y rector de la Universidad Nacional Agraria La Molina antes de su elección en 1990.","fiction":"Un escarabajo con patas de compás redibuja los límites de la plaza. Entre dos puntos siempre encuentra un atajo.",
+      "closing":"El plano está listo. La plaza se movió mientras lo medían.",
+      "episodes":["La oficina de planos dibuja un atajo por el centro del debate.","El compás pide un radio de acción más amplio. El tablero empieza a girar.","La regla marca un empate milimétrico. Se abre el sobre del desempate."],
+      "strategy":["Traza una entrada","Línea recta acorta la distancia. Combina el ataque bajo de Cota cero con el ángulo alto de Diagonal.","Si te anticipan, intercala un golpe ligero. La velocidad del avance se paga con poco alcance de puño."],
+      "grapple":{"name":"Giro de compás","lift":27,"push":14,"hint":"Una vuelta muy corta permite seguir al rival de cerca."},
+      "brain":{"style":"rush","range":146,"favored":0,"aggression":42,"throwrate":16},"poses":[6,11,10,7,5],
+      "titles":["Línea recta","Diagonal","Cota cero","Eje vertical","ENJAMBRE DE DIAGRAMAS"],
+      "mod":{"s0":{"run":32},"s1":{"jump":25,"drift":12,"run":16},"s2":{"dip":37,"retreat":9,"run":14,"launch":12},"s3":{"jump":30,"drift":12,"inv":5,"launch":19},"super":{"beats":[1,4,7,10,13],"run":16,"launch":24}},
+      "specials":{
+        "s0":[9,5,18,96,77,19,92,22,12,10,4,"mid","recta",10],
+        "s1":[13,6,22,103,84,40,109,21,13,12,4,"high","diagonal",11],
+        "s2":[10,6,19,82,79,0,23,22,10,11,4,"low","cota",12],
+        "s3":[6,6,25,105,61,21,156,24,11,13,4,"mid","eje",10],
+        "super":[18,14,35,294,143,12,118,39,24,25,6,"mid","diagramas",9]
+      }
+    },
+    {
+      "id":"garcia","machine":"octava","roster_id":"per-2","name":"ALAN GARCÍA","short":"GARCÍA","alias":"El Orador","country":"Perú","role":"VOZ Y PRESIÓN","accent":"#e5523a","light":"#fce99b","voice":"errores","phrase":"Terribles errores","phrase_frames":97,
+      "height":134,"wide":24,"walk":10,"dash":25,"jump":46,"bonus":5,"strength":104,"tone":79,"foe":17,"stage":1,
+      "term":"PERÚ  /  2006","fact":"Alan García fue elegido presidente de Perú en 1985 y de nuevo en 2006.","fiction":"La voz de un toro de bronce ocupa hasta la última fila. Un gesto del director convierte el murmullo en una octava de empuje.",
+      "closing":"La presidencia cierra el debate. El eco reserva cinco minutos más.",
+      "episodes":["El toro pide una tarima. Recibe un atril con amplificador.","Los traductores se declaran en huelga hasta que terminen los aplausos.","El punto final retumba hasta el lunes. Se archiva la reverberación."],
+      "strategy":["Acorrala con la voz","Voz de mando atrae al rival de pie. Aprovecha para entrar con un agarre o castigar su respuesta con Pecho de bronce.","Embate de atril cruza la plaza y golpea dos veces. Te expone si fallas el segundo golpe."],
+      "grapple":{"name":"Giro de atril","lift":39,"push":16,"hint":"El atril se pliega para proyectar al rival en un arco muy alto."},
+      "brain":{"style":"clinch","range":174,"favored":0,"aggression":33,"throwrate":32},"poses":[5,2,6,7,6],
+      "titles":["Voz de mando","Embate de atril","Pecho de bronce","Octava mayor","VERBO SUPERSÓNICO"],
+      "mod":{"s0":{"draw":52},"s1":{"run":24,"beats":[1,7]},"s2":{"armor":1,"retreat":8,"launch":19},"s3":{"jump":16,"drift":6,"launch":27,"inv":4},"super":{"beats":[1,6,11],"run":12,"launch":27}},
+      "specials":{
+        "s0":[14,6,17,90,153,30,97,25,14,13,4,"mid","mando",9],
+        "s1":[12,9,23,128,78,20,99,24,14,20,4,"mid","atril",10],
+        "s2":[15,6,22,134,90,31,113,26,13,20,4,"mid","bronce",10],
+        "s3":[9,6,22,124,76,20,181,26,15,20,4,"mid","octava",10],
+        "super":[25,13,37,315,186,9,130,41,23,31,6,"mid","verbo",10]
+      }
+    },
+    {
+      "id":"venetiaan","machine":"orbita","roster_id":"sur-1","name":"RONALD VENETIAAN","short":"VENETIAAN","alias":"El Matemático","country":"Surinam","role":"CONTROL ORBITAL","accent":"#6e6be0","light":"#fff093",
+      "height":126,"wide":22,"walk":10,"dash":26,"jump":49,"bonus":3,"strength":100,"tone":108,"foe":20,"stage":0,
+      "term":"SURINAM  /  2005","fact":"Ronald Venetiaan estudió matemáticas en la Universidad de Leiden antes de dedicarse a la docencia y la política en Surinam.","fiction":"Una estrella exige demostrar que la plaza es redonda. Para resolver la ecuación, su anillo trae al rival hasta el centro.",
+      "closing":"La comisión resuelve la ecuación. Falta encontrar la incógnita que se fue a almorzar.",
+      "episodes":["El mapa de la plaza tiene un error de cálculo. Dos bancas orbitan la fuente.","Una delegación pide que la sesión se eleve al cuadrado. El techo se opone.","La estrella encuentra el centro exacto. Está ocupado por un vendedor de helados."],
+      "strategy":["Calcula la órbita","Centro de masa tira del rival hacia ti. Usa Radio doble si intenta saltar a tu espalda.","Tangente se aleja antes de barrer el suelo. Evita repetirla cuando te quedes sin espacio."],
+      "grapple":{"name":"Media elipse","lift":36,"push":18,"hint":"Un arco trazado sobre el anillo coloca al rival a media distancia."},
+      "brain":{"style":"tactical","range":196,"favored":0,"aggression":33,"throwrate":16},"poses":[5,9,10,7,9],
+      "titles":["Centro de masa","Radio doble","Tangente","Punto cenital","GEOMETRÍA ORBITAL"],
+      "mod":{"s0":{"draw":58,"retreat":9},"s1":{"both":true,"beats":[1,7]},"s2":{"retreat":26,"dip":55,"launch":18},"s3":{"jump":23,"drift":5,"launch":28,"both":true,"inv":4},"super":{"both":true,"beats":[1,6,11,16],"draw":35,"launch":36}},
+      "specials":{
+        "s0":[14,5,18,83,184,19,87,24,12,9,4,"mid","masa",9],
+        "s1":[10,9,19,111,102,23,123,23,12,14,4,"mid","radio",11],
+        "s2":[13,7,18,93,141,1,27,24,10,21,4,"low","tangente",12],
+        "s3":[7,9,22,106,73,21,177,25,13,15,4,"mid","cenit",10],
+        "super":[22,16,34,292,202,3,179,38,21,18,6,"mid","geometria",11]
+      }
+    },
+    {
+      "id":"santokhi","machine":"lumen","roster_id":"sur-2","name":"CHAN SANTOKHI","short":"SANTOKHI","alias":"El Inspector","country":"Surinam","role":"INTERCEPCIÓN","accent":"#a357ce","light":"#8cf6ff","voice":"momentum","phrase":"A good momentum","phrase_frames":75,
+      "height":121,"wide":22,"walk":11,"dash":27,"jump":48,"bonus":2,"strength":99,"tone":119,"foe":19,"stage":0,
+      "term":"SURINAM  /  2020","fact":"Chan Santokhi trabajó en la policía de Surinam y fue ministro de Justicia y Policía antes de asumir la presidencia en 2020.","fiction":"Una araña de cristal cubre la plaza con hilos de luz. El primer roce activa un informe en siete colores.",
+      "closing":"El inspector exige apagar las luces. El arcoíris pide una orden por cada color.",
+      "episodes":["El acta de inspección llega en blanco. Solo puede leerse bajo luz violeta.","Un cable suelto declara ser testigo presencial. Lo citan para el siguiente turno.","El último destello atraviesa la red. La araña abre una investigación interna."],
+      "strategy":["Espera el cruce","Sensor de retorno responde al golpe y refuerza tus normales. Un agarre atraviesa el sensor.","Con Hilo de luz puedes atacar desde media distancia. Cruce de prismas alcanza a quien se agache."],
+      "grapple":{"name":"Cierre de red","lift":31,"push":17,"hint":"La red recoge al rival y lo lanza entre dos destellos."},
+      "brain":{"style":"counter","range":169,"favored":0,"aggression":29,"throwrate":20},"poses":[5,11,13,7,6],
+      "titles":["Hilo de luz","Cruce de prismas","Sensor de retorno","Faro vertical","RED DE LUZ"],
+      "mod":{"s0":{"draw":34},"s1":{"run":17,"jump":16,"drift":11,"beats":[1,5]},"s2":{"reply":true,"boost":130,"charge":4},"s3":{"jump":27,"drift":5,"launch":24,"inv":4},"super":{"beats":[1,5,9,13],"both":true,"boost":175,"launch":26}},
+      "specials":{
+        "s0":[11,5,18,87,150,12,82,23,12,12,4,"mid","hilo",9],
+        "s1":[15,6,22,110,98,39,107,22,13,15,4,"high","prismas",11],
+        "s2":[3,10,23,97,118,0,131,24,13,13,5,"none","sensor",6],
+        "s3":[7,7,25,113,72,17,187,25,13,18,4,"mid","faro",10],
+        "super":[21,15,32,288,219,3,160,41,23,16,6,"mid","red",10]
+      }
+    },
+    {
+      "id":"mujica","machine":"termo","roster_id":"ury-1","name":"JOSÉ MUJICA","short":"MUJICA","alias":"El Austero","country":"Uruguay","role":"ESPERA Y DISTANCIA","accent":"#59b899","light":"#ffd97d",
+      "height":115,"wide":23,"walk":9,"dash":22,"jump":43,"bonus":5,"strength":103,"tone":94,"foe":22,"stage":1,
+      "term":"URUGUAY  /  2012","fact":"José Mujica fue ministro de Ganadería, Agricultura y Pesca de Uruguay. Presidió el país de 2010 a 2015.","fiction":"El mate de madera controla los turnos de una ronda interminable. Quien se salta la fila recibe una ráfaga de vapor.",
+      "closing":"La mesa acuerda ahorrar tiempo. El reloj se apaga hasta el lunes.",
+      "episodes":["El termo llega con dos minutos de reserva. La comisión decide compartirlos.","La bombilla dirige una asamblea para reducir el número de asambleas.","La última ronda se reparte en partes iguales. A la campana le toca el agua fría."],
+      "strategy":["Deja que se acerquen","Bombilla larga golpea desde lejos. Cebada corta devuelve energía si intercepta un golpe.","Ronda de mate corta el avance por abajo. Guarda el súper para encadenar presión con alcance extra."],
+      "grapple":{"name":"Media vuelta","lift":26,"push":25,"hint":"La bombilla expulsa al rival para volver a jugar a distancia."},
+      "brain":{"style":"space","range":165,"favored":0,"aggression":28,"throwrate":19},"poses":[5,10,13,7,13],
+      "titles":["Bombilla larga","Ronda de mate","Cebada corta","Silbido de termo","ESCUDO DE MATE"],
+      "mod":{"s0":{"retreat":10},"s1":{"both":true,"dip":51,"run":10,"launch":16},"s2":{"reply":true,"charge":23},"s3":{"launch":21,"retreat":6,"inv":4},"super":{"both":true,"boost":333,"launch":20,"armor":1}},
+      "specials":{
+        "s0":[12,5,19,92,158,22,94,19,12,17,4,"mid","bombilla",9],
+        "s1":[14,7,20,103,114,0,28,24,12,19,4,"low","mate",12],
+        "s2":[4,12,22,71,132,0,135,18,13,24,5,"none","cebada",6],
+        "s3":[8,8,23,110,74,16,176,25,13,23,4,"mid","silbido",10],
+        "super":[19,10,30,244,171,0,134,38,19,30,6,"mid","escudomate",6]
+      }
+    },
+    {
+      "id":"vazquez","machine":"pulso","roster_id":"ury-2","name":"TABARÉ VÁZQUEZ","short":"VÁZQUEZ","alias":"El Médico","country":"Uruguay","role":"PRESIÓN Y RECARGA","accent":"#ff5850","light":"#9bf6ff","voice":"imprescindible","phrase":"Imprescindible","phrase_frames":101,
+      "height":125,"wide":21,"walk":12,"dash":31,"jump":50,"bonus":0,"strength":96,"tone":112,"foe":21,"stage":1,
+      "term":"URUGUAY  /  2015","fact":"Tabaré Vázquez se especializó en radioterapia y trabajó como docente de la Facultad de Medicina de Uruguay.","fiction":"El monitor de la plaza detecta que el reloj de la ronda ha perdido un latido. Una descarga lo pone a correr.",
+      "closing":"Se firma el parte. El reloj necesita menos café y más descansos.",
+      "episodes":["La campana se ha quedado afónica. El monitor marca el inicio con un pitido.","Los latidos del pleno se transmiten en directo. La audiencia sigue el ritmo.","El reloj recupera su pulso. El árbitro le receta una vuelta al marcador."],
+      "strategy":["Mantén el pulso","Latido doble gana energía si conecta dos veces. Alterna con Visita urgente para cerrar huecos con rapidez.","Reanimación recupera un poco de vida con un golpe limpio. Si lo bloquean, quedas expuesto."],
+      "grapple":{"name":"Giro de camilla","lift":29,"push":15,"hint":"La plataforma desliza al rival hacia el siguiente ataque."},
+      "brain":{"style":"rush","range":159,"favored":1,"aggression":43,"throwrate":15},"poses":[5,2,6,7,6],
+      "titles":["Latido doble","Visita urgente","Reanimación","Impulso vital","PULSO DE DIAGNÓSTICO"],
+      "mod":{"s0":{"beats":[1,5],"charge":5,"run":11},"s1":{"run":34,"dip":62},"s2":{"heal":25,"retreat":8},"s3":{"jump":31,"drift":7,"inv":5,"launch":22},"super":{"beats":[1,4,8,11],"run":18,"heal":35,"launch":23}},
+      "specials":{
+        "s0":[7,7,16,90,78,24,97,20,12,10,4,"mid","latido",9],
+        "s1":[10,6,20,105,75,9,91,22,13,12,4,"mid","visita",10],
+        "s2":[14,6,22,87,87,17,102,20,11,14,4,"mid","reinicio",10],
+        "s3":[6,7,25,101,63,26,165,24,12,10,4,"mid","impulso",10],
+        "super":[18,13,34,285,149,10,145,39,23,19,6,"mid","diagnostico",10]
+      }
+    },
+    {
+      "id":"chavez","machine":"antena","roster_id":"ven-1","name":"HUGO CHÁVEZ","short":"CHÁVEZ","alias":"El Comandante","country":"Venezuela","role":"CADENA Y CERCO","accent":"#9257da","light":"#ffe955","voice":"piedra","phrase":"La piedra fundamental","phrase_frames":111,
+      "height":128,"wide":23,"walk":10,"dash":25,"jump":47,"bonus":4,"strength":103,"tone":85,"foe":24,"stage":0,
+      "term":"VENEZUELA  /  2006","fact":"Hugo Chávez condujo el programa de radio y televisión Aló Presidente durante su presidencia de Venezuela.","fiction":"Un televisor de válvulas abre una línea directa. La señal atrae a quien se aleje antes del cierre de transmisión.",
+      "closing":"Se apaga la pantalla. La radio anuncia una edición extraordinaria.",
+      "episodes":["La primera llamada llega desde el futuro. El teléfono pide que no cuelguen.","El pleno vota un receso. La antena lo transmite con veinte minutos de retraso.","El locutor se despide por última vez. Empieza el resumen de las despedidas."],
+      "strategy":["Entra en cadena","Línea directa atrae al rival. Prueba un agarre si sigue de pie después del aturdimiento.","Corte de señal esquiva golpes altos. Alterna con Cadena abierta para presionar dos veces por arriba."],
+      "grapple":{"name":"Vuelta de antena","lift":38,"push":14,"hint":"El cable dibuja una parábola alta y deposita al rival a tus pies."},
+      "brain":{"style":"clinch","range":175,"favored":0,"aggression":38,"throwrate":37},"poses":[6,11,10,7,5],
+      "titles":["Línea directa","Cadena abierta","Corte de señal","Antena al cielo","ALÓ, RÁFAGA DE PALABRAS"],
+      "mod":{"s0":{"draw":53},"s1":{"beats":[1,6],"run":14,"jump":14,"drift":7},"s2":{"run":9,"dip":48,"launch":15},"s3":{"launch":31,"inv":4},"super":{"beats":[1,5,9,13,17],"run":7,"launch":25}},
+      "specials":{
+        "s0":[12,5,18,88,162,23,97,26,13,9,4,"mid","linea",10],
+        "s1":[15,9,22,119,92,49,112,23,13,14,4,"high","cadena",11],
+        "s2":[12,6,19,101,101,0,29,24,12,14,4,"low","cortar",12],
+        "s3":[8,8,22,116,75,18,196,27,14,16,4,"mid","antena",10],
+        "super":[20,17,35,313,175,7,138,40,22,24,6,"mid","alo",9]
+      }
+    },
+    {
+      "id":"maduro","machine":"expreso","roster_id":"ven-2","name":"NICOLÁS MADURO","short":"MADURO","alias":"El Conductor","country":"Venezuela","role":"ARRANQUE Y FRENADA","accent":"#ef4b38","light":"#ffce63","voice":"venga","phrase":"¡Venga por mí!","phrase_frames":102,
+      "height":131,"wide":25,"walk":9,"dash":30,"jump":44,"bonus":3,"strength":105,"tone":74,"foe":23,"stage":1,
+      "term":"VENEZUELA  /  2013","fact":"Antes de su carrera política, Nicolás Maduro trabajó como conductor de autobús y dirigente sindical en Caracas.","fiction":"Un autobús holográfico cumple todas las rutas a la vez. Se detiene donde alguien levanta la guardia.",
+      "closing":"La última parada coincide con la salida. El pleno exige la devolución del pasaje.",
+      "episodes":["La asamblea compra un pasaje de ida. El autobús llega por las dos direcciones.","El mapa de la ruta se declara en movimiento. Hay que perseguir la próxima parada.","El conductor anuncia el fin del recorrido. La plaza lleva tres vueltas completas."],
+      "strategy":["Mide la frenada","Vía expresa da una embestida larga. Si esperan el avance, usa Freno de mano para retirarte y barrer.","Parada a pedido absorbe un golpe durante el arranque. Si anticipan el truco, te pueden agarrar."],
+      "grapple":{"name":"Cambio de ruta","lift":27,"push":24,"hint":"El parachoques devuelve al rival al otro lado de la parada."},
+      "brain":{"style":"wall","range":190,"favored":1,"aggression":38,"throwrate":26},"poses":[6,2,10,7,2],
+      "titles":["Parada a pedido","Vía expresa","Freno de mano","Paso elevado","AUTOBÚS HOLOGRÁFICO"],
+      "mod":{"s0":{"armor":1,"run":11},"s1":{"run":36,"launch":19},"s2":{"retreat":19,"dip":50,"launch":15},"s3":{"run":11,"jump":25,"drift":9,"launch":23,"inv":4},"super":{"run":37,"armor":1,"launch":31}},
+      "specials":{
+        "s0":[14,5,22,129,94,20,94,24,12,18,4,"mid","parada",10],
+        "s1":[13,9,25,127,88,12,97,25,15,21,4,"mid","express",10],
+        "s2":[12,7,19,97,112,1,29,23,12,18,4,"low","freno",12],
+        "s3":[9,8,25,121,79,17,183,27,13,17,4,"mid","paso",10],
+        "super":[23,15,37,325,112,0,149,41,24,40,6,"mid","autobus",10]
+      }
     }
   ]
 }

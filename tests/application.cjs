@@ -252,10 +252,10 @@ test('anonymous recognition starts without names, labels only after reveal, save
       press(g,'assess',id%2);
     }
     assert.equal(g.screen,'recognition');
-    assert.deepEqual(g.cfg.recognition,[[0,1],[1,1],[0,1],[1,1]]);
+    assert.deepEqual(g.cfg.recognition.slice(0,4),[[0,1],[1,1],[0,1],[1,1]]);
     assert.equal(JSON.stringify(g.s),before);assert.ok(g.dirty);
     press(g,'test_art');press(g,'reveal');press(g,'assess',1);press(g,'back');
-    assert.equal(g.screen,'gallery');assert.deepEqual(g.cfg.recognition,[[0,1],[1,1],[0,1],[1,1]]);
+    assert.equal(g.screen,'gallery');assert.deepEqual(g.cfg.recognition.slice(0,4),[[0,1],[1,1],[0,1],[1,1]]);
     press(g,'back');assert.equal(g.screen,'home');
   }
   assert.equal(orders.size,24);
@@ -382,7 +382,8 @@ test('save decoder retains valid settings, counters and scores while isolating d
   saved.history=[null,0,{},'bad',{...record,a:50},{...record,win:0},{...record,tape:{ver:1,ticks:3,runs:['?']}}];
   assert.ok(A.restore(g,saved));
   assert.deepEqual(g.cfg.history,[record]);
-  assert.deepEqual(g.cfg.recognition,[[0,0],[1,3],[0,0],[0,0]]);
+  assert.deepEqual(g.cfg.recognition.slice(0,4),[[0,0],[1,3],[0,0],[0,0]]);
+  assert.ok(g.cfg.recognition.slice(4).every(x=>x[0]===0&&x[1]===0));
   assert.equal(g.cfg.level,1);assert.equal(g.cfg.quality,1);assert.ok(g.cfg.calm);assert.equal(g.cfg.music,41);
   assert.equal(g.cfg.pad.dead,23);assert.equal(g.cfg.pad.sense,101);assert.ok(g.cfg.pad.mirror);
   assert.deepEqual(g.cfg.pad.coords,{});assert.deepEqual(g.cfg.pad.alpha,{P:41});
@@ -470,9 +471,9 @@ test('all 16 specials use their own art from both sides at every graphics level'
   assert.equal(distinct.size,16);
 });
 
-test('all 20 guided situations demonstrate the move, then require an actual player input and save per participant',()=>{
+test('all 125 guided situations demonstrate the move, then require an actual player input and save per participant',()=>{
   const g=make();press(g,'help');
-  for(let id=0;id<4;id++){
+  for(let id=0;id<g.db.length;id++){
     assert.equal(g.guide,id);
     for(let slot=0;slot<5;slot++){
       const old=g.cfg.drills[id];
@@ -504,10 +505,10 @@ test('all 20 guided situations demonstrate the move, then require an actual play
     }
     press(g,'book',1);
   }
-  assert.deepEqual(g.cfg.drills,[31,31,31,31]);assert.equal(g.cfg.history.length,0);
+  assert.deepEqual(g.cfg.drills,Array(25).fill(31));assert.equal(g.cfg.history.length,0);
   const second=make();A.restore(second,JSON.parse(JSON.stringify(g.cfg)));
   assert.deepEqual(second.cfg.drills,g.cfg.drills);
-  A.restore(second,{version:1,drills:[-1,256,8,'oops']});assert.deepEqual(second.cfg.drills,[0,0,8,0]);
+  A.restore(second,{version:1,drills:[-1,256,8,'oops']});assert.deepEqual(second.cfg.drills,[0,0,8,0,...Array(21).fill(0)]);
 });
 
 test('sandboxed drills retain CPU decisions, live scores and all previous recording frames in a paused duel',()=>{
@@ -526,8 +527,8 @@ test('sandboxed drills retain CPU decisions, live scores and all previous record
 });
 
 test('the first and last highlighted training inputs match the engine for all timed drills at 60 Hz',()=>{
-  for(let id=0;id<4;id++)for(const slot of [2,3]){
-    if(slot===2&&id===1)continue;
+  for(let id=0;id<25;id++)for(const slot of [2,3]){
+    if(slot===2&&!B.counters(make().db[id].book.s2))continue;
     const g=make();press(g,'help');g.guide=id;press(g,'drill',slot);
     for(let frame=1;frame<=132;frame++){
       A.action(g,'practice');wait(g,frame-1);
@@ -648,10 +649,10 @@ test('two-sided contact, parry, block and takeoff expose four distinct timing ce
   }
 });
 
-test('the twenty real inputs each release a distinct two-stage sound at the active tick',()=>{
+test('the 125 real inputs each release a distinct two-stage sound at the active tick',()=>{
   assert.deepEqual(Object.keys(PF_ASSETS.effects).sort(),[...PF.cues.SAMPLES].sort());
   const unique=new Set();
-  for(let actor=0;actor<4;actor++)for(const [slot,input] of [C.S,C.S|C.R,C.S|C.L,C.S|C.D,C.X].entries()){
+  for(let actor=0;actor<25;actor++)for(const [slot,input] of [C.S,C.S|C.R,C.S|C.L,C.S|C.D,C.X].entries()){
     const g=make();g.mode='training';g.pick=[actor,(actor+1)%4];A.start(g);
     wait(g,92);
     g.sounds.length=0;
@@ -681,7 +682,7 @@ test('the twenty real inputs each release a distinct two-stage sound at the acti
       assert.ok(pitch>=50&&pitch<=190&&level>0&&level<=100);
     }
   }
-  assert.equal(unique.size,20);
+  assert.equal(unique.size,125);
 });
 
 test('the leading pixel of each regular attack follows the collision data from either side, including a deployed platform',()=>{
@@ -723,7 +724,7 @@ test('duel profiles have a separate anonymous test with independent saved result
   const orders=new Set();
   for(let seed=0;seed<24;seed++){
     const g=make();
-    g.cfg.recognition=[[1,2],[1,1],[0,1],[1,1]];
+    g.cfg.recognition.splice(0,4,[1,2],[1,1],[0,1],[1,1]);
     const prior=structuredClone(g.cfg.recognition);
     press(g,'gallery');g.time=seed;press(g,'test_duel');
     orders.add(g.order.join());
@@ -747,12 +748,12 @@ test('duel profiles have a separate anonymous test with independent saved result
       press(g,'assess',id===0?1:0);
     }
     assert.equal(g.screen,'recognition');
-    assert.deepEqual(g.cfg.profiles,[[1,1],[0,1],[0,1],[0,1]]);
+    assert.deepEqual(g.cfg.profiles.slice(0,4),[[1,1],[0,1],[0,1],[0,1]]);
     assert.deepEqual(g.cfg.recognition,prior);
     press(g,'test_duel');press(g,'reveal');press(g,'assess',1);press(g,'back');
     const copy=make();
     assert.ok(A.restore(copy,JSON.parse(JSON.stringify(g.cfg))));
-    assert.deepEqual(copy.cfg.profiles,[[1,1],[0,1],[0,1],[0,1]]);
+    assert.deepEqual(copy.cfg.profiles.slice(0,4),[[1,1],[0,1],[0,1],[0,1]]);
     assert.deepEqual(copy.cfg.recognition,prior);
     press(g,'test_art');
     assert.equal(g.duel_test,false);
@@ -760,7 +761,7 @@ test('duel profiles have a separate anonymous test with independent saved result
   assert.equal(orders.size,24);
   const g=make();
   assert.ok(A.restore(g,{version:1,profiles:[[1,0],[-1,2],[0,1000001],[2,2]]}));
-  assert.deepEqual(g.cfg.profiles,[[0,0],[0,0],[0,0],[2,2]]);
+  assert.deepEqual(g.cfg.profiles.slice(0,4),[[0,0],[0,0],[0,0],[2,2]]);
 });
 
 test('training rewind restores the last 120 ticks, then branches without stale effects, buttons or sounds',()=>{
@@ -1118,7 +1119,7 @@ test('All three grapple exercises run from the basics tab with chords, optional 
     T.use_profile(pad,profile,true);pad.mirror=mirror;pad.extras=extras;
     A.layout(g,66,66);
     press(g,'help');press(g,'guide_tab',1);
-    for(let id=0;id<4;id++){
+    for(let id=0;id<g.db.length;id++){
       assert.equal(g.guide,id);
       for(let slot=5;slot<8;slot++){
         press(g,'drill',slot);
@@ -1145,7 +1146,7 @@ test('All three grapple exercises run from the basics tab with chords, optional 
     }
     const restored=make();
     A.restore(restored,JSON.parse(JSON.stringify(g.cfg)));
-    assert.deepEqual(restored.cfg.drills,[224,224,224,224]);
+    assert.deepEqual(restored.cfg.drills,Array(25).fill(224));
   }
 });
 
@@ -1296,4 +1297,92 @@ test('The voice archive previews, stops, saves its origin and practices every re
   A.back(g);assert.equal(g.screen,'gallery');
   A.back(g);press(g,'settings');press(g,'credits');press(g,'voices');A.back(g);
   assert.equal(g.screen,'credits');
+});
+
+test('all 25 South American entries render independently and have two anonymous recognition tests',()=>{
+  const roster=require('../data/roster.json');
+  const g=make(),countries=new Map(),poses=new Set(),cuts=new Set();
+  assert.equal(g.db.length,25);
+  for(let i=0;i<g.db.length;i++){
+    const {kit}=g.db[i];
+    const row=roster.find(p=>p.id===kit.roster_id);
+    assert.equal(kit.name,row.name.toUpperCase());
+    countries.set(row.iso3,1+(countries.get(row.iso3)||0));
+    const info=g.atlas[kit.id],key=info.stance||'duel-'+kit.id;
+    poses.add(key+info.duel.join());cuts.add(key+info.profile.join());
+    A.matchup(g,i);const fixed=draw(g);
+    assert.equal(g.screen,'ready');assert.notEqual(...g.pick);
+    assert.ok(fixed.some(a=>a[0]==='image'&&a[1]===key&&a[2]===info.duel));
+    const overlays=ops=>ops.filter(a=>a[0]==='image'&&/^(?:sur|guardia|ultimas|bot-)/.test(a[1]));
+    function allLoaded(){
+      const needed=PF.screens.extra_art(g);
+      for(const op of overlays(draw(g))){
+        if(op[1].startsWith('bot-')&&g.db.slice(0,4).some(d=>'bot-'+d.kit.machine===op[1]))continue;
+        assert.ok(needed.includes(op[1]),g.screen+' missing '+op[1]+' for '+kit.id);
+      }
+    }
+    allLoaded();
+    for(const screen of ['guide','gallery','story']){
+      A.go(g,screen);g.guide=i;allLoaded();
+    }
+    for(const type of ['test_duel','test_art']){
+      A.go(g,'gallery');g.guide=i;press(g,type);
+      assert.ok(g.order.includes(i));
+      for(let j=0;j<4;j++){
+        const actual=g.db[g.order[j]].kit;
+        const ops=draw(g);allLoaded();
+        const clues=ops.filter(a=>a[0]==='label').map(a=>a[1].toUpperCase()).join(' ');
+        assert.ok(!clues.includes(actual.name)&&!clues.includes(actual.country.toUpperCase()));
+        press(g,'reveal');press(g,'assess',1);
+      }
+      assert.equal(g.screen,'recognition');
+      allLoaded();
+    }
+    A.matchup(g,i,true);wait(g,95);allLoaded();
+    const photos=()=>draw(g).filter(a=>a[0]==='image'&&[info.sheet||kit.id,key].includes(a[1]));
+    const before=photos();wait(g,13,C.R);wait(g,15,C.U|C.R);
+    assert.deepEqual(photos(),before);
+  }
+  assert.equal(countries.size,12);assert.equal(countries.get('ECU'),3);
+  assert.equal(Math.min(...countries.values()),2);
+  assert.equal(poses.size,25);assert.equal(cuts.size,25);
+  for(const group of [g.cfg.recognition,g.cfg.profiles])assert.ok(group.every(([score,n])=>score===n&&n>0));
+});
+
+test('every regional fighter is reachable by stick and tap, with results kept separate for each seat',()=>{
+  const g=make();press(g,'mode','cpu');press(g,'region');
+  assert.equal(g.expanded,true);
+  const open=[0],visited=new Set();
+  draw(g);
+  while(open.length){
+    const next=open.shift();
+    if(visited.has(next))continue;
+    visited.add(next);
+    for(const k of [12,13,14,15]){
+      g.focus=next;A.steer(g,k);open.push(g.focus);
+    }
+  }
+  for(let i=0;i<25;i++)assert.ok(visited.has(i),'cannot select '+i);
+  press(g,'fighter',23);press(g,'fighter',24);assert.deepEqual(g.pick,[23,24]);
+  press(g,'stage',0);assert.equal(g.screen,'fight');assert.deepEqual(g.s.fighters.map(f=>f.id),[23,24]);
+});
+
+test('public reference edition has no third-party photo payloads, and matches the searchable catalog',()=>{
+  const release=JSON.parse(fs.readFileSync('builds/web/release.json'));
+  const index='referencias/index.html';
+  assert.ok(release.files[index]);
+  assert.equal(Object.keys(release.files).filter(n=>n.startsWith('referencias/')).length,1);
+  const html=fs.readFileSync('builds/web/'+index,'utf8');
+  const script=html.split('<script>')[1].split('</script>')[0];
+  new vm.Script(script);
+  const records=JSON.parse(script.match(/const records=(\[.*\]), localFiles=false;/)[1]);
+  const sources=require('../references/PORTRAITS.json');
+  assert.equal(records.length,71);assert.equal(new Set(records.map(p=>p.country)).size,35);
+  assert.equal(records.filter(p=>p.game).length,25);
+  for(const [i,p]of records.entries()){
+    assert.equal(p.id,sources[i].id);
+    assert.deepEqual(p.views.map(v=>v.page),sources[i].views.map(v=>v.page));
+    assert.ok(p.views.every(v=>!v.file&&v.page.startsWith('https://')));
+    if(p.art)assert.ok(release.files[p.art.src.slice(3)]);
+  }
 });

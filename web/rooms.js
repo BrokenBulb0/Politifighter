@@ -2,7 +2,7 @@
 
 // No signaling server. An invite and a reply carry complete descriptions,
 // exchanged by the two players. No message is sent on opening an invite.
-function PFInvites(version){
+function PFInvites(version,count=4){
   const prefix='PF1.';
   const validNumber=(n,end)=>Number.isSafeInteger(n)&&n>=0&&n<end;
   const invalid=()=>{throw new Error('Código de sala no válido. Copia el texto completo.')};
@@ -12,7 +12,7 @@ function PFInvites(version){
     if(typeof rules!=='string'||!/^[0-9a-f]{16}$/.test(rules))invalid();
     if(rules!==version)throw new Error('Versiones distintas. Actualicen el juego y creen otra sala.');
     if(typeof id!=='string'||!/^[0-9a-f]{24}$/.test(id)||role!==type||!['offer','answer'].includes(role))invalid();
-    if(!validNumber(seat,4)||!validNumber(stage,2)||typeof assist!=='boolean'||typeof stun!=='boolean')invalid();
+    if(!validNumber(seat,count)||!validNumber(stage,2)||typeof assist!=='boolean'||typeof stun!=='boolean')invalid();
     if(!Number.isSafeInteger(expires)||expires>Date.now()+30*60*1000)invalid();
     if(expires<Date.now())throw new Error('El código caducó. Crea otra invitación.');
     if(typeof sdp!=='string'||sdp.length>16384||!sdp.startsWith('v=0')||/[^\x20-\x7e\r\n]/.test(sdp))invalid();
@@ -46,7 +46,7 @@ function PFRooms(g,bundle,actions){
   const el=id=>document.querySelector('#'+id);
   const dialog=el('room');
   if(!dialog||typeof dialog.showModal!=='function')return null;
-  const code=PFInvites(bundle.rules);
+  const code=PFInvites(bundle.rules,g.db.length);
   const fragment=location.hash?.startsWith('#sala=')?location.hash.slice(6):'';
   if(fragment){
     try{history.replaceState(null,'',location.pathname+'?sala')}catch{}
@@ -156,7 +156,18 @@ function PFRooms(g,bundle,actions){
     clearTimeout(link.expiry);clearTimeout(link.timeout);
     for(const [seat,side] of ['left','right'].entries()){
       const k=g.db[link.sides[seat].seat].kit;
-      el(side+'Face').src=bundle.images['duel-'+k.id];
+      const face=el(side+'Face'),crop=g.atlas[k.id];
+      // One still per seat. The figure and its slot have independent aspect ratios.
+      if(crop.stance){
+        const [x,y,w,h]=crop.duel,sideSize=Math.max(w,h);
+        face.style.width=(100*crop.canvas[0]/sideSize)+'%';
+        face.style.left=(100*((sideSize-w)/2-x)/sideSize)+'%';
+        face.style.top=(100*(sideSize-h-y)/sideSize)+'%';
+        face.src=bundle.images[crop.stance];
+      }else{
+        if(face.style){face.style.left='';face.style.top='';face.style.width=''}
+        face.src=bundle.images['duel-'+k.id];
+      }
       el(side+'Name').textContent='J'+(seat+1)+' · '+k.short;
     }
     ready.disabled=false;

@@ -23,3 +23,9 @@ El titular del proyecto todavía no ha establecido una licencia general para reu
 Los adaptadores de Apple utilizan los marcos de sistema de cada plataforma. El destino web ligero se genera desde el código del proyecto. [Sharp](https://github.com/lovell/sharp) se usa al preparar el arte de distribución, [fontTools](https://github.com/fonttools/fonttools) al construir la tipografía, [Playwright](https://github.com/microsoft/playwright) en pruebas, [FFmpeg](https://ffmpeg.org/legal.html) al grabar y [bundletool](https://github.com/google/bundletool) al validar el paquete Android de ensayo. Los ejecutables de estas herramientas no se incluyen en el juego.
 
 Antes de la distribución comercial revisar atribuciones de cada versión de las plantillas, contratos de publicación, derechos de imagen, marcas y condiciones de los recursos que se incorporen después de esta revisión.
+
+## Selección sudamericana y álbum de consulta
+
+Los dibujos originales, autómatas y descargas de diciembre de 2026 tienen su [registro de instrucciones](references/ART.md). El [inventario de imágenes](references/PORTRAITS.json) guarda procedencia, descripción de encuadre y huella de 247 archivos de consulta. Los créditos y permisos aplicables a esos originales deben revisarse en cada publicación. El repositorio y Pages publican enlaces a las fuentes. La copia local de investigación se excluye de los paquetes públicos. No distribuir ese ZIP como parte del juego.
+
+El [archivo de audio](references/VOICES.md) identifica las voces reales y el uso de cada recorte. Verificar la cadena de derechos para publicación comercial, especialmente el permiso comunicado por el responsable para Bucaram y los archivos con declaraciones de dominio público del depositante. Las locuciones se oyen como fragmentos históricos en un combate ficticio. Los efectos de los 105 movimientos regionales se sintetizaron con [foley.py](tools/foley.py).
