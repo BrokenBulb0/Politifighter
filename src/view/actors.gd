@@ -279,7 +279,7 @@ static func study_step(g):
 
 static func study_draw(v,g):
 	var s = g.study.s
-	var sample = {"s":s,"players":[-1,-1],"cfg":g.cfg,"db":g.db,"atlas":g.atlas,"motion":s.ticks}
+	var sample = {"s":s,"presidents":false,"players":[-1,-1],"cfg":g.cfg,"db":g.db,"atlas":g.atlas,"motion":s.ticks}
 	var f = s.fighters[0]
 	var frame = pose(sample,f)
 	var box = position(sample,f,0,frame)
