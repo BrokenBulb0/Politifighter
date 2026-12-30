@@ -7,6 +7,8 @@ const CENTER = 1536
 const LIMIT = 2016
 const TOTAL = 5940
 const RULES = 2
+const OUTRO = 116
+const SLOW_END = 54
 const KEYS = ["s0","s1","s2","s3","super"]
 
 static func library(data):
@@ -42,14 +44,14 @@ static func seat(id, side, energy, casual):
 	pad.assisted = casual
 	return {"id":id, "seat":side, "hp":1000, "meter":energy, "x":CENTER+(side*2-1)*448, "y":0,
 		"face":1-2*side, "vx":0, "vy":0, "push":0, "move":"", "mode":"idle", "age":0,
-		"hit":false, "landed":false, "stun":0, "tumble":false, "inv":0, "dash":0, "dash_x":0,
+		"hit":false, "landed":false, "stun":0, "tumble":false, "captured":false, "inv":0, "dash":0, "dash_x":0,
 		"reverse":false, "hold":0, "armor":0, "beat":0, "combo":0, "chain":0, "buff":0, "counter":0, "spark":0, "pad":pad}
 
 static func create(a, b, training=false, intro=true):
 	var energy = 100 if training else 0
 	return {"rules":RULES,"crossing":[], "fighters":[seat(a,0,energy,true),seat(b,1,energy,true)],"round":1, "points":[0,0],
 		"ticks":0, "clock":TOTAL, "freeze":0, "phase":"intro" if intro else "fight", "pause_ticks":90,
-		"winner":-1, "practice":training, "shots":[], "events":[], "last":"", "seed":71, "quiet":0}
+		"winner":-1, "practice":training, "shots":[], "finisher":{}, "events":[], "last":"", "seed":71, "quiet":0}
 
 static func emit(s, kind, side, x=0, y=0, detail=""):
 	s.events.append({"kind":kind,"side":side,"x":x,"y":y,"detail":detail})
@@ -59,6 +61,7 @@ static func restart(s):
 	for i in range(2):
 		s.fighters[i] = seat(old[i].id,i,100 if s.practice else old[i].meter,old[i].pad.assisted)
 	s.shots.clear()
+	s.finisher = {}
 	s.crossing.clear()
 	s.freeze = 0
 	s.quiet = 0
@@ -195,6 +198,7 @@ static func advance(s, db, f):
 			if f.tumble:
 				f.inv = 5
 			f.tumble = false
+			f.captured = false
 	elif f.dash <= 0:
 		f.combo = 0
 		var request = c.buf
@@ -507,6 +511,7 @@ static func contact(s, db, a, b, key, bullet=false):
 		b.mode = "knockdown"
 		b.vy = 18 if m.tag != "throw" else 29
 		if m.tag == "throw" and s.rules >= 2:
+			b.captured = true
 			var arc = db[a.id].kit.grapple
 			b.vy = arc.lift
 			b.push = sign_dir*arc.push
@@ -552,6 +557,17 @@ static func resolve_hits(s, db):
 		if shot.life <= 0 or shot.x < 0 or shot.x > 3072:
 			s.shots.remove_at(j)
 
+# Count real 60 Hz ticks throughout the round break. Only the actors,
+# impact and environment move at a third of the pace during a knockout.
+static func knockout(s):
+	return s.phase == "round_end" and mini(s.fighters[0].hp,s.fighters[1].hp) == 0
+
+static func slow(s):
+	return knockout(s) and OUTRO-s.pause_ticks < SLOW_END
+
+static func motion_tick(s):
+	return s.freeze == 0 and (not slow(s) or (OUTRO-s.pause_ticks)%3 == 0)
+
 static func finish(s):
 	var a = s.fighters[0]
 	var b = s.fighters[1]
@@ -569,9 +585,14 @@ static func finish(s):
 	if s.winner != -1:
 		s.points[s.winner] += 1
 	s.phase = "round_end"
-	s.pause_ticks = 116
+	s.pause_ticks = OUTRO
 	s.shots.clear()
 	s.crossing.clear()
+	if knockout(s) and s.winner != -1:
+		var lead = s.fighters[s.winner]
+		if lead.landed and lead.move != "":
+			s.finisher = {"id":lead.id,"seat":lead.seat,"move":lead.move,"age":lead.age,"beat":lead.beat,"landed":true,
+				"reverse":false,"buff":lead.buff,"face":lead.face,"y":lead.y,"vy":lead.vy,"elapsed":0}
 	for f in s.fighters:
 		cancel(f)
 		f.hold = 0
@@ -579,8 +600,10 @@ static func finish(s):
 		f.counter = 0
 		f.vx = 0
 		f.vy = mini(18,f.vy)
+		if f.hp == 0:
+			f.vy = maxi(16,f.vy)
 		f.mode = "win" if f.seat == s.winner else "ko"
-	emit(s,"round_end",s.winner,0,0,"time" if s.clock <= 0 else "ko")
+	emit(s,"round_end",s.winner,0,0,"ko" if knockout(s) else "time")
 
 static func step(s, db, left, right):
 	s.events.clear()
@@ -592,7 +615,9 @@ static func step(s, db, left, right):
 			# Preserve the final impact, then let airborne fighters land before the result.
 			if s.freeze > 0:
 				s.freeze -= 1
-			else:
+			elif motion_tick(s):
+				if s.finisher.has("move"):
+					s.finisher.elapsed += 1
 				for f in s.fighters:
 					f.spark = 0
 					if f.y > 0 or f.vy > 0:

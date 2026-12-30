@@ -699,11 +699,14 @@ static func grapple(v,g,f,pan):
 			return
 		var target = g.s.fighters[1-f.seat]
 		at = roundi(target.x/4.0)-64-pan
-		y = BASELINE-49-roundi(target.y/4.0)
+		y = BASELINE-49-roundi(target.y/4.0)-Body.throw_height(g,target)
 		step = 2 if recovery <= 0 else 3
 		width = 72 if recovery <= 0 else 81+recovery
+		if not Body.duel(g):
+			width = roundi(width*0.78)
+			alpha = 0.74
 		if recovery > 4:
-			alpha = (11-recovery)/7.0
+			alpha *= (11-recovery)/7.0
 	elif recovery > 0:
 		if recovery > 5:
 			return
@@ -719,7 +722,9 @@ static func grapple(v,g,f,pan):
 		width = 57+3*mini(age-3,3)
 		at = x+face*(m.reach-width*0.42)
 	var edge = Body.socket(g,f,pan)
-	if recovery < 4:
+	if f.landed and not Body.duel(g) and recovery > 2:
+		edge = [x+face*9,BASELINE-137]
+	if recovery < 7:
 		surge(v,edge,at-face*width*0.35,y,5,g.db[f.id].kit.accent,alpha*0.69)
 	grapple_art(v,g,f.id,step,at,y,width,face,alpha)
 
@@ -954,22 +959,87 @@ static func hud(v, g):
 	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode not in ["tutorial","drill","training"]:
 		v.label(NAMES[g.stage]+"   /   R"+str(s.round),320,339,12,W,0,270,2)
 
+# A ring of light behind the last contact separates the two silhouettes.
+# It grows on the 60 Hz clock while the final pose and sparks slow down.
+static func knockout_light(v,g,pan):
+	if not B.knockout(g.s) or g.cfg.calm:
+		return
+	var age = B.OUTRO-g.s.pause_ticks
+	if age >= 64:
+		return
+	var down = g.s.fighters[0 if g.s.winner == 1 else 1]
+	var x = down.x/4.0-64-pan
+	var y = 199-down.y/4.0
+	var u = age/64.0
+	var a = minf(1.0,(1.0-u)*2.0)
+	var light = g.db[g.s.fighters[maxi(0,g.s.winner)].id].kit.light
+	v.box(-g.border,-g.above,640+2*g.border,360+g.above+g.below,INK,a*0.48)
+	energy(v,g,0,x,y,231+137*u,a*0.67)
+	if g.cfg.quality > 0:
+		for j in range(10+6*g.cfg.quality):
+			var theta = 2.399*j
+			var r = 72+((j*41)%80)+u*(74+(j%5)*16)
+			var dx = cos(theta)
+			var dy = sin(theta)
+			var length = r+45+13*(j%7)
+			v.edge(x+dx*r,y+dy*r,x+dx*length,y+dy*length,1+j%4,light if j%3 else GOLD,0.65*a)
+	v.ring(x,y,42+u*(366-118*u),4*(1.0-u)+1,light,0.8*a)
+	v.ring(x,y,49+u*(410-121*u),1,W,0.6*a)
+
+# The dissipating aura is drawn behind the fighters. Its colour and sprite
+# follow the released technique. It never extends reach or creates a hit.
+static func afterglow(v,g,fx,pan):
+	if fx.age < fx.delay:
+		return
+	var kit = g.db[fx.actor].kit
+	var x = fx.x/4.0-64-pan
+	var y = BASELINE-fx.y/4.0
+	var u = (fx.age-fx.delay)/float(fx.life-fx.delay)
+	var ultimate = fx.slot == 4
+	var opacity = (1-u)*(0.65 if ultimate else 0.44)
+	var width = fx.span*(1.38 if ultimate else 0.9)
+	if g.cfg.calm:
+		technique(v,g,fx.actor,fx.slot,x,y,width,fx.face,opacity*0.56)
+		return
+	width *= 0.93+u*0.52
+	if ultimate:
+		var phase = 2 if u < 0.27 else 3
+		if fx.actor < 4:
+			finale(v,g,fx.actor,x,y,width,phase,fx.face,opacity)
+		else:
+			burst(v,g,fx.actor,phase,x,y,width,fx.face,opacity)
+		v.ring(x,y,25+88*u,2,kit.light,opacity*0.72)
+	else:
+		technique(v,g,fx.actor,fx.slot,x,y,width,fx.face,opacity)
+	for j in range((3 if ultimate else 1)+g.cfg.quality*(4 if ultimate else 2)):
+		var angle = j*2.399+fx.slot+u*0.56
+		var radius = (0.14+0.08*(j%5)+0.22*u)*width
+		var px = x+cos(angle)*radius
+		var py = y+sin(angle)*radius*0.66-u*u*48
+		var size = 1+(fx.actor+j)%3
+		diamond(v,px,py,size,kit.light if j%3 else W,minf(1.0,opacity*1.76))
+
 static func round_banner(v,g):
 	var s = g.s
 	if s.phase == "intro" or s.phase == "round_end":
-		var top = "RONDA "+str(s.round) if s.phase == "intro" else ("TIEMPO" if s.clock == 0 else "K.O.")
+		var top = "RONDA "+str(s.round) if s.phase == "intro" else ("K.O." if B.knockout(s) else "TIEMPO")
 		if s.phase == "round_end" and s.winner == -1:
 			top = "EMPATE"
 		if s.phase == "intro" and s.pause_ticks < 27:
 			top = "¡ACCIÓN!"
 		var index = 2
-		var age = 116-s.pause_ticks
+		var age = B.OUTRO-s.pause_ticks
+		var win_start = 44 if B.knockout(s) and not g.cfg.calm else 65
+		if B.knockout(s) and not g.cfg.calm:
+			age -= 19
+			if age < 0:
+				return
 		if s.phase == "intro":
 			index = 0 if s.pause_ticks >= 27 else 1
 			age = (90 if s.round == 1 else 80)-s.pause_ticks if index == 0 else 26-s.pause_ticks
-		elif s.winner >= 0 and s.pause_ticks <= 65:
+		elif s.winner >= 0 and s.pause_ticks <= win_start:
 			index = 3
-			age = 65-s.pause_ticks
+			age = win_start-s.pause_ticks
 			top = "GANA "+("J1" if s.winner == 0 else ("J2" if g.mode in ["local","online"] else "CPU"))
 		announcement(v,g,top,index,age)
 		if s.phase == "intro" and s.round == 1 and s.pause_ticks >= 27:
@@ -1134,7 +1204,7 @@ static func close_up(v,g,pan):
 			continue
 		var m = B.move_data(g.db,f)
 		var tail = f.age-m.start
-		if tail > 7:
+		if tail > 13:
 			continue
 		var sign_dir = f.face
 		var x = roundi(f.x/4.0)-64-pan
@@ -1142,7 +1212,7 @@ static func close_up(v,g,pan):
 		if not g.cfg.calm:
 			var row = clampi(int((f.age-1)*4.0/m.start),0,3)
 			var intro = mini(4,f.age)
-			var ratio = minf(intro/4.0,(8-tail)/7.0)
+			var ratio = minf(intro/4.0,(14-tail)/11.0)
 			var h = maxi(1,roundi(62*ratio))
 			var left = 31 if sign_dir > 0 else 351
 			var mid = 124 if g.mode in ["drill","tutorial"] else 93
@@ -1167,12 +1237,17 @@ static func draw(v, g):
 	v.box(-g.border,-g.above,640+2*g.border,360+g.above+g.below,"#18112f",0.12)
 	var film = g.film
 	if film > 0:
-		v.box(-g.border,-g.above,640+g.border*2,360+g.above+g.below,INK,0.4 if g.cfg.calm else 0.68)
+		var dim = minf(1.0,film/23.0)
+		v.box(-g.border,-g.above,640+g.border*2,360+g.above+g.below,INK,(0.4 if g.cfg.calm else 0.68)*dim)
 		for i in range(0 if g.cfg.calm else 10+g.cfg.quality*4):
-			var xx = (i*91+g.s.ticks*15)%820-140
+			var xx = (i*91+g.motion*15)%820-140
 			var yy = (i*67)%295+27
-			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
+			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41*dim)
 	psychic_backdrop(v,g,pan)
+	knockout_light(v,g,pan)
+	for trail_fx in g.fx:
+		if trail_fx.kind == "echo":
+			afterglow(v,g,trail_fx,pan)
 	var duel = Body.duel(g)
 	if duel:
 		delegates(v,g)
@@ -1187,6 +1262,10 @@ static func draw(v, g):
 		for f in g.s.fighters:
 			attack_trail(v,g,f,pan)
 		var front = 1 if g.s.fighters[1].mode == "active" or g.s.fighters[1].y > 0 else 0
+		if Body.thrown(g,g.s.fighters[0]) in [0,1,2,3,4,5,6]:
+			front = 1
+		if Body.thrown(g,g.s.fighters[1]) in [0,1,2,3,4,5,6]:
+			front = 0
 		Body.draw(v,g,g.s.fighters[1-front],pan)
 		Body.draw(v,g,g.s.fighters[front],pan)
 	var positions = []
@@ -1200,6 +1279,8 @@ static func draw(v, g):
 		technique(v,g,sender,0,x,y,34 if sender == 2 else 44,1 if shot.dx > 0 else -1)
 	var quote = -1
 	for fx in g.fx:
+		if fx.kind == "echo":
+			continue
 		if fx.kind == "quote":
 			quote = fx.actor
 		elif fx.kind == "discharge":

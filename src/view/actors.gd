@@ -7,7 +7,7 @@ const GROUND = 282
 const STARS = ["bucaram","milei"]
 # Each drawing is registered by its own baseline, scale and pelvis anchor.
 # Pages of nine: footwork, fists, kicks, jumps, reactions, finish, throw,
-# signature moves and idle. The two finish and signature pages differ.
+# signature moves, idle and synchronized throws. The two finish and signature pages differ.
 const REST = [[72,73,74,75,76,77,78,79,80,72,72,72],[72,73,74,75,76,77,78,79,80,72]]
 const ENTRY = [[71,64,45,46,63,2,0],[71,47,45,46,1,2,0]]
 const WIN = [[0,1,63,45,46,46,71,64,46],[0,47,45,46,46,46,45,71,71]]
@@ -96,10 +96,16 @@ static func attack(g, f, a):
 		return at(phases[1],n-1-m.active,m.recover)
 	if key == "throw":
 		if not f.landed:
-			return interval(f,m,[[9,54],[54],[54,2,0]])
+			return interval(f,m,[[9,54,81],[81],[81,54,2,0]])
+		if n <= 3:
+			return 81
+		if n <= 6:
+			return 55
+		if n <= 9:
+			return 82
 		if f.reverse:
-			return at([55,56,57,59,59,58,2],n-1,m.active+m.recover)
-		return at([55,56,57,58,58,2,9],n-1,m.active+m.recover)
+			return at([57,83,83,59,58,2,9],n-10,15)
+		return at([57,56,58,58,2,9],n-10,15)
 	if key == "show" or f.id == a:
 		return interval(f,m,LEADS[a][key])
 	# Guest moves retain their own timing, hit sequence and effects.
@@ -118,9 +124,44 @@ static func attack(g, f, a):
 		return 30 if f.vy > -9 else 31
 	return at([release,2,9,0],n-1-m.active,m.recover)
 
+# One clock drives both halves of a successful throw. Hitstop, replay,
+# single-frame training and rollback cannot drift the two poses apart.
+static func thrown(g,f):
+	if not f.tumble:
+		return -1
+	var other = g.s.fighters[1-f.seat]
+	if other.move == "throw" and other.landed:
+		return other.age-B.move_data(g.db,other).start-1
+	if f.mode == "ko" and g.s.finisher.get("move","") == "throw":
+		return g.s.finisher.elapsed
+	return -1
+
+static func throw_height(g,f):
+	if g.cfg.calm or duel(g):
+		return 0
+	var n = thrown(g,f)
+	if n <= 0 or n >= 16 or f.y == 0:
+		return 0
+	# The grabbed fighter is invulnerable in this interval. Register the
+	# lifted pelvis over the hands and meet the simulated floor on landing.
+	return [0,1,4,10,21,34,46,53,58,59,56,50,37,24,13,5][n]
+
 static func pose(g,f):
 	var a = index(g,f)
 	var mode = f.mode
+	var n = thrown(g,f)
+	if n >= 0:
+		if n < 4:
+			return 84
+		if f.y > 0:
+			if n <= 7:
+				return 85
+			if n <= 12:
+				return 86
+			return 87 if f.y > 35 else 40
+		if n < 17 or f.stun >= 7 and mode != "ko":
+			return 88
+		return 42 if mode == "ko" else 89
 	if mode == "ko":
 		if g.s.freeze > 0:
 			return 38
@@ -128,9 +169,16 @@ static func pose(g,f):
 			return 39 if f.vy > 0 else 40
 		return 42 if g.s.pause_ticks <= 92 else (41 if g.s.pause_ticks <= 103 else 38)
 	if mode == "win":
+		if g.s.finisher.has("move"):
+			var fin = g.s.finisher.duplicate()
+			if fin.elapsed <= 18:
+				fin.age += fin.elapsed
+				return attack(g,fin,a)
 		if f.y > 0:
 			return 31
-		return at(WIN[a],116-g.s.pause_ticks,100)
+		if B.knockout(g.s):
+			return at(WIN[a],B.OUTRO-g.s.pause_ticks-B.SLOW_END,60)
+		return at(WIN[a],B.OUTRO-g.s.pause_ticks,100)
 	if f.hold > 0:
 		return 39 if f.hold > 12 else 40
 	if mode in ["hitstun","knockdown"]:
@@ -139,6 +187,8 @@ static func pose(g,f):
 				return 39 if f.vy > 3 else 40
 			if f.spark > 0:
 				return 38
+			if f.captured and f.stun > 3:
+				return 89 if f.stun < 8 else 88
 			return 42 if f.stun > 11 else (43 if f.stun > 5 else 44)
 		if f.spark > 0:
 			return 36 if f.stun < 22 else 38
@@ -174,7 +224,7 @@ static func pose(g,f):
 
 static func position(g,f,pan,frame):
 	var x = roundi(f.x/4.0)-64-pan
-	var y = GROUND-roundi(f.y/4.0)
+	var y = GROUND-roundi(f.y/4.0)-throw_height(g,f)
 	var drawing = g.atlas.actors[STARS[index(g,f)]][frame]
 	var rect = drawing[0]
 	var h = drawing[1]
@@ -184,6 +234,10 @@ static func position(g,f,pan,frame):
 		# Advance the planted pose until its leading knuckle or heel meets
 		# the authored strike. Never stretch the torso or grow a limb.
 		anchor = w-B.reach(f,B.move_data(g.db,f))
+	elif f.mode == "win" and g.s.finisher.has("move"):
+		var fin = g.s.finisher
+		if IMPACT.has(fin.move) and IMPACT[fin.move] == frame:
+			anchor = w-B.reach(fin,B.move_data(g.db,fin))
 	return [x-(anchor if f.face > 0 else w-anchor),y-h,w,h]
 
 # Only the rendering layer uses these offsets. The simulation, replay

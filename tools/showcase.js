@@ -15,7 +15,19 @@ function demoState(){
 function scene(name){
   const g=demoState();
   let extra=0;
-  if(/^presidentes-/.test(name)){
+  if(/^(agarre|remate|estela)-/.test(name)){
+    const [part,who,move,tick,reduced]=name.split('-'),id=+who,side=move.endsWith('R')?1:0;
+    const moveKey=move.replace(/R$/,'');
+    g.cfg.pad.touch=false;g.cfg.calm=reduced==='calm';
+    g.presidents=true;g.mode='local';g.pick=side?[id^1,id]:[id,id^1];g.stage=1;
+    Game.start(g);g.s.phase='fight';g.s.ticks=450;
+    const [l,r]=g.s.fighters;
+    l.x=1426;r.x=1646;g.s.fighters[side].meter=100;
+    if(part==='remate')g.s.fighters[1-side].hp=1;
+    const moveButton={normal:Buttons.THROW,atras:Buttons.THROW|(side?Buttons.R:Buttons.L),especial:Buttons.S,gancho:Buttons.HP,super:Buttons.X,patada:Buttons.HK}[moveKey];
+    for(let n=0;n<+tick;n++)Game.tick(g,!n&&!side?moveButton:0,!n&&side?moveButton:0);
+  }
+  else if(/^presidentes-/.test(name)){
     const [,i,j,s,action,tick,screen]=name.split('-');
     extra=screen==='wide'?78:0;
     g.cfg.pad.touch=screen!=='desktop';

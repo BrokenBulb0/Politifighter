@@ -22,7 +22,7 @@ Los presidentes permanecen en sus puestos con ilustraciones fijas de cuerpo ente
 
 [**Ver ambos duelos con sonido**](https://brokenbulb0.github.io/Politifighter/capturas/duelos.mp4) · [Ensayar ¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) · [Ensayar la motosierra](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-5) · [Práctica en Quito](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=quito) · [Práctica en Plaza de Mayo](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=bucaram-mayo)
 
-En **Sesión extraordinaria**, una urna parlante reclama su turno y el pleno deroga la gravedad. Es una sátira ficticia. Hay dos luchadores animados con [81 poses de cuerpo entero y cuatro primeros planos por persona](references/cels/README.md). Los rostros parten de la captura que aportó el usuario. El parecido espera una prueba independiente.
+En **Sesión extraordinaria**, una urna parlante reclama su turno y el pleno deroga la gravedad. Es una sátira ficticia. Hay dos luchadores animados con [90 poses de cuerpo entero y cuatro primeros planos por persona](references/cels/README.md). Los rostros parten de la captura que aportó el usuario. El parecido espera una prueba independiente.
 
 Para jugar con otros presidentes, abre **Presidentes / CPU**. En **Versus local**, **Entrenamiento** o **Arcade** puedes entrar con **Todos los presidentes**. Cada jugador elige por separado. La opción secundaria **Prestar poderes** conserva el combate animado con técnicas prestadas.
 

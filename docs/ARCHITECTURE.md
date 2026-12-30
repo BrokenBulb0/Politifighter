@@ -60,7 +60,7 @@ Godot mantiene doce reproductores y cuatro buses con [AudioEffectPanner](https:/
 
 ## Dibujo de luchadores
 
-[Actors](../src/view/actors.gd) traduce el estado de cada luchador y la fase de cada acción a una de 81 poses. Los pies y el alcance de los ataques se anclan a la simulación. El [empaquetador](../tools/pack_fighters.cjs) separa los dibujos por componentes conexas y escribe [las coordenadas](../data/actors.json). Arena añade los primeros planos de cuatro fotogramas al iniciar un súper propio si se permite el movimiento completo. El modo reducido conserva el coste y los tiempos. Las colisiones se calculan sin consultar los píxeles.
+[Actors](../src/view/actors.gd) traduce el estado de cada luchador y la fase de cada acción a una de 90 poses. Los pies y el alcance de los ataques se anclan a la simulación. El [empaquetador](../tools/pack_fighters.cjs) separa los dibujos por componentes conexas y escribe [las coordenadas](../data/actors.json). Arena añade los primeros planos de cuatro fotogramas al iniciar un súper propio si se permite el movimiento completo. El modo reducido conserva el coste y los tiempos. Las colisiones se calculan sin consultar los píxeles.
 
 `pick` identifica la técnica y los parámetros de combate de cada lado. `players` registra la elección visual para los poderes invitados. La previa, las repeticiones y el marcador comparten la resolución de `Actors.cast`. Cambiar quién muestra la técnica no altera la simulación ni su semilla.
 
@@ -81,3 +81,9 @@ El [archivo de investigación](../tools/portraits.py) prepara dos ediciones a pa
 ## Dos formas de presentar el combate
 
 `presidents` se conserva en historial, repetición y práctica. Las repeticiones antiguas siguen leyendo `players` y el crédito del poder prestado. Si ambas elecciones tienen atlas corporal se usa el combate animado. Para los demás cruces, `Arena.delegates` registra dos figuras fijas de cuerpo entero en sus puestos. No dependen de la cámara, del tiempo, de la fase de la acción ni de las coordenadas del ataque. `Arena.field` presenta la energía que mueve cada jugador. Su núcleo, altura y borde de guardia se derivan de la misma posición y cajas que consulta `Bout`. Los tiempos, daños y comandos permanecen compartidos. Las salas transmiten los mismos índices. La galería y los ensayos de cada presidente conservan su dibujo.
+
+### Lanzamiento y último golpe
+
+`B.motion_tick` indica cuándo avanza la presentación. Al perder la última vida se guardan el ataque, el instante de contacto y la orientación antes de cancelar las acciones. El cierre mantiene los 116 ticks anteriores para reproducir las mismas entradas. Durante los primeros 54 ticks se mantiene la congelación del contacto y luego solo se aplica gravedad a un tick de cada tres. Las voces continúan en tiempo real. El movimiento reducido evita los rayos, la elevación suplementaria del agarre y el rebote del anuncio.
+
+Los gestos 81 a 89 se comparten entre agarre normal, cambio de lado y K.O. El reloj del lanzador guía ambos cuerpos. Las curvas de movimiento complementan las poses dibujadas solo mientras el rival es inmune. La posición de los pies vuelve a coincidir con el suelo al caer. La estela se disipa detrás de los jugadores durante 28 ticks en los especiales y 50 en los definitivos después de la ventana activa y cuatro ticks de transición. No puede dañar ni bloquear.

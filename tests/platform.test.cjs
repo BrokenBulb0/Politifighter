@@ -247,10 +247,12 @@ test('a slow network displays the title, then the selector, without running a hi
 
 test('medium and low textures restore original dimensions after a rapid graphics change',async()=>{
   let closes=0;
+  const originalPixels=new Map();
   class Atlas{
     async decode(){
       const bytes=fs.readFileSync(this.src.replace(/\.webp$/,'.png'));
       this.width=bytes.readUInt32BE(16);this.height=bytes.readUInt32BE(20);
+      originalPixels.set(this.src,this.width*this.height);
     }
   }
   const resize=async(im,opts)=>({width:opts.resizeWidth,height:opts.resizeHeight,close:()=>closes++});
@@ -263,7 +265,8 @@ test('medium and low textures restore original dimensions after a rapid graphics
   ui.tap(183,128);await settle();
   assert.equal(ui.state().art.scaled,23);assert.ok(memory()<39&&memory()>38);
   ui.tap(280,128);ui.tap(280,128);ui.tap(280,128);await settle();
-  assert.equal(ui.state().art.scaled,0);assert.equal(ui.state().art.pixels,40011368);
+  assert.equal(ui.state().art.scaled,0);assert.equal(originalPixels.size,23);
+  assert.equal(ui.state().art.pixels,[...originalPixels.values()].reduce((a,b)=>a+b));
   assert.equal(ui.state().art.retuning,false);assert.ok(closes>=23);
 });
 

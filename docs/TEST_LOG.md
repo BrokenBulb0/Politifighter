@@ -332,3 +332,9 @@ En [la ejecución de 2a6db14](https://github.com/BrokenBulb0/Politifighter/actio
 - Revisión de fotogramas con JavaScriptCore y CoreGraphics a 1280 × 720 y 1592 × 720. El arranque local de Godot terminó con código 134 durante el registro de la aplicación de macOS. Se mantiene la validación gráfica de Godot y la ejecución de Android en CI.
 
 - La [prueba nativa del cambio 16edfed](https://github.com/BrokenBulb0/Politifighter/actions/runs/52778302010/job/163360382538) detectó que el estado aislado del examen de reconocimiento corporal omitía el campo `presidents`. Godot detuvo la publicación por errores de acceso al diccionario. Se inicializó explícitamente en falso para los dos luchadores del examen. Pasaron las ocho pruebas portátiles seleccionadas de reconocimiento, perfiles y movimiento.
+
+## 30 de diciembre · Lanzamiento y K.O.
+
+- Verifiqué en Pages el commit `eb2b797`, los hashes de 18 archivos publicados y tres rutas de juego. Revisé las capturas nativas del selector, Correa contra Moreno y Lula contra Bolsonaro. La matriz de 625 cruces abarca las doce selecciones nacionales sudamericanas.
+- `node tools/pack_fighters.cjs --check` confirmó dos atlas de 90 poses, de 2048 × 1886 y 2048 × 2014. Revisé secuencias del [cambio de lado](qa/lance.png) y [K.O.](qa/remate.png) en el renderizador portátil. Bajé 15 puntos el pico del arco para despejar el marcador.
+- Corregí un salto en la incorporación cuando terminaba antes el movimiento del lanzador. Hice que el control de memoria usara las medidas reales del atlas. Pasaron 117 de 117 pruebas de Node, incluidos 32 remates, agarres en los dos sentidos y duración de los 125 poderes. Estos resultados son del destino portátil. Queda la comprobación de la revisión en Godot y móviles.

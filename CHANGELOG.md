@@ -96,3 +96,9 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 
 - La opción principal abre los 25 retratos sudamericanos. Cada elección conserva su propia figura completa durante el duelo, con efectos de energía dirigidos por el jugador.
 - Las rutas `?vs=correa-moreno-quito` y `?practica=lula-bolsonaro` aceptan parejas libres. Se mantiene el combate animado con Bucaram y Milei y la opción secundaria de prestar poderes.
+
+## 30 de diciembre · Agarre, poderes y final de ronda
+
+- Bucaram y Milei pasan a 90 poses por luchador con preparación, presa, elevación, inversión, caída y recuperación. El escape y el fallo no muestran la presa cerrada.
+- Se prolongan el primer plano, la iluminación y la estela de los poderes. Se conservan daño, mando, ventanas de contacto y coste.
+- El golpe de K.O. conserva la postura final y ralentiza la caída, las chispas y el ambiente. El final por tiempo y el entrenamiento conservan su ritmo.

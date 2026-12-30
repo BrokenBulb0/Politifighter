@@ -1242,7 +1242,7 @@ test('Both presidents use disjoint cels, brace, land, react, fall and stay still
     const f=g.s.fighters[0],kit=g.db[id].kit,key='actor-'+kit.id;
     const body=()=>draw(g).filter(o=>o[0]==='image'&&o[1]===key);
     const rows=g.atlas.actors[kit.id],frame=()=>hero.pose(g,f);
-    assert.equal(rows.length,81);
+    assert.equal(rows.length,90);
     const png=fs.readFileSync('assets/fighters/'+kit.roster_id+'/combate.png');
     const width=png.readUInt32BE(16),height=png.readUInt32BE(20);
     assert.ok(width<=2048&&height<=2048);

@@ -258,18 +258,25 @@ static func lesson_step(g):
 		place_lesson(g)
 
 static func update_fx(g):
+	var pace = 0 if B.slow(g.s) and not B.motion_tick(g.s) else 1
 	g.shake = maxi(0,g.shake-1)
-	g.film = maxi(0,g.film-1)
+	g.film = maxi(0,g.film-pace)
 	for i in range(g.fx.size()-1,-1,-1):
 		var fx = g.fx[i]
-		fx.age += 1
+		if fx.kind == "echo" and fx.age < fx.delay:
+			var lead = g.s.fighters[fx.side]
+			if lead.move == fx.key:
+				var release = g.db[fx.actor].book[fx.key]
+				fx.x = lead.x+lead.face*4*clampi(roundi(release.reach*0.6),16,120)
+				fx.y = lead.y+2*(release.top+release.bottom)
+		fx.age += 1 if fx.kind == "quote" else pace
 		if fx.age >= fx.life:
 			g.fx.remove_at(i)
 	for e in g.s.events:
 		var id = g.s.fighters[maxi(e.side,0)].id
 		var col = g.db[id].kit.light
 		if e.kind == "super":
-			g.film = 74 if id == 2 else 52
+			g.film = 94 if id == 2 else 82
 			g.caster = e.side
 			var kit = g.db[id].kit
 			if kit.has("phrase"):
@@ -278,14 +285,28 @@ static func update_fx(g):
 			g.shake = 6
 		if e.kind == "discharge":
 			g.shake = 9
-			g.film = 15
+			g.film = maxi(g.film,30)
 			var target = g.s.fighters[1-e.side]
 			var edge = target.face*(g.db[target.id].kit.wide+25)
 			g.fx.append({"age":0,"life":21,"kind":e.kind,"x":e.x,"y":e.y,"edge":edge,"col":col})
 		var f = g.s.fighters[maxi(e.side,0)]
 		var weight = 2
-		if f.move != "" and e.kind in ["active","hit"]:
-			weight = B.move_data(g.db,f).power
+		var key = f.move
+		if B.knockout(g.s) and g.s.winner == f.seat:
+			key = g.s.finisher.get("move","")
+		if key != "" and e.kind in ["active","hit"]:
+			var m = g.db[id].book[key]
+			weight = m.power
+			if e.kind == "active" and key in B.KEYS:
+				var slot = {"s0":0,"s1":1,"s2":2,"s3":3,"super":4}[key]
+				var span = clampi(m.reach,60,154)
+				var delay = m.active+4
+				var tail = 50 if slot == 4 else 28
+				var offset = clampi(roundi(m.reach*0.6),16,120)
+				g.fx.append({"kind":"echo","side":f.seat,"actor":id,"key":key,"slot":slot,"face":f.face,
+					"age":0,"delay":delay,"life":delay+tail,"span":span,"x":e.x+f.face*offset*4,"y":e.y+2*(m.bottom+m.top)})
+		if e.kind == "land" and f.tumble and not g.cfg.calm:
+			g.shake = maxi(g.shake,3)
 		if e.kind in ["hit","block","parry","tech","dash","land","jump"]:
 			var span = 53+7*weight if e.kind == "hit" else (58 if e.kind == "block" else 68)
 			var point = Cast.contact_point(g,e)
@@ -368,7 +389,7 @@ static func review_tick(g):
 	for i in range(steps):
 		if r.ended:
 			break
-		if g.s.freeze == 0:
+		if B.motion_tick(g.s):
 			g.motion += 1
 		if J.resume_round(r,g.s,g.db):
 			update_view(g)
@@ -381,7 +402,7 @@ static func run_drill(g, slot, demo):
 
 static func drill_tick(g, player):
 	var pair = Drill.inputs(g,player)
-	if g.s.freeze == 0:
+	if B.motion_tick(g.s):
 		g.motion += 1
 	B.step(g.s,g.db,pair[0],pair[1])
 	update_view(g)
@@ -461,7 +482,7 @@ static func linked_tick(g,mask):
 	Link.step(room,g.db,mask,g.tape)
 	for frame in room.net.commits:
 		g.s = frame
-		if frame.freeze == 0:
+		if B.motion_tick(frame):
 			g.motion += 1
 		update_view(g)
 	g.s = room.net.view
@@ -497,7 +518,7 @@ static func tick(g, p1, p2):
 		p2 = g.lab.pending[1]
 		g.lab.pending = [0,0]
 		Lab.remember(g)
-	if s.freeze == 0:
+	if B.motion_tick(s):
 		g.motion += 1
 	var left = p1 | T.read(g.touch)
 	var right = p2
