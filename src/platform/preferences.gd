@@ -90,7 +90,9 @@ static func history(dest,rows,count):
 		if src.p[src.win] != 2 or src.p[1-src.win] > 1:
 			continue
 		var row = {"mode":src.mode,"win":src.win,"a":src.a,"b":src.b,"arena":src.arena,"p":src.p.duplicate()}
-		if vector(src.get("players",0),2) and J.bounded(src.players[0],-1,1) and J.bounded(src.players[1],-1,1):
+		if typeof(src.get("presidents",0)) == TYPE_BOOL and src.presidents:
+			row["presidents"] = true
+		elif vector(src.get("players",0),2) and J.bounded(src.players[0],-1,1) and J.bounded(src.players[1],-1,1):
 			row["players"] = src.players.duplicate()
 		if J.bounded(src.get("seconds",-1),0,36000):
 			row["seconds"] = src.seconds

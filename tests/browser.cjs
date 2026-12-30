@@ -283,7 +283,9 @@ async function verify(name){
         for(const [query,match] of [
           ['duelo=bucaram-mayo',/ABDALÁ BUCARAM contra JAVIER MILEI en PLAZA DE MAYO/],
           ['duelo=milei-quito',/JAVIER MILEI contra ABDALÁ BUCARAM en PLAZA GRANDE/],
-          ['duelo=mayo',/JAVIER MILEI contra ABDALÁ BUCARAM en PLAZA DE MAYO/]
+          ['duelo=mayo',/JAVIER MILEI contra ABDALÁ BUCARAM en PLAZA DE MAYO/],
+          ['practica=correa-moreno-quito',/RAFAEL CORREA contra LENÍN MORENO en PLAZA GRANDE/],
+          ['practica=lula-bolsonaro-mayo',/LUIZ INÁCIO LULA DA SILVA contra JAIR BOLSONARO en PLAZA DE MAYO/]
         ]){
           await page.goto(base+'jugar/?'+query);
           await page.waitForSelector('#game[data-screen="fight"]');
@@ -311,7 +313,9 @@ async function verify(name){
         assert.deepEqual((await state()).pick,[7,24]);
         await tap(128,160);await wait('fight');
         await page.waitForFunction(()=>pfInspect().tick>100);
-        assert.equal((await state()).art.ready,25);
+        assert.equal((await state()).art.ready,29);
+        assert.match(await page.locator('#game').getAttribute('aria-label'),/LUIZ INÁCIO LULA DA SILVA contra NICOLÁS MADURO/);
+        await page.screenshot({path:path.join(capture,name+'-presidentes.png')});
         await tap(320,69);await wait('pause');await tap(310,326);await wait('home');
         assert.equal((await state()).art.ready,23);
       }

@@ -47,7 +47,12 @@ static func owner(id, seat, other):
 		return 1 if other == 0 else 0
 	return seat
 
+static func duel(g):
+	return g.presidents and maxi(g.pick[0],g.pick[1]) >= STARS.size()
+
 static func chosen(g,id,seat,other):
+	if g.presidents:
+		return id
 	if id >= STARS.size() and g.players[seat] >= 0:
 		return g.players[seat]
 	return owner(id,seat,other)
@@ -187,6 +192,8 @@ static func contact_height(g,f):
 	return g.atlas.actors[STARS[index(g,f)]][IMPACT[f.move]][3]
 
 static func contact_point(g,event):
+	if duel(g):
+		return []
 	if event.kind not in ["hit","block","parry"] or event.detail == "armor":
 		return []
 	var seat = event.side if event.kind == "hit" else 1-event.side
@@ -233,6 +240,9 @@ static func socket(g,f,pan,foot=false):
 	var y = GROUND-roundi(f.y/4.0)
 	if foot:
 		return [x+f.face*29,y-12]
+	if duel(g):
+		var bounds = B.hurt(g.db,f)[0]
+		return [x+f.face*12,y-roundi((bounds[3]-f.y)/8.0)]
 	if f.move == "super" and f.id < 2:
 		var frame = pose(g,f)
 		var box = position(g,f,pan,frame)

@@ -15,7 +15,22 @@ function demoState(){
 function scene(name){
   const g=demoState();
   let extra=0;
-  if(name.startsWith('mayo-real')){
+  if(/^presidentes-/.test(name)){
+    const [,i,j,s,action,tick,screen]=name.split('-');
+    extra=screen==='wide'?78:0;
+    g.cfg.pad.touch=screen!=='desktop';
+    if(action==='select'){
+      Game.action(g,'presidents');Game.go(g,'select',+i);
+    }else{
+      Game.matchup(g,+i,action!=='ready',+s,+j);
+      if(g.screen==='fight'){
+        for(let t=0;t<112;t++)Game.tick(g,0,0);
+        if(!['neutral','ready'].includes(action))for(let t=0;t<33;t++)Game.tick(g,Buttons.R,0);
+        for(let t=0;t<+tick;t++)Game.tick(g,({guard:Buttons.G,super:Buttons.X,punch:Buttons.MP,jump:Buttons.U,special:Buttons.S,low:Buttons.S|Buttons.D})[action]||0,0);
+      }
+    }
+  }
+  else if(name.startsWith('mayo-real')){
     extra=93;
     g.cfg.pad.touch=false;
     Game.matchup(g,0,true,1);

@@ -48,7 +48,7 @@ static func illustration(v, g, id, center, foot, height, flip=false):
 static func portrait(v, g, id, x, y, size, flip):
 	v.image(g.atlas[id].get("sheet",id),g.atlas[id].face,x,y,size,size,flip,1.0)
 
-# Static editorial lineup in the preview and character selection only.
+# Still artwork is always registered at a fixed station.
 const STANCES = ["bucaram","milei","correa","moreno"]
 const HEIGHTS = [179,185,190,167]
 const BASELINE = 282
@@ -68,6 +68,9 @@ static func station(seat):
 	return 196 if seat == 0 else 444
 
 static func face_off(v, g):
+	if Body.duel(g):
+		delegates(v,g)
+		return
 	for f in g.s.fighters:
 		var x = station(f.seat)
 		var actor = Body.index(g,f)
@@ -78,6 +81,86 @@ static func face_off(v, g):
 		for k in [-1,1]:
 			v.oval(x+k*h*0.36,BASELINE-1,24,4,INK,0.6)
 		Body.preview(v,g,actor,x,BASELINE,h,side < 0)
+
+# The two illustrations are printed at fixed left and right stations. Only
+# the power field has a position in the combat simulation. Its luminous core
+# and leading shield are aligned to the same hurtboxes as training mode.
+static func podium(g,seat):
+	return 320+(2*seat-1)*(174+mini(36,int(g.margin*0.42)))
+
+static func delegates(v,g):
+	for seat in range(2):
+		var kit = g.db[g.pick[seat]].kit
+		var x = podium(g,seat)
+		var h = HEIGHTS[g.pick[seat]] if g.pick[seat] < 4 else 178+clampi(kit.height-136,-12,16)
+		var foot = 275
+		v.oval(x,foot,roundi(h*0.56),8,INK,0.36)
+		v.oval(x,foot,roundi(h*0.44),5,INK,0.48)
+		stance(v,g,kit.id,x,foot,h,seat == 1)
+
+static func field(v,g,f,pan):
+	if f.mode == "ko":
+		return
+	var kit = g.db[f.id].kit
+	var face = f.face
+	var x = roundi(f.x/4.0)-64-pan
+	var foot = BASELINE-roundi(f.y/4.0)
+	var bounds = B.hurt(g.db,f)[0]
+	var h = roundi((bounds[3]-f.y)/4.0)
+	var y = foot-roundi(h*0.5)
+	var start = [podium(g,f.seat)+(1-2*f.seat)*49,190]
+	var guarded = f.mode in ["guard","blockstun"] or (f.pad.held & 128) != 0 and f.mode == "crouch"
+	var pressured = f.mode in ["active","startup","dash","blockstun"]
+	var t = 0 if g.cfg.calm else g.motion
+	var radiance = 0.62 if pressured else 0.31
+	var hue = GOLD if f.seat == 0 else SKY
+	var col = hue if guarded else kit.light
+	var charge = 0.0
+	if f.move != "" and f.mode == "startup":
+		charge = f.age/float(B.move_data(g.db,f).start)
+	var core = clampi(roundi(h*0.53),39,68)+roundi(charge*12)
+	v.oval(x,BASELINE-1,kit.wide+10,4,INK,0.39)
+	v.oval(x,BASELINE-2,kit.wide,2,hue,0.73)
+	surge(v,start,x,y,5 if pressured else 3,kit.accent,radiance)
+	if g.cfg.quality > 0 and not g.cfg.calm and absi(x-start[0]) > 55:
+		for i in range(2+g.cfg.quality):
+			var u = ((t*3+i*37)%100)/100.0
+			var sx = lerpf(start[0],x,u)
+			var sy = lerpf(start[1],y,u)+sin(u*PI)*sin(u*7+i*2)*7
+			v.edge(sx,sy,sx+(x-start[0])*0.05,sy+(y-start[1])*0.05,1+i%2,col,0.58)
+	if f.mode in ["hitstun","knockdown"]:
+		trail(v,g,f.id,3,x-face*12,y,core,-face,0.64)
+		core = roundi(core*0.75)
+	energy(v,g,f.id,x,y,core+7,0.84)
+	if f.id >= 4:
+		burst(v,g,f.id,0,x,y,core,face,1.0)
+	else:
+		technique(v,g,f.id,0,x,y,roundi(core*0.86),face,1.0)
+	var front = x+face*(kit.wide+3)
+	trail(v,g,f.id,2,front,y,h-2,face,0.98 if guarded else (0.57 if f.inv == 0 else 0.22))
+	if guarded:
+		trail(v,g,f.id,2,front+face*6,y,h+9,face,0.81)
+	if f.move == "":
+		return
+	var m = B.move_data(g.db,f)
+	if f.move in B.KEYS and g.cfg.subtitles and f.mode != "recovery" and f.move != "super":
+		var slot = {"s0":0,"s1":1,"s2":2,"s3":3}[f.move]
+		var cx = 148 if f.seat == 0 else 492
+		slant(v,cx-76,57,149,18,4,INK,0.93)
+		v.label(kit.titles[slot],cx,66,12,col,0,142,1)
+	if not Body.IMPACT.has(f.move):
+		return
+	var length = B.reach(f,m)
+	var duration = f.age-m.start
+	var tip = x+face*length
+	var cy = foot-roundi((m.bottom+m.top)*0.5)
+	if f.mode == "startup":
+		energy(v,g,f.id,x+face*roundi(charge*21),cy,10+charge*17,0.93)
+	elif duration <= m.active+4:
+		var kick = f.move in ["lk","mk","hk","ck","ak"]
+		var fade = clampf((m.active+4-duration)*0.25,0.0,1.0)
+		surge(v,[x,y],tip,cy,3+m.power,kit.accent,fade)
+		trail(v,g,f.id,1 if kick else 0,tip,cy,length,face,fade)
 
 static func bystander(v, g, first, frame, x, foot, height, flip=false):
 	var sheet = g.atlas["plaza-life"]
@@ -684,7 +767,7 @@ static func draw_pressure(v, g, f, pan):
 			for j in range(3):
 				var theta = t*0.19+j*TAU/3.0
 				energy(v,g,f.id,lead[0]+cos(theta)*32,lead[1]+sin(theta)*32,18,0.96,j)
-		if m.level != "throw" and not Body.IMPACT.has(f.move) and not charging(f,m):
+		if m.level != "throw" and not Body.IMPACT.has(f.move) and (Body.duel(g) or not charging(f,m)):
 			power(v,g,f,m,x,y,kit)
 	if f.id == 3 and f.mode in ["walk","dash","jump"]:
 		var nozzle = x-direction*43
@@ -830,7 +913,7 @@ static func hud(v, g):
 		v.box(pic_x,7,58,58,kit.accent)
 		portrait(v,g,kit.id,pic_x,7,58,i == 1)
 		v.label(kit.name,edge,19,15,W,-d,135,1)
-		if f.id >= Body.STARS.size():
+		if not g.presidents and f.id >= Body.STARS.size():
 			slant(v,edge if i == 0 else edge-131,53,131,14,4,INK,0.95)
 			v.label("Poderes de "+g.db[f.id].kit.short,edge+6*d,60,10,g.db[f.id].kit.light,-d,120,1)
 		var tag = "J1" if i == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
@@ -1090,15 +1173,22 @@ static func draw(v, g):
 			var yy = (i*67)%295+27
 			v.edge(xx,yy,xx+48+i*2,yy-7,1+i%3,g.db[g.s.fighters[g.caster].id].kit.accent,0.41)
 	psychic_backdrop(v,g,pan)
-	close_up(v,g,pan)
-	round_banner(v,g)
-	for f in g.s.fighters:
-		Body.shadow(v,g,f,pan)
-	for f in g.s.fighters:
-		attack_trail(v,g,f,pan)
-	var front = 1 if g.s.fighters[1].mode == "active" or g.s.fighters[1].y > 0 else 0
-	Body.draw(v,g,g.s.fighters[1-front],pan)
-	Body.draw(v,g,g.s.fighters[front],pan)
+	var duel = Body.duel(g)
+	if duel:
+		delegates(v,g)
+		for f in g.s.fighters:
+			field(v,g,f,pan)
+		round_banner(v,g)
+	else:
+		close_up(v,g,pan)
+		round_banner(v,g)
+		for f in g.s.fighters:
+			Body.shadow(v,g,f,pan)
+		for f in g.s.fighters:
+			attack_trail(v,g,f,pan)
+		var front = 1 if g.s.fighters[1].mode == "active" or g.s.fighters[1].y > 0 else 0
+		Body.draw(v,g,g.s.fighters[1-front],pan)
+		Body.draw(v,g,g.s.fighters[front],pan)
 	var positions = []
 	for f in g.s.fighters:
 		positions.append(draw_pressure(v,g,f,pan))
@@ -1142,5 +1232,8 @@ static func draw(v, g):
 		slant(v,cx-span*0.5-3,top,span,19,6,INK,0.94)
 		var source = kit.short+"  " if quote >= Body.STARS.size() else ""
 		v.label(source+"«"+kit.phrase+"»",cx,top+9,13,"#fff9e4",0,span-13)
+	if duel and g.s.phase == "fight" and g.s.ticks < 335 and g.mode in ["cpu","local","arcade"] and not caption and quote < 0:
+		slant(v,203,306,228,20,6,INK,0.93)
+		v.label("MUEVE TU ENERGÍA   /   S  +  DIRECCIÓN",320,316,12,GOLD,0,216,1)
 	if g.mode == "training" and g.s.phase == "fight" and not g.lab.open and not caption and quote < 0:
 		coach(v,g)

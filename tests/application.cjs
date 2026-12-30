@@ -897,7 +897,7 @@ test('quick match waits for confirmation, permits practice and challenges the sa
     const g=make();A.matchup(g,id);
     assert.equal(g.screen,'ready');assert.deepEqual(g.pick,[id,id^1]);assert.equal(g.stage,id>>1);
     const opening=JSON.stringify(g.s);wait(g,200);assert.equal(JSON.stringify(g.s),opening);
-    const cover=draw(g);assert.equal(cover.filter(x=>x[0]==='image'&&x[1].startsWith('actor-')).length,2);
+    const cover=draw(g);assert.equal(cover.filter(x=>x[0]==='image'&&x[1].startsWith(id<2?'actor-':'duel-')).length,2);
     press(g,'warmup');assert.ok(g.s.practice);wait(g,121);
     assert.equal(g.mode,'training');A.pause(g);press(g,'challenge');
     assert.equal(g.screen,'fight');assert.equal(g.mode,'cpu');assert.equal(g.s.practice,false);
@@ -1355,8 +1355,9 @@ test('all 25 South American entries render independently and have two anonymous 
     poses.add(key+info.duel.join());cuts.add(key+info.profile.join());
     A.matchup(g,i);const fixed=draw(g);
     assert.equal(g.screen,'ready');assert.notEqual(...g.pick);
-    assert.ok(fixed.some(a=>a[0]==='image'&&a[1]==='actor-'+PF.actors.fighter(g,0).id));
-    if(i>=2)assert.ok(fixed.some(a=>a[0]==='label'&&a[1].includes('Poderes de '+kit.short)));
+    assert.equal(PF.actors.fighter(g,0).id,kit.id);
+    assert.ok(fixed.some(a=>a[0]==='image'&&a[1]===(i<2?'actor-'+kit.id:key)));
+    if(i>=2)assert.ok(!fixed.some(a=>a[0]==='label'&&a[1].includes('Poderes de ')));
     A.go(g,'guide');g.guide=i;
     assert.ok(draw(g).some(a=>a[0]==='image'&&a[1]===key&&a[2]===info.duel));
     A.matchup(g,i);

@@ -139,8 +139,8 @@ func run():
 	App.start(g)
 	tick(99)
 	await shot("quest")
-	App.action(g,"mode","cpu")
-	App.action(g,"region")
+	App.action(g,"home")
+	App.action(g,"presidents")
 	g.focus = 5
 	await shot("sur")
 	App.matchup(g,21)
@@ -157,7 +157,15 @@ func run():
 	tick(1,Cmd.X)
 	tick(32)
 	await shot("caracas")
-	if surface.textures.has("editions") or captures != 27:
+	App.matchup(g,2,true,0,3)
+	tick(108)
+	tick(33,Cmd.R)
+	tick(29,Cmd.X)
+	await shot("correa")
+	App.matchup(g,7,true,1,8)
+	tick(105)
+	await shot("brasil")
+	if surface.textures.has("editions") or captures != 29:
 		push_error("Incomplete visual test")
 		failed = true
 	quit(1 if failed else 0)

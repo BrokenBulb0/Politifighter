@@ -164,7 +164,7 @@
   let requestingArt=false,artKey='';
   function canIllustrate(){
     if(requestingArt)return false;
-    const key=g.screen+'-'+g.generation+'-'+g.expanded+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
+    const key=g.screen+'-'+g.generation+'-'+g.expanded+'-'+g.presidents+'-'+g.region_page+'-'+g.stage+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
     if(artKey===key)return true;
     const needed=PF.screens.extra_art(g).filter(k=>extras.has(k));
     for(const key of retained)if(!needed.includes(key)){
@@ -429,7 +429,7 @@
     resize();
     const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,canLink:g.can_link,net:g.live?{seat:g.seat,tick:g.room.net.known.ticks,checked:g.room.checked,ready:g.room.ready,partner:g.room.partner,stalled:g.room.net.stalled}:null,art:textures.stats(),waiting,tier,expanded:g.expanded,guide:g.guide,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,canLink:g.can_link,net:g.live?{seat:g.seat,tick:g.room.net.known.ticks,checked:g.room.checked,ready:g.room.ready,partner:g.room.partner,stalled:g.room.net.stalled}:null,art:textures.stats(),waiting,tier,expanded:g.expanded,presidents:g.presidents,region:g.region_page,stage:g.stage,guide:g.guide,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
     }
     const progress=document.querySelector('#progress');
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
@@ -446,8 +446,16 @@
       }
     }
     if(location.search==='?galeria')A.action(g,'gallery');
-    if(location.search==='?sudamerica'){
-      A.action(g,'mode','cpu');A.action(g,'region');g.focus=4;
+    if(['?presidentes','?sudamerica','?america'].includes(location.search)){
+      A.action(g,'presidents');
+      if(location.search==='?sudamerica')g.focus=4;
+      if(location.search==='?america')A.action(g,'roster_page');
+    }
+    const pair=/^\?(vs|practica)=([a-z]+)-([a-z]+)(?:-([a-z]+))?$/.exec(location.search);
+    if(pair){
+      const [left,right]=pair.slice(2,4).map(name=>g.db.findIndex(d=>d.kit.id===name));
+      const plaza=PF.arena.STAGES.indexOf(pair[4]);
+      if(left>=0&&right>=0&&(!pair[4]||plaza>=0))A.matchup(g,left,pair[1]==='practica',plaza,right);
     }
     if(location.search==='?controles'){
       A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
@@ -483,7 +491,7 @@
     // Load portraits next so selecting fighters can overlap the final FX sheets.
     const title=entry==='home',preview=entry==='ready';
     const first=title||preview?[PF.arena.STAGES[g.stage],'plaza-life','broadcast',
-      'actor-bucaram','actor-milei',...(title?['logo']:[])]:reading()?g.db.slice(0,4).map(d=>d.kit.id):textures.keys;
+      'actor-bucaram','actor-milei',...(title?['logo']:PF.actors.duel(g)?g.pick.filter(n=>n<4).map(n=>'duel-'+g.db[n].kit.id):[])]:reading()?g.db.slice(0,4).map(d=>d.kit.id):textures.keys;
     const optional=PF.screens.extra_art(g).filter(k=>extras.has(k));
     for(const k of optional)retained.add(k);
     const initial=[...new Set([...first,...optional])];

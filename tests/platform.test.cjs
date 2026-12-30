@@ -191,11 +191,12 @@ test('keyboard, stick and D-pad retain selection columns and suppress repeated d
   axis(0.1,0.39);axis(0,0.91,15);assert.equal(ui.state().focus,1);
   axis(0,0);press(12);assert.equal(ui.state().focus,0);
   press(0);assert.equal(ui.state().screen,'select');
-  ui.key('ArrowDown');assert.equal(ui.state().focus,2);
-  press(15);assert.equal(ui.state().focus,3);
+  await new Promise(r=>setImmediate(r));ui.frames(2);
+  assert.ok(ui.state().presidents);ui.key('ArrowDown');assert.equal(ui.state().focus,5);
+  press(15);assert.equal(ui.state().focus,6);
   axis(0,-0.98);assert.equal(ui.state().focus,1);
   press(0);ui.frames(6);assert.equal(ui.state().focus,0);
-  axis(0,0);axis(0,0.94);assert.equal(ui.state().focus,2);
+  axis(0,0);axis(0,0.94);assert.equal(ui.state().focus,5);
   axis(0,0);axis(0,-0.99);assert.equal(ui.state().focus,0);
   axis(0,0);ui.key('NumpadEnter');assert.equal(ui.state().screen,'stage');
   assert.deepEqual([...ui.state().pick],[1,0]);
@@ -239,7 +240,7 @@ test('a slow network displays the title, then the selector, without running a hi
   ui.key('Enter');assert.equal(ui.state().screen,'fight');assert.equal(ui.nodes['#boot'].hidden,false);
   ui.key('KeyJ');ui.frames(300);assert.equal(ui.state().tick,0);
   releaseFX();await new Promise(r=>setImmediate(r));ui.frames(4);
-  assert.equal(ui.state().art.ready,23);assert.equal(calls,23);assert.equal(ui.state().waiting,false);
+  assert.equal(ui.state().art.ready,23);assert.equal(calls,35);assert.equal(ui.state().waiting,false);
   assert.ok(ui.state().tick<5);assert.equal(ui.state().held,0);
   ui.frames(110);assert.ok(ui.state().tick>100);
 });
@@ -374,7 +375,8 @@ test('mobile regional menu releases all twelve plates and loads exactly the sele
   assert.equal(ui.state().screen,'stage');assert.deepEqual([...ui.state().pick],[7,24]);
   assert.equal(ui.state().art.ready,23);
   ui.tap(128,160);await settle();ui.frames(114);
-  assert.equal(ui.state().screen,'fight');assert.equal(ui.state().art.ready,25);
+  assert.equal(ui.state().screen,'fight');assert.equal(ui.state().art.ready,29);
+  assert.match(ui.nodes['#game']['aria-label'],/LUIZ INÁCIO LULA DA SILVA contra NICOLÁS MADURO/);
   assert.ok(ui.state().tick>=100);
   ui.tap(320,69);await settle();assert.equal(ui.state().screen,'pause');
   ui.tap(310,326);await settle();assert.equal(ui.state().screen,'home');

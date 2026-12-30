@@ -91,3 +91,8 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 ## 30 de diciembre de 2026 · CI
 
 - El trabajo de navegador usa una imagen con Chromium y WebKit ya instalados y conserva los controles de publicación anteriores.
+
+## 30 de diciembre de 2026 · Duelo de poderes
+
+- La opción principal abre los 25 retratos sudamericanos. Cada elección conserva su propia figura completa durante el duelo, con efectos de energía dirigidos por el jugador.
+- Las rutas `?vs=correa-moreno-quito` y `?practica=lula-bolsonaro` aceptan parejas libres. Se mantiene el combate animado con Bucaram y Milei y la opción secundaria de prestar poderes.

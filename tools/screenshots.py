@@ -14,9 +14,11 @@ SOURCE = Path("builds/frames")
 LABELS = {
     "godot-mayo": "Abdalá Bucaram contra Javier Milei · Plaza de Mayo",
     "godot-impact": "Puño medio de Bucaram · contacto",
-    "chromium-region": "Poderes invitados · pantalla táctil",
+    "godot-correa": "Rafael Correa contra Lenín Moreno · Influjo psíquico",
+    "godot-brasil": "Lula da Silva contra Jair Bolsonaro",
+    "chromium-region": "Selección de presidentes · pantalla táctil",
     "chromium-archivo": "Archivo visual · fuentes por país",
-    "godot-sur": "Sudamérica · 25 repertorios de los doce países",
+    "godot-sur": "Sudamérica · 25 presidentes de los doce países",
     "godot-mujica": "Uruguay · poderes de Mujica y Vázquez",
     "godot-bachelet": "Michelle Bachelet · ilustración y ficha de galería",
     "godot-profiles": "Reconocimiento sin nombre ni país",

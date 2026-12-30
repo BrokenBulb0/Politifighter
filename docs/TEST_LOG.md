@@ -324,3 +324,9 @@
 ## 30 de diciembre de 2026 · Entorno del navegador
 
 En [la ejecución de 2a6db14](https://github.com/BrokenBulb0/Politifighter/actions/runs/52595063077) la descarga de dependencias del navegador dejó menos de veinte segundos para ejecutar las pruebas. Pasaron Godot y Android. El límite de tiempo interrumpió Chromium y no se publicó esa revisión. El flujo usa la [imagen oficial de Playwright](https://playwright.dev/docs/docker) a juego con el paquete de Node. La instalación directa queda como respaldo si falla la descarga de la imagen. Un fallo de las pruebas sigue bloqueando la publicación.
+
+## 30 de diciembre de 2026 · Plantilla sudamericana
+
+- Tras el ajuste del entorno, [1279b05](https://github.com/BrokenBulb0/Politifighter/actions/runs/52775225115) publicó la PWA. Se cotejaron 16 archivos públicos con el manifiesto, incluida la descarga sin conexión. Las dos entradas directas devolvieron la revisión publicada.
+- En la siguiente versión local pasaron 114 pruebas Node. La matriz de `tests/presidents.test.cjs` seleccionó las 625 parejas, comprobó los dos nombres, las figuras y el lanzamiento del definitivo de J1 con su sonido y, cuando existe, la voz correspondiente. También verificó una repetición de Correa contra Moreno tras restaurar el guardado y los dos puestos de una sala.
+- Revisión de fotogramas con JavaScriptCore y CoreGraphics a 1280 × 720 y 1592 × 720. El arranque local de Godot terminó con código 134 durante el registro de la aplicación de macOS. Se mantiene la validación gráfica de Godot y la ejecución de Android en CI.

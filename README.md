@@ -1,6 +1,16 @@
 # POLITIFIGHTER
 
-[**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+[**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?presidentes) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+
+## Duelo de poderes
+
+Elige entre 25 presidentes de los doce países sudamericanos. [Correa contra Moreno](https://brokenbulb0.github.io/Politifighter/jugar/?vs=correa-moreno-quito) y [Lula contra Bolsonaro](https://brokenbulb0.github.io/Politifighter/jugar/?vs=lula-bolsonaro) abren la previa. Pulsa **Combatir** o **Entrenar**.
+
+[![Correa usa Influjo psíquico contra Moreno en Quito](docs/qa/presidentes-quito.png)](https://brokenbulb0.github.io/Politifighter/jugar/?practica=correa-moreno-quito)
+
+Los presidentes permanecen en sus puestos con ilustraciones fijas de cuerpo entero. Mueve tu energía hacia la del rival. La marca J1 sigue el punto que proteges. Salta, esquiva, bloquea con **G**, conecta golpes con **P** o **K**, y ejecuta **S** sola o con adelante, atrás o abajo. Con la barra llena usa **X**. Puedes practicar con energía ilimitada en los enlaces de práctica.
+
+## Combate animado
 
 **Plaza de Mayo.** [Juega con Abdalá Bucaram contra Javier Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) o [empieza del lado de Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=mayo). Pulsa **Combatir** para desafiar a la CPU o **Entrenar** para practicar con energía ilimitada.
 
@@ -14,7 +24,7 @@
 
 En **Sesión extraordinaria**, una urna parlante reclama su turno y el pleno deroga la gravedad. Es una sátira ficticia. Hay dos luchadores animados con [81 poses de cuerpo entero y cuatro primeros planos por persona](references/cels/README.md). Los rostros parten de la captura que aportó el usuario. El parecido espera una prueba independiente.
 
-En **Contra CPU → Poderes invitados**, puedes cambiar quién ejecuta las técnicas y elegir entre 25 repertorios de doce países. Los dos primeros son propios. Los otros 23, incluidos [Influjo psíquico](https://brokenbulb0.github.io/Politifighter/?ensayo=correa-5) y [Protocolo Presidencial X](https://brokenbulb0.github.io/Politifighter/?ensayo=moreno-5), se prestan a Bucaram o Milei. El marcador identifica al luchador y el origen del poder. Los retratos y las ilustraciones de los invitados son fijos. Sus animaciones requieren material visual aportado por el usuario.
+Para jugar con otros presidentes, abre **Presidentes / CPU**. En **Versus local**, **Entrenamiento** o **Arcade** puedes entrar con **Todos los presidentes**. Cada jugador elige por separado. La opción secundaria **Prestar poderes** conserva el combate animado con técnicas prestadas.
 
 [**Poderes de Sudamérica**](https://brokenbulb0.github.io/Politifighter/?sudamerica) · [Archivo visual de las Américas](https://brokenbulb0.github.io/Politifighter/referencias/) · [71 fichas de 35 países](ROSTER.md) · [247 fuentes de consulta](references/FOTOS.md) · [Vestuario y diseño](references/SUDAMERICA.md)
 
