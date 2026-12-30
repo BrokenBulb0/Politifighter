@@ -87,3 +87,7 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - La entrada [Bucaram contra Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) respeta el lado de cada jugador y la plaza. La versión instalada puede abrir enlaces directos sin conexión. Los lectores de pantalla reciben los dos nombres y el escenario al entrar.
 - Los veinte golpes normales fijan los destellos y las estelas a la altura del puño o la bota de cada dibujo. Los efectos se detienen en la guardia. Se conservan el alcance, el daño, las ventanas de bloqueo y las entradas de las repeticiones.
 - Se añaden capturas del combate en Buenos Aires y comprobaciones de los cuerpos dibujados por el navegador al abrir los enlaces públicos.
+
+## 30 de diciembre de 2026 · CI
+
+- El trabajo de navegador usa una imagen con Chromium y WebKit ya instalados y conserva los controles de publicación anteriores.

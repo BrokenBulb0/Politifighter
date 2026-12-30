@@ -16,7 +16,7 @@ jobs:
   web:
     name: Simulación, controles móviles y PWA
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
         with:
@@ -42,8 +42,19 @@ jobs:
           node --test tests/*.test.cjs tests/combat.cjs tests/application.cjs
       - name: Validar en Chromium y WebKit
         run: |
-          node "$RUNNER_TEMP/pf/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
-          NODE_PATH="$RUNNER_TEMP/pf/node_modules" node tests/browser.cjs
+          # Match playwright-core exactly. The runner mirror can take 18+ minutes
+          # just to upgrade compilers for the browser dependencies.
+          image=mcr.microsoft.com/playwright:v1.56.1-noble
+          if timeout 240 docker pull "$image"; then
+            mkdir -p builds/browser
+            docker run --rm --shm-size=1g --init \
+              -v "$GITHUB_WORKSPACE:/src:ro" -v "$GITHUB_WORKSPACE/builds/browser:/src/builds/browser" \
+              -v "$RUNNER_TEMP/pf/node_modules:/deps:ro" -e NODE_PATH=/deps \
+              -w /src "$image" node tests/browser.cjs
+          else
+            node "$RUNNER_TEMP/pf/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
+            NODE_PATH="$RUNNER_TEMP/pf/node_modules" node tests/browser.cjs
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
