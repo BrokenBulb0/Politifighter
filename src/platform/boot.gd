@@ -28,6 +28,12 @@ const ASSETS = {
 	"ribbons":"res://assets/ui/ribbons.png",
 	"logo":"res://assets/ui/logo.png"
 }
+const SCENERY = {
+	"guayaquil":"res://assets/stages/ecu/guayaquil.png",
+	"obelisco":"res://assets/stages/arg/obelisco.png",
+	"lima":"res://assets/stages/per/lima.png",
+	"brasilia":"res://assets/stages/bra/brasilia.png"
+}
 const CUES = preload("res://src/audio/cues.gd").SAMPLES
 const SAVE = "user://preferences-v1.json"
 const JOY_MAP = [0,1,2,3,8,-1,9,10,11,4,5,12,13,14,15]
@@ -39,7 +45,10 @@ var preview_speaker = null
 var routes = {}
 var music_player = AudioStreamPlayer.new()
 var tracks = {}
-var stage_audio = -1
+var stage_audio = ""
+var music_gain = 0.0
+var cinema_clock = 0.0
+var has_focus = true
 var speaker = 0
 var keys = {}
 var pads = {}
@@ -83,14 +92,13 @@ func _ready():
 		textures[id] = load(ASSETS[id])
 	for cue in CUES:
 		audio[cue] = load("res://assets/audio/sfx/"+cue+".wav")
-	for stage_id in range(2):
-		for ext in ["mp3","wav"]:
-			var track = "res://assets/audio/music/"+["quito","mayo"][stage_id]+"."+ext
-			if ResourceLoader.exists(track):
-				tracks[stage_id] = load(track)
-				break
+	for cue in ["title","menu","quito","mayo","lima","brasilia","victory"]:
+		var path = "res://assets/audio/music/"+cue+".mp3"
+		if ResourceLoader.exists(path):
+			var stream = load(path)
+			stream.loop = true
+			tracks[cue] = stream
 	add_child(music_player)
-	music_player.finished.connect(music_player.play.bind(0.0))
 	for position in [-50,-25,0,25,50]:
 		var route = "PF " + str(position)
 		var bus = AudioServer.get_bus_index(route)
@@ -172,8 +180,12 @@ func _stop_input():
 			voice.stop()
 
 func _notification(what):
+	if what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_WM_WINDOW_FOCUS_IN]:
+		has_focus = true
 	var losing = what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]
 	var returning = what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN] and OS.has_feature("mobile")
+	if losing:
+		has_focus = false
 	if losing or returning:
 		# Some Android surfaces stop drawing before the last pause is observed.
 		# Revalidate held inputs and keep a suspended match paused on return.
@@ -349,6 +361,10 @@ func sync_devices():
 func _physics_process(_delta):
 	if game.is_empty() or vertical:
 		return
+	cinema_clock += Game.cinema_rate(game)
+	if cinema_clock < 1.0:
+		return
+	cinema_clock -= 1.0
 	if game.metrics.pending >= 0:
 		Pace.before_step(game,Time.get_ticks_usec())
 	Game.tick(game,read_controls(0)|latched[0],read_controls(1)|latched[1])
@@ -379,15 +395,27 @@ func _physics_process(_delta):
 			player.play()
 			speaker = (speaker+1)%speakers.size()
 	game.sounds.clear()
-	if stage_audio != game.stage:
-		music_player.stop()
-		stage_audio = game.stage
-		if tracks.has(stage_audio):
-			music_player.stream = tracks[stage_audio]
-			music_player.play()
-	music_player.volume_db = linear_to_db(maxf(0.0001,game.cfg.music/165.0))
-	music_player.stream_paused = game.screen == "pause" or game.cfg.music == 0
+	_score()
 	queue_redraw()
+
+func _score():
+	# A headless worker has no device to drain the playback queue.
+	if DisplayServer.get_name() == "headless":
+		return
+	var target = Game.track(game)
+	music_player.stream_paused = not has_focus or Game.quiet(game)
+	if music_player.stream_paused:
+		return
+	if target != stage_audio:
+		music_gain = move_toward(music_gain,0.0,0.09)
+		if music_gain <= 0.0 and tracks.has(target):
+			stage_audio = target
+			music_player.stream = tracks[target]
+			music_player.play()
+	else:
+		music_gain = move_toward(music_gain,1.0,0.06)
+	var level = 0.58 if stage_audio in ["title","menu"] else 0.72
+	music_player.volume_db = linear_to_db(maxf(0.0001,game.cfg.music/100.0*music_gain*level))
 
 func _draw():
 	if game.is_empty():
@@ -411,7 +439,9 @@ func _draw():
 	for key in needed:
 		if textures.has(key):
 			continue
-		if key.begins_with("actor-"):
+		if SCENERY.has(key):
+			textures[key] = load(SCENERY[key])
+		elif key.begins_with("actor-"):
 			var code = game.atlas.motions[key.trim_prefix("actor-")].code
 			textures[key] = load("res://assets/fighters/"+code+"/combate.png")
 		elif key.begins_with("sur") or key.begins_with("guardia"):
@@ -428,6 +458,10 @@ func _draw():
 		if tag != smoke_state:
 			smoke_state = tag
 			print("PF_DEVICE ",tag," ",game.mode," ",game.s.ticks," ",get_window().size," ",game.margin)
+
+func lens(factor,x,y):
+	var origin = canvas_origin+Vector2(x,y)*canvas_scale*(1.0-factor)
+	draw_set_transform(origin,0,Vector2.ONE*canvas_scale*factor)
 
 func box(x,y,w,h,c,a=1.0):
 	draw_rect(Rect2(x,y,w,h),Color(c,a))
@@ -470,3 +504,8 @@ func label(title,x,y,size,c,align=0,width=0,style=0):
 	if style == 2:
 		draw_string_outline(font,pos,str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,maxi(2,int(size*0.16)),Color("#090c22"))
 	draw_string(font,pos,str(title),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(c))
+
+func _exit_tree():
+	music_player.stop()
+	music_player.stream = null
+	tracks.clear()

@@ -1,6 +1,14 @@
 # POLITIFIGHTER
 
-[**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?presidentes) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+[**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?presidentes) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Historia](https://brokenbulb0.github.io/Politifighter/jugar/?historia) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+
+## [Menú principal](https://brokenbulb0.github.io/Politifighter/jugar/)
+
+Combate vs CPU, Historia, Versus local, Entrenamiento, Arcade y Tutorial abren el mismo plantel de 25. En la sala en línea cada jugador elige en su propio dispositivo. En Arcade eliges a tu luchador y el juego prepara tres rivales. En Historia elige a quién controlar y luego la biografía que quieres leer.
+
+En el navegador, toca la pantalla o pulsa una tecla para habilitar el audio. En **Ajustes → Imagen y audio** puedes ajustar la música por separado. La cámara se acerca al impacto de K.O. y recupera la velocidad antes de anunciar al vencedor. El modo de movimiento reducido evita el acercamiento y las transiciones rápidas.
+
+Además de Quito y la Plaza de Mayo, visita [el Malecón de Guayaquil](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-correa-guayaquil), [el Obelisco](https://brokenbulb0.github.io/Politifighter/jugar/?vs=milei-peron-obelisco), [la Plaza Mayor de Lima](https://brokenbulb0.github.io/Politifighter/jugar/?vs=garcia-fujimori-lima) y [el Congreso Nacional en Brasilia](https://brokenbulb0.github.io/Politifighter/jugar/?vs=lula-bolsonaro-brasilia).
 
 ## Combate cuerpo a cuerpo
 
@@ -24,9 +32,9 @@ El [duelo de energía](https://brokenbulb0.github.io/Politifighter/jugar/?energi
 
 [**Ver ambos duelos con sonido**](https://brokenbulb0.github.io/Politifighter/capturas/duelos.mp4) · [Ensayar ¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) · [Ensayar la motosierra](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-5) · [Práctica en Quito](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=quito) · [Práctica en Plaza de Mayo](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=bucaram-mayo)
 
-En **Sesión extraordinaria**, una urna parlante reclama su turno y el pleno deroga la gravedad. Es una sátira ficticia. Bucaram y Milei conservan [90 poses de cuerpo entero y cuatro primeros planos por persona](references/cels/README.md). Los otros 23 luchadores tienen [20 poses cada uno](docs/ARCHITECTURE.md#dibujo-de-luchadores). Varias técnicas comparten dibujos con tiempos y efectos distintos. El parecido espera una prueba independiente.
+La presentación de los duelos de Arcade es satírica. Bucaram y Milei conservan [90 poses de cuerpo entero y cuatro primeros planos por persona](references/cels/README.md). Los otros 23 luchadores tienen [20 poses cada uno](docs/ARCHITECTURE.md#dibujo-de-luchadores). Varias técnicas comparten dibujos con tiempos y efectos distintos. El parecido espera una prueba independiente.
 
-Para elegir cualquier pareja, abre **Presidentes / CPU**. En **Versus local**, **Entrenamiento** o **Arcade** puedes entrar con **Todos los presidentes**. Cada jugador elige por separado. La opción secundaria **Prestar poderes** conserva el combate animado con técnicas prestadas.
+Elige cada puesto por separado. La opción secundaria **Prestar poderes** conserva el combate animado con técnicas prestadas.
 
 [**Poderes de Sudamérica**](https://brokenbulb0.github.io/Politifighter/?sudamerica) · [Archivo visual de las Américas](https://brokenbulb0.github.io/Politifighter/referencias/) · [71 fichas de 35 países](ROSTER.md) · [247 fuentes de consulta](references/FOTOS.md) · [Vestuario y diseño](references/SUDAMERICA.md)
 
@@ -34,17 +42,19 @@ Prueba **Tutorial** para aprender en siete pasos. Hay arcade de tres duelos, CPU
 
 Si todavía aparecen los robots de una versión anterior, abre la [entrada directa al combate](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) con conexión. Para actualizar la copia instalada, vuelve a la portada y pulsa **Actualizar** cuando aparezca. Una vez instalada la versión actual, puedes volver a abrir los enlaces de combate sin red.
 
-En **Galería → Cuerpo** puedes [reconocer a los luchadores en acción](https://brokenbulb0.github.io/Politifighter/jugar/?prueba=combate). La prueba usa el mismo combate, sin nombres, voces ni marcador. Puedes pausar o avanzar un cuadro. Los resultados se guardan solo en tu dispositivo al completar ambas respuestas.
+También puedes [reconocer a los luchadores en acción](https://brokenbulb0.github.io/Politifighter/jugar/?prueba=combate). La prueba usa el mismo combate, sin nombres, voces ni marcador. Puedes pausar o avanzar un cuadro. Los resultados se guardan solo en tu dispositivo al completar ambas respuestas.
 
-En **Galería** hay 25 ilustraciones a mayor escala, con hechos documentados y poderes ficticios por separado. La prueba sin nombres permite elegir los [perfiles del duelo](https://brokenbulb0.github.io/Politifighter/?prueba=duelo) o los [retratos de galería](https://brokenbulb0.github.io/Politifighter/?prueba=rostros). Cada jugador piensa en un nombre, lo revela e indica si acertó. Solo se guardan las rondas completas en ese dispositivo. Cada conjunto de dibujos tiene su propio recuento.
+También puedes probar el reconocimiento de [perfiles](https://brokenbulb0.github.io/Politifighter/jugar/?prueba=duelo) o [retratos](https://brokenbulb0.github.io/Politifighter/jugar/?prueba=rostros).
 
 ## Historia
 
-En [**Historia**](https://brokenbulb0.github.io/Politifighter/?historia) se puede abrir el libro de [Bucaram](https://brokenbulb0.github.io/Politifighter/?historia=bucaram), [Milei](https://brokenbulb0.github.io/Politifighter/?historia=milei), [Correa](https://brokenbulb0.github.io/Politifighter/?historia=correa) o [Moreno](https://brokenbulb0.github.io/Politifighter/?historia=moreno). Elige Quito o Buenos Aires para empezar. Cada ciudad tiene tres capítulos y un desenlace diferente. El progreso se guarda en el dispositivo tras cada victoria. Para ganar un sello ejecuta el poder indicado y gana el combate. Con tres sellos leerás la edición extra de la ruta. Vuelve al final del libro para repetir cualquier capítulo.
+En [**Historia**](https://brokenbulb0.github.io/Politifighter/jugar/?historia) puedes usar cualquiera de los 25 luchadores para recorrer dos etapas con tres capítulos cada una por biografía. El combate es ficticio. Su resultado determina el progreso y deja intacta la [cronología documentada](docs/SOURCES.md#historia-jugable). Ejecuta el poder indicado y gana el combate para conseguir un sello. Con tres sellos se abre un dato extra. En la página final puedes repetir los capítulos.
+
+Acceso directo con el protagonista de la biografía elegida · [Bucaram](https://brokenbulb0.github.io/Politifighter/jugar/?historia=bucaram) · [Milei](https://brokenbulb0.github.io/Politifighter/jugar/?historia=milei) · [Correa](https://brokenbulb0.github.io/Politifighter/jugar/?historia=correa) · [Moreno](https://brokenbulb0.github.io/Politifighter/jugar/?historia=moreno).
 
 ## Sala privada en el navegador
 
-Abre [**Sala privada**](https://brokenbulb0.github.io/Politifighter/?sala) o entra por **Versus local → Sala privada en línea**. Ambos jugadores usan su propia pantalla, primer mando o teclas de J1. El anfitrión controla el lado izquierdo. La persona invitada controla el derecho.
+Abre [**Sala privada**](https://brokenbulb0.github.io/Politifighter/?sala) o entra por **Sala en línea** en el menú principal. Ambos jugadores usan su propia pantalla, primer mando o teclas de J1. El anfitrión controla el lado izquierdo. La persona invitada controla el derecho.
 
 1. J1 elige luchador y plaza, crea la invitación y envía el enlace por privado. Deja la sala abierta.
 2. J2 abre el enlace, elige luchador y pulsa **Conectar y crear respuesta**. Devuelve el código a J1.
@@ -113,11 +123,11 @@ node tools/balance.cjs 24
 
 Abre `builds/Politifighter.html` para jugar sin servidor. El contenido de `builds/web/` incluye el manifiesto instalable y el caché sin conexión para HTTPS. Con Godot y las plantillas de exportación instaladas, usa `bash tools/native.sh --test` para comparar ambos destinos o `bash tools/native.sh` para exportar.
 
-Los 125 especiales y definitivos suenan distintos. En **Ajustes → Imagen y audio** puedes bajar el ambiente de las plazas y mantener el sonido de los golpes. El volumen de efectos controla el conjunto. El [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) contiene 21 grabaciones reales, entre ellas las de [Bucaram](https://brokenbulb0.github.io/Politifighter/?voces=bucaram), [Milei](https://brokenbulb0.github.io/Politifighter/?voces=milei), [Correa](https://brokenbulb0.github.io/Politifighter/?voces=correa) y [Moreno](https://brokenbulb0.github.io/Politifighter/?voces=moreno). En la galería, elige **Archivo sonoro** y luego **Escuchar** o **Probar súper**. El volumen **Voces** controla las grabaciones. El texto se muestra con **Subtítulos**. Los cortes provienen de intervenciones públicas independientes de la ficción del juego. La exclamación de Milei contiene lenguaje adulto. Consulta [procedencia y licencias](references/VOICES.md).
+Los 125 especiales y definitivos suenan distintos. En **Ajustes → Imagen y audio** puedes bajar el ambiente de las plazas y mantener el sonido de los golpes. El volumen de efectos controla el conjunto. El [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) contiene 21 grabaciones reales, entre ellas las de [Bucaram](https://brokenbulb0.github.io/Politifighter/?voces=bucaram), [Milei](https://brokenbulb0.github.io/Politifighter/?voces=milei), [Correa](https://brokenbulb0.github.io/Politifighter/?voces=correa) y [Moreno](https://brokenbulb0.github.io/Politifighter/?voces=moreno). En **Ajustes → Créditos**, elige **Archivo sonoro** y luego **Escuchar** o **Probar súper**. El volumen **Voces** controla las grabaciones. El texto se muestra con **Subtítulos**. Los cortes provienen de intervenciones públicas independientes de la ficción del juego. La exclamación de Milei contiene lenguaje adulto. Consulta [procedencia y licencias](references/VOICES.md).
 
 ![Archivo de voces con la onda de la grabación seleccionada](docs/qa/listen.png)
 
-Quedan pendientes la música integrada y la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
+Queda pendiente la validación de ergonomía y rendimiento en móviles físicos. Lee [las decisiones](docs/DECISIONS.md), [la procedencia del arte](references/ART.md) y [las notas de licencias](LICENSE_NOTES.md).
 
 ## Entrenamiento
 

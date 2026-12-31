@@ -14,7 +14,7 @@ function fixture(){
     async open(k){
       if(!stores.has(k))stores.set(k,new Map());
       const files=stores.get(k);
-      return {async match(path){return files.get(path)?.clone()},async put(path,res){files.set(path,res)}};
+      return {async match(path){return files.get(path.url||path)?.clone()},async put(path,res){files.set(path,res)}};
     },
   };
   function launch(index,broken='',retry=false,navigate){
@@ -31,9 +31,9 @@ function fixture(){
     vm.runInNewContext(sw.replace(/(const current=base\+"[^"]+)/,'$1-v'+index),{
       self,caches,fetch,crypto:webcrypto,Response,Headers,URL
     });
-    return async (kind,path)=>{
+    return async (kind,path,headers={})=>{
       let completion;
-      const request={method:'GET',mode:'navigate',url:scope+path,headers:new Headers()};
+      const request={method:'GET',mode:'navigate',url:scope+path,headers:new Headers(headers)};
       events[kind]({request,respondWith:p=>completion=p,waitUntil:p=>completion=p});
       return completion;
     };
@@ -96,4 +96,17 @@ test('direct play prefers fresh code and can start from the installed release wi
   assert.equal(requests,6);
   assert.ok((await (await app('fetch','?duelo=mayo')).text()).includes('<script src="bundle.js">'));
   assert.equal(requests,6);
+});
+
+test('Offline sound supports bounded, open and tail requests from mobile players',async()=>{
+  const {launch}=fixture();
+  const app=launch(3,'',false,()=>{throw Error('music left cache')});
+  await app('install');await app('activate');
+  const path='assets/audio/music/mayo.mp3',bytes=fs.readFileSync('builds/web/'+path);
+  for(const [range,expected] of [['0-1',bytes.subarray(0,2)],['117-',bytes.subarray(117)],['-22',bytes.subarray(-22)]]){
+    const res=await app('fetch',path,{range:'bytes='+range});
+    assert.equal(res.status,206);assert.equal(res.headers.get('Content-Type'),'audio/mpeg');
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()),expected);
+  }
+  assert.equal((await app('fetch',path,{range:'bytes='+bytes.length+'-'})).status,416);
 });

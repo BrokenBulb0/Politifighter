@@ -20,6 +20,8 @@
   }
   const extras=new Set(Object.keys(bundle.images).filter(k=>k.startsWith('sur')||k.startsWith('guardia')||k.startsWith('ultimas')));
   for(const id of Object.keys(bundle.atlas.motions))extras.add('actor-'+id);
+  // Keep the extra full-size plazas off the mobile heap between visits.
+  for(const id of PF.arena.STAGES.slice(2))extras.add(id);
   const textures=PFTextures(bundle.images,mobile,extras);
   const audio={}, keys=new Set(), held=new Set();
   const listen=document.querySelector('#listen');
@@ -32,6 +34,7 @@
   }
   const lastButtons=[0,0], latched=[0,0], locks=[0,0], menuAxes=[-1,-1];
   let gen=g.generation, ratio=1, logicalWidth=640, logicalHeight=360, offset=0, portrait=false;
+  let musicUnlocked=false,scoreStamp=0;
   let last=0,elapsed=0,frames=0,fpsStart=0,quality=-1,started=false,ac=null,playing='';
   const fontStack='"Helvetica Neue", "Arial", sans-serif';
   let cabildo=false;
@@ -44,6 +47,10 @@
   }
   const titleStack='"HelveticaNeue-CondensedBlack","Impact","Arial Narrow","Helvetica Neue",sans-serif';
   const v={
+    lens(scale,x,y){
+      if(scale===1){ctx.restore();return}
+      ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.translate(-x,-y);
+    },
     box(x,y,w,h,c,a=1){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.fillRect(x,y,w,h)},
     edge(x,y,ex,ey,size,c,a=1){ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=size;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke()},
     oval(x,y,rx,ry,c,a=1){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),0,0,Math.PI*2);ctx.fill()},
@@ -83,7 +90,7 @@
     voices.clear();
     if(ac?.state==='running')ac.suspend().catch(()=>{});
     for(const m of Object.values(audio))m.pause();
-    playing='';
+    playing='';musicUnlocked=false;scoreStamp=0;
   }
   function resize(){
     const w=frame.clientWidth,h=frame.clientHeight;
@@ -142,7 +149,7 @@
     document.querySelector('#later').addEventListener('click',()=>{pendingWorker=null;showUpgrade()});
   }
   const boot=document.querySelector('#boot'),status=document.querySelector('#status');
-  const navigable=new Set(['select','stage','home','ready','gallery','blind','recognition','credits','voices','history','story','circuits','books','cover','chapter']);
+  const navigable=new Set(['select','stage','home','ready','blind','recognition','credits','voices','history','story','books','cover','chapter']);
   let entry='',tier=0,waiting=false,failed=false;
   const reading=()=>g.screen==='books'||g.screen==='cover'||g.screen==='chapter';
   let requestingCover=false;
@@ -212,17 +219,32 @@
       if(Type)try{ac=new Type({latencyHint:'interactive'})}catch{}
     }
     if(ac?.state==='suspended')ac.resume().catch(()=>{});
+    musicUnlocked=true;
     syncMusic();
   }
   function syncMusic(){
-    const track=audio[g.stage];
-    if(!track)return;
-    if(playing!==track){
-      if(playing)playing.pause();
-      playing=track;
-      track.play().catch(()=>{playing=''});
+    if(!musicUnlocked)return;
+    const next=audio[A.track(g)],muted=A.quiet(g)||document.hidden||portrait||rooms?.open();
+    const now=performance.now(),step=Math.min(80,Math.max(0,now-scoreStamp))/220;
+    scoreStamp=now;
+    if(muted||!next){
+      for(const m of Object.values(audio))if(!m.paused)m.pause();
+      playing='';
+      return;
     }
-    track.volume=g.cfg.music/100*(g.screen==='fight'?0.64:0.26);
+    const gain=g.cfg.music/100*(next===audio.menu||next===audio.title?0.58:0.72);
+    if(playing!==next){
+      next.volume=Math.min(0.025,gain);
+      playing=next;
+      next.play().catch(()=>{if(playing===next){playing='';musicUnlocked=false}});
+    }
+    for(const m of Object.values(audio)){
+      if(m===next)m.volume=Math.max(m.volume-step,Math.min(gain,m.volume+step));
+      else if(!m.paused){
+        m.volume=Math.max(0,m.volume-step);
+        if(m.volume===0){m.pause();m.currentTime=0}
+      }
+    }
   }
   const sampleCache=new Map(),routes=new Map(),voices=new Set();
   let previewNode=null;
@@ -296,8 +318,8 @@
       g.dirty=false;
       try{localStorage.setItem(key,JSON.stringify(g.cfg))}catch{volatileStorage=true}
       if(volatileStorage)A.note(g,'Ajustes temporales en este dispositivo');
-      if(playing)syncMusic();
     }
+    syncMusic();
   }
   const keyName=code=>code.replace(/^Key|^Digit|^Arrow/,'').replace('NumpadEnter','EnterPad').replace('Numpad','');
   function maskFor(list){
@@ -412,7 +434,7 @@
     if(document.hidden||portrait||rooms?.open()){last=0;requestAnimationFrame(loop);return}
     const pads=gamepadInput();
     if(loadingGate()||promptDemo){last=0;requestAnimationFrame(loop);return}
-    const delta=last===0?0:Math.min(125,now-last);last=now;elapsed+=delta;
+    const delta=last===0?0:Math.min(125,now-last);last=now;elapsed+=delta*A.cinema_rate(g);
     const a=maskFor(g.cfg.keys[0])|pads[0],b=maskFor(g.cfg.keys[1])|pads[1];
     let steps=0;
     while(elapsed>=1000/60 && steps<8){
@@ -428,25 +450,25 @@
   }
   async function start(){
     resize();
-    const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?qa';
+    const testHost=['localhost','127.0.0.1'].includes(location.hostname)&&/^\?qa(?:&prueba=(?:combate|duelo))?$/.test(location.search);
     if(testHost||(location.protocol==='file:'&&window.webkit?.messageHandlers?.pfSmoke)){
-      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,canLink:g.can_link,net:g.live?{seat:g.seat,tick:g.room.net.known.ticks,checked:g.room.checked,ready:g.room.ready,partner:g.room.partner,stalled:g.room.net.stalled}:null,art:textures.stats(),waiting,tier,expanded:g.expanded,presidents:g.presidents,region:g.region_page,stage:g.stage,guide:g.guide,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
+      globalThis.pfInspect=()=>({screen:g.screen,mode:g.mode,track:A.track(g),music:!!playing&&!playing.paused,rate:A.cinema_rate(g),canLink:g.can_link,net:g.live?{seat:g.seat,tick:g.room.net.known.ticks,checked:g.room.checked,ready:g.room.ready,partner:g.room.partner,stalled:g.room.net.stalled}:null,art:textures.stats(),waiting,tier,expanded:g.expanded,presidents:g.presidents,region:g.region_page,stage:g.stage,guide:g.guide,metrics:g.report,trial:g.trial.task===undefined?null:{task:g.trial.task,directions:g.trial.directions,peak:g.trial.peak},focus:g.focus,pick:g.pick.slice(),tick:g.s.ticks,pressed:g.touch.pressed,held:g.s.fighters[0].pad.held,otherHeld:g.s.fighters[1].pad.held,hits:g.s.fighters.map(f=>f.hp),profile:g.cfg.pad.profile,lesson:g.lesson,demo:!!g.drill.demo,w:logicalWidth,h:logicalHeight,top:g.above,margin:g.margin});
     }
     const progress=document.querySelector('#progress');
     if(location.search==='?prueba=rostros')A.action(g,'test_art',Math.floor(Math.random()*24));
-    if(location.search==='?prueba=combate')A.action(g,'test_body',Math.floor(Math.random()*2));
-    if(location.search==='?prueba=duelo')A.action(g,'test_duel',Math.floor(Math.random()*24));
+    if(location.search==='?prueba=combate'||testHost&&location.search==='?qa&prueba=combate')A.action(g,'test_body',Math.floor(Math.random()*2));
+    if(location.search==='?prueba=duelo'||testHost&&location.search==='?qa&prueba=duelo')A.action(g,'test_duel',Math.floor(Math.random()*24));
     const studio=/^\?voces(?:=([a-z]+))?$/.exec(location.search);
     if(studio){
       const who=g.db.findIndex(entry=>entry.kit.id===studio[1]);
       if(who>=0&&!g.db[who].kit.voice){
-        A.action(g,'gallery');g.guide=who;A.note(g,'Voz pendiente');
+        A.action(g,'help');g.guide=who;A.note(g,'Voz pendiente');
       }else{
         A.action(g,'voices');
         if(who>=0)g.listen_id=who;
       }
     }
-    if(location.search==='?galeria')A.action(g,'gallery');
+    if(location.search==='?galeria')A.action(g,'help');
     if(['?presidentes','?sudamerica','?america','?energia'].includes(location.search)){
       A.action(g,'presidents');
       if(location.search==='?sudamerica')g.focus=4;
@@ -465,10 +487,10 @@
     const story=/^\?historia(?:=([a-z]+))?$/.exec(location.search);
     if(story){
       const hero=g.db.findIndex(d=>d.kit.id===story[1]);
-      if(hero<0||hero>=4)A.action(g,'books');
+      if(hero<0||hero>=4)A.action(g,'mode','campaign');
       else A.action(g,'cover',hero);
     }
-    const duel=/^\?(duelo|combate)=([a-z]+)(?:-(quito|mayo))?$/.exec(location.search);
+    const duel=/^\?(duelo|combate)=([a-z]+)(?:-(quito|mayo|guayaquil|obelisco|lima|brasilia))?$/.exec(location.search);
     if(duel){
       const lead=duel[2]==='quito'?0:duel[2]==='mayo'?1:g.db.findIndex(d=>d.kit.id===duel[2]);
       const stage=PF.arena.STAGES.indexOf(duel[3]||duel[2]);
@@ -480,7 +502,7 @@
     if(link){
       const id=g.db.findIndex(d=>d.kit.id===link[2]);
       if(id>=0){
-        A.action(g,link[1]==='galeria'?'gallery':'help');g.guide=id;
+        A.action(g,'help');g.guide=id;
         if(link[1]==='ensayo'&&link[3]){
           const slot=Number(link[3])-1;
           if(slot>=PF.drill.THROW)g.guide_tab=1;
@@ -502,6 +524,7 @@
     await Promise.all([loadFont(),textures.load(initial,quality,progress),cover]);
     if(first===textures.keys)tier=2;
     for(const [k,url] of Object.entries(bundle.tracks)){
+      if(typeof Audio==='undefined')continue;
       const track=new Audio(url);track.preload='none';track.loop=true;audio[k]=track;
     }
     for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
@@ -528,7 +551,7 @@
     if(tier!==2){
       progress.max=textures.keys.length;
       const fighters=g.db.slice(0,4).flatMap(d=>[d.kit.id,'duel-'+d.kit.id]);
-      const remaining=[...fighters,'actor-bucaram','actor-milei','logo',...PF.arena.STAGES,'plaza-life','broadcast'].filter(key=>!textures.has(key));
+      const remaining=[...fighters,'actor-bucaram','actor-milei','logo',...PF.arena.STAGES.slice(0,2),'plaza-life','broadcast'].filter(key=>!textures.has(key));
       await textures.load(remaining,quality,progress);tier=1;
       await textures.load(textures.keys.filter(key=>!textures.has(key)),quality,progress);
       tier=2;

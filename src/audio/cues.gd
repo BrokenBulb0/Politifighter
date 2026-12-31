@@ -157,19 +157,19 @@ static func scene(g):
 		return
 	for e in g.s.events:
 		if e.kind == "round_end":
-			atmosphere(g,"crowd",103 if g.stage == 0 else 93,60,0)
+			atmosphere(g,"crowd",[103,93,108,96,100,105][g.stage],60,0)
 	if g.s.freeze > 0 or g.s.phase not in ["fight","intro"]:
 		return
 	var t = g.motion
-	var side = 1 if g.stage == 0 else -1
+	var side = 1 if g.stage%2 == 0 else -1
 	if t%521 == 8:
-		atmosphere(g,"quito_air" if g.stage == 0 else "mayo_air",97 if t%1042 == 8 else 105,31,0)
+		atmosphere(g,"quito_air" if g.stage in [0,2,4] else "mayo_air",97 if t%1042 == 8 else 105,31,0)
 	if g.cfg.calm:
 		return
 	if g.cfg.quality >= 2:
 		if (t+g.stage*83)%259 == 150:
 			atmosphere(g,"shutter",103,32,-50*side)
 		if (t*2+319*g.stage)%1460 in [408,409]:
-			atmosphere(g,"scooter",97+g.stage*7,23,-25*side)
+			atmosphere(g,"scooter",97+(g.stage%3)*7,23,-25*side)
 	if g.cfg.quality >= 1 and (t+140*g.stage)%623 == 480:
-		atmosphere(g,"wings",114-g.stage*11,37,-25)
+		atmosphere(g,"wings",114-(g.stage%3)*11,37,-25)

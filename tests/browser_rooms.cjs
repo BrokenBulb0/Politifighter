@@ -25,11 +25,11 @@ module.exports=async function testRooms(browser,base,capture){
   try{
     await host.goto(base+'?qa');
     await wait(host,()=>typeof pfInspect==='function'&&pfInspect().canLink);
-    await press(host,503,160);await game(host,'select');
-    await press(host,350,332);
+    await press(host,174,169);
     await host.locator('#makeCode').waitFor();
+    assert.equal(await host.locator('#myFighter option').count(),25);
     await host.locator('#myFighter').selectOption('2');
-    await host.locator('#myPlace').selectOption('1');
+    await host.locator('#myPlace').selectOption('2');
     assert.ok(await host.locator('#useStun').evaluate(e=>!e.checked));
     await host.screenshot({path:path.join(capture,'chromium-lobby.png')});
     await host.locator('#makeCode').click();
@@ -52,10 +52,10 @@ module.exports=async function testRooms(browser,base,capture){
     for(const p of pages){
       assert.ok(await p.evaluate(()=>Array.from(document.querySelectorAll('#room input[type=text]')).every(el=>!el.value)));
       await wait(p,()=>Array.from(document.querySelectorAll('#confirmedRoom img')).every(i=>i.naturalWidth>0));
-      assert.match(await p.locator('#leftName').innerText(),/bucaram/i);
-      assert.match(await p.locator('#rightName').innerText(),/milei/i);
-      assert.match(await p.locator('#leftPowers').innerText(),/correa/i);
-      assert.match(await p.locator('#rightPowers').innerText(),/moreno/i);
+      assert.match(await p.locator('#leftName').innerText(),/correa/i);
+      assert.match(await p.locator('#rightName').innerText(),/moreno/i);
+      assert.match(await p.locator('#leftPowers').innerText(),/influjo/i);
+      assert.match(await p.locator('#rightPowers').innerText(),/protocolo/i);
       assert.ok(await p.locator('#room').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     }
     await guest.screenshot({path:path.join(capture,'chromium-room.png')});

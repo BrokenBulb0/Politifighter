@@ -9,9 +9,9 @@ const W = "#fff8df"
 const GOLD = "#ffda44"
 const SKY = "#66f4f4"
 const RED = "#ff4933"
-const STAGES = ["quito","mayo"]
-const NAMES = ["PLAZA GRANDE","PLAZA DE MAYO"]
-const CITIES = ["QUITO  /  ECUADOR","BUENOS AIRES  /  ARGENTINA"]
+const STAGES = ["quito","mayo","guayaquil","obelisco","lima","brasilia"]
+const NAMES = ["PLAZA GRANDE","PLAZA DE MAYO","MALECÓN","OBELISCO","PLAZA MAYOR","CONGRESO NACIONAL"]
+const CITIES = ["QUITO  /  ECUADOR","BUENOS AIRES  /  ARGENTINA","GUAYAQUIL  /  ECUADOR","BUENOS AIRES  /  ARGENTINA","LIMA  /  PERÚ","BRASILIA  /  BRASIL"]
 
 static func display_type(title, size, style):
 	return style > 0 and (size >= 20 or title.to_upper() == title)
@@ -178,7 +178,7 @@ static func plaza_news(v, g, pan, seam):
 	var t = 0 if g.cfg.calm else g.motion
 	var q = g.cfg.quality
 	var sheet = g.atlas.broadcast
-	var local = g.stage
+	var local = g.stage%2
 	var reverse = local == 1
 	# The arm and flag sweep across the cell. Anchor at the midpoint
 	# between the spectator's shoes instead of the sprite's centre.
@@ -190,8 +190,9 @@ static func plaza_news(v, g, pan, seam):
 	var h = roundi(cut[3]*0.195)
 	var w = roundi(cut[2]*0.195)
 	var ox = roundi((pivot-cut[0])*0.195)
-	v.oval(xx,seam-2,13,2,INK,0.39)
-	v.image("broadcast",cut,xx-ox,seam-h-3,w,h,false,0.96)
+	if g.stage < 4:
+		v.oval(xx,seam-2,13,2,INK,0.39)
+		v.image("broadcast",cut,xx-ox,seam-h-3,w,h,false,0.96)
 	if q < 1:
 		return
 	var wind = (t+257*local)%571
@@ -224,7 +225,7 @@ static func plaza_news(v, g, pan, seam):
 static func crowd(v, g, pan, seam):
 	var t = 0 if g.cfg.calm else g.motion
 	var q = g.cfg.quality
-	var inverse = g.stage == 1
+	var inverse = g.stage%2 == 1
 	var near = 564 if inverse else 76
 	var far = 640-near
 	plaza_news(v,g,pan,seam)
@@ -259,7 +260,7 @@ static func stage(v, g, pan, faded=false):
 	var t = 0 if g.cfg.calm else g.motion
 	var pad = g.border
 	# Far facade, paving and nearest spectators move at three different camera speeds.
-	var cutoff = 650 if g.stage == 0 else 674
+	var cutoff = [650,674,683,644,675,615][g.stage]
 	var seam = roundi(cutoff*360.0/887.0)
 	var sky = seam+g.above
 	var street = 360-seam+g.below
@@ -277,7 +278,7 @@ static func stage(v, g, pan, faded=false):
 			var flap = 3*sin(t*0.3+i)
 			v.edge(xx-4,y-flap,xx,y,1,"#252742",0.78)
 			v.edge(xx,y,xx+4,y-flap,1,"#252742",0.78)
-		for j in range(6):
+		for j in range(6 if g.stage < 2 else 0):
 			var lx = bg + [32,55,201,360,533,672][j] if g.stage == 0 else bg + [25,86,190,490,580,660][j]
 			lx = bg+(lx-bg)*span/720.0
 			var ly = 152 if g.stage == 0 else 181
@@ -535,6 +536,95 @@ static func effect(v, g, fx, pan, quality):
 		var dy = sin(a)*(9+u*(26+j))
 		v.edge(x+dx,y+dy+u*u*16,x+dx*1.36,y+dy*1.4+u*u*16,1+j%3,color,1.0-u)
 
+# Draw a segmented ellipse from the same phase as the fighter. The gap
+# makes rotation legible, even for an untextured shield or a reflected shot.
+static func arc(v,cx,cy,rx,ry,angle,sweep,width,tint,opacity):
+	var px = cx+rx*cos(angle)
+	var py = cy+ry*sin(angle)
+	for i in range(1,9):
+		var a = angle+sweep*i/8.0
+		var nx = cx+rx*cos(a)
+		var ny = cy+ry*sin(a)
+		v.edge(px,py,nx,ny,width,tint,opacity*(0.22+0.097*i))
+		px = nx
+		py = ny
+	diamond(v,px,py,width+0.8,tint,opacity)
+
+# The wind-up converges on the moving hand or wheel. On release the
+# accent follows the real move, not a second independent animation timer.
+static func signature(v,g,f,m,x,y,point):
+	if g.cfg.calm or g.cfg.quality == 0 or f.move not in B.KEYS:
+		return
+	var age = f.age-m.start
+	var ultimate = f.move == "super"
+	var kit = g.db[f.id].kit
+	var light = kit.light
+	var ink = kit.accent
+	var face = f.face
+	var theme = PALETTE[f.id]
+	var turn = f.age*face*(0.18+theme*0.038)
+	if age <= 0:
+		var u = f.age/float(m.start)
+		var radius = (13 if ultimate else 8)+(1.0-u)*(54 if ultimate else 28)
+		var opacity = minf(1.0,2.4*u)
+		for j in range(3 if ultimate else 2):
+			var a = turn+j*(2.094 if ultimate else PI)
+			arc(v,point[0],point[1],radius,radius*(0.57+theme*0.13),a,face*1.32,2 if ultimate else 1,light if j%2 == 0 else ink,opacity)
+		if ultimate:
+			var ground = 37+44*u
+			v.oval(x,y-2,ground,6,ink,u*0.32)
+			for j in range(2):
+				arc(v,x,y-2,ground,ground*0.13,j*PI-turn,face*2.52,2,light,opacity*0.86)
+		return
+	if m.has("shot") or age > m.active+6:
+		return
+	var fade = minf(1.0,(m.active+7-age)/7.0)
+	var progress = minf(1.0,age/float(m.active))
+	var reach = B.reach(f,m)
+	var mid = y-(m.top+m.bottom)*0.5
+	if B.counters(m):
+		# Two leaves seal around the guard, then peel away in recovery.
+		for j in range(2):
+			arc(v,x+face*29,mid,25+8*sin(progress*PI),45,turn+j*PI,face*2.32,2,light,fade)
+	elif f.move == "s3":
+		for j in range(2):
+			arc(v,x+face*7,y-m.bottom,face*maxf(28,reach-9-j*8),m.top-m.bottom,-0.1-progress*1.05,-0.77,2,light if j == 0 else ink,fade)
+	elif ultimate:
+		var extent = maxf(35,reach)
+		for j in range(3):
+			var u = (age*6+j*29)%87/87.0
+			var px = x+face*(23+(extent-23)*u)
+			var radius = (16+u*35)*fade
+			if theme == 0:
+				# Acoustic waves spread from the release point.
+				arc(v,px,mid,face*radius*0.37,radius,-1.37,2.74,2,light,fade*(1-u*0.5))
+			elif theme == 1:
+				# Sparks scatter tangentially off the cutting edge.
+				var a = turn+2.094*j
+				var end = x+face*extent*0.78
+				var xx = end+cos(a)*radius
+				var yy = mid+sin(a)*radius
+				v.edge(xx,yy,xx-sin(a)*29,yy+cos(a)*29,2,light,fade)
+				v.edge(xx,yy,xx-sin(a)*10,yy+cos(a)*10,1,W,fade)
+			elif theme == 2:
+				# Counterrotating psychic orbits spiral toward the target.
+				arc(v,px,mid,12+radius*0.37,radius,turn+j*2.09,face*3.55,2,light,fade)
+			else:
+				# Short thrust plumes vent behind the powered chassis.
+				var back = x-face*29
+				var cy = y-16-j*11
+				var jet = 27+u*51
+				v.poly([back,cy-6,back-face*jet,cy+5,back,cy+6],ink,fade*0.86)
+				v.edge(back,cy,back-face*jet*0.71,cy+2,3,light,fade)
+	else:
+		# Stagger the two trails along the low or standing strike.
+		for j in range(2):
+			var t = clampf(progress*1.6-0.26*j,0.0,1.0)
+			var tip = x+face*reach*(0.48+0.52*t)
+			var cy = mid+(1-j*2)*(7+13*sin(t*PI))
+			v.edge(tip-face*reach*0.27,cy+4,tip,cy,2,light,fade*(1-t*0.57))
+			diamond(v,tip,cy,2.5,light,fade)
+
 static func power(v, g, f, m, x, y, kit):
 	var face = f.face
 	var hand = x+face*49
@@ -765,6 +855,7 @@ static func draw_pressure(v, g, f, pan):
 		trail(v,g,f.id,3,x+kit.wide*f.dash_x,mid,71+mini(f.dash,10)*2,f.dash_x,0.91)
 	if f.move != "":
 		var m = B.move_data(g.db,f)
+		signature(v,g,f,m,x,y,lead)
 		if f.mode in ["startup","active"] and m.level != "throw" and m.power >= 4 and f.move != "super":
 			var strength = 1.0 if f.mode == "active" else f.age/float(m.start)
 			energy(v,g,f.id,lead[0],lead[1],15+strength*16,0.42+0.29*strength)
@@ -1229,10 +1320,29 @@ static func close_up(v,g,pan):
 		if charging(f,m):
 			power(v,g,f,m,x,y,g.db[f.id].kit)
 
+# Only transform the scene. The HUD and buttons stay at their exact tap
+# coordinates. Ease out before the winner's banner, including double KOs.
+static func final_camera(v,g,pan):
+	if g.cfg.calm or not B.knockout(g.s):
+		return 0.0
+	var age = B.OUTRO-g.s.pause_ticks
+	if age < 0 or age >= 68:
+		return 0.0
+	var u = minf(1.0,(age+1)/10.0)*minf(1.0,(68-age)/31.0)
+	u = u*u*(3.0-2.0*u)
+	var left = g.s.fighters[0].x/4.0-64-pan
+	var right = g.s.fighters[1].x/4.0-64-pan
+	var down = left if g.s.winner == 1 else right
+	var center = clampf((left+right+down)*0.333333,60,580)
+	var scale = 1.0+u*clampf(0.31-absf(left-right)*0.00047,0.06,0.25)
+	v.lens(scale,center,207)
+	return u
+
 static func draw(v, g):
 	var pan = roundi(g.pan)
 	if g.shake > 0 and not g.cfg.calm:
 		pan += [1,-3,2,-1][g.s.ticks%4]
+	var zoom = final_camera(v,g,pan)
 	stage(v,g,pan)
 	v.box(-g.border,-g.above,640+2*g.border,360+g.above+g.below,"#18112f",0.12)
 	var film = g.film
@@ -1253,10 +1363,12 @@ static func draw(v, g):
 		delegates(v,g)
 		for f in g.s.fighters:
 			field(v,g,f,pan)
-		round_banner(v,g)
+		if zoom <= 0.0:
+			round_banner(v,g)
 	else:
 		close_up(v,g,pan)
-		round_banner(v,g)
+		if zoom <= 0.0:
+			round_banner(v,g)
 		for f in g.s.fighters:
 			Body.shadow(v,g,f,pan)
 		for f in g.s.fighters:
@@ -1275,6 +1387,16 @@ static func draw(v, g):
 		var x = shot.x/4.0-64-pan
 		var y = 282-shot.y/4.0
 		var sender = g.s.fighters[shot.owner].id
+		if not g.cfg.calm and g.cfg.quality > 0:
+			var face = 1 if shot.dx > 0 else -1
+			var tint = g.db[sender].kit.light
+			for j in range(3):
+				var a = j*2.094+g.motion*0.31
+				var distance = 25+j*11
+				var py = y+sin(a)*9
+				v.edge(x-face*distance,py,x-face*9,y+sin(a+0.9)*8,2,tint,0.68-j*0.13)
+				diamond(v,x-face*distance,py,2,tint,0.8-j*0.2)
+			arc(v,x,y,face*15,20,g.motion*0.27,2.46,2,tint,0.91)
 		energy(v,g,sender,x,y,54,0.87)
 		technique(v,g,sender,0,x,y,34 if sender == 2 else 44,1 if shot.dx > 0 else -1)
 	var quote = -1
@@ -1293,6 +1415,12 @@ static func draw(v, g):
 	for f in g.s.fighters:
 		if f.move == "throw":
 			grapple(v,g,f,pan)
+	if zoom > 0.0:
+		v.lens(1.0,0,0)
+		round_banner(v,g)
+		var matte = roundi(zoom*23)
+		v.box(-g.border,-g.above,640+2*g.border,matte+g.above,INK,zoom*0.9)
+		v.box(-g.border,360-matte,640+2*g.border,matte+g.below,INK,zoom*0.9)
 	hud(v,g)
 	var caption = film > 0 and g.mode not in ["tutorial","drill"] and g.cfg.subtitles
 	indicators(v,g,positions,pan)

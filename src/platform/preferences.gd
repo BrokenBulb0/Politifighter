@@ -83,7 +83,7 @@ static func history(dest,rows,count):
 			continue
 		if src.mode not in ["local","cpu","arcade","online","campaign"] or not J.bounded(src.get("win",-1),0,1):
 			continue
-		if not J.bounded(src.get("a",-1),0,count-1) or not J.bounded(src.get("b",-1),0,count-1) or not J.bounded(src.get("arena",-1),0,1):
+		if not J.bounded(src.get("a",-1),0,count-1) or not J.bounded(src.get("b",-1),0,count-1) or not J.bounded(src.get("arena",-1),0,5):
 			continue
 		if not vector(src.get("p",0),2) or not J.bounded(src.p[0],0,2) or not J.bounded(src.p[1],0,2):
 			continue

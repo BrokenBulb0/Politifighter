@@ -86,7 +86,7 @@ def main():
     def point(x,y):
         return str(round(w/2+(x-320)*scale)),str(round(h/2+(y-180)*scale))
 
-    for x,y,target in [(493,202,"select.0."),(300,100,"select.1."),(490,100,"stage.1."),
+    for x,y,target in [(493,202,"select.0."),(300,90,"select.1."),(370,90,"stage.1."),
                        (130,140,"fight.1.fight.0 training")]:
         adb("shell","input","tap",*point(x,y))
         expect(target)

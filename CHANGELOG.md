@@ -109,3 +109,10 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Se puede elegir el modo de energía en la selección y reproducir duelos guardados con su presentación original.
 - En la galería, la prueba de cuerpo utiliza la ficha abierta y su rival. Los ensayos y las historias muestran los cuerpos de sus protagonistas.
 - El control de publicación comprueba la presencia de las 25 hojas y las sumas de los archivos publicados.
+
+## 31 de diciembre de 2026 · Seis escenarios y selección completa
+
+- Se retiró la Galería. Los seis modos abren los 25 luchadores. La sala privada identifica a cada participante por su retrato y técnica reales dentro del juego.
+- Historia incluye cuatro biografías y 24 capítulos. El jugador escoge el luchador independientemente de la cronología. Se conservan los sellos.
+- Se incorporaron Guayaquil, Obelisco, Lima y Brasilia, siete temas originales y transiciones entre pantallas.
+- Las técnicas tienen carga y descarga animadas. El K.O. incluye acercamiento y cámara lenta, con controles fijos y ajustes de movimiento reducido.

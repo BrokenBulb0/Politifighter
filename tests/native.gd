@@ -12,6 +12,10 @@ var operation_count = 0
 var stills = []
 var actors = {}
 
+func lens(factor,_x,_y):
+	check(factor >= 1.0 and factor <= 1.25,"Invalid KO camera zoom")
+	operation_count += 1
+
 func box(_x,_y,_width,_height,_color,_a=1.0):
 	operation_count += 1
 
@@ -36,7 +40,7 @@ func label(title,_x,_y,sz,_color,_align=0,_w=0,_style=0):
 
 func image(id,src,x,y,w,h,flip=false,alpha=1.0):
 	operation_count += 1
-	check(Boot.ASSETS.has(id) or actors.has(id) or id=="editions" or id.begins_with("ultimas") or id.begins_with("sur") or id.begins_with("guardia"),"Unknown texture "+id)
+	check(Boot.ASSETS.has(id) or Boot.SCENERY.has(id) or actors.has(id) or id=="editions" or id.begins_with("ultimas") or id.begins_with("sur") or id.begins_with("guardia"),"Unknown texture "+id)
 	check(w > 0 and h > 0 and alpha >= 0 and alpha <= 1.0,"Invalid texture dimensions")
 	if id in ["bucaram","milei","correa","moreno"] or id.begins_with("duel-") or id.begins_with("sur") or id.begins_with("guardia"):
 		stills.append([id,src,x,y,w,h,flip,alpha])
@@ -65,7 +69,7 @@ func check_screens(g):
 	var test_game = g.duplicate(true)
 	for extra in [0,80]:
 		App.layout(test_game,extra,extra)
-		for screen in ["home","select","stage","story","settings","credits","edit","bind","guide","gallery","blind","recognition","history","graduate","pause","fight"]:
+		for screen in ["home","select","stage","story","settings","credits","edit","bind","guide","blind","recognition","history","graduate","pause","fight"]:
 			test_game.screen = screen
 			for profile in range(3):
 				test_game.cfg.pad.profile = profile
@@ -79,8 +83,7 @@ func check_screens(g):
 			render_frame(test_game)
 		press(test_game,"book",1)
 	press(test_game,"back")
-	press(test_game,"gallery")
-	press(test_game,"test_art")
+	App.action(test_game,"test_art")
 	for j in range(4):
 		press(test_game,"reveal")
 		press(test_game,"assess",j%2)
@@ -88,16 +91,16 @@ func check_screens(g):
 	for i in range(test_game.cfg.recognition.size()):
 		check(test_game.cfg.recognition[i][1] == (1 if i in test_game.order else 0),"Unexpected portrait result")
 	press(test_game,"back")
-	press(test_game,"test_duel")
+	App.action(test_game,"test_duel")
 	for j in range(4):
 		check(test_game.duel_test and test_game.screen == "blind" and not test_game.revealed,"Duel test revealed a name")
 		press(test_game,"reveal")
 		press(test_game,"assess",1)
 	for j in range(4):
 		check(test_game.cfg.profiles[j] == [1,1],"Duel test result missing")
-		check(test_game.cfg.recognition[j][1] == 1,"Gallery test changed")
+		check(test_game.cfg.recognition[j][1] == 1,"Portrait test changed")
 	press(test_game,"back")
-	press(test_game,"test_body")
+	App.action(test_game,"test_body")
 	var old = test_game.s.duplicate(true)
 	for j in range(2):
 		check(test_game.body_test and test_game.order.size() == 2,"Two fighters per body test")
@@ -116,13 +119,10 @@ func check_screens(g):
 	check(test_game.screen == "recognition" and test_game.study.is_empty(),"Body test should discard its bout")
 	check(test_game.cfg.bodies[0][1] == 1 and test_game.cfg.bodies[1][1] == 1,"Standalone body test")
 	press(test_game,"back")
-	press(test_game,"back")
-	check(test_game.screen == "home","Exit gallery")
+	check(test_game.screen == "home","Exit study")
 	for i in range(4):
 		var match_vm = g.duplicate(true)
 		press(match_vm,"mode","training")
-		if i > 0:
-			press(match_vm,"region")
 		press(match_vm,"fighter",i)
 		press(match_vm,"fighter",(i+1)%4)
 		press(match_vm,"stage",i%2)
@@ -423,13 +423,13 @@ func check_menus(g):
 	check(sample.expanded and sample.focus == 6,"D-pad should retain the guest column")
 	App.steer(sample,14)
 	check(sample.focus == 5,"Left across the guest row")
-	press(sample,"region")
+	press(sample,"borrow")
 	App.go(sample,"select",1)
 	render_frame(sample)
 	App.steer(sample,13)
-	check(not sample.expanded and sample.focus == 3,"D-pad should retain the fighter column")
+	check(sample.expanded and sample.focus == 6,"D-pad should retain the same column with guest moves")
 	App.steer(sample,14)
-	check(sample.focus == 2,"Left across the fighter row")
+	check(sample.focus == 5,"Left across the alternate row")
 	check(App.menu_stick(0.8,-0.11,-1) == 15 and App.menu_stick(0.45,0.0,15) == 15,"Stick hysteresis")
 	check(App.menu_stick(-0.1,0.2,15) == -1,"Stick neutral")
 	sample.capture = 4
@@ -442,8 +442,7 @@ func check_menus(g):
 func check_books(g):
 	var sample = g.duplicate(true)
 	App.go(sample,"home")
-	press(sample,"circuits")
-	press(sample,"books")
+	App.action(sample,"books")
 	for actor in range(4):
 		press(sample,"cover",actor)
 		for route in range(2):

@@ -127,11 +127,11 @@ async function verify(name){
         await tap(512,81);await tap(226,221);await tap(539,322);await wait('home');
       }
       if(w===667){
-        await tap(490,118);await wait('circuits');await tap(477,172);await wait('books');
+        await tap(490,118);await wait('select');await tap(438,90);await wait('books');
         await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,24);
         await tap(410,147);await wait('cover');await tap(470,249);await wait('chapter');
         await tap(364,309);await wait('fight');
-        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,24);
+        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,25);
         await page.keyboard.press('Escape');await wait('pause');
         await tap(308,241);await wait('home');
         await tap(382,319);await wait('guide');
@@ -142,13 +142,13 @@ async function verify(name){
         await tap(531+(await state()).w/2-320,252);await wait('mastered');
         assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')).drills.slice(0,4)),[0,0,1,0]);
         await tap(389,302);await wait('guide');await tap(553,325);await wait('home');
-        await tap(476,319);await wait('gallery');
-        await tap(324,320);await tap(422,320);await wait('blind');
+        const qa='http://127.0.0.1:'+server.address().port+'/Politifighter/?qa';
+        await page.goto(qa+'&prueba=duelo');await wait('blind');
         for(let i=0;i<4;i++){await tap(466,198);await tap(464,240)}
-        await wait('recognition');await tap(544,312);await wait('gallery');
+        await wait('recognition');await tap(544,312);await wait('home');
         const who=(await state()).guide;
         const foe=await page.evaluate(i=>PF_ASSETS.league.kits[i].foe??(i^1),who);
-        await tap(515,320);await wait('blind');
+        await page.goto(qa+'&prueba=combate');await wait('blind');
         await tap(376,314);await tap(470,314);
         for(let i=0;i<2;i++){
           await wait('blind');await tap(456,193);await tap(475,192);
@@ -156,12 +156,11 @@ async function verify(name){
         await wait('recognition');
         const results=await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')).bodies);
         assert.deepEqual([results[who],results[foe]],[[1,1],[1,1]]);
-        await tap(544,312);await wait('gallery');
-        await tap(557,321);await wait('home');
+        await tap(544,312);await wait('home');
       }
       if(phone){
         await tap(498,201);await wait('select');
-        await tap(300,100);await tap(490,100);
+        await tap(300,90);await tap(370,90);
         await wait('stage');await tap(130,140);
       }else{
         await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');
@@ -274,7 +273,7 @@ async function verify(name){
         await page.keyboard.press('Enter');
         await page.keyboard.press('Escape');
         await page.waitForSelector('#game[data-screen="home"]');
-        for(const [query,screen] of [['?prueba=combate','blind'],['?sudamerica','select'],['?galeria=chavez','gallery'],['?voces=maduro','voices'],['?tecnicas=venetiaan','guide'],['?ensayo=petro-5','fight'],['?combate=mujica','ready'],['?historia','books'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','gallery'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?prueba=combate','blind'],['?sudamerica','select'],['?galeria=chavez','guide'],['?voces=maduro','voices'],['?tecnicas=venetiaan','guide'],['?ensayo=petro-5','fight'],['?combate=mujica','ready'],['?historia','select'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','guide'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
           if(screen==='ready'){
@@ -290,6 +289,10 @@ async function verify(name){
           ['duelo=milei-quito',/JAVIER MILEI contra ABDALÁ BUCARAM en PLAZA GRANDE/],
           ['duelo=mayo',/JAVIER MILEI contra ABDALÁ BUCARAM en PLAZA DE MAYO/],
           ['practica=correa-moreno-quito',/RAFAEL CORREA contra LENÍN MORENO en PLAZA GRANDE/],
+          ['practica=lula-bolsonaro-brasilia',/LUIZ INÁCIO LULA DA SILVA contra JAIR BOLSONARO en CONGRESO NACIONAL/],
+          ['practica=bucaram-correa-guayaquil',/MALECÓN/],
+          ['practica=milei-peron-obelisco',/OBELISCO/],
+          ['practica=garcia-fujimori-lima',/PLAZA MAYOR/],
           ['practica=lula-bolsonaro-mayo',/LUIZ INÁCIO LULA DA SILVA contra JAIR BOLSONARO en PLAZA DE MAYO/]
         ]){
           await page.goto(base+'jugar/?'+query);
@@ -308,7 +311,6 @@ async function verify(name){
       if(w===667){
         await page.goto(base+'?qa');await wait('home');
         await tap(498,201);await wait('select');
-        await tap(358,318);
         await page.waitForFunction(()=>pfInspect().expanded&&pfInspect().art.ready===35&&!pfInspect().waiting);
         // Lula and Maduro occupy different sheets. Neither should keep the
         // twelve menu sheets resident through the fight.

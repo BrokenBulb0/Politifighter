@@ -51,6 +51,17 @@ func render(_ frame:[Any],scale:Int=2) -> CGImage {
             let col=color(a[i] as! String)
             c.setFillColor(col);c.setStrokeColor(col);c.setAlpha(n(i+1,1))
         }
+        if a[0] as? String == "lens" {
+            if n(1) == 1 {
+                c.restoreGState()
+            } else {
+                c.saveGState()
+                c.translateBy(x:n(2),y:n(3))
+                c.scaleBy(x:n(1),y:n(1))
+                c.translateBy(x:-n(2),y:-n(3))
+            }
+            continue
+        }
         c.saveGState()
         switch a[0] as! String {
         case "box":

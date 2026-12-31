@@ -6,6 +6,7 @@ const vm=require('node:vm');
 const bundle=fs.readFileSync('builds/web/bundle.js','utf8');
 const runtime=fs.readFileSync('builds/web/runtime.js','utf8');
 
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function shell(w,h,mobile=true,saved={},insets={},resources={},onImage=null){
   const target=()=>({
     listeners:{},style:{},dataset:{},hidden:false,
@@ -62,7 +63,7 @@ test('DOM adapter handles landscape, captures, releases, blur, resize and gamepa
   for(const [w,h] of [[568,320],[667,375],[844,390],[932,430],[1024,768],[1920,1080]]){
     const {state,window,doc,nodes,field,frames,point,tap,saved}=await shell(w,h);
     tap(481,199);assert.equal(state().screen,'select');
-    tap(304,109);tap(489,116);tap(168,144);
+    await flush();frames(1);tap(300,90);tap(370,90);await flush();frames(1);tap(168,144);
     assert.equal(state().mode,'training');frames(122);
     const offset=state().margin;
     point('pointerdown',77,120-offset,273);point('pointerdown',44,588+offset,292);
@@ -87,7 +88,7 @@ test('keyboard preserves sub-frame taps, pause clears inputs and preferences per
   const b=await shell(1280,720,false,a.saved);
   assert.equal(b.state().profile,1);
   for(let i=0;i<3;i++)b.key('ArrowDown');
-  for(let i=0;i<4;i++)b.key('Enter');
+  b.key('Enter');await flush();b.frames(1);b.key('Enter');b.key('Enter');await flush();b.frames(1);b.key('Enter');
   assert.equal(b.state().mode,'training');b.frames(110);
   b.key('KeyJ');b.frames(1);assert.equal(b.state().held,16);b.frames(2);assert.equal(b.state().held,0);
   b.window.emit('keydown',{code:'KeyD'});b.frames(3);assert.equal(b.state().held,2);
@@ -113,7 +114,7 @@ test('mobile versus keeps one controller on P2 and one Start edge through a seat
   const ui=await shell(844,390);
   const pad=gamepad();
   ui.gamepads.push(pad);ui.frames(2);
-  ui.tap(488,160);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+  ui.tap(488,160);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
   assert.equal(ui.state().mode,'local');ui.frames(104);
   pad.buttons[2].pressed=true;ui.frames(3);
   assert.equal(ui.state().held,0);assert.equal(ui.state().otherHeld,16);
@@ -134,7 +135,7 @@ test('mobile versus keeps one controller on P2 and one Start edge through a seat
 test('gamepad taps between simulation ticks are sampled once at high refresh rates',async()=>{
   const ui=await shell(1280,720,false);
   const pad=gamepad();ui.gamepads.push(pad);
-  ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+  ui.tap(481,199);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
   ui.frames(253,144);
   // Locate the first render after a tick for a deterministic sub-frame press.
   const start=ui.state().tick;
@@ -151,7 +152,7 @@ test('gamepad taps between simulation ticks are sampled once at high refresh rat
 
 test('training accepts touch and shift shortcuts to revisit and replace a frame',async()=>{
   const {state,window,frames,tap,key}=await shell(844,390);
-  tap(481,199);tap(304,109);tap(489,116);tap(168,144);
+  tap(481,199);await flush();frames(1);tap(300,90);tap(370,90);await flush();frames(1);tap(168,144);
   frames(130);key('F2');frames(42);
   const tick=state().tick;
   const shift=code=>{window.emit('keydown',{code,shiftKey:true});window.emit('keyup',{code,shiftKey:true})};
@@ -173,7 +174,7 @@ test('notched landscape fills the screen while the touch deck stays inside each 
     assert.ok(rect.left<.001&&rect.top<.001&&rect.left+rect.width>=w-.001&&rect.top+rect.height>=h-.001);
     assert.ok(x-margin*scale>=l-.001&&x+(640+margin)*scale<=w-r+.001);
     assert.ok(y>=t-.001&&y+360*scale<=h-b+.001);
-    tap(481,199);tap(304,109);tap(489,116);tap(168,144);frames(115);
+    tap(481,199);await flush();frames(1);tap(300,90);tap(370,90);await flush();frames(1);tap(168,144);frames(115);
     point('pointerdown',12,120-margin,273);point('pointerdown',24,531+margin,252);
     frames(2);assert.equal(state().held,66);
     point('pointercancel',24,0,0);point('pointerup',12,0,0);
@@ -200,7 +201,7 @@ test('keyboard, stick and D-pad retain selection columns and suppress repeated d
   axis(0,0);axis(0,-0.99);assert.equal(ui.state().focus,0);
   axis(0,0);ui.key('NumpadEnter');assert.equal(ui.state().screen,'stage');
   assert.deepEqual([...ui.state().pick],[1,0]);
-  ui.key('Tab');assert.equal(ui.state().focus,1);
+  await flush();ui.frames(1);ui.key('Tab');assert.equal(ui.state().focus,1);
   ui.window.emit('keydown',{code:'Tab',shiftKey:true});assert.equal(ui.state().focus,0);
 });
 
@@ -209,7 +210,7 @@ test('a remapped key remains unique in a real versus input sample after reload',
   edit.tap(488,278);edit.tap(398,129);assert.equal(edit.state().screen,'bind');
   edit.tap(504,130);edit.key('Digit1');edit.frames(2);
   const ui=await shell(1280,720,false,edit.saved);
-  ui.tap(488,160);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+  ui.tap(488,160);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
   ui.frames(110);ui.key('Digit1');ui.frames(1);
   assert.equal(ui.state().held,16);assert.equal(ui.state().otherHeld,0);
   ui.frames(3);ui.key('KeyJ');ui.frames(1);
@@ -237,10 +238,10 @@ test('a slow network displays the title, then the selector, without running a hi
   assert.equal(ui.state().tier,1);assert.equal(ui.state().screen,'select');assert.equal(ui.state().waiting,false);
   ui.key('ArrowRight');ui.key('Enter');ui.key('Enter');
   assert.equal(ui.state().screen,'stage');
-  ui.key('Enter');assert.equal(ui.state().screen,'fight');assert.equal(ui.nodes['#boot'].hidden,false);
+  await flush();ui.frames(1);ui.key('Enter');assert.equal(ui.state().screen,'fight');assert.equal(ui.nodes['#boot'].hidden,false);
   ui.key('KeyJ');ui.frames(300);assert.equal(ui.state().tick,0);
   releaseFX();await new Promise(r=>setImmediate(r));ui.frames(4);
-  assert.equal(ui.state().art.ready,23);assert.equal(calls,35);assert.equal(ui.state().waiting,false);
+  assert.equal(ui.state().art.ready,23);assert.equal(calls,39);assert.equal(ui.state().waiting,false);
   assert.ok(ui.state().tick<5);assert.equal(ui.state().held,0);
   ui.frames(110);assert.ok(ui.state().tick>100);
 });
@@ -275,7 +276,7 @@ test('unsupported resize options retain playable full-size originals',async()=>{
     const ui=await shell(844,390,true,{}, {},{
       Image:class{async decode(){this.width=1024;this.height=1024}},createImageBitmap:fn});
     assert.equal(ui.state().art.ready,23);assert.equal(ui.state().art.scaled,0);
-    ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+    ui.tap(481,199);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
     ui.frames(111);assert.equal(ui.state().mode,'training');
   }
 });
@@ -284,7 +285,7 @@ test('a first touch is measured up to the next step and a focus interruption nev
   let us=0;
   const ui=await shell(1280,720,true,{'politifighter.1':JSON.stringify({version:1,fps:true})},{},{performance:{now:()=>us/1000}});
   const simulate=n=>{while(n-->0){us+=16667;ui.frames(1)}};
-  ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);
+  ui.tap(481,199);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
   simulate(161);us+=10000;ui.point('pointerdown',43,588,292);
   us+=4000;ui.point('pointerdown',44,526,311);us-=10000;simulate(2);
   ui.window.emit('blur');
@@ -319,7 +320,7 @@ test('Web Audio decodes actual PCM16, reuses stereo routes, caps voices and stop
       resume(){this.state='running';return Promise.resolve()}
     }
     const ui=await shell(1280,720,false,{}, {},{AudioContext:Context});
-    ui.tap(481,199);ui.tap(304,109);ui.tap(489,116);ui.tap(168,144);ui.frames(110);
+    ui.tap(481,199);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);ui.frames(110);
     for(let k=0;k<7;k++){ui.key('KeyL');ui.frames(68)}
     const dance=nodes.filter(s=>s.playbackRate.value===1.01);
     assert.ok(dance.length>=2,'missing special cue, rates '+nodes.map(s=>s.playbackRate.value));
@@ -351,12 +352,12 @@ test('Story art is loaded only for the books and released on entering combat, in
     }
     const ui=await shell(844,390,true,{}, {},{Image});
     const next=async()=>{await new Promise(r=>setImmediate(r));ui.frames(2)};
-    assert.equal(count,0);ui.tap(490,118);ui.tap(477,172);
+    assert.equal(count,0);ui.tap(490,118);await next();ui.tap(438,90);
     await next();assert.equal(ui.state().screen,'books');assert.equal(count,1);
     assert.equal(ui.state().art.ready,missing?23:24);
-    ui.tap(410,147);ui.tap(470,249);assert.equal(ui.state().screen,'chapter');
+    ui.tap(410,147);ui.tap(470,249);await next();assert.equal(ui.state().screen,'chapter');
     ui.tap(364,309);await next();assert.equal(ui.state().screen,'fight');
-    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,24);
+    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,25);
     assert.equal(count,1);
   }
 });
@@ -370,13 +371,13 @@ test('mobile regional menu releases all twelve plates and loads exactly the sele
     }
     assert.equal(ui.state().waiting,false);
   };
-  ui.tap(498,201);ui.tap(358,318);
+  ui.tap(498,201);
   await settle();
   assert.ok(ui.state().expanded);
   assert.equal(ui.state().art.ready,35);
   ui.tap(438,144);ui.tap(582,314);await settle();
   assert.equal(ui.state().screen,'stage');assert.deepEqual([...ui.state().pick],[7,24]);
-  assert.equal(ui.state().art.ready,23);
+  assert.equal(ui.state().art.ready,27);
   ui.tap(128,160);await settle();ui.frames(114);
   assert.equal(ui.state().screen,'fight');assert.equal(ui.state().art.ready,29);
   assert.match(ui.nodes['#game']['aria-label'],/LUIZ INÁCIO LULA DA SILVA contra NICOLÁS MADURO/);
@@ -422,4 +423,24 @@ test('the Plaza de Mayo links paint human combat sheets in the requested order a
       assert.ok(poses.every(e=>e[8]>100&&(id===lead?e[5]>0:e[5]===0)),search);
     }
   }
+});
+
+test('Soundtrack starts on gesture, changes cues, pauses on blur and resumes only on interaction',async()=>{
+  const songs=[];
+  class Audio{
+    constructor(src){this.src=src;this.paused=true;this.volume=1;songs.push(this)}
+    play(){this.paused=false;return Promise.resolve()}
+    pause(){this.paused=true}
+  }
+  let now=40;
+  const ui=await shell(840,390,true,{}, {},{Audio,performance:{now:()=>now+=17}});
+  assert.equal(songs.length,7);assert.ok(songs.every(m=>m.paused&&m.loop));
+  ui.tap(12,15);ui.frames(25);assert.equal(ui.state().music,true);
+  assert.equal(ui.state().track,'title');assert.ok(songs.find(m=>m.src.endsWith('/title.mp3')).volume>0.25);
+  ui.tap(488,199);await flush();ui.frames(28);
+  assert.equal(ui.state().track,'menu');assert.equal(songs.filter(m=>!m.paused).length,1);
+  ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(2);ui.tap(145,137);ui.frames(124);
+  assert.equal(ui.state().track,'mayo');assert.ok(songs.find(m=>m.src.endsWith('/mayo.mp3')).volume>0.3);
+  ui.window.emit('blur');ui.frames(8);assert.ok(songs.every(m=>m.paused));
+  ui.tap(310,122);ui.frames(47);assert.equal(ui.state().music,true);
 });

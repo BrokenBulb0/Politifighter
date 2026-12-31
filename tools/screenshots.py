@@ -12,15 +12,21 @@ WEB = Path("builds/web")
 SHOTS = WEB / "capturas"
 SOURCE = Path("builds/frames")
 LABELS = {
+    "godot-home": "Menú principal",
+    "godot-arenas": "Los seis escenarios",
+    "godot-ko": "K.O. en cámara lenta",
+    "godot-guayaquil": "Malecón de Guayaquil",
+    "godot-obelisco": "Obelisco de Buenos Aires",
+    "godot-lima": "Plaza Mayor de Lima",
     "godot-mayo": "Abdalá Bucaram contra Javier Milei · Plaza de Mayo",
     "godot-impact": "Puño medio de Bucaram · contacto",
     "godot-correa": "Rafael Correa contra Lenín Moreno · Influjo psíquico",
-    "godot-brasil": "Lula da Silva contra Jair Bolsonaro",
+    "godot-brasil": "Lula da Silva contra Jair Bolsonaro en Brasilia",
     "chromium-region": "Selección de presidentes · pantalla táctil",
     "chromium-archivo": "Archivo visual · fuentes por país",
     "godot-sur": "Sudamérica · 25 presidentes de los doce países",
     "godot-mujica": "Uruguay · poderes de Mujica y Vázquez",
-    "godot-bachelet": "Michelle Bachelet · ilustración y ficha de galería",
+    "godot-bachelet": "Michelle Bachelet · técnicas",
     "godot-profiles": "Reconocimiento sin nombre ni país",
     "godot-caracas": "Entrenamiento · poderes de Maduro y Chávez",
     "godot-fight": "Bucaram y Milei en Quito",
@@ -36,8 +42,7 @@ LABELS = {
     "godot-chapter": "Historia · primera página de la ruta de Correa",
     "godot-quest": "Historia · reto opcional de poder",
     "godot-lab": "Datos de entrenamiento",
-    "godot-home": "Portada",
-    "godot-gallery": "Galería",
+    "godot-powers": "Poderes",
     "godot-voices": "Archivo sonoro · voz de Correa",
     "godot-wave": "¡Y ahora!",
     "godot-storm": "Tormenta de motosierra energética",
@@ -122,7 +127,7 @@ def main():
 <a href="../jugar/?vs=correa-moreno-quito">Correa contra Moreno</a><a href="../jugar/?combate=mayo">Combatir en Buenos Aires</a>
 <a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
 <a href="../jugar/?duelo=quito">Entrenar en Quito</a><a href="../jugar/?duelo=bucaram-mayo">Entrenar en Buenos Aires</a>
-<a href="../?voces">Archivo sonoro</a><a href="../?galeria">Galería</a><a href="../jugar/?prueba=combate">Reconocer luchadores</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
+<a href="../?voces">Archivo sonoro</a><a href="../jugar/?historia">Historia</a><a href="../jugar/?prueba=combate">Reconocer luchadores</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>
 <nav aria-label="Agarres">
 <a href="../?ensayo=bucaram-6">Aprender el agarre</a><a href="../?ensayo=milei-7">Cambiar de lado</a>
 <a href="../?ensayo=moreno-8">Practicar el escape</a></nav>

@@ -47,7 +47,7 @@
     await expect('home',()=>innerWidth>innerHeight&&document.querySelector('#turn').hidden);
     await snapshot('home');
     tap(498,201);await expect('select');
-    tap(300,100);await delay(80);tap(490,100);await expect('stage');
+    tap(300,90);await delay(80);tap(370,90);await expect('stage');
     tap(130,140);await expect('fight',s=>s.mode==='training'&&s.tick>100);
     const margin=pfInspect().margin;
     const bounds=canvas.getBoundingClientRect();

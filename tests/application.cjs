@@ -25,19 +25,17 @@ function press(g,action,arg){
 }
 function wait(g,n,l=0,r=0){while(n-->0)A.tick(g,l,r)}
 function fight(g,mode='cpu',p=0,q=1){
-  if(mode==='arcade')press(g,'circuits');
-  press(g,'mode',mode);
-  if((p>1||q>1)&&!g.expanded)press(g,'region');
+  if(mode==='cpu')press(g,'presidents');else press(g,'mode',mode);
   press(g,'fighter',p);
-  if(mode!=='tutorial'&&mode!=='arcade')press(g,'fighter',q);
+  if(mode!=='arcade')press(g,'fighter',q);
   press(g,'stage',1);
   if(g.screen==='story')press(g,'start');
   assert.equal(g.screen,'fight');
 }
 test('complete all seven interactive lessons using each play style',()=>{
-  for(let i=0;i<4;i++)for(let profile=0;profile<=2;profile++){
+  for(let i=0;i<25;i++)for(let profile=0;profile<=2;profile++){
     const g=make();g.cfg.pad.profile=profile;
-    fight(g,'tutorial',i);
+    fight(g,'tutorial',i,g.db[i].kit.foe??(i^1));
     let steps=0;
     while(g.screen==='fight'&&steps++<1400){
       const t=g.elapsed;
@@ -122,7 +120,7 @@ test('shared scene graph emits valid draw calls on all views and surfaces',()=>{
   const g=make();
   for(const border of [0,40,80]){
     A.layout(g,border,border);
-    for (const screen of ['home','select','stage','story','settings','credits','edit','bind','guide','gallery','blind','recognition','history','graduate','pause','fight']){
+    for (const screen of ['home','select','stage','story','settings','credits','edit','bind','guide','blind','recognition','history','graduate','pause','fight']){
       g.screen=screen;
       for(const profile of [0,1,2]){
         g.cfg.pad.profile=profile;
@@ -140,7 +138,7 @@ test('offline file is self-contained and PWA cache lists every runtime resource'
   assert.doesNotMatch(html,/<script src=|<link rel=/);
   const sw=fs.readFileSync('builds/web/sw.js','utf8');new vm.Script(sw);
   const files=JSON.parse(sw.match(/const urls=(\[.+\]);/)[1]);
-  for(const p of [PF_ASSETS.typeface,...Object.values(PF_ASSETS.images),'runtime.js','index.html','bundle.js','app.webmanifest']) {
+  for(const p of [PF_ASSETS.typeface,...Object.values(PF_ASSETS.tracks),...Object.values(PF_ASSETS.images),'runtime.js','index.html','bundle.js','app.webmanifest']) {
     assert.ok(files.includes(p));assert.ok(fs.statSync('builds/web/'+p).size>0);
   }
   assert.ok(Object.values(PF_ASSETS.effects).every(s=>Buffer.from(s,'base64').length>=1000));
@@ -232,11 +230,11 @@ test('anonymous recognition starts without names, labels only after reveal, save
   const orders=new Set();
   for(let seed=0;seed<24;seed++){
     const g=make();
-    press(g,'gallery');press(g,'book',1);
+    press(g,'help');press(g,'book',1);
     assert.ok(draw(g).some(op=>op[0]==='label'&&op[1]===g.db[1].kit.name));
     g.time=seed;
     const before=JSON.stringify(g.s);
-    press(g,'test_art');
+    A.action(g,'test_art');
     orders.add(g.order.join());
     assert.equal(new Set(g.order).size,4);
     for(const id of g.order){
@@ -257,8 +255,7 @@ test('anonymous recognition starts without names, labels only after reveal, save
     assert.deepEqual(g.cfg.recognition.slice(0,4),[[0,1],[1,1],[0,1],[1,1]]);
     assert.equal(JSON.stringify(g.s),before);assert.ok(g.dirty);
     press(g,'test_art');press(g,'reveal');press(g,'assess',1);press(g,'back');
-    assert.equal(g.screen,'gallery');assert.deepEqual(g.cfg.recognition.slice(0,4),[[0,1],[1,1],[0,1],[1,1]]);
-    press(g,'back');assert.equal(g.screen,'home');
+    assert.equal(g.screen,'home');assert.deepEqual(g.cfg.recognition.slice(0,4),[[0,1],[1,1],[0,1],[1,1]]);
   }
   assert.equal(orders.size,24);
 });
@@ -733,7 +730,7 @@ test('duel profiles have a separate anonymous test with independent saved result
     const g=make();
     g.cfg.recognition.splice(0,4,[1,2],[1,1],[0,1],[1,1]);
     const prior=structuredClone(g.cfg.recognition);
-    press(g,'gallery');g.time=seed;press(g,'test_duel');
+    g.time=seed;A.action(g,'test_duel');
     orders.add(g.order.join());
     assert.equal(g.duel_test,true);
     for(const id of g.order){
@@ -762,7 +759,7 @@ test('duel profiles have a separate anonymous test with independent saved result
     assert.ok(A.restore(copy,JSON.parse(JSON.stringify(g.cfg))));
     assert.deepEqual(copy.cfg.profiles.slice(0,4),[[1,1],[0,1],[0,1],[0,1]]);
     assert.deepEqual(copy.cfg.recognition,prior);
-    press(g,'test_art');
+    A.action(g,'test_art');
     assert.equal(g.duel_test,false);
   }
   assert.equal(orders.size,24);
@@ -856,7 +853,7 @@ test('sky and pavement cover new safe-area margins through both camera extremes'
 
 test('all menu targets can be reached with directional navigation from any other target',()=>{
   const g=make();
-  for(const screen of ['home','ready','select','stage','settings','guide','bind','pause','gallery','edit','history']){
+  for(const screen of ['home','ready','select','stage','settings','guide','bind','pause','edit','history']){
     for(let page=0;page<(['settings','guide'].includes(screen)?3:screen==='bind'?2:1);page++){
       A.go(g,screen);
       g.section=g.guide_tab=g.bind_page=page;draw(g);
@@ -871,9 +868,9 @@ test('all menu targets can be reached with directional navigation from any other
       }
     }
   }
-  A.go(g,'select',1);draw(g);A.steer(g,12);assert.equal(g.focus,4);
-  A.steer(g,12);assert.equal(g.focus,3);
-  g.capture=3;A.steer(g,14);assert.equal(g.focus,3);
+  A.go(g,'select',1);draw(g);A.steer(g,12);assert.equal(g.focus,21);
+  A.steer(g,12);assert.equal(g.focus,16);
+  g.capture=3;A.steer(g,14);assert.equal(g.focus,16);
 });
 
 test('one shared keyboard never fires both players after remapping or loading an old layout',()=>{
@@ -1184,12 +1181,12 @@ test('Eight story routes with distinct endings, victory checkpoints, actual powe
     const id=hero*2+route;
     let g=make();
     const foes=new Set();
-    press(g,'circuits');press(g,'books');
+    press(g,'mode','campaign');press(g,'fighter',hero);
     assert.equal(draw(g).filter(x=>x[1]==='editions').length,4);
     press(g,'cover',hero);press(g,'read',route);
     for(let i=0;i<3;i++){
       assert.equal(g.screen,'chapter');assert.equal(g.series,i);
-      assert.equal(g.stage,(route+i)%2);assert.equal(g.pick[0],hero);
+      assert.equal(g.stage,PF.campaign.SCENES[id][i]);assert.ok((hero===1?[1,3]:[0,2]).includes(g.stage));assert.equal(g.pick[0],hero);
       assert.notEqual(g.pick[1],hero);foes.add(g.pick[1]);
       A.action(g,'chapter',3);assert.equal(g.series,i);
       const chapter=PF.campaign.ROUTES[id][i];
@@ -1216,7 +1213,7 @@ test('Eight story routes with distinct endings, victory checkpoints, actual powe
       press(g,'chapter',i+1);
       const copy=make();assert.ok(A.restore(copy,JSON.parse(JSON.stringify(g.cfg))));
       assert.deepEqual(copy.cfg.books,g.cfg.books);assert.equal(copy.cfg.history.at(-1).mode,'campaign');
-      press(copy,'circuits');press(copy,'books');press(copy,'cover',hero);press(copy,'read',route);
+      press(copy,'mode','campaign');press(copy,'fighter',hero);press(copy,'cover',hero);press(copy,'read',route);
       assert.deepEqual(copy.chapter,g.chapter);assert.equal(copy.series,i+1);g=copy;
     }
     assert.equal(foes.size,3);
@@ -1278,10 +1275,10 @@ test('Both presidents use disjoint cels, brace, land, react, fall and stay still
 test('Guest techniques preserve the chosen president and attribution through practice, replay and save',()=>{
   const g=make();
   press(g,'mode','local');assert.deepEqual(g.hot,[]);
-  assert.equal(draw(g).filter(o=>o[0]==='image'&&o[1].startsWith('actor-')).length,1);
-  assert.deepEqual(g.hot.filter(b=>b[4]==='fighter').map(b=>b[5]),[0,1]);
-  press(g,'card',1);assert.equal(g.guide,1);press(g,'back');
-  press(g,'region');press(g,'partner');press(g,'fighter',2);press(g,'fighter',3);
+  draw(g);
+  assert.deepEqual(g.hot.filter(b=>b[4]==='fighter').map(b=>b[5]),Array.from(g.db.keys()));
+  g.focus=1;press(g,'card',1);assert.equal(g.guide,1);press(g,'back');assert.equal(g.focus,1);
+  press(g,'borrow');press(g,'partner');press(g,'fighter',2);press(g,'fighter',3);
   press(g,'stage',1);
   const cast=()=>g.s.fighters.map(f=>PF.actors.index(g,f));
   assert.deepEqual(cast(),[1,0]);
@@ -1306,7 +1303,7 @@ test('Guest techniques preserve the chosen president and attribution through pra
 test('The voice archive previews, stops, saves its origin and practices every recorded super',()=>{
   const clips=require('../references/voice.json');
   const g=make();
-  press(g,'gallery');press(g,'voices');
+  A.action(g,'voices');
   assert.equal(g.screen,'voices');
   const visited=new Set();
   for(let i=0;i<Object.keys(clips).length;i++){
@@ -1337,7 +1334,7 @@ test('The voice archive previews, stops, saves its origin and practices every re
   assert.deepEqual(visited,new Set(Object.keys(clips)));
   assert.equal(g.listen_id,0);
   g.cfg.voice=0;g.sounds=[];press(g,'listen');assert.equal(g.listening,0);assert.deepEqual(g.sounds,[]);
-  A.back(g);assert.equal(g.screen,'gallery');
+  A.back(g);assert.equal(g.screen,'home');
   A.back(g);press(g,'settings');press(g,'credits');press(g,'voices');A.back(g);
   assert.equal(g.screen,'credits');
 });
@@ -1369,11 +1366,11 @@ test('all 25 South American entries render independently and have two anonymous 
       }
     }
     allLoaded();
-    for(const screen of ['guide','gallery','story']){
+    for(const screen of ['guide','story']){
       A.go(g,screen);g.guide=i;allLoaded();
     }
     for(const type of ['test_duel','test_art']){
-      A.go(g,'gallery');g.guide=i;press(g,type);
+      A.go(g,'home');g.guide=i;A.action(g,type);
       assert.ok(g.order.includes(i));
       for(let j=0;j<4;j++){
         const actual=g.db[g.order[j]].kit;
@@ -1397,7 +1394,7 @@ test('all 25 South American entries render independently and have two anonymous 
 });
 
 test('every regional fighter is reachable by stick and tap, with results kept separate for each seat',()=>{
-  const g=make();press(g,'mode','cpu');press(g,'region');
+  const g=make();press(g,'presidents');
   assert.equal(g.expanded,true);
   const open=[0],visited=new Set();
   draw(g);
@@ -1470,7 +1467,7 @@ test('the Plaza de Mayo deep link initializes the same match as manual stage sel
 
 test('anonymous body previews use a separate live bout, save complete rounds and honor reduced motion',()=>{
   for (const id of PF_ASSETS.league.kits.keys()){
-    const g=make();A.action(g,'gallery');g.guide=id;g.time=0;g.cfg.calm=id%2===1;
+    const g=make();g.guide=id;g.time=0;g.cfg.calm=id%2===1;
     const foe=g.db[id].kit.foe??(id^1);
     const before=structuredClone(g.s);
     A.action(g,'test_body',1);
@@ -1540,4 +1537,68 @@ test('every normal locks hit, guard and parry flashes to the attacking drawing, 
       assert.deepEqual([flash.x,flash.y],saved,label);
     }
   }
+});
+
+test('All modes open the 25 individual cards and preserve each actual fighter and their techniques',()=>{
+  const ids=Array.from(make().db.keys());
+  for(const mode of ['cpu','local','training','arcade','tutorial','campaign']){
+    for(const i of ids){
+      const g=make(),rival=(i+11)%25;
+      const roster=()=>{
+        draw(g);
+        assert.equal(g.screen,'select');
+        assert.deepEqual(g.hot.filter(it=>it[4]==='fighter').map(it=>it[5]),ids);
+        assert.ok(g.presidents&&!g.energy);
+      };
+      if(mode==='cpu')press(g,'presidents');else press(g,'mode',mode);
+      roster();press(g,'fighter',i);
+      if(mode==='campaign'){
+        press(g,'cover',i%4);press(g,'read',i%2);
+        const info=draw(g);
+        assert.ok(info.some(it=>it[1]===g.db[i].kit.titles[g.chapter.slot]));
+        assert.ok(info.some(it=>String(it[1]).includes('DUELO FICTICIO')));
+        assert.notEqual(g.pick[0],g.pick[1]);
+        press(g,'start');
+      }else{
+        if(mode!=='arcade'){
+          roster();press(g,'fighter',rival);assert.equal(g.pick[1],rival);
+        }else assert.equal(new Set([i,...g.ladder]).size,4);
+        draw(g);assert.deepEqual(g.hot.filter(b=>b[4]==='stage').map(b=>b[5]),[0,1,2,3,4,5]);
+        press(g,'stage',i%6);
+        if(mode==='arcade')press(g,'start');
+        assert.equal(g.stage,i%6);
+      }
+      assert.equal(g.screen,'fight');assert.equal(g.mode,mode);
+      assert.equal(PF.actors.index(g,g.s.fighters[0]),i);
+      assert.equal(g.s.fighters[0].id,i);
+      assert.ok(draw(g).some(b=>b[1]==='actor-'+g.db[i].kit.id));
+    }
+  }
+  for(const i of ids){
+    const g=make();
+    assert.ok(A.join(g,i%2,i,(i+15)%25,i%6,true,true));
+    assert.deepEqual(g.s.fighters.map(f=>PF.actors.index(g,f)),[i,(i+15)%25]);
+  }
+});
+
+test('Menu, arena and celebration cues, visual transitions and slow KO run independently of simulation',()=>{
+  const g=make();
+  assert.equal(Object.keys(PF_ASSETS.tracks).length,7);
+  assert.equal(A.track(g),'title');assert.ok(!draw(g).some(o=>/galería/i.test(o[1])));
+  press(g,'mode','local');assert.equal(A.track(g),'menu');assert.ok(g.wipe>0);
+  wait(g,16);assert.equal(g.wipe,0);
+  press(g,'fighter',7);press(g,'fighter',8);press(g,'stage',5);wait(g,96);
+  assert.equal(A.track(g),'brasilia');
+  A.pause(g);assert.equal(A.quiet(g),true);A.pause(g);wait(g,40);
+  g.s.fighters[1].hp=0;wait(g,1);
+  assert.ok(A.cinema_rate(g)<0.6);
+  const ops=draw(g),lens=ops.filter(op=>op[0]==='lens');
+  assert.ok(lens[0][1]>1);assert.equal(lens[1][1],1);
+  g.live=true;assert.equal(A.cinema_rate(g),1);g.live=false;
+  g.cfg.calm=true;assert.equal(A.cinema_rate(g),1);assert.ok(!draw(g).some(op=>op[0]==='lens'));
+  g.cfg.calm=false;wait(g,59);assert.equal(A.cinema_rate(g),1);
+  g.s.fighters[1].hp=97;g.s.pause_ticks=110;
+  assert.equal(A.cinema_rate(g),1);assert.ok(!draw(g).some(op=>op[0]==='lens'));
+  g.mode='arcade';g.series=2;g.screen='result';g.s.winner=0;
+  assert.equal(A.track(g),'victory');
 });

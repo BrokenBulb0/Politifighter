@@ -345,3 +345,10 @@ En [la ejecución de 2a6db14](https://github.com/BrokenBulb0/Politifighter/actio
 - Las 120 pruebas en Node pasaron. Se recorrieron las 625 parejas ordenadas con animación y las mismas 625 en modo de energía, incluidos los espejos. Se comprobaron los extremos de los golpes en ambos sentidos, las cinco técnicas de cada ficha nueva y las repeticiones antiguas.
 - Godot 4.8 sin interfaz pasó las pruebas nativas. En 62 enfrentamientos, la comparación con el destino portátil coincidió en 11.721 estados de 151.755 pasos.
 - El ejecutable local de Chromium no estaba instalado. La validación real de Chromium, WebKit, Godot 4.4.1 con imagen y los emuladores corresponde al flujo de GitHub Actions. No se usaron teléfonos físicos en esta revisión.
+
+## 31 de diciembre de 2026 · Selección, campaña y presentación
+
+- 124 pruebas con Node. Se abrieron los seis modos desde el menú con los 25 luchadores y se comprobó la identidad de ambos puestos en red. El tutorial se completó con los 25 participantes y los tres perfiles de control.
+- Godot 4.8 sin pantalla completó las pruebas nativas y el arranque. Los resultados de los 62 enfrentamientos y 11 721 puntos de control coincidieron con el destino portátil.
+- Se revisaron imágenes del menú, la cuadrícula, las seis plazas, los capítulos, la carga de los poderes y el K.O. Se escucharon los finales e inicios de los siete cortes. Se comprobaron el primer gesto, la pausa, la pérdida de foco y las lecturas parciales sin red con el adaptador de pruebas.
+- Se validaron el catálogo de 71 fichas y 247 referencias, 21 perfiles regionales, 112 cuadros de efectos y 23 hojas con 460 poses. Quedan pendientes pruebas en teléfonos físicos.

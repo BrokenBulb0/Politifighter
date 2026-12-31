@@ -88,10 +88,10 @@ for(const timing of ['open','already open','delayed event'])test('Room handshake
   await flush();await flush();
   for(const {el} of [host,guest]){
     assert.equal(el('confirmedRoom').hidden,false);
-    assert.equal(el('leftFace').src,PF_ASSETS.images['duel-bucaram']);
-    assert.equal(el('rightFace').src,PF_ASSETS.images['duel-milei']);
-    assert.equal(el('leftPowers').textContent,'Poderes de '+host.g.db[2].kit.short);
-    assert.equal(el('rightPowers').textContent,'Poderes de '+host.g.db[3].kit.short);
+    assert.equal(el('leftFace').src,PF_ASSETS.images.correa);
+    assert.equal(el('rightFace').src,PF_ASSETS.images.moreno);
+    assert.equal(el('leftPowers').textContent,host.g.db[2].kit.titles[4]);
+    assert.equal(el('rightPowers').textContent,host.g.db[3].kit.titles[4]);
     for(const id of ['shareOut','offerIn','answerIn'])assert.equal(el(id).value,'');
   }
   host.el('readyToFight').onclick();await flush();

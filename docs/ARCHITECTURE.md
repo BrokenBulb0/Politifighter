@@ -56,7 +56,7 @@ Godot mantiene doce reproductores y cuatro buses con [AudioEffectPanner](https:/
 
 ## Historia
 
-[Campaign](../src/modes/campaign.gd) selecciona rival, plaza, texto y poder opcional. Una combinación de político y ciudad identifica cada ruta. Se guardan el número de capítulos ganados en orden y tres bits de sellos por ruta. Solo se sella una victoria en la que el especial del primer jugador alcanzó la fase activa. La repetición se ejecuta sin volver a acreditar progreso. Los adaptadores abren la hoja de portadas al entrar en la biblioteca y la liberan al salir. Si no se puede decodificar, el libro conserva el retrato y las decisiones.
+[Campaign](../src/modes/campaign.gd) selecciona rival, plaza, texto y poder opcional. Una biografía y una etapa identifican cada ruta. El luchador se guarda en `hero` por separado. La técnica requerida para el sello y la pose proceden del luchador elegido. El índice de etapa mantiene el progreso de las partidas anteriores. Se guardan el número de capítulos ganados en orden y tres bits de sellos por ruta. Solo se sella una victoria en la que el especial del primer jugador alcanzó la fase activa. La repetición se ejecuta sin volver a acreditar progreso. Los adaptadores abren la hoja de portadas al entrar en la biblioteca y la liberan al salir. Si no se puede decodificar, el libro conserva el retrato y las decisiones.
 
 ## Dibujo de luchadores
 
@@ -89,3 +89,11 @@ El [archivo de investigación](../tools/portraits.py) prepara dos ediciones a pa
 `B.motion_tick` indica cuándo avanza la presentación. Al perder la última vida se guardan el ataque, el instante de contacto y la orientación antes de cancelar las acciones. El cierre mantiene los 116 ticks anteriores para reproducir las mismas entradas. Durante los primeros 54 ticks se mantiene la congelación del contacto y luego solo se aplica gravedad a un tick de cada tres. Las voces continúan en tiempo real. El movimiento reducido evita los rayos, la elevación suplementaria del agarre y el rebote del anuncio.
 
 Los gestos 81 a 89 se comparten entre agarre normal, cambio de lado y K.O. El reloj del lanzador guía ambos cuerpos. Las curvas de movimiento complementan las poses dibujadas solo mientras el rival es inmune. La posición de los pies vuelve a coincidir con el suelo al caer. La estela se disipa detrás de los jugadores durante 28 ticks en los especiales y 50 en los definitivos después de la ventana activa y cuatro ticks de transición. No puede dañar ni bloquear.
+
+## Menú, escenarios y música
+
+Los seis modos reutilizan la cuadrícula de 25 y los mismos puntos de entrada táctil. La sala muestra el retrato recortado del atlas del jugador y su técnica definitiva. Solo **Prestar poderes** sustituye el repertorio. Los índices 0 y 1 de las arenas se mantienen para las repeticiones. Los índices 2 a 5 corresponden a Guayaquil, Obelisco, Lima y Brasilia. El selector necesita las cuatro texturas adicionales. El combate libera las que deja de usar.
+
+`App.track` elige entre portada, vals, cuatro temas de combate y celebración al completar Arcade o una etapa de Historia. Para Argentina, Ecuador, Brasil y Perú se usa el arreglo del rival. Los demás usan el de la sede. La edición web empaqueta siete MP3 estéreo de 48 kHz, permite fundidos y atiende peticiones parciales de audio desde la caché. Godot usa un reproductor dedicado y baja el volumen antes de cambiar de tema.
+
+`App.cinema_rate` espacia los pasos de presentación del golpe final sin cambiar el registro de comandos. Las salas privadas conservan el reloj de red. La lente de K.O. actúa sobre el mundo, y el marcador y los controles permanecen anclados. La carga de cada poder sigue el ancla corporal, la descarga usa el alcance real y las estelas se desactivan con movimiento reducido.

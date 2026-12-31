@@ -60,10 +60,24 @@ self.addEventListener("activate",event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener("fetch",event=>{
   const req=event.request;
-  if(req.method!=="GET"||!req.url.startsWith(self.registration.scope)||req.headers.has('range'))return;
+  if(req.method!=="GET"||!req.url.startsWith(self.registration.scope))return;
+  const range=req.headers.get('range');
+  if(range&&!new URL(req.url).pathname.endsWith('.mp3'))return;
   event.respondWith((async()=>{
     const cache=await caches.open(current);
     const match=await cache.match(req,{ignoreSearch:true});
+    // Mobile media players ask for small ranges even while offline.
+    if(match&&range){
+      const part=/^bytes=(\d*)-(\d*)$/.exec(range);
+      if(!part||!(part[1]||part[2]))return fetch(req);
+      const bytes=await match.arrayBuffer(),size=bytes.byteLength;
+      const start=part[1]?Number(part[1]):Math.max(0,size-Number(part[2]));
+      const end=part[1]&&part[2]?Math.min(size-1,Number(part[2])):size-1;
+      if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+      return new Response(bytes.slice(start,end+1),{status:206,headers:{
+        'Content-Type':'audio/mpeg','Content-Length':String(end-start+1),
+        'Accept-Ranges':'bytes','Content-Range':'bytes '+start+'-'+end+'/'+size}});
+    }
     if(match)return match;
     if(req.mode==="navigate"){
       const path=new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length);

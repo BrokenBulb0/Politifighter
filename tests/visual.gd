@@ -13,6 +13,7 @@ func _initialize():
 	run.call_deferred()
 
 func shot(id):
+	g.wipe = 0
 	surface.queue_redraw()
 	await process_frame
 	await RenderingServer.frame_post_draw
@@ -54,6 +55,10 @@ func run():
 	if surface.speakers.size() != 12 or surface.routes.size() != 5 or surface.audio.size() != Boot.CUES.size():
 		push_error("Missing audio channel or stream")
 		failed = true
+	for cue in ["title","menu","quito","mayo","lima","brasilia","victory"]:
+		if not surface.tracks.has(cue) or surface.tracks[cue].get_length() < 12 or not surface.tracks[cue].loop:
+			push_error("Missing music "+cue)
+			failed = true
 	for hint in Boot.CUES:
 		if surface.audio.get(hint) == null or surface.audio[hint].get_length() <= 0:
 			push_error("Unreadable cue "+hint)
@@ -102,9 +107,9 @@ func run():
 	g.boxes = true
 	tick(9,Cmd.MP)
 	await shot("lab")
-	App.go(g,"gallery")
+	App.go(g,"guide")
 	g.guide = 2
-	await shot("gallery")
+	await shot("powers")
 	App.action(g,"voices")
 	App.action(g,"listen")
 	tick(24)
@@ -141,7 +146,7 @@ func run():
 	await shot("sur")
 	App.matchup(g,21)
 	await shot("mujica")
-	App.go(g,"gallery")
+	App.go(g,"guide")
 	g.guide = 10
 	await shot("bachelet")
 	App.action(g,"test_duel")
@@ -158,10 +163,27 @@ func run():
 	tick(33,Cmd.R)
 	tick(29,Cmd.X)
 	await shot("correa")
-	App.matchup(g,7,true,1,8)
-	tick(105)
-	await shot("brasil")
-	if surface.textures.has("editions") or captures != 29:
+	App.go(g,"stage")
+	await shot("arenas")
+	for scene in [[7,8,5,"brasil"],[17,18,4,"lima"],[1,4,3,"obelisco"],[0,2,2,"guayaquil"]]:
+		App.matchup(g,scene[0],true,scene[2],scene[1])
+		tick(105)
+		await shot(scene[3])
+	App.matchup(g,2,false,2,1)
+	g.mode = "local"
+	App.start(g)
+	tick(97)
+	g.s.fighters[0].x = 1406
+	g.s.fighters[1].x = 1666
+	g.s.fighters[0].meter = 100
+	g.s.fighters[1].hp = 1
+	tick(1,Cmd.X)
+	tick(51)
+	if not App.B.slow(g.s):
+		push_error("K.O. camera never entered slow motion")
+		failed = true
+	await shot("ko")
+	if surface.textures.has("editions") or captures != 34:
 		push_error("Incomplete visual test")
 		failed = true
 	quit(1 if failed else 0)

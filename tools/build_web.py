@@ -31,6 +31,10 @@ ART["broadcast"] = "assets/stages/broadcast.png"
 ART["finales"] = "assets/fx/finales.png"
 ART["sparks"] = "assets/fx/sparks.png"
 ART["plaza-life"] = "assets/stages/plaza-life.png"
+ART["guayaquil"] = "assets/stages/ecu/guayaquil.png"
+ART["obelisco"] = "assets/stages/arg/obelisco.png"
+ART["lima"] = "assets/stages/per/lima.png"
+ART["brasilia"] = "assets/stages/bra/brasilia.png"
 ART.update(quito="assets/stages/ecu/quito.png", mayo="assets/stages/arg/mayo.png",
            logo="assets/ui/logo.png", ribbons="assets/ui/ribbons.png")
 FONT = "assets/ui/Cabildo.ttf"
@@ -107,11 +111,11 @@ def publish_text(dest, text):
 def build():
     script = compile_game()
     tracks = {}
-    for num, name in enumerate(("quito","mayo")):
+    for name in ("title","menu","quito","mayo","lima","brasilia","victory"):
         for ext in ("mp3","wav"):
             asset = "assets/audio/music/" + name + "." + ext
             if (ROOT / asset).exists():
-                tracks[num] = asset
+                tracks[name] = asset
                 break
     DEST.mkdir(parents=True,exist_ok=True)
     art = distribution_art()

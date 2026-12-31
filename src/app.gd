@@ -33,10 +33,10 @@ static func defaults(mobile):
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
-		"s":B.create(0,1),"stage":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
+		"s":B.create(0,1),"stage":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"wipe":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
-		"book_id":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
+		"book_id":0,"hero":-1,"card_focus":0,"highlight":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"body_test":false,"study":{},"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
@@ -102,15 +102,18 @@ static func go(g, screen, focus=0):
 		g.room = {}
 		g.mode = "cpu"
 	if screen == "home":
+		g.hero = -1
 		g.players = [-1,-1]
 		g.presidents = false
 		g.energy = false
 		g.region_page = 0
-	if screen == "select" and g.expanded:
+	if screen == "select":
+		g.highlight = focus
+		g.expanded = true
 		g.region_page = int(focus/25.0)
 		focus = focus%25
-	if screen == "select" and focus >= Cast.STARS.size() and not g.expanded:
-		focus = 0
+	if screen != g.screen and screen not in ["pause","replay","blind","recognition"] and g.screen != "pause":
+		g.wipe = 0 if g.cfg.calm or g.live else 15
 	g.screen = screen
 	g.listening = 0
 	if screen == "pause" and g.cfg.fps:
@@ -167,7 +170,7 @@ static func matchup(g, leader, training=false, plaza=-1, rival=-1):
 	g.pick = [leader,rival if J.bounded(rival,0,g.db.size()-1) else kit.get("foe",leader^1)]
 	g.presidents = maxi(g.pick[0],g.pick[1]) >= Cast.STARS.size()
 	g.energy = false
-	g.stage = plaza if plaza >= 0 else kit.get("stage",int(leader/2.0))
+	g.stage = plaza if J.bounded(plaza,0,5) else kit.get("stage",int(leader/2.0))
 	g.expanded = g.presidents
 	g.series = 0
 	g.seat = 0
@@ -428,7 +431,7 @@ static func drill_tick(g, player):
 static func join(g,seat,left,right,stage,assist_left,assist_right):
 	if g.live or not J.bounded(seat,0,1) or not J.bounded(left,0,g.db.size()-1) or not J.bounded(right,0,g.db.size()-1):
 		return false
-	if not J.bounded(stage,0,1) or typeof(assist_left) != TYPE_BOOL or typeof(assist_right) != TYPE_BOOL:
+	if not J.bounded(stage,0,5) or typeof(assist_left) != TYPE_BOOL or typeof(assist_right) != TYPE_BOOL:
 		return false
 	g.invite = false
 	g.mode = "online"
@@ -493,8 +496,36 @@ static func linked_tick(g,mask):
 	g.s = room.net.view
 	link_state(g)
 
+# Route both adapters through the same cue list. Guest countries without
+# a dedicated arrangement use the selected arena's instrumental.
+static func track(g):
+	if g.screen == "home":
+		return "title"
+	if g.screen == "result" and g.s.winner == 0 and g.series == 2 and g.mode in ["arcade","campaign"]:
+		return "victory"
+	if g.screen in ["fight","pause","result","replay"] or g.screen in ["settings","guide"] and g.back_to == "pause":
+		var themes = {"Argentina":"mayo","Ecuador":"quito","Perú":"lima","Brasil":"brasilia"}
+		return themes.get(g.db[g.pick[1]].kit.country,["quito","mayo","quito","mayo","lima","brasilia"][g.stage])
+	return "menu"
+
+static func quiet(g):
+	return g.cfg.music == 0 or g.screen in ["pause","voices"] or g.screen in ["settings","guide"] and g.back_to == "pause" or g.screen == "replay" and g.replay.paused
+
+# The KO pose already advances one in three ticks. Stretch those frames on
+# the presentation clock only. Never slow lockstep, seeking or a time-out.
+static func cinema_rate(g):
+	if g.live or g.cfg.calm or g.screen not in ["fight","replay"]:
+		return 1.0
+	if g.screen == "replay" and (g.replay.paused or g.replay.step or g.replay.speed > 0):
+		return 1.0
+	if B.slow(g.s):
+		var phase = (B.OUTRO-g.s.pause_ticks)/float(B.SLOW_END)
+		return 0.52+0.48*phase*phase*phase
+	return 1.0
+
 static func tick(g, p1, p2):
 	g.time += 1
+	g.wipe = maxi(0,g.wipe-1)
 	g.listening = maxi(0,g.listening-1)
 	g.notice = maxi(0,g.notice-1)
 	if g.screen == "blind" and g.body_test and not g.study.paused:
@@ -618,8 +649,11 @@ static func steer(g, code):
 		if score < cost:
 			best = i
 			cost = score
-	if best < 0 and g.screen == "select" and code == 12 and g.focus < 2 and not g.expanded:
-		best = 4
+	if best < 0 and g.screen == "select" and count >= 25 and g.focus < 25:
+		if code == 12 and g.focus < 5:
+			best = g.focus+20
+		elif code == 13 and g.focus >= 20:
+			best = g.focus-20
 	if best < 0:
 		navigate(g,direction)
 	else:
@@ -647,11 +681,14 @@ static func action(g, act, arg: Variant=0):
 		sound(g,"menu")
 	if act == "invite" and g.can_link:
 		g.invite = true
-	elif act == "circuits":
-		go(g,"circuits")
+	elif act == "quick":
+		var id = int(g.time/3.0)%g.db.size()
+		matchup(g,id,false,int(g.time/11.0)%6,(id+1+int(g.time/7.0)%(g.db.size()-1))%g.db.size())
 	elif act == "books":
 		go(g,"books",g.book_id)
 	elif act == "cover" and J.bounded(arg,0,3):
+		if g.screen == "home":
+			g.hero = arg
 		g.book_id = arg
 		go(g,"cover")
 	elif act == "read" and g.screen == "cover" and J.bounded(arg,0,1):
@@ -681,25 +718,13 @@ static func action(g, act, arg: Variant=0):
 		go(g,"select",g.pick[g.seat])
 	elif act == "mode":
 		g.mode = arg
-		g.presidents = g.presidents and g.screen in ["ready","result"]
-		g.expanded = g.screen in ["ready","result"] and (g.presidents or g.pick[0] >= Cast.STARS.size())
-		if not g.expanded:
-			g.pick = [Cast.cast(g,0),Cast.cast(g,1)]
-			g.players = [-1,-1]
+		g.presidents = true
+		g.energy = false
+		g.players = [-1,-1]
 		g.seat = 0
 		g.series = 0
 		g.lesson = 0
 		go(g,"select",g.pick[0])
-	elif act == "region":
-		if g.presidents:
-			g.pick = [Cast.owner(g.pick[0],0,g.pick[1]),Cast.owner(g.pick[1],1,g.pick[0])]
-			g.seat = 0
-		g.presidents = false
-		g.energy = false
-		g.expanded = not g.expanded
-		if g.expanded:
-			g.players[g.seat] = Cast.cast(g,g.seat)
-		go(g,"select",g.pick[g.seat] if g.expanded else Cast.cast(g,g.seat))
 	elif act == "partner" and g.screen == "select" and g.expanded:
 		var n = g.players[g.seat]
 		g.players[g.seat] = 1-(n if n >= 0 else Cast.cast(g,g.seat))
@@ -709,28 +734,27 @@ static func action(g, act, arg: Variant=0):
 		elif g.players[g.seat] < 0:
 			g.players[g.seat] = Cast.owner(arg,g.seat,g.pick[1-g.seat])
 		g.pick[g.seat] = arg
-		if g.seat == 0 and g.mode not in ["arcade","tutorial"]:
+		if g.mode == "campaign":
+			g.hero = arg
+			if arg < 4:
+				g.book_id = arg
+			go(g,"books",g.book_id)
+		elif g.seat == 0 and g.mode != "arcade":
 			g.seat = 1
 			if g.presidents:
 				g.pick[1] = g.db[arg].kit.get("foe",arg^1)
-			elif not g.expanded:
-				g.pick[1] = 1-arg
 			else:
 				g.players[1] = 1-Cast.cast(g,0)
 			go(g,"select",g.pick[1])
 		else:
-			if not g.presidents and g.mode in ["tutorial","arcade"]:
-				g.players[1] = 1-Cast.cast(g,0)
-			if g.mode == "tutorial":
-				g.pick[1] = g.db[arg].kit.get("foe",arg^1)
 			if g.mode == "arcade":
-				g.ladder = [(arg+1)%4,(arg+2)%4,(arg+3)%4]
-				if g.expanded or arg >= 4:
-					var foe = g.db[arg].kit.get("foe",(arg+1)%4)
-					g.ladder = [foe,(arg+8)%g.db.size(),(arg+17)%g.db.size()]
+				if not g.presidents:
+					g.players[1] = 1-Cast.cast(g,0)
+				var foe = g.db[arg].kit.get("foe",arg^1)
+				g.ladder = [foe,(arg+8)%g.db.size(),(arg+17)%g.db.size()]
 				g.pick[1] = g.ladder[0]
 			go(g,"stage",g.stage)
-	elif act == "stage":
+	elif act == "stage" and J.bounded(arg,0,5):
 		g.stage = arg
 		if g.mode == "arcade":
 			go(g,"story")
@@ -747,7 +771,7 @@ static func action(g, act, arg: Variant=0):
 	elif act == "continue":
 		g.series += 1
 		g.pick[1] = g.ladder[g.series]
-		g.stage = 1-g.stage
+		g.stage = (g.stage+1)%6
 		go(g,"story")
 	elif act == "retry":
 		g.lesson = 0
@@ -771,7 +795,7 @@ static func action(g, act, arg: Variant=0):
 		go(g,"credits")
 	elif act == "voices":
 		g.archive_from = g.screen
-		g.listen_id = g.guide if g.screen == "gallery" and g.db[g.guide].kit.has("voice") else 0
+		g.listen_id = g.guide if g.screen == "guide" and g.db[g.guide].kit.has("voice") else 0
 		go(g,"voices")
 	elif act == "record" and g.screen == "voices":
 		g.listening = 0
@@ -815,6 +839,7 @@ static func action(g, act, arg: Variant=0):
 	elif act == "page":
 		g.bind_page = 1-g.bind_page
 	elif act in ["help","card"]:
+		g.card_focus = arg if act == "card" else g.focus
 		g.guide_tab = 0
 		g.guide = arg if act == "card" else g.pick[0]
 		g.back_to = g.screen
@@ -840,9 +865,6 @@ static func action(g, act, arg: Variant=0):
 		g.guide_tab = arg
 	elif act == "book":
 		g.guide = (g.guide+arg+g.db.size())%g.db.size()
-	elif act == "gallery":
-		g.guide = g.pick[0]
-		go(g,"gallery")
 	elif act == "challenge_body" and g.screen == "recognition" and g.body_test and arg in g.order:
 		matchup(g,arg)
 	elif act in ["test_art","test_duel","test_body"]:
@@ -851,7 +873,7 @@ static func action(g, act, arg: Variant=0):
 		# A different order without perturbing the combat RNG.
 		g.order = [0,1,2,3]
 		if g.body_test:
-			# Two bodies per round, anchored to the current gallery card.
+			# Two bodies per round, anchored to the current study subject.
 			g.order = [g.guide,g.db[g.guide].kit.get("foe",g.guide^1)]
 		elif g.guide >= 4:
 			var first = mini(g.db.size()-4,int(g.guide/4.0)*4)
@@ -1051,6 +1073,8 @@ static func back(g):
 		Drill.leave(g)
 	elif g.screen in ["fight","pause"]:
 		pause(g)
+	elif g.screen == "guide" and g.back_to == "select":
+		go(g,"select",g.card_focus)
 	elif g.screen in ["settings","guide"]:
 		go(g,g.back_to)
 	elif g.screen == "edit":
@@ -1058,7 +1082,7 @@ static func back(g):
 	elif g.screen == "voices":
 		go(g,g.archive_from)
 	elif g.screen in ["blind","recognition"]:
-		go(g,"gallery")
+		go(g,"home")
 	elif g.screen in ["bind","credits","pad_report","calibrate"]:
 		go(g,"settings",g.section)
 	elif g.screen == "chapter" or (g.mode == "campaign" and g.screen == "result"):
@@ -1066,14 +1090,22 @@ static func back(g):
 	elif g.screen == "cover":
 		go(g,"books",g.book_id)
 	elif g.screen == "books":
-		go(g,"circuits",1)
+		g.mode = "campaign"
+		g.seat = 0
+		g.presidents = true
+		g.energy = false
+		go(g,"select",maxi(0,g.hero))
+	elif g.screen == "select" and g.mode == "campaign":
+		go(g,"home",1)
 	elif g.screen == "select" and g.mode == "arcade":
-		go(g,"circuits")
+		go(g,"home",4)
 	elif g.screen == "select" and g.seat == 1:
 		g.seat = 0
 		go(g,"select",g.pick[0])
 	elif g.screen == "stage":
 		go(g,"select",g.pick[g.seat])
+	elif g.screen == "select":
+		go(g,"home",{"cpu":0,"local":2,"training":3,"tutorial":7}.get(g.mode,0))
 	else:
 		go(g,"home")
 
@@ -1153,6 +1185,7 @@ static func pointer(g, phase, finger, x, y, is_touch):
 static func draw(v, g):
 	g.hot.clear()
 	UI.draw(v,g)
+	UI.transition(v,g)
 	if g.notice > 0:
 		v.box(140,139,360,42,"#11112e",0.96)
 		v.label(g.notice_text,320,160,14,"#ffe580",0,350,1)

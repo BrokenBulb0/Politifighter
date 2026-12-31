@@ -65,7 +65,7 @@ function scene(name){
     for(let j=0;j<steps;j++)Game.tick(g,0,0);
   }
   else if(name==='sur'||name==='duplex'){
-    Game.action(g,'mode','cpu');Game.action(g,'region');
+    Game.action(g,'presidents');
     if(name==='duplex')Game.action(g,'fighter',9);
     g.focus=name==='duplex'?13:4;
   }
@@ -74,7 +74,7 @@ function scene(name){
     const n=Number(id),kit=g.db[n].kit;
     if(kind==='face')Game.matchup(g,n);
     else if(kind==='foto'){
-      Game.action(g,'gallery');g.guide=n;
+      Game.action(g,'help');g.guide=n;
     }else if(kind==='libro'){
       Game.action(g,'help');g.guide=n;
     }else if(kind==='voz'){
@@ -98,9 +98,8 @@ function scene(name){
       for(let i=0;i<37;i++)Game.tick(g,0,0);
     }
   }
-  else if(['books','circuits','cover','chapter','ending','quest'].includes(name)){
-    Game.action(g,'circuits');
-    if(name!=='circuits')Game.action(g,'books');
+  else if(['books','cover','chapter','ending','quest'].includes(name)){
+    Game.action(g,'books');
     if(['cover','chapter','ending','quest'].includes(name)){
       Game.action(g,'cover',name==='cover'?0:(name==='ending'?3:2));
       if(name==='ending')g.cfg.books[7]=[3,7];
@@ -232,7 +231,7 @@ function scene(name){
     g.screen=name;
     if(name==='classic'){g.screen='edit';g.cfg.pad.profile=1}
     if(['bucaram','milei','correa','moreno'].includes(name)){
-      g.guide=g.db.findIndex(c=>c.kit.id===name);g.screen='gallery';
+      g.guide=g.db.findIndex(c=>c.kit.id===name);g.screen='guide';
     }
     if(name==='blind')g.order=[2,0,1,3];
     if(/^profile_[0-3]$/.test(name)){

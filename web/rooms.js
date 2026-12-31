@@ -12,7 +12,7 @@ function PFInvites(version,count=4){
     if(typeof rules!=='string'||!/^[0-9a-f]{16}$/.test(rules))invalid();
     if(rules!==version)throw new Error('Versiones distintas. Actualicen el juego y creen otra sala.');
     if(typeof id!=='string'||!/^[0-9a-f]{24}$/.test(id)||role!==type||!['offer','answer'].includes(role))invalid();
-    if(!validNumber(seat,count)||!validNumber(stage,2)||typeof assist!=='boolean'||typeof stun!=='boolean')invalid();
+    if(!validNumber(seat,count)||!validNumber(stage,6)||typeof assist!=='boolean'||typeof stun!=='boolean')invalid();
     if(!Number.isSafeInteger(expires)||expires>Date.now()+30*60*1000)invalid();
     if(expires<Date.now())throw new Error('El código caducó. Crea otra invitación.');
     if(typeof sdp!=='string'||sdp.length>16384||!sdp.startsWith('v=0')||/[^\x20-\x7e\r\n]/.test(sdp))invalid();
@@ -58,7 +58,7 @@ function PFRooms(g,bundle,actions){
   const create=el('makeCode'),connect=el('connectGuest'),ready=el('readyToFight');
   let guest=false,link=null;
   for(const [i,row] of g.db.entries()){
-    picked.add(new Option(i<2?row.kit.name:'Poderes de '+row.kit.name,String(i)));
+    picked.add(new Option(row.kit.country+' · '+row.kit.name,String(i)));
   }
   const mark=text=>{el('roomState').textContent=text};
   function panel(name){
@@ -90,7 +90,7 @@ function PFRooms(g,bundle,actions){
     if(!guest)return;
     try{
       const invite=code.read(input.value,'offer');
-      mark((invite.seat<2?g.db[invite.seat].kit.name:'Poderes de '+g.db[invite.seat].kit.name)+' · '+PF.arena.NAMES[invite.stage]+(invite.stun?' · Internet':' · Red local'));
+      mark(g.db[invite.seat].kit.name+' · '+PF.arena.NAMES[invite.stage]+(invite.stun?' · Internet':' · Red local'));
       if(invite.stun&&!useStun.checked)mark(el('roomState').textContent+' · Activa Internet si estás en otra red.');
     }catch(error){mark(error.message)}
   }
@@ -155,11 +155,18 @@ function PFRooms(g,bundle,actions){
   function faceoff(){
     clearTimeout(link.expiry);clearTimeout(link.timeout);
     for(const [seat,side] of ['left','right'].entries()){
-      const chosen=link.sides[seat].seat,other=link.sides[1-seat].seat;
-      const fighter=g.db[PF.actors.owner(chosen,seat,other)].kit;
-      el(side+'Face').src=bundle.images['duel-'+fighter.id];
+      const fighter=g.db[link.sides[seat].seat].kit;
+      const sprite=g.atlas[fighter.id],im=el(side+'Face');
+      const [x,y,w,h]=sprite.face;
+      im.onload=()=>{
+        im.style.width=100*im.naturalWidth/w+'%';
+        im.style.height=100*im.naturalHeight/h+'%';
+        im.style.left=-100*x/w+'%';
+        im.style.top=-100*y/h+'%';
+      };
+      im.src=bundle.images[sprite.sheet||fighter.id];
       el(side+'Name').textContent='J'+(seat+1)+' · '+fighter.short;
-      el(side+'Powers').textContent=chosen<PF.actors.STARS.length?'Técnicas propias':'Poderes de '+g.db[chosen].kit.short;
+      el(side+'Powers').textContent=fighter.titles[4];
     }
     ready.disabled=false;
     panel('confirmedRoom');

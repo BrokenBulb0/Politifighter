@@ -628,3 +628,7 @@ ROW 2 all 4 columns: An orange explosion of golden stars bursting on impact, a s
 ROW 3 all 4 columns: A pool of translucent cyan glass shattering on impact as an oval energy shield in profile.
 ROW 4 all 4 columns: Dark violet ground shockwave at the bottom flinging rubble and golden sparks
 ```
+
+## 31 de diciembre de 2026 · Cuatro escenarios de combate
+
+Dos láminas originales de ImageGen con la Plaza de Mayo del juego como referencia de estilo. La primera combina una interpretación del Malecón de Guayaquil al atardecer y el Obelisco de Buenos Aires por la noche. La segunda reúne la Plaza Mayor de Lima y el Congreso Nacional en Brasilia. Se recortaron las cuatro vistas a 1774 × 887 para la cámara con desplazamiento por planos. Las fachadas y distancias se adaptaron a la escala del escenario de lucha.
