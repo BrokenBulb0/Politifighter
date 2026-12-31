@@ -128,13 +128,13 @@ async function verify(name){
       }
       if(w===667){
         await tap(490,118);await wait('select');await tap(438,90);await wait('books');
-        await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,24);
-        await tap(410,147);await wait('cover');await tap(470,249);await wait('chapter');
+        await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,30);
+        await tap(438,90);await wait('cover');await tap(470,249);await wait('chapter');
         await tap(364,309);await wait('fight');
         assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,25);
         await page.keyboard.press('Escape');await wait('pause');
         await tap(308,241);await wait('home');
-        await tap(382,319);await wait('guide');
+        await tap(410,242);await wait('guide');
         await tap(431,111);await wait('fight');
         await page.waitForFunction(()=>pfInspect().mode==='drill'&&!pfInspect().demo&&pfInspect().tick>3);
         assert.equal((await state()).pick[0],2,'Técnicas must keep the selected story lead');
@@ -273,7 +273,7 @@ async function verify(name){
         await page.keyboard.press('Enter');
         await page.keyboard.press('Escape');
         await page.waitForSelector('#game[data-screen="home"]');
-        for(const [query,screen] of [['?prueba=combate','blind'],['?sudamerica','select'],['?galeria=chavez','guide'],['?voces=maduro','voices'],['?tecnicas=venetiaan','guide'],['?ensayo=petro-5','fight'],['?combate=mujica','ready'],['?historia','select'],['?historia=moreno','cover'],['?prueba=duelo','blind'],['?galeria=moreno','guide'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
+        for(const [query,screen] of [['?prueba=combate','blind'],['?sudamerica','select'],['?galeria=chavez','guide'],['?voces=maduro','voices'],['?tecnicas=venetiaan','guide'],['?ensayo=petro-5','fight'],['?combate=mujica','ready'],['?historia','select'],['?historia=moreno','cover'],['?historia=chavez','cover'],['?prueba=duelo','blind'],['?galeria=moreno','guide'],['?tecnicas=milei','guide'],['?ensayo=correa-5','fight'],['?ensayo=bucaram-6','fight'],['?ensayo=milei-7','fight'],['?ensayo=moreno-8','fight'],['?duelo=quito','fight'],['?duelo=mayo','fight'],['?combate=quito','ready'],['?combate=mayo','ready'],['?combate=milei','ready'],['?combate=moreno','ready'],['?combate=demo','home'],['?controles','calibrate'],['?ensayo=nobody-0','home']]){
           await page.goto('http://127.0.0.1:'+server.address().port+'/Politifighter/'+query);
           await page.waitForSelector('#game[data-screen="'+screen+'"]');
           if(screen==='ready'){

@@ -123,6 +123,7 @@ func _ready():
 	body_font.variation_embolden = 0.45
 	game = Game.create(read_json("res://data/league.json"),read_json("res://data/atlas.json"),DisplayServer.is_touchscreen_available())
 	game.has_music = not tracks.is_empty()
+	game.can_link = true
 	if FileAccess.file_exists(SAVE):
 		var stored = JSON.new()
 		if stored.parse(FileAccess.get_file_as_string(SAVE)) != OK or not Game.restore(game,unpack(stored.data)):
@@ -310,6 +311,8 @@ func read_controls(seat):
 func _input(event):
 	if game.is_empty() or vertical:
 		return
+	if event is InputEventKey or event is InputEventScreenTouch or event is InputEventJoypadButton or event is InputEventMouseButton:
+		game.menu_music = true
 	if event is InputEventKey:
 		_key_event(event)
 	elif event is InputEventJoypadMotion or event is InputEventJoypadButton:
@@ -338,6 +341,10 @@ func _input(event):
 	sync_devices()
 
 func sync_devices():
+	if game.invite:
+		game.invite = false
+		if OS.shell_open("https://brokenbulb0.github.io/Politifighter/jugar/?sala") != OK:
+			Game.note(game,"No se pudo abrir la sala web")
 	if generation != game.generation:
 		generation = game.generation
 		reset_devices()
@@ -414,7 +421,7 @@ func _score():
 			music_player.play()
 	else:
 		music_gain = move_toward(music_gain,1.0,0.06)
-	var level = 0.58 if stage_audio in ["title","menu"] else 0.72
+	var level = Game.score_gain(game)
 	music_player.volume_db = linear_to_db(maxf(0.0001,game.cfg.music/100.0*music_gain*level))
 
 func _draw():

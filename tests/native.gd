@@ -443,9 +443,9 @@ func check_books(g):
 	var sample = g.duplicate(true)
 	App.go(sample,"home")
 	App.action(sample,"books")
-	for actor in range(4):
+	for actor in range(25):
 		press(sample,"cover",actor)
-		for route in range(2):
+		for route in range(App.Campaign.PARTS[actor].size()):
 			press(sample,"read",route)
 			press(sample,"start")
 			for n in range(132):
@@ -456,11 +456,11 @@ func check_books(g):
 			sample.s.points = [2,0]
 			sample.s.winner = 0
 			App.tick(sample,0,0)
-			check(sample.cfg.books[actor*2+route] == [1,1],"Book checkpoint")
+			check(sample.cfg.books[App.Campaign.issue_id(actor,route)] == [1,1],"Book checkpoint")
 			press(sample,"chapter",1)
 			press(sample,"back")
 		press(sample,"back")
-	check(App.restore(sample,sample.cfg) and sample.cfg.books[7] == [1,1],"Restored book")
+	check(App.restore(sample,sample.cfg) and sample.cfg.books[7] == [1,1] and sample.cfg.books[28] == [1,1],"Restored book")
 
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)

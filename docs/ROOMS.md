@@ -1,10 +1,12 @@
 # Salas privadas
 
-[Crear una sala](https://brokenbulb0.github.io/Politifighter/?sala) · [Instrucciones de juego](../README.md#sala-privada-en-el-navegador) · [Pruebas](TEST_LOG.md)
+[Crear una sala](https://brokenbulb0.github.io/Politifighter/jugar/?sala) · [Instrucciones de juego](../README.md#sala-privada-en-el-navegador) · [Pruebas](TEST_LOG.md)
 
 ## Alcance
 
-Dos navegadores con WebRTC pueden jugar en la misma versión web servida por HTTPS o en el servidor local de desarrollo. La página estática de GitHub Pages entrega el juego. Se intercambian manualmente una invitación y una respuesta por un canal elegido por los jugadores. No hay directorio de usuarios ni emparejamiento público. La app Godot, las envolturas de archivos locales y el HTML descargable conservan los modos locales.
+Dos navegadores con WebRTC pueden jugar en la misma versión web servida por HTTPS o en el servidor local de desarrollo. La página estática de GitHub Pages entrega el juego. Se intercambian manualmente una invitación y una respuesta por un canal elegido por los jugadores. No hay directorio de usuarios ni emparejamiento público. Desde Godot o un archivo local, **Invitar a un amigo** abre la sala web oficial en el navegador. La versión de iOS limita la solicitud al marco principal y a una URL fija. La partida por red se juega en la web y usa los ajustes de ese navegador. Los modos locales se pueden seguir usando sin Internet.
+
+Al elegir personaje se muestran su retrato y definitiva. El botón **Compartir** entrega el enlace de J1 o el código de J2 al selector del dispositivo. El jugador elige el destinatario. **Pegar y conectar** solo solicita el portapapeles tras pulsar el botón. Descarta datos ajenos a la sala antes de copiarlos al campo. Si el navegador rechaza el permiso, queda la entrada manual.
 
 ## Datos de conexión
 

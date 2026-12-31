@@ -38,7 +38,7 @@ LABELS = {
     "godot-grip1": "Milei · Cadena de valor",
     "godot-grip2": "Correa · Órbita mental",
     "godot-grip3": "Moreno · Pinza hidráulica",
-    "godot-books": "Historia · los cuatro libros",
+    "godot-books": "Historia · las 25 biografías",
     "godot-chapter": "Historia · primera página de la ruta de Correa",
     "godot-quest": "Historia · reto opcional de poder",
     "godot-lab": "Datos de entrenamiento",

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0d1028">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Combate arcade panamericano de sátira política en pixel art. Dos plazas y controles para jugar en horizontal.">
+  <meta name="description" content="Combate arcade panamericano de sátira política en pixel art. 25 luchadores, seis escenarios, campañas y salas privadas por invitación.">
   <title>POLITIFIGHTER · Sesión extraordinaria</title>
   <link rel="manifest" href="app.webmanifest">
   <link rel="icon" href="assets/ui/install/icon-192.png">
@@ -45,15 +45,19 @@
     #room input[type=text]{display:block;margin:0;min-width:54px;flex:1;color:#fff;background:#090e26;border:1px solid #58649a;font:16px ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
     #room input::placeholder{color:#95a4d3;font:14px system-ui}
     #room input[type=checkbox]{min-height:19px;width:19px;margin:0;accent-color:var(--gold)}
-    #room .choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    #room .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     #room .choice label,#room .stack{display:grid;gap:6px}
     #room .stack{margin-top:12px}
-    #room select{width:100%;font-size:16px}
+    #room select{min-width:0;max-width:100%;width:100%;font-size:16px}
     #room .small{font-weight:500;color:#c5cee6;font-size:13px}
     #room #roomState{color:var(--mint);margin-top:9px;min-height:1.3em}
     #room .face-off{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center;background:linear-gradient(110deg,#582a48,#1b2249,#104059);padding:10px}
     #room .window{overflow:hidden;position:relative;width:min(100%,clamp(70px,29vh,145px));aspect-ratio:1;margin:auto}
     #room .window img{image-rendering:pixelated;position:absolute;display:block;width:100%;max-width:none;left:0;top:0}
+    #room .selection{display:flex;align-items:center;gap:12px;background:linear-gradient(102deg,#212852,#111631);padding-right:10px}
+    #room .selection .window{margin:0;width:62px;flex-shrink:0;border:2px solid var(--gold)}
+    #room .selection strong{display:block;font-size:16px;color:var(--gold)}
+    #room .selection span{display:block;font-size:12px;color:var(--mint)}
     #room .face-off div:last-child .window{transform:scaleX(-1)}
     #room .face-off b{font-size:18px;font-style:italic;color:var(--gold)}
     #room .face-off span{display:block;color:var(--gold);font-size:12px;overflow-wrap:anywhere}
@@ -64,7 +68,7 @@
     #room .tabs button{flex:1}
     #room .tabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold);color:var(--gold);background:#252c51}
     @media (max-height:430px){#room{padding:0 14px 8px;max-height:calc(100% - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#room header{padding:5px 0}#room .stack,#room .tabs,#room #roomState{margin-top:6px}#room button,#room select{min-height:38px}#room .stack{gap:4px}#room .small{font-size:12px}}
-    @media (max-width:500px){#room .choice{grid-template-columns:1fr}#room{padding:0 12px 12px}}
+    @media (max-width:500px){#room .choice{grid-template-columns:minmax(0,1fr)}#room .line{flex-wrap:wrap}#room #shareOut{flex-basis:100%}#room #copyOut,#room #shareCode{flex:1}#room{padding:0 12px 12px}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
 </head>
@@ -75,11 +79,12 @@
   <div id="turn" hidden><div class="symbol"></div><strong>GIRA EL DISPOSITIVO</strong><span>Juega en horizontal con ambos pulgares.</span></div>
   <aside id="upgrade" hidden aria-live="polite"><span>Nueva versión</span><button id="refresh">Actualizar</button><button id="later">Luego</button></aside>
   <dialog id="room" aria-labelledby="roomTitle">
-    <header><h1 id="roomTitle">Sala privada</h1><button id="roomExit">Salir</button></header>
+    <header><h1 id="roomTitle">Invitar a un amigo</h1><button id="roomExit">Salir</button></header>
     <p id="roomState" role="status" aria-live="polite"></p>
     <div id="setupRoom">
       <div class="tabs"><button id="hosting" aria-pressed="true">Crear sala</button><button id="joining" aria-pressed="false">Tengo invitación</button></div>
       <div class="stack">
+        <div class="selection"><div class="window"><img alt="" id="pickFace"></div><div><strong id="pickName"></strong><span id="pickPowers"></span></div></div>
         <div class="choice">
           <label>Elige a tu luchador<select id="myFighter"></select></label>
           <label id="placeChoice">Escenario<select id="myPlace"><option value="0">Plaza Grande</option><option value="1">Plaza de Mayo</option><option value="2">Malecón · Guayaquil</option><option value="3">Obelisco · Buenos Aires</option><option value="4">Plaza Mayor · Lima</option><option value="5">Congreso · Brasilia</option></select></label>
@@ -87,7 +92,7 @@
         </div>
         <label class="line"><input type="checkbox" id="useStun"> Jugar por Internet <span class="small">Usa STUN de Google</span></label>
         <p class="small">Por defecto, conecta en la misma red. El rival puede conocer tu dirección IP. Comparte los códigos solo con alguien de confianza. No se usa cámara ni micrófono.</p>
-        <button id="makeCode" class="gold wide">Crear invitación</button>
+        <button id="makeCode" class="gold wide">Crear enlace privado</button>
       </div>
     </div>
     <div id="exchangeRoom" class="stack" hidden>
@@ -95,8 +100,9 @@
       <div class="line"><input id="shareOut" type="text" readonly spellcheck="false" aria-labelledby="outTitle"><button id="copyOut" class="gold">Copiar</button><button id="shareCode" hidden>Compartir</button></div>
       <p class="small" id="nextStep"></p>
       <div id="returnStep" class="stack">
-        <label for="answerIn">Recibe la respuesta de J2</label>
+        <label for="answerIn">2 · Conecta con la respuesta de tu amigo</label>
         <div class="line"><input id="answerIn" type="text" maxlength="25600" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Pega la respuesta"><button id="connectGuest" class="gold">Conectar</button></div>
+        <button id="pasteReply" hidden>Pegar y conectar</button>
       </div>
       <button id="resetCode">Empezar de nuevo</button>
     </div>

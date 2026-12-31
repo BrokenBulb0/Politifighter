@@ -1,12 +1,12 @@
 # POLITIFIGHTER
 
-[**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?presidentes) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Historia](https://brokenbulb0.github.io/Politifighter/jugar/?historia) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
+[**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?presidentes) · [**Invitar a un amigo**](https://brokenbulb0.github.io/Politifighter/jugar/?sala) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Historia](https://brokenbulb0.github.io/Politifighter/jugar/?historia) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
 
 ## [Menú principal](https://brokenbulb0.github.io/Politifighter/jugar/)
 
-Combate vs CPU, Historia, Versus local, Entrenamiento, Arcade y Tutorial abren el mismo plantel de 25. En la sala en línea cada jugador elige en su propio dispositivo. En Arcade eliges a tu luchador y el juego prepara tres rivales. En Historia elige a quién controlar y luego la biografía que quieres leer.
+Contra CPU, Historia, Dos jugadores, Entrenamiento, Arcade y Tutorial abren el mismo plantel de 25. En la sala en línea cada jugador elige en su propio dispositivo. En Arcade eliges a tu luchador y el juego prepara tres rivales. Correa y Moreno, Lula y Bolsonaro, Milei y Perón, Chávez y Uribe, y Morales y Paz tienen una apertura y un reto opcional si se enfrentan. Los cruces entre épocas son ficticios. En Historia elige a quién controlar y luego la biografía que quieres leer.
 
-En el navegador, toca la pantalla o pulsa una tecla para habilitar el audio. En **Ajustes → Imagen y audio** puedes ajustar la música por separado. La cámara se acerca al impacto de K.O. y recupera la velocidad antes de anunciar al vencedor. El modo de movimiento reducido evita el acercamiento y las transiciones rápidas.
+En el navegador, toca la pantalla o pulsa una tecla para escuchar el vals del menú. La música de combate sube al quedar un cuarto de vida y baja durante el K.O. En **Ajustes → Imagen y audio** puedes ajustar la música por separado. La cámara se acerca al impacto de K.O. y recupera la velocidad antes de anunciar al vencedor. El modo de movimiento reducido evita el acercamiento y las transiciones rápidas.
 
 Además de Quito y la Plaza de Mayo, visita [el Malecón de Guayaquil](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-correa-guayaquil), [el Obelisco](https://brokenbulb0.github.io/Politifighter/jugar/?vs=milei-peron-obelisco), [la Plaza Mayor de Lima](https://brokenbulb0.github.io/Politifighter/jugar/?vs=garcia-fujimori-lima) y [el Congreso Nacional en Brasilia](https://brokenbulb0.github.io/Politifighter/jugar/?vs=lula-bolsonaro-brasilia).
 
@@ -48,17 +48,17 @@ También puedes probar el reconocimiento de [perfiles](https://brokenbulb0.githu
 
 ## Historia
 
-En [**Historia**](https://brokenbulb0.github.io/Politifighter/jugar/?historia) puedes usar cualquiera de los 25 luchadores para recorrer dos etapas con tres capítulos cada una por biografía. El combate es ficticio. Su resultado determina el progreso y deja intacta la [cronología documentada](docs/SOURCES.md#historia-jugable). Ejecuta el poder indicado y gana el combate para conseguir un sello. Con tres sellos se abre un dato extra. En la página final puedes repetir los capítulos.
+En [**Historia**](https://brokenbulb0.github.io/Politifighter/jugar/?historia) puedes usar cualquiera de los 25 luchadores para recorrer las 25 biografías. Bucaram, Milei, Correa y Moreno tienen dos etapas cada uno. Los otros 21 tienen una etapa de tres capítulos cada uno. El juego conserva las ocho etapas originales y sus sellos. Los combates y los desenlaces marcados como ficción son sátira. Su resultado determina el progreso y deja intacta la [cronología documentada](docs/SOURCES.md#historia-jugable). Ejecuta el poder indicado y gana el combate para conseguir un sello. Con tres sellos se abre un dato extra. En la página final puedes repetir los capítulos.
 
-Acceso directo con el protagonista de la biografía elegida · [Bucaram](https://brokenbulb0.github.io/Politifighter/jugar/?historia=bucaram) · [Milei](https://brokenbulb0.github.io/Politifighter/jugar/?historia=milei) · [Correa](https://brokenbulb0.github.io/Politifighter/jugar/?historia=correa) · [Moreno](https://brokenbulb0.github.io/Politifighter/jugar/?historia=moreno).
+Acceso directo con el protagonista de la biografía elegida · [Bucaram](https://brokenbulb0.github.io/Politifighter/jugar/?historia=bucaram) · [Milei](https://brokenbulb0.github.io/Politifighter/jugar/?historia=milei) · [Correa](https://brokenbulb0.github.io/Politifighter/jugar/?historia=correa) · [Moreno](https://brokenbulb0.github.io/Politifighter/jugar/?historia=moreno) · [Lula](https://brokenbulb0.github.io/Politifighter/jugar/?historia=lula) · [Mujica](https://brokenbulb0.github.io/Politifighter/jugar/?historia=mujica) · [Las 25 biografías](docs/SOURCES.md#historia-jugable).
 
 ## Sala privada en el navegador
 
-Abre [**Sala privada**](https://brokenbulb0.github.io/Politifighter/?sala) o entra por **Sala en línea** en el menú principal. Ambos jugadores usan su propia pantalla, primer mando o teclas de J1. El anfitrión controla el lado izquierdo. La persona invitada controla el derecho.
+Pulsa [**Invitar a un amigo**](https://brokenbulb0.github.io/Politifighter/jugar/?sala) en el menú principal. La app y el HTML local abren la sala en el navegador. Ambos jugadores usan su propia pantalla, primer mando o teclas de J1. El anfitrión controla el lado izquierdo. La persona invitada controla el derecho.
 
-1. J1 elige luchador y plaza, crea la invitación y envía el enlace por privado. Deja la sala abierta.
-2. J2 abre el enlace, elige luchador y pulsa **Conectar y crear respuesta**. Devuelve el código a J1.
-3. J1 pega la respuesta y pulsa **Conectar**. Ambos comprueban el duelo y eligen **Estoy listo**.
+1. J1 elige luchador y escenario, pulsa **Crear enlace privado** y usa **Compartir** o **Copiar** para enviarlo por privado. Deja la sala abierta.
+2. J2 abre el enlace, elige luchador y pulsa **Crear mi respuesta**. Devuelve el código a J1.
+3. J1 usa **Pegar y conectar** si está disponible o pega la respuesta a mano y pulsa **Conectar**. Ambos comprueban el duelo y eligen **Estoy listo**.
 4. Cualquiera puede pausar. Ambos deben aceptar para continuar. Si la conexión se rompe antes del resultado, se descarta la partida.
 
 La opción inicial sirve para la misma red. Para jugar entre redes distintas, ambos pueden activar **Jugar por Internet** antes de generar los códigos. Esa opción consulta un servidor STUN de Google. Algunas redes impiden la conexión directa. Los códigos caducan a los 15 minutos y pueden contener direcciones de red. Comparte el enlace solo con el otro jugador. [Cómo funciona y qué se guarda](docs/ROOMS.md).

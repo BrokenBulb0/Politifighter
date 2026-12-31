@@ -70,7 +70,7 @@ for(const timing of ['open','already open','delayed event'])test('Room handshake
     const make=vm.runInContext(source+';PFRooms',ctx);
     const room=make(g,PF_ASSETS,{reset(){},focus(){},wake(){},blocked:()=>false});
     assert.equal(location.hash,'');
-    return {g,room,el};
+    return {g,room,el,nav:ctx.navigator};
   }
   const flush=()=>new Promise(r=>setImmediate(r));
   const host=page();
@@ -83,8 +83,23 @@ for(const timing of ['open','already open','delayed event'])test('Room handshake
   assert.equal(calls.length,1,'An invitation must never connect automatically');
   guest.el('myFighter').value='3';
   await guest.el('makeCode').onclick();
-  host.el('answerIn').value=guest.el('shareOut').value;
-  await host.el('connectGuest').onclick();
+  const answer=guest.el('shareOut').value;
+  host.nav.share=async payload=>{assert.equal(payload.url,url);assert.match(payload.text,/reto/)};
+  guest.nav.share=async payload=>assert.deepEqual(plain(payload),{text:answer});
+  await host.el('shareCode').onclick();await guest.el('shareCode').onclick();
+  if(timing==='open'){
+    host.nav.clipboard={readText:async()=>{throw Error('denied')}};
+    await host.el('pasteReply').onclick();
+    assert.match(host.el('roomState').textContent,/Pega la respuesta/);
+    host.nav.clipboard.readText=async()=>'unrelated';
+    await host.el('pasteReply').onclick();
+    assert.equal(host.el('answerIn').value,'');
+    host.nav.clipboard.readText=async()=>answer;
+    await host.el('pasteReply').onclick();
+  }else{
+    host.el('answerIn').value=answer;
+    await host.el('connectGuest').onclick();
+  }
   await flush();await flush();
   for(const {el} of [host,guest]){
     assert.equal(el('confirmedRoom').hidden,false);

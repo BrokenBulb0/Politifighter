@@ -9,6 +9,8 @@
   const mobile=matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0;
   const g=A.create(bundle.league,bundle.atlas,mobile);
   g.has_music=Object.keys(bundle.tracks).length>0;
+  // Reserve the same target while the other assets stream in.
+  g.can_link=typeof globalThis.RTCPeerConnection==='function'||location.protocol==='file:';
   const key='politifighter.1';
   let volatileStorage=false,rooms=null;
   try {
@@ -172,7 +174,7 @@
   let requestingArt=false,artKey='';
   function canIllustrate(){
     if(requestingArt)return false;
-    const key=g.screen+'-'+g.generation+'-'+g.expanded+'-'+g.presidents+'-'+g.energy+'-'+g.region_page+'-'+g.stage+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
+    const key=g.screen+'-'+g.generation+'-'+g.expanded+'-'+g.presidents+'-'+g.energy+'-'+g.region_page+'-'+g.book_id+'-'+g.stage+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
     if(artKey===key)return true;
     const needed=PF.screens.extra_art(g).filter(k=>extras.has(k));
     for(const key of retained)if(!needed.includes(key)){
@@ -219,6 +221,7 @@
       if(Type)try{ac=new Type({latencyHint:'interactive'})}catch{}
     }
     if(ac?.state==='suspended')ac.resume().catch(()=>{});
+    g.menu_music=true;
     musicUnlocked=true;
     syncMusic();
   }
@@ -232,7 +235,7 @@
       playing='';
       return;
     }
-    const gain=g.cfg.music/100*(next===audio.menu||next===audio.title?0.58:0.72);
+    const gain=g.cfg.music/100*A.score_gain(g);
     if(playing!==next){
       next.volume=Math.min(0.025,gain);
       playing=next;
@@ -484,10 +487,10 @@
     if(location.search==='?controles'){
       A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
     }
-    const story=/^\?historia(?:=([a-z]+))?$/.exec(location.search);
+    const story=/^\?historia(?:=([a-z0-9-]+))?$/.exec(location.search);
     if(story){
       const hero=g.db.findIndex(d=>d.kit.id===story[1]);
-      if(hero<0||hero>=4)A.action(g,'mode','campaign');
+      if(hero<0)A.action(g,'mode','campaign');
       else A.action(g,'cover',hero);
     }
     const duel=/^\?(duelo|combate)=([a-z]+)(?:-(quito|mayo|guayaquil|obelisco|lima|brasilia))?$/.exec(location.search);

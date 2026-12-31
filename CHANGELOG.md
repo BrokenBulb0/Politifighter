@@ -116,3 +116,9 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Historia incluye cuatro biografías y 24 capítulos. El jugador escoge el luchador independientemente de la cronología. Se conservan los sellos.
 - Se incorporaron Guayaquil, Obelisco, Lima y Brasilia, siete temas originales y transiciones entre pantallas.
 - Las técnicas tienen carga y descarga animadas. El K.O. incluye acercamiento y cámara lenta, con controles fijos y ajustes de movimiento reducido.
+
+## 31 de diciembre de 2026 · Desafíos privados e historias de Sudamérica
+
+- Inicio agrupa los duelos por tipo y reúne las ayudas de entrenamiento. **Invitar a un amigo** abre la sala con retrato, definitiva y envío privado. La respuesta admite pegado manual y lectura del portapapeles bajo demanda.
+- Historia admite 25 protagonistas y 25 biografías, con 29 rutas y 87 capítulos. Se conservan las partidas de las ocho rutas originales. Arcade presenta cinco cruces con un reto que se evalúa aparte del resultado.
+- El vals se activa en el menú y la mezcla cambia en el último cuarto de vida y el K.O. El [guion de poderes](docs/PODERES.md) y el vestuario alternativo de Milei están en preproducción.

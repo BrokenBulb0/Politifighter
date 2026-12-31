@@ -1,4 +1,5 @@
 extends RefCounted
+const Campaign = preload("res://src/modes/campaign.gd")
 const Body = preload("res://src/view/actors.gd")
 const B = preload("res://src/combat/bout.gd")
 const T = preload("res://src/input/touch.gd")
@@ -1136,6 +1137,9 @@ static func round_banner(v,g):
 		if s.phase == "intro" and s.round == 1 and s.pause_ticks >= 27:
 			slant(v,208,310,218,22,6,INK,0.96)
 			var tip = "Avanza, bloquea y busca la apertura"
+			var rivals = Campaign.pairing(Body.cast(g,0),Body.cast(g,1))
+			if not rivals.is_empty() and g.mode not in ["training","tutorial","drill"]:
+				tip = rivals[2].to_upper()
 			if g.live:
 				tip = "Tu lado es "+("J1  /  Izquierda" if g.seat == 0 else "J2  /  Derecha")
 			v.label(tip,320,321,12,W,0,205,1)

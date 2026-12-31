@@ -30,6 +30,7 @@
     cfg.allowsInlineMediaPlayback = YES;
     cfg.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
     [cfg.userContentController addScriptMessageHandler:self name:@"pfHaptic"];
+    [cfg.userContentController addScriptMessageHandler:self name:@"pfInvite"];
 #if TARGET_OS_SIMULATOR
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--pf-smoke"]) {
         [self reportSmoke:@"launch"];
@@ -78,6 +79,11 @@
         }
     }
 #endif
+    if (message.frameInfo.mainFrame && [message.name isEqual:@"pfInvite"] && [message.body isEqual:@"open"]) {
+        NSURL *address = [NSURL URLWithString:@"https://brokenbulb0.github.io/Politifighter/jugar/?sala"];
+        [UIApplication.sharedApplication openURL:address options:@{} completionHandler:nil];
+        return;
+    }
     if (message.frameInfo.mainFrame && [message.name isEqual:@"pfHaptic"] && [message.body isKindOfClass:NSNumber.class]) {
         [self.impact impactOccurredWithIntensity:MIN(1,MAX(0,[message.body doubleValue]))];
         [self.impact prepare];

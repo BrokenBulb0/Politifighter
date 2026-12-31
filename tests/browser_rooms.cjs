@@ -28,6 +28,10 @@ module.exports=async function testRooms(browser,base,capture){
     await press(host,174,169);
     await host.locator('#makeCode').waitFor();
     assert.equal(await host.locator('#myFighter option').count(),25);
+    assert.equal(await host.locator('#roomTitle').innerText().then(t=>t.toLowerCase()),'invitar a un amigo');
+    await host.locator('#myFighter').selectOption('24');
+    assert.match(await host.locator('#pickName').innerText(),/maduro/i);
+    await wait(host,()=>document.querySelector('#pickFace').naturalWidth>0);
     await host.locator('#myFighter').selectOption('2');
     await host.locator('#myPlace').selectOption('2');
     assert.ok(await host.locator('#useStun').evaluate(e=>!e.checked));

@@ -4,7 +4,7 @@
 
 La zona central mide 640×360 unidades. Las barras y los controles respetan el área segura. La plaza se extiende bajo la cámara frontal y la barra de gestos hasta 152 unidades por lado y 80 arriba y abajo. La distribución táctil se puede ampliar hasta 80 unidades por lado dentro de esa zona segura. Se conserva la proporción en pantallas estrechas o altas. La escala uniforme puede ser fraccionaria. Las texturas se dibujan sin suavizado. Se utilizan índigo para el fondo, dorado para J1, turquesa para J2 y rojo para acentos y peligro. La familia Cabildo se diseñó para los títulos, el reloj y los rótulos grandes.
 
-Los [retratos de galería](../references/ROSTROS.md) se recortan para el marcador. Para la galería y la guía se conservan los [diseños de cuerpo entero](../references/DUEL.md). En la plaza, [los atlas de Bucaram y Milei](../references/cels/README.md) incluyen guardias, golpeo, saltos, agarres, reacciones y gestos de fin de ronda. Las ocho expresiones de los dos remates se presentan detrás de los luchadores para conservar las siluetas. La hoja `techniques` aporta dieciséis ilustraciones distintas a los especiales de la guía y del combate. La hoja `finales` da cuatro fases a cada definitivo. En `impact` se concentran los cuatro tiempos del golpe, bloqueo, contraataque y polvo de impulso o aterrizaje. El tamaño del impacto responde a la fuerza del golpe y su orientación se guarda al contacto. El brillo, las partículas, las sombras y la iluminación se componen aparte. Se mantiene la [revisión de parecido](CHARACTER_LIKENESS.md).
+Los [retratos](../references/ROSTROS.md) se recortan para el marcador. Para la selección y la guía se conservan los [diseños de cuerpo entero](../references/DUEL.md). En la plaza, [los atlas de Bucaram y Milei](../references/cels/README.md) incluyen guardias, golpeo, saltos, agarres, reacciones y gestos de fin de ronda. Las ocho expresiones de los dos remates se presentan detrás de los luchadores para conservar las siluetas. La hoja `techniques` aporta dieciséis ilustraciones distintas a los especiales de la guía y del combate. La hoja `finales` da cuatro fases a cada definitivo. En `impact` se concentran los cuatro tiempos del golpe, bloqueo, contraataque y polvo de impulso o aterrizaje. El tamaño del impacto responde a la fuerza del golpe y su orientación se guarda al contacto. El brillo, las partículas, las sombras y la iluminación se componen aparte. Se mantiene la [revisión de parecido](CHARACTER_LIKENESS.md).
 
 | Plaza | Tratamiento |
 |---|---|
@@ -32,3 +32,8 @@ Los diez ataques normales de cada luchador tienen una altura de contacto medida 
 ## Ronda y resultado
 
 Los [cuatro marcos de anuncio](../assets/ui/ribbons.png) tienen el fondo vacío para componer el texto con Cabildo. Los laureles presentan el número de ronda y los rayos señalan la salida. El sello rojo acompaña el K. O., tiempo agotado o empate. Si la ronda tiene ganador, la cinta de estrellas anuncia el lado ganador durante los últimos 65 pasos. [Muestra de salida](qa/signal.png).
+
+
+## Próximas audiciones
+
+El [guion de poderes](PODERES.md) propone señales para los cuatro especiales y la definitiva de cada luchador. Revisar el [inventario de cortes](../references/VOICES.md) antes de una prueba de voces. La mezcla de menú ya usa el vals tras la primera interacción. Falta registrar la escucha en dispositivos físicos.

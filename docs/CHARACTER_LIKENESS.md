@@ -20,7 +20,7 @@ La [hoja de referencias](../references/ROSTROS.md) registra las fuentes visuales
 | Ilustración | Elementos que hay que reconocer sin texto |
 |---|---|
 | [Bucaram](qa/bucaram.png) | Frente alta, pelo oscuro lateral, sonrisa abierta y actitud de escenario de finales de 1996 |
-| [Milei](qa/milei.png) | Volumen desordenado del pelo, patillas, cejas y forma del mentón. El traje de General Ancap reinterpreta una aparición pública |
+| [Milei](qa/milei.png) | Volumen desordenado del pelo, patillas, cejas y forma del mentón. La versión actual usa General Ancap. [Pendiente de vestuario](ROADMAP.md#pendientes-de-dirección-artística-y-sonora) con el traje de la toma de posesión de 2023 |
 | [Correa](qa/correa.png) | Raya lateral, pómulos, ceja levantada y sonrisa asimétrica. Camisa blanca bordada |
 | [Moreno](qa/moreno.png) | Pelo plateado peinado hacia atrás, frente, gesto de diálogo y postura sentada. La silla tecnológica es equipo de combate, con un campo defensivo propio |
 

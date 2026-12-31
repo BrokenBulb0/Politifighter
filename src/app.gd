@@ -36,8 +36,8 @@ static func create(data, atlas, mobile=false):
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"wipe":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
-		"book_id":0,"hero":-1,"card_focus":0,"highlight":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
-		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
+		"book_id":0,"hero":-1,"card_focus":0,"highlight":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"goal_hits":0,"ladder":[],"section":0,
+		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"menu_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"body_test":false,"study":{},"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
 static func restore(g,saved):
@@ -102,6 +102,7 @@ static func go(g, screen, focus=0):
 		g.room = {}
 		g.mode = "cpu"
 	if screen == "home":
+		g.menu_music = true
 		g.hero = -1
 		g.players = [-1,-1]
 		g.presidents = false
@@ -197,6 +198,7 @@ static func start(g):
 	g.elapsed = 0
 	g.passed = 0
 	g.hits = 0
+	g.goal_hits = 0
 	if g.mode == "campaign":
 		g.chapter.seal = false
 	g.lab = Lab.init()
@@ -499,7 +501,7 @@ static func linked_tick(g,mask):
 # Route both adapters through the same cue list. Guest countries without
 # a dedicated arrangement use the selected arena's instrumental.
 static func track(g):
-	if g.screen == "home":
+	if g.screen == "home" and not g.menu_music and g.time < 900:
 		return "title"
 	if g.screen == "result" and g.s.winner == 0 and g.series == 2 and g.mode in ["arcade","campaign"]:
 		return "victory"
@@ -507,6 +509,14 @@ static func track(g):
 		var themes = {"Argentina":"mayo","Ecuador":"quito","Perú":"lima","Brasil":"brasilia"}
 		return themes.get(g.db[g.pick[1]].kit.country,["quito","mayo","quito","mayo","lima","brasilia"][g.stage])
 	return "menu"
+
+# Presentation only. Neither the tape nor the network clock follows the score.
+static func score_gain(g):
+	if g.screen == "fight" and B.knockout(g.s):
+		return 0.28
+	if g.screen == "fight" and g.s.phase == "fight" and mini(g.s.fighters[0].hp,g.s.fighters[1].hp) <= 250:
+		return 0.86
+	return 0.62 if track(g) in ["title","menu"] else 0.72
 
 static func quiet(g):
 	return g.cfg.music == 0 or g.screen in ["pause","voices"] or g.screen in ["settings","guide"] and g.back_to == "pause" or g.screen == "replay" and g.replay.paused
@@ -568,6 +578,8 @@ static func tick(g, p1, p2):
 		J.sample(g.tape,s,left,right)
 	var prior_hp = s.fighters[1].hp
 	B.step(s,g.db,left,right)
+	if g.mode == "arcade" and g.presidents:
+		Campaign.challenge(g)
 	if g.mode == "campaign":
 		Campaign.observe(g)
 		if s.phase == "done":
@@ -649,7 +661,7 @@ static func steer(g, code):
 		if score < cost:
 			best = i
 			cost = score
-	if best < 0 and g.screen == "select" and count >= 25 and g.focus < 25:
+	if best < 0 and g.screen in ["select","books"] and count >= 25 and g.focus < 25:
 		if code == 12 and g.focus < 5:
 			best = g.focus+20
 		elif code == 13 and g.focus >= 20:
@@ -686,13 +698,13 @@ static func action(g, act, arg: Variant=0):
 		matchup(g,id,false,int(g.time/11.0)%6,(id+1+int(g.time/7.0)%(g.db.size()-1))%g.db.size())
 	elif act == "books":
 		go(g,"books",g.book_id)
-	elif act == "cover" and J.bounded(arg,0,3):
+	elif act == "cover" and J.bounded(arg,0,Campaign.NAMES.size()-1):
 		if g.screen == "home":
 			g.hero = arg
 		g.book_id = arg
 		go(g,"cover")
-	elif act == "read" and g.screen == "cover" and J.bounded(arg,0,1):
-		page(g,arg,cfg.books[g.book_id*2+arg][0])
+	elif act == "read" and g.screen == "cover" and J.bounded(arg,0,Campaign.PARTS[g.book_id].size()-1):
+		page(g,arg,cfg.books[Campaign.issue_id(g.book_id,arg)][0])
 	elif act == "chapter" and g.screen in ["chapter","result"] and g.mode == "campaign":
 		page(g,g.chapter.route,arg)
 	elif act == "presidents":
@@ -736,8 +748,7 @@ static func action(g, act, arg: Variant=0):
 		g.pick[g.seat] = arg
 		if g.mode == "campaign":
 			g.hero = arg
-			if arg < 4:
-				g.book_id = arg
+			g.book_id = arg
 			go(g,"books",g.book_id)
 		elif g.seat == 0 and g.mode != "arcade":
 			g.seat = 1
@@ -751,6 +762,8 @@ static func action(g, act, arg: Variant=0):
 				if not g.presidents:
 					g.players[1] = 1-Cast.cast(g,0)
 				var foe = g.db[arg].kit.get("foe",arg^1)
+				if g.presidents:
+					foe = Campaign.opponent(arg,foe)
 				g.ladder = [foe,(arg+8)%g.db.size(),(arg+17)%g.db.size()]
 				g.pick[1] = g.ladder[0]
 			go(g,"stage",g.stage)
@@ -1096,16 +1109,16 @@ static func back(g):
 		g.energy = false
 		go(g,"select",maxi(0,g.hero))
 	elif g.screen == "select" and g.mode == "campaign":
-		go(g,"home",1)
+		go(g,"home",2)
 	elif g.screen == "select" and g.mode == "arcade":
-		go(g,"home",4)
+		go(g,"home",3)
 	elif g.screen == "select" and g.seat == 1:
 		g.seat = 0
 		go(g,"select",g.pick[0])
 	elif g.screen == "stage":
 		go(g,"select",g.pick[g.seat])
 	elif g.screen == "select":
-		go(g,"home",{"cpu":0,"local":2,"training":3,"tutorial":7}.get(g.mode,0))
+		go(g,"home",{"cpu":0,"local":1,"training":4,"tutorial":6}.get(g.mode,0))
 	else:
 		go(g,"home")
 

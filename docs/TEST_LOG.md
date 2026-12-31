@@ -352,3 +352,11 @@ En [la ejecución de 2a6db14](https://github.com/BrokenBulb0/Politifighter/actio
 - Godot 4.8 sin pantalla completó las pruebas nativas y el arranque. Los resultados de los 62 enfrentamientos y 11 721 puntos de control coincidieron con el destino portátil.
 - Se revisaron imágenes del menú, la cuadrícula, las seis plazas, los capítulos, la carga de los poderes y el K.O. Se escucharon los finales e inicios de los siete cortes. Se comprobaron el primer gesto, la pausa, la pérdida de foco y las lecturas parciales sin red con el adaptador de pruebas.
 - Se validaron el catálogo de 71 fichas y 247 referencias, 21 perfiles regionales, 112 cuadros de efectos y 23 hojas con 460 poses. Quedan pendientes pruebas en teléfonos físicos.
+
+## 31 de diciembre de 2026 · Invitación, 25 biografías y cinco rivalidades
+
+- El catálogo, retratos, siluetas, efectos y empaquetado de Bucaram y Milei pasaron sus verificaciones. Se ejecutaron las 127 pruebas de Node sin fallos, incluidos el rechazo del portapapeles, el intercambio manual, las 21 rutas añadidas y los diez órdenes de los cinco cruces.
+- Godot 4.8 sin ventana terminó con cero fallos. Las 62 partidas de paridad coincidieron en 11.721 puntos de control y 151.755 pasos. El ensayo de progreso cubrió las 29 rutas en Godot.
+- Un recorrido adicional del motor portátil disparó el poder de cada sello en 25 × 29 × 3 combinaciones, forzando únicamente el resultado de victoria. Las 2.175 combinaciones concedieron el sello. En 24 estados de interfaz se comprobó la posición de los botones y su accesibilidad desde cada selección con las cuatro direcciones. Se revisó la presentación con el dibujante web sobre lienzo local.
+- La prueba de música mide qué pista se activa y el volumen programado. Queda escuchar en teléfonos físicos, jugar entre redes distintas y revisar la naturalidad del vestuario y la selección de voces. Los nuevos remates del guion siguen pendientes de producción.
+- El barrido adicional del plantel completó 625 duelos por parejas, 625 repeticiones con resultado idéntico y 200 ejercicios. Se revisaron 208.573 cuadros de presentación durante el recorrido.

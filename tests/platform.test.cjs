@@ -114,7 +114,7 @@ test('mobile versus keeps one controller on P2 and one Start edge through a seat
   const ui=await shell(844,390);
   const pad=gamepad();
   ui.gamepads.push(pad);ui.frames(2);
-  ui.tap(488,160);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
+  ui.tap(555,76);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
   assert.equal(ui.state().mode,'local');ui.frames(104);
   pad.buttons[2].pressed=true;ui.frames(3);
   assert.equal(ui.state().held,0);assert.equal(ui.state().otherHeld,16);
@@ -188,8 +188,8 @@ test('keyboard, stick and D-pad retain selection columns and suppress repeated d
   const press=i=>{pad.buttons[i].pressed=true;ui.frames(2);pad.buttons[i].pressed=false;ui.frames(2)};
   const axis=(x,y,n=3)=>{pad.axes=[x,y];ui.frames(n)};
   axis(0.3,0.45);assert.equal(ui.state().focus,0);
-  axis(0.3,0.81,20);assert.equal(ui.state().focus,1);
-  axis(0.1,0.39);axis(0,0.91,15);assert.equal(ui.state().focus,1);
+  axis(0.3,0.81,20);assert.equal(ui.state().focus,2);
+  axis(0.1,0.39);axis(0,0.91,15);assert.equal(ui.state().focus,2);
   axis(0,0);press(12);assert.equal(ui.state().focus,0);
   press(0);assert.equal(ui.state().screen,'select');
   await new Promise(r=>setImmediate(r));ui.frames(2);
@@ -210,7 +210,7 @@ test('a remapped key remains unique in a real versus input sample after reload',
   edit.tap(488,278);edit.tap(398,129);assert.equal(edit.state().screen,'bind');
   edit.tap(504,130);edit.key('Digit1');edit.frames(2);
   const ui=await shell(1280,720,false,edit.saved);
-  ui.tap(488,160);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
+  ui.tap(555,76);await flush();ui.frames(1);ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(1);ui.tap(168,144);
   ui.frames(110);ui.key('Digit1');ui.frames(1);
   assert.equal(ui.state().held,16);assert.equal(ui.state().otherHeld,0);
   ui.frames(3);ui.key('KeyJ');ui.frames(1);
@@ -354,8 +354,8 @@ test('Story art is loaded only for the books and released on entering combat, in
     const next=async()=>{await new Promise(r=>setImmediate(r));ui.frames(2)};
     assert.equal(count,0);ui.tap(490,118);await next();ui.tap(438,90);
     await next();assert.equal(ui.state().screen,'books');assert.equal(count,1);
-    assert.equal(ui.state().art.ready,missing?23:24);
-    ui.tap(410,147);ui.tap(470,249);await next();assert.equal(ui.state().screen,'chapter');
+    assert.equal(ui.state().art.ready,missing?29:30);
+    ui.tap(438,90);await next();ui.tap(470,249);await next();assert.equal(ui.state().screen,'chapter');
     ui.tap(364,309);await next();assert.equal(ui.state().screen,'fight');
     assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,25);
     assert.equal(count,1);
@@ -436,7 +436,7 @@ test('Soundtrack starts on gesture, changes cues, pauses on blur and resumes onl
   const ui=await shell(840,390,true,{}, {},{Audio,performance:{now:()=>now+=17}});
   assert.equal(songs.length,7);assert.ok(songs.every(m=>m.paused&&m.loop));
   ui.tap(12,15);ui.frames(25);assert.equal(ui.state().music,true);
-  assert.equal(ui.state().track,'title');assert.ok(songs.find(m=>m.src.endsWith('/title.mp3')).volume>0.25);
+  assert.equal(ui.state().track,'menu');assert.ok(songs.find(m=>m.src.endsWith('/menu.mp3')).volume>0.25);
   ui.tap(488,199);await flush();ui.frames(28);
   assert.equal(ui.state().track,'menu');assert.equal(songs.filter(m=>!m.paused).length,1);
   ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(2);ui.tap(145,137);ui.frames(124);

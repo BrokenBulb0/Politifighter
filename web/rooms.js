@@ -52,7 +52,7 @@ function PFRooms(g,bundle,actions){
     try{history.replaceState(null,'',location.pathname+'?sala')}catch{}
   }
   const available=typeof RTCPeerConnection==='function'&&['https:','http:'].includes(location.protocol);
-  g.can_link=available;
+  g.can_link=available||location.protocol==='file:';
   const picked=el('myFighter'),place=el('myPlace'),useStun=el('useStun');
   const input=el('offerIn'),reply=el('answerIn'),output=el('shareOut');
   const create=el('makeCode'),connect=el('connectGuest'),ready=el('readyToFight');
@@ -66,20 +66,22 @@ function PFRooms(g,bundle,actions){
     dialog.scrollTop=0;
   }
   function controls(working){
-    for(const field of [picked,place,input,reply,useStun,el('hosting'),el('joining'),create,connect])field.disabled=working;
+    for(const field of [picked,place,input,reply,useStun,el('hosting'),el('joining'),create,connect,el('pasteReply')])field.disabled=working;
   }
   function setup(join,resetPick=true){
     guest=join;
     panel('setupRoom');
     controls(false);
     if(resetPick)picked.value=String(g.pick[guest?1:0]);
+    preview();
     place.value=String(g.stage);
     el('hosting').setAttribute('aria-pressed',String(!guest));
     el('joining').setAttribute('aria-pressed',String(guest));
     el('placeChoice').hidden=guest;
     el('theirOffer').hidden=!guest;
-    create.textContent=guest?'Conectar y crear respuesta':'Crear invitación';
-    mark(guest?'Juegas a la derecha como J2':'Elige tu luchador y la plaza para invitar a J2');
+    el('roomTitle').textContent=guest?'Aceptar desafío':'Invitar a un amigo';
+    create.textContent=guest?'Crear mi respuesta':'Crear enlace privado';
+    mark(guest?'Elige a tu luchador. Juegas a la derecha como J2.':'Elige a tu luchador y el escenario. Tu amigo recibirá un enlace y te devolverá un código.');
     if(guest&&input.value)describe();
     if(!available){
       mark('Este navegador necesita WebRTC. Abre el juego en un navegador compatible.');
@@ -119,11 +121,18 @@ function PFRooms(g,bundle,actions){
     g.invite=false;
     actions.reset();
     actions.focus();
+    actions.wake();
   }
   function open(join=false){
     if(dialog.open)return;
     g.invite=false;
     actions.reset();
+    if(location.protocol==='file:'){
+      const bridge=window.webkit?.messageHandlers?.pfInvite;
+      if(bridge)bridge.postMessage('open');
+      else window.open('https://brokenbulb0.github.io/Politifighter/jugar/?sala','_blank','noopener,noreferrer');
+      return;
+    }
     setup(join);
     dialog.showModal();
     if(join)input.focus({preventScroll:true});
@@ -152,21 +161,28 @@ function PFRooms(g,bundle,actions){
     actions.reset();actions.focus();
     if(document.hidden||actions.blocked())A.interrupt(g);
   }
+  function portrait(side,fighter,title){
+    const sprite=g.atlas[fighter.id],im=el(side+'Face');
+    const [x,y,w,h]=sprite.face;
+    im.onload=()=>{
+      im.style.width=100*im.naturalWidth/w+'%';
+      im.style.height=100*im.naturalHeight/h+'%';
+      im.style.left=-100*x/w+'%';
+      im.style.top=-100*y/h+'%';
+    };
+    im.src=bundle.images[sprite.sheet||fighter.id];
+    el(side+'Name').textContent=title;
+    el(side+'Powers').textContent=fighter.titles[4];
+  }
+  function preview(){
+    const fighter=g.db[+picked.value].kit;
+    portrait('pick',fighter,(guest?'J2':'J1')+' · '+fighter.name);
+  }
   function faceoff(){
     clearTimeout(link.expiry);clearTimeout(link.timeout);
     for(const [seat,side] of ['left','right'].entries()){
       const fighter=g.db[link.sides[seat].seat].kit;
-      const sprite=g.atlas[fighter.id],im=el(side+'Face');
-      const [x,y,w,h]=sprite.face;
-      im.onload=()=>{
-        im.style.width=100*im.naturalWidth/w+'%';
-        im.style.height=100*im.naturalHeight/h+'%';
-        im.style.left=-100*x/w+'%';
-        im.style.top=-100*y/h+'%';
-      };
-      im.src=bundle.images[sprite.sheet||fighter.id];
-      el(side+'Name').textContent='J'+(seat+1)+' · '+fighter.short;
-      el(side+'Powers').textContent=fighter.titles[4];
+      portrait(side,fighter,'J'+(seat+1)+' · '+fighter.short);
     }
     ready.disabled=false;
     panel('confirmedRoom');
@@ -280,7 +296,8 @@ function PFRooms(g,bundle,actions){
       const address=location.origin+location.pathname+'?sala#sala=';
       output.value=guest?token:address+token;
       controls(false);
-      el('outTitle').textContent=guest?'Envía tu respuesta a J1':'Envía el enlace a J2';
+      el('outTitle').textContent=guest?'Devuelve este código a tu amigo':'1 · Envía el enlace a tu amigo';
+      el('pasteReply').hidden=guest||typeof navigator.clipboard?.readText!=='function';
       el('shareCode').hidden=typeof navigator.share!=='function';
       el('nextStep').textContent=guest?'J1 debe pegar este código y pulsar Conectar. Vuelve aquí para confirmar.':'J2 abre el enlace, elige su luchador y te devuelve un código. Mantén esta sala abierta.';
       el('returnStep').hidden=guest;
@@ -291,7 +308,7 @@ function PFRooms(g,bundle,actions){
   }
   async function accept(){
     const peer=link;
-    if(!peer||guest||peer.hello)return;
+    if(!peer||guest||peer.hello||peer.sides[1])return;
     let answer;
     try{answer=code.read(reply.value,'answer',peer.sides[0])}catch(e){mark(e.message);return}
     controls(true);mark('Comprobando la conexión…');peer.sides[1]=answer;
@@ -323,6 +340,7 @@ function PFRooms(g,bundle,actions){
   dialog.addEventListener('cancel',e=>{e.preventDefault();leave()});
   el('hosting').onclick=()=>setup(false);
   el('joining').onclick=()=>setup(true);
+  picked.onchange=preview;
   input.oninput=describe;useStun.onchange=describe;
   create.onclick=prepare;connect.onclick=accept;
   el('resetCode').onclick=()=>{closePeer();forget();setup(guest,false)};
@@ -331,8 +349,24 @@ function PFRooms(g,bundle,actions){
     try{await navigator.clipboard.writeText(output.value);mark('Copiado. Ahora compártelo en privado.')}
     catch{output.focus();output.select();mark('Seleccionado. Usa Copiar en el menú de tu dispositivo.')}
   };
+  el('pasteReply').onclick=async()=>{
+    const peer=link;
+    if(!peer||guest||peer.hello||peer.sides[1])return;
+    let value;
+    try{value=await navigator.clipboard.readText()}
+    catch{
+      if(link===peer&&!peer.sides[1]){reply.focus();mark('Pega la respuesta en el campo y pulsa Conectar.')}
+      return;
+    }
+    if(link!==peer||peer.sides[1])return;
+    // Never display or persist unrelated clipboard contents.
+    try{code.read(value,'answer',peer.sides[0])}catch(e){mark(e.message);return}
+    reply.value=value;
+    await accept();
+  };
   el('shareCode').onclick=async()=>{
-    try{await navigator.share({title:'POLITIFIGHTER',text:output.value})}
+    if(!link||!output.value)return;
+    try{await navigator.share(guest?{text:output.value}:{title:'POLITIFIGHTER',text:'¡Te reto a pelear en Politifighter! Elige a tu luchador y devuélveme el código.',url:output.value})}
     catch(e){if(e.name!=='AbortError')mark('Usa Copiar y comparte el código en privado.')}
   };
   ready.onclick=()=>{

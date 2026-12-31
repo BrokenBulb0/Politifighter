@@ -1227,7 +1227,8 @@ test('Eight story routes with distinct endings, victory checkpoints, actual powe
   const cfg=make().cfg;
   cfg.books=[[0,1],[2,7],[3,7],[2,1],false,[1,1],[1,2],[4,0]];
   const g=make();assert.ok(A.restore(g,cfg));
-  assert.deepEqual(g.cfg.books,[[0,0],[0,0],[3,7],[2,1],[0,0],[1,1],[0,0],[0,0]]);
+  assert.equal(g.cfg.books.length,29);assert.deepEqual(g.cfg.books.slice(8),Array.from({length:21},()=>[0,0]));
+  assert.deepEqual(g.cfg.books.slice(0,8),[[0,0],[0,0],[3,7],[2,1],[0,0],[1,1],[0,0],[0,0]]);
 });
 
 test('Both presidents use disjoint cels, brace, land, react, fall and stay still throughout hitstop',()=>{
@@ -1601,4 +1602,91 @@ test('Menu, arena and celebration cues, visual transitions and slow KO run indep
   assert.equal(A.cinema_rate(g),1);assert.ok(!draw(g).some(op=>op[0]==='lens'));
   g.mode='arcade';g.series=2;g.screen='result';g.s.winner=0;
   assert.equal(A.track(g),'victory');
+});
+
+test('The five Arcade rivalries work in either order and reward only the local player in this fight',()=>{
+  const M=PF.campaign;
+  assert.equal(M.DUELS.length,5);
+  for(const duel of M.DUELS)for(const slot of [0,1]){
+    const g=make(),id=duel[slot],foe=duel[1-slot];
+    press(g,'mode','arcade');press(g,'fighter',id);
+    assert.equal(g.ladder[0],foe);assert.equal(new Set([id,...g.ladder]).size,4);
+    press(g,'stage',0);
+    const labels=draw(g).map(op=>op[1]);
+    assert.ok(labels.includes(duel[2])&&labels.includes('RETO   /   '+duel[4]));
+    press(g,'start');
+    assert.ok(draw(g).some(op=>op[1]===duel[2].toUpperCase()));
+    const key=duel[5],skill=['s0','s3'].includes(key);
+    const sound=skill?g.db[id].book[key].tag:'';
+    const kind=key==='s0'?'hit':key==='s3'?'active':key;
+    const goal=(side,move)=>{
+      g.s.events=[];B.emit(g.s,kind,side,0,0,move);
+      M.challenge(g);
+    };
+    goal(1,sound);assert.equal(g.goal_hits,0);
+    if(skill){goal(0,'other');assert.equal(g.goal_hits,0)}
+    for(let i=0;i<duel[6]+1;i++)goal(0,sound);
+    assert.equal(g.goal_hits,duel[6]);
+    Object.assign(g.s,{phase:'round_end',pause_ticks:1,winner:0,points:[2,0]});A.tick(g,0,0);
+    assert.ok(draw(g).some(op=>String(op[1]).includes('RETO CUMPLIDO')));
+    press(g,'continue');press(g,'start');assert.equal(g.goal_hits,0);
+  }
+});
+
+test('All regional campaigns bind dated panels, independent fighter, saved progress and a labelled fictional ending',()=>{
+  const M=PF.campaign,seen=new Set();
+  assert.equal(M.NAMES.length,25);assert.equal(M.ROUTES.length,29);
+  for(let id=4;id<25;id++){
+    const g=make();
+    press(g,'mode','campaign');press(g,'fighter',id);
+    assert.equal(g.focus,id);
+    draw(g);assert.equal(g.hot.filter(b=>b[4]==='cover').length,25);
+    press(g,'cover',id);
+    assert.equal(g.hot.length,0);
+    A.action(g,'read',1);assert.equal(g.screen,'cover','invalid route must not open an adjacent book');
+    press(g,'read',0);
+    assert.equal(g.chapter.issue,id+4);
+    const rows=M.ROUTES[id+4];
+    assert.equal(rows.length,5);assert.match(rows[3][0],/^Ficción/);
+    const rivals=new Set();
+    for(let page=0;page<3;page++){
+      assert.equal(g.series,page);assert.equal(g.pick[0],id);assert.notEqual(g.pick[1],id);
+      rivals.add(g.pick[1]);
+      assert.match(rows[page][0],/^\d{4}/);seen.add(rows[page][1]);
+      assert.ok(draw(g).some(op=>op[1]===rows[page][0]));
+      press(g,'start');wait(g,90);g.s.fighters[0].meter=100;
+      A.tick(g,[C.S,C.S|C.R,C.S|C.L,C.S|C.D,C.X][g.chapter.slot],0);wait(g,48);
+      assert.ok(g.chapter.seal);
+      Object.assign(g.s,{phase:'round_end',pause_ticks:1,winner:0,points:[2,0]});A.tick(g,0,0);
+      press(g,'chapter',page+1);
+    }
+    assert.equal(rivals.size,3);
+    assert.ok(draw(g).some(o=>o[1]===rows[3][0]));
+    const saved=make();assert.ok(A.restore(saved,JSON.parse(JSON.stringify(g.cfg))));
+    assert.deepEqual(saved.cfg.books[id+4],[3,7]);
+    assert.equal(saved.cfg.books.filter(([n])=>n>0).length,1);
+    press(saved,'mode','campaign');press(saved,'fighter',(id+7)%25);
+    press(saved,'cover',id);press(saved,'read',0);press(saved,'chapter',0);
+    assert.equal(saved.pick[0],(id+7)%25);
+    assert.notEqual(saved.pick[0],saved.pick[1]);
+  }
+  assert.equal(seen.size,63);
+});
+
+test('Home offers a private invite, keeps navigation reachable and switches the score on return and on KO',()=>{
+  const g=make();g.can_link=true;
+  assert.ok(draw(g).some(o=>o[1]==='INVITAR A UN AMIGO'));
+  const graph=g.hot.map((b,i)=>[12,13,14,15].map(dir=>{g.focus=i;A.steer(g,dir);return g.focus}));
+  for(const from of graph.keys()){
+    const seen=new Set([from]);
+    for(const node of seen)for(const target of graph[node])seen.add(target);
+    assert.equal(seen.size,graph.length);
+  }
+  press(g,'invite');assert.equal(g.invite,true);assert.equal(g.live,false);
+  g.invite=false;fight(g,'local');
+  g.s.phase='fight';const normal=A.score_gain(g);
+  g.s.fighters[0].hp=250;assert.ok(A.score_gain(g)>normal);
+  g.s.fighters[0].hp=0;g.s.phase='round_end';assert.ok(A.score_gain(g)<normal);
+  A.go(g,'home');assert.equal(A.track(g),'menu');
+  g.cfg.music=0;assert.ok(A.quiet(g));
 });
