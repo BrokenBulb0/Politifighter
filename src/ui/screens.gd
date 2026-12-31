@@ -176,7 +176,10 @@ static func select_screen(v, g):
 		else:
 			button(v,g,15,264,103,34,"Técnicas","card",active)
 			button(v,g,125,264,115,34,"Cuerpo a cuerpo" if g.energy else "Usar energía","style")
-		button(v,g,15,305,133,38,"Prestar poderes","borrow")
+		if g.can_link and g.mode == "local" and g.seat == 0:
+			button(v,g,15,305,133,38,"Invitar a un amigo","invite",0,true)
+		else:
+			button(v,g,15,305,133,38,"Prestar poderes","borrow")
 		button(v,g,158,305,82,38,"Volver","back")
 	else:
 		v.label("TÉCNICAS PROPIAS" if active < Cast.STARS.size() else "PODERES INVITADOS",126,255,10,SKY,0,224,1)
@@ -216,6 +219,12 @@ static func stage_screen(v, g):
 		var accent = GOLD if focus else "#474e73"
 		v.box(x-3,y-3,199,106,accent)
 		v.image(A.STAGES[i],[],x,y,193,100,false,1.0 if focus else 0.83)
+		var tag = 27+A.GENRES[i].length()*6
+		A.slant(v,x,y,tag,17,-4,INK,0.94)
+		v.box(x+5,y+6,2,6,SKY)
+		v.box(x+9,y+3,2,9,SKY)
+		v.box(x+13,y+7,2,5,SKY)
+		v.label(A.GENRES[i],x+20,y+8,11,W,-1,tag-23,0)
 		v.box(x,y+65,193,35,INK,0.92)
 		v.box(x,y+65,193,2,accent)
 		v.label(A.NAMES[i],x+8,y+76,14,GOLD if focus else W,-1,177,1)

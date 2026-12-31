@@ -43,8 +43,6 @@
     #room button:disabled{opacity:.63;cursor:wait}
     #room :focus-visible{outline:3px solid var(--mint);outline-offset:1px}
     #room input[type=text]{display:block;margin:0;min-width:54px;flex:1;color:#fff;background:#090e26;border:1px solid #58649a;font:16px ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
-    #room input::placeholder{color:#95a4d3;font:14px system-ui}
-    #room input[type=checkbox]{min-height:19px;width:19px;margin:0;accent-color:var(--gold)}
     #room .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     #room .choice label,#room .stack{display:grid;gap:6px}
     #room .stack{margin-top:12px}
@@ -64,11 +62,19 @@
     #room .face-off strong{display:block;margin-top:3px}
     #room .wide{width:100%}
     #room .grow{flex:1}
-    #room .tabs{display:flex;gap:8px;margin-top:10px}
-    #room .tabs button{flex:1}
-    #room .tabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold);color:var(--gold);background:#252c51}
-    @media (max-height:430px){#room{padding:0 14px 8px;max-height:calc(100% - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#room header{padding:5px 0}#room .stack,#room .tabs,#room #roomState{margin-top:6px}#room button,#room select{min-height:38px}#room .stack{gap:4px}#room .small{font-size:12px}}
-    @media (max-width:500px){#room .choice{grid-template-columns:minmax(0,1fr)}#room .line{flex-wrap:wrap}#room #shareOut{flex-basis:100%}#room #copyOut,#room #shareCode{flex:1}#room{padding:0 12px 12px}}
+    #room .ticket{display:flex;gap:10px;align-items:center;padding:13px;background:#20284d;border-left:4px solid var(--mint);overflow-wrap:anywhere}
+    #room .ticket strong{font-size:16px;display:block;color:var(--mint)}
+    #room .ticket p{font-size:14px;font-weight:500}
+    #room #shareLink,#room #copyLink{flex:1}
+    #room #roomState.error{color:#ffb29a}
+    #room #readyToFight{min-width:135px}
+    #room .choice label{min-width:0}
+    #room .choice.solo{grid-template-columns:minmax(0,1fr)}
+    #room .pickInfo{min-width:0}
+    #room .small{font-size:14px}
+    #room select{appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,#ffda44 50%),linear-gradient(135deg,#ffda44 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 16px) 50%,calc(100% - 10px) 50%;background-repeat:no-repeat}
+    @media (max-height:430px){#room{padding:0 14px 8px;max-height:calc(100% - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#room header{padding:5px 0}#room .stack,#room #roomState{margin-top:6px}#room button,#room select{min-height:38px}#room .stack{gap:4px}#room .small{font-size:12px}}
+    @media (max-width:500px){#room .choice{grid-template-columns:minmax(0,1fr)}#room .line{flex-wrap:wrap}#room #readyToFight{width:100%}#room{padding:0 12px 12px}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
 </head>
@@ -82,29 +88,21 @@
     <header><h1 id="roomTitle">Invitar a un amigo</h1><button id="roomExit">Salir</button></header>
     <p id="roomState" role="status" aria-live="polite"></p>
     <div id="setupRoom">
-      <div class="tabs"><button id="hosting" aria-pressed="true">Crear sala</button><button id="joining" aria-pressed="false">Tengo invitación</button></div>
       <div class="stack">
-        <div class="selection"><div class="window"><img alt="" id="pickFace"></div><div><strong id="pickName"></strong><span id="pickPowers"></span></div></div>
-        <div class="choice">
+        <div class="selection"><div class="window"><img alt="" id="pickFace"></div><div class="pickInfo"><strong id="pickName"></strong><span id="pickPowers"></span></div></div>
+        <div class="choice" id="roomChoices">
           <label>Elige a tu luchador<select id="myFighter"></select></label>
           <label id="placeChoice">Escenario<select id="myPlace"><option value="0">Plaza Grande</option><option value="1">Plaza de Mayo</option><option value="2">Malecón · Guayaquil</option><option value="3">Obelisco · Buenos Aires</option><option value="4">Plaza Mayor · Lima</option><option value="5">Congreso · Brasilia</option></select></label>
-          <label id="theirOffer" hidden>Enlace o código<input id="offerIn" type="text" maxlength="25600" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Pega la invitación"></label>
         </div>
-        <label class="line"><input type="checkbox" id="useStun"> Jugar por Internet <span class="small">Usa STUN de Google</span></label>
-        <p class="small">Por defecto, conecta en la misma red. El rival puede conocer tu dirección IP. Comparte los códigos solo con alguien de confianza. No se usa cámara ni micrófono.</p>
-        <button id="makeCode" class="gold wide">Crear enlace privado</button>
+        <button id="enterRoom" class="gold wide">Crear invitación</button>
+        <p class="small">Solo dos jugadores. La sala sincroniza los controles. La conexión directa puede mostrar tu dirección IP a tu rival y usa STUN de Google. No se usa cámara ni micrófono.</p>
       </div>
     </div>
     <div id="exchangeRoom" class="stack" hidden>
-      <h2 id="outTitle">Envía la invitación</h2>
-      <div class="line"><input id="shareOut" type="text" readonly spellcheck="false" aria-labelledby="outTitle"><button id="copyOut" class="gold">Copiar</button><button id="shareCode" hidden>Compartir</button></div>
-      <p class="small" id="nextStep"></p>
-      <div id="returnStep" class="stack">
-        <label for="answerIn">2 · Conecta con la respuesta de tu amigo</label>
-        <div class="line"><input id="answerIn" type="text" maxlength="25600" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Pega la respuesta"><button id="connectGuest" class="gold">Conectar</button></div>
-        <button id="pasteReply" hidden>Pegar y conectar</button>
-      </div>
-      <button id="resetCode">Empezar de nuevo</button>
+      <div class="ticket"><div><strong id="matchInfo"></strong><p id="expires"></p></div></div>
+      <div class="line"><button class="gold" id="shareLink">Compartir enlace</button><button id="copyLink">Copiar enlace</button></div>
+      <input id="fallbackLink" type="text" readonly spellcheck="false" hidden aria-label="Enlace de invitación">
+      <p class="small">Envía el enlace a tu amigo y vuelve a esta pantalla. Cuando se una, verás a los dos luchadores.</p>
     </div>
     <div id="confirmedRoom" class="stack" hidden>
       <div class="face-off"><div><div class="window"><img alt="" id="leftFace"></div><strong id="leftName"></strong><span id="leftPowers"></span></div><b>VS</b><div><div class="window"><img alt="" id="rightFace"></div><strong id="rightName"></strong><span id="rightPowers"></span></div></div>

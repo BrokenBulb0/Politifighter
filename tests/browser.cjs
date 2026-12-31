@@ -354,7 +354,7 @@ async function verify(name){
       await context.close();
       console.log(name,w,h,'OK');
     }
-    if(name==='chromium')await require('./browser_rooms.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/Politifighter/',capture);
+    await require('./browser_rooms.cjs')(browser,'http://127.0.0.1:'+server.address().port+'/Politifighter/',capture,name);
     // Chromium navigates to file:. The Linux WebKit runner refuses that
     // navigation, so load the identical document from disk into about:blank.
     // Both engines must reach selection without any network requests.

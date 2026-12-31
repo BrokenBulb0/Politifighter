@@ -57,7 +57,7 @@ if __name__=="__main__":
     countries = "arg bol bra chl col ecu guy pry per sur ury ven".split()
     required.extend(f"assets/fighters/{country}-{i}/combate.{art}"
                     for country in countries for i in range(1, 4 if country == "ecu" else 3))
-    required.extend(f"assets/audio/music/{track}.mp3" for track in ("title","menu","quito","mayo","lima","brasilia","victory"))
+    required.extend(f"assets/audio/music/{track}.mp3" for track in ("title","menu","quito","mayo","guayaquil","obelisco","lima","brasilia","samba","victory"))
     required.extend(f"assets/stages/{scene}.{art}" for scene in ("ecu/quito","arg/mayo","ecu/guayaquil","arg/obelisco","per/lima","bra/brasilia"))
     required.extend(["capturas/godot-mayo.png", "capturas/godot-impact.png", "capturas/godot-fight.png", "capturas/duelos.mp4", f"assets/fx/gritos.{art}"])
     if release.get("ios_captures"):

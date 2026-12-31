@@ -12,7 +12,7 @@ Construir un juego original de lucha arcade 2D de sátira política panamericana
 
 ## Prioridades aprobadas para la siguiente entrega
 
-- Dar acceso a **Invitar a un amigo** desde Inicio y Versus. Mostrar el intercambio privado, la vigencia del enlace y los errores de conexión. Exigir que ambos confirmen antes de combatir. Mantener la CPU y el juego en el mismo dispositivo.
+- Mantener **Invitar a un amigo** en Inicio y Versus. Basta un enlace privado. J2 elige luchador y pulsa **Unirme**. Conservar la confirmación de ambos jugadores, el vencimiento y la recuperación ante respuestas perdidas. Probar con y sin WebRTC. Nunca pedir códigos, otra aplicación o una red compartida. Mantener la CPU y el juego en el mismo dispositivo.
 - Ordenar Inicio en Historia, Arcade, Versus, Entrenamiento y Ajustes. Agrupar tutorial y técnicas con la práctica. Mantener el historial al alcance, las 25 elecciones desde el inicio en cada modo y cualquier premio opcional limitado a lo cosmético.
 - Diseñar una campaña por protagonista, con fecha, lugar, fuentes de cada titular y desenlace ficticio identificado. Dejar que el jugador elija su luchador y la biografía por separado. Escribir presentaciones y objetivos para cada rivalidad. Si el duelo tiene un motivo musical propio, integrarlo en el arreglo del escenario. Distinguir adversarios históricos de cruces imaginarios entre épocas.
 - Crear dos escenarios vivos por país como mínimo. Revisar referencias locales, público, ambiente, lectura de ataques y rendimiento móvil. Mantener el pixel art coherente entre retratos, combate y fondos.
@@ -33,7 +33,7 @@ Construir un juego original de lucha arcade 2D de sátira política panamericana
 
 - Mantener la sátira transversal y fantástica, sin propaganda, violencia gráfica, estereotipos nacionales, raciales o religiosos, acusaciones falsas ni citas inventadas. Separar los hechos documentados de la ficción. Investigar biografías, entornos y sonidos con fuentes.
 - Usar solo voces de archivo autorizadas, con procedencia, frase, marcas de tiempo y estado de derechos registrados en [el inventario de voces](references/VOICES.md). No crear ni clonar voces. Si falta la voz de un político, indicarlo y conservar su efecto propio.
-- Preparar música original de 8 bits para **PRESS START** con un bucle de 15 segundos, vals para el menú, temas de combate según el país del escenario y una celebración al completar Arcade. La sede determina el repertorio, independientemente de los dos luchadores. Para Argentina preparar cumbia villera y tango. Para Brasil preparar bossa nova y samba. Aplicar el mismo criterio de identidad local a los demás países siguiendo la [dirección musical por escenario](docs/ART_AUDIO.md#música-por-escenario). Evitar copiar melodías, grabaciones o arreglos protegidos. Mantener independientes los niveles de música, voces, público y efectos. Comprobar bucles, cambios de pista, pausa, pérdida de foco y reproducción sin conexión.
+- Conservar la banda sonora instrumental original de 8 bits en todo el juego. La sede determina el repertorio, independientemente de los dos luchadores. Argentina lleva tango y cumbia villera, Brasil bossa nova y samba. Documentar cada arreglo en [Música por escenario](docs/ART_AUDIO.md#música-por-escenario). Evitar copiar melodías, grabaciones o arreglos protegidos. Revisar portada, menú, sala, transiciones, combate, pausa, victoria, foco y reproducción sin conexión. Respetar el silencio elegido y los niveles de música, voces, público y efectos.
 
 ## Pruebas y publicación
 

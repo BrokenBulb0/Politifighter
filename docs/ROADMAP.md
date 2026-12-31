@@ -3,11 +3,9 @@
 ## Pendientes de dirección artística y sonora
 
 - [ ] **Milei**. Usar como referencia la [posesión del 10 de diciembre de 2023](https://www.revistagente.com/lifestyle/los-detalles-del-look-presidencial-de-javier-milei-en-su-asuncion/) y el [detalle del vestuario](https://www.parati.com.ar/news/el-look-regular-fit-que-eligio-javier-milei-para-su-traspaso-de-mando-presidencial/). Redibujar el traje gris grafito, la camisa celeste, la corbata gris oscuro, las solapas, el pantalón y los zapatos. Revisar la silueta de perfil, el movimiento de la chaqueta y el parecido entre retrato, selección y combate. Conservar la estética General Ancap como alternativa.
-- [ ] **Música de menú**. El vals se activa en Inicio con el primer gesto y al volver al menú. Queda escuchar en teléfonos reales el bucle, el cierre de sala, el volumen guardado, el silencio y el regreso de una pelea.
-- [ ] **Música de combate por escenario**. Cambiar la selección de pista para que dependa del país donde se pelea, incluso cuando ambos luchadores son extranjeros. Mantener la identidad musical de la sede en Historia, Arcade, Versus contra la CPU, local y en línea, Entrenamiento, Tutorial y repeticiones.
-  - [ ] **Argentina**. Preparar arreglos originales de cumbia villera y tango para los escenarios de Buenos Aires.
-  - [ ] **Brasil**. Preparar arreglos originales de bossa nova y samba para los escenarios brasileños.
-  - [ ] **Demás países**. Elegir ritmos e instrumentación propios de cada sede. Revisar primero Quito, Guayaquil y Lima. Registrar las decisiones y pruebas en [dirección musical](ART_AUDIO.md#música-por-escenario).
+- [x] **Banda sonora en 8 bits**. Diez bucles instrumentales entre portada, menú, sala, las seis plazas y celebración. [Arreglos y pruebas](ART_AUDIO.md#música-por-escenario).
+- [x] **Sede y ronda**. Buenos Aires alterna tango y cumbia villera según la plaza. Brasilia pasa de bossa nova a samba en la segunda ronda. Quito lleva sanjuanito, Guayaquil pasillo y Lima chicha.
+- [x] **Sala de un enlace**. J2 elige personaje, pulsa **Unirme** y confirma. La conexión HTTPS funciona con WebRTC desactivado en las pruebas locales.
 - [ ] **Audio de poderes**. Revisar los [125 poderes y sus cortes actuales](PODERES.md). Buscar momentos ridículos o insólitos protagonizados por el propio dirigente, con «¡Y ahora!» como referencia. Verificar la grabación íntegra, la cita, el contexto y los permisos. Mantener el efecto si falta un corte adecuado. Probar a ciegas, con repeticiones y con subtítulos antes de aprobarlos.
 - [ ] **Combate**. Dar un plan y respuestas propias a cada CPU, probar cancelación de combos, defensa en el aire y mezcla musical según el asalto. Medir en móviles.
 - [ ] **Rivalidades y escenarios**. Ampliar los cinco retos actuales, adaptar sus motivos musicales al repertorio de la sede y llegar a dos plazas animadas por país con ambientación local verificada.
@@ -32,7 +30,7 @@ Las fichas de los doce países sudamericanos ya aparecen en la selección, los e
 | Alta | Parecido de los 25 participantes | Conservar resultados de revisores independientes por persona y época. Volver a dibujar los rasgos que se confundan |
 | Alta | Animación humana | Preparar más dibujos para las técnicas que comparten poses en las 23 hojas nuevas. Revisar expresiones, entrada, guardias, gestos, impactos, victoria y derrota antes de aprobar |
 | Alta | Experiencia móvil | Probar con ambos pulgares en equipos Android y iOS físicos. Registrar pulsaciones accidentales, latencia, temperatura, memoria, regularidad de cuadros y visibilidad en cada perfil |
-| Alta | Música y mezcla | Comprobar los siete temas en altavoces de teléfonos físicos, auriculares y cambios de salida. Ampliar los arreglos por país del escenario. |
+| Alta | Música y mezcla | Comprobar los diez temas en altavoces de teléfonos físicos, auriculares, cambios de salida y al volver de compartir. |
 | Media | Balance | Combinar partidas entre personas, análisis de aperturas y repeticiones con pruebas de CPU. Comprobar que la defensa y el movimiento vencen a los patrones repetitivos |
 | Media | Distribución | Repetir instalación, actualización, guardado e interrupciones en equipos físicos. Completar firma y revisión de cada tienda con credenciales de su propietario |
 
@@ -44,5 +42,5 @@ Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](.
 
 - Profundizar en las 21 biografías de una sola etapa. Incorporar supervivencia y cuadro de torneo con historial y recuperación tras interrupciones.
 - Completar la localización en español, inglés, portugués, francés y neerlandés. Comprobar diacríticos, longitud de títulos y ayudas de mando.
-- Probar las salas privadas WebRTC entre redes y dispositivos distintos, medir la predicción y evaluar un relé para las redes que impiden la conexión directa. La conexión actual usa invitación y respuesta manuales.
+- Medir las salas de un enlace en dos celulares físicos en distintas operadoras, con Wi-Fi y datos móviles, y verificar el regreso desde la aplicación donde se comparte. Comparar latencia directa y por servidor.
 - Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.

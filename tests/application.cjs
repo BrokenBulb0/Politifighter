@@ -1597,15 +1597,40 @@ test('All modes open the 25 individual cards and preserve each actual fighter an
   }
 });
 
+test('Every pair hears the music of the venue in either order, including round changes, pause and replay',()=>{
+  const venues=['quito','mayo','guayaquil','obelisco','lima','brasilia'],g=make();
+  assert.deepEqual(PF.arena.STAGES,venues);
+  assert.deepEqual(Object.keys(PF_ASSETS.tracks).sort(),[...venues,'samba','title','menu','victory'].sort());
+  for(const [i,venue] of venues.entries()){
+    g.stage=i;g.screen='fight';
+    for(let a=0;a<25;a++)for(let b=0;b<25;b++){
+      g.pick=[a,b];g.s.round=1;assert.equal(A.track(g),venue);
+      g.s.round=2;assert.equal(A.track(g),i===5?'samba':venue);
+    }
+    for(const mode of ['training','campaign','cpu','tutorial','drill','online','local','arcade']){
+      g.mode=mode;g.back_to='pause';
+      for(const screen of ['fight','pause','settings','guide','result','replay']){
+        g.screen=screen;g.s.round=3;assert.equal(A.track(g),i===5?'samba':venue);
+        g.s.round=1;assert.equal(A.track(g),venue);
+      }
+    }
+  }
+  g.back_to='home';
+  for(const screen of ['stage','select','chapter','story','history','guide','settings','voices','cover']){
+    g.screen=screen;assert.equal(A.track(g),'menu');assert.ok(!A.quiet(g));
+  }
+  g.screen="voices";g.listening=10;assert.ok(A.score_gain(g)<0.2);
+});
+
 test('Menu, arena and celebration cues, visual transitions and slow KO run independently of simulation',()=>{
   const g=make();
-  assert.equal(Object.keys(PF_ASSETS.tracks).length,7);
+  assert.equal(Object.keys(PF_ASSETS.tracks).length,10);
   assert.equal(A.track(g),'title');assert.ok(!draw(g).some(o=>/galería/i.test(o[1])));
   press(g,'mode','local');assert.equal(A.track(g),'menu');assert.ok(g.wipe>0);
   wait(g,16);assert.equal(g.wipe,0);
   press(g,'fighter',7);press(g,'fighter',8);press(g,'stage',5);wait(g,96);
   assert.equal(A.track(g),'brasilia');
-  A.pause(g);assert.equal(A.quiet(g),true);A.pause(g);wait(g,40);
+  A.pause(g);assert.equal(A.quiet(g),false);assert.ok(A.score_gain(g)<.4);A.pause(g);wait(g,40);
   g.s.fighters[1].hp=0;wait(g,1);
   assert.ok(A.cinema_rate(g)<0.6);
   const ops=draw(g),lens=ops.filter(op=>op[0]==='lens');

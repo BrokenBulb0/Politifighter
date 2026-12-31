@@ -40,7 +40,7 @@ Para calidad baja se usa la mitad del ancho y alto de cada textura si la impleme
 
 ## Sesiones compartidas
 
-[Las salas privadas](ROOMS.md) encapsulan la señalización en la plataforma web. El botón aparece en la selección local cuando el navegador ofrece WebRTC. La sesión en GDScript verifica órdenes y resultados y conserva la autoridad local sobre las reglas. El modo de repetición lee el historial sin abrir conexiones.
+[Las salas privadas](ROOMS.md) vinculan dos dispositivos mediante un enlace de un uso. El servicio HTTPS incorpora a J2 y entrega una ventana numerada de órdenes. Si ambos navegadores negocian WebRTC, un canal de datos acelera la entrega. Ambos transportes comparten secuencia. La sesión GDScript conserva las reglas, verifica los comandos y comprueba los resultados. El historial se reproduce sin red.
 
 ## Agarres
 
@@ -98,7 +98,7 @@ Los gestos 81 a 89 se comparten entre agarre normal, cambio de lado y K.O. El re
 
 Los seis modos reutilizan la cuadrícula de 25 y los mismos puntos de entrada táctil. La sala muestra el retrato recortado del atlas del jugador y su técnica definitiva. Solo **Prestar poderes** sustituye el repertorio. Los índices 0 y 1 de las arenas se mantienen para las repeticiones. Los índices 2 a 5 corresponden a Guayaquil, Obelisco, Lima y Brasilia. El selector necesita las cuatro texturas adicionales. El combate libera las que deja de usar.
 
-`App.track` elige entre portada, vals, cuatro temas de combate y celebración al completar Arcade o una etapa de Historia. Para Argentina, Ecuador, Brasil y Perú se usa el arreglo del rival. Los demás usan el de la sede. La edición web empaqueta siete MP3 estéreo de 48 kHz, permite fundidos y atiende peticiones parciales de audio desde la caché. Godot usa un reproductor dedicado y baja el volumen antes de cambiar de tema. Tras la primera interacción se oye el vals también en Inicio. En Godot, si el usuario espera sin pulsar nada, la portada da paso al vals a los 15 segundos. La mezcla de combate sigue la vida y el K.O. mediante `App.score_gain`. El ajuste de música del jugador conserva el control final.
+`App.track` comparte la selección de diez piezas de 8 bits con Godot y el navegador. La lista de escenarios identifica seis pistas. Brasilia cambia a samba desde la segunda ronda. La simulación de red solo muestra cambios de ronda confirmados. Cada repetición recupera su sede y ronda. Portada, vals y celebración completan el repertorio. `App.score_gain` atenúa la pausa, las voces del archivo y el K.O. La sala usa el vals a menor volumen. Los archivos entran en la caché y el HTML local.
 
 `App.cinema_rate` espacia los pasos de presentación del golpe final sin cambiar el registro de comandos. Las salas privadas conservan el reloj de red. La lente de K.O. actúa sobre el mundo, y el marcador y los controles permanecen anclados. La carga de cada poder sigue el ancla corporal, la descarga usa el alcance real y las estelas se desactivan con movimiento reducido.
 

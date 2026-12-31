@@ -439,13 +439,13 @@ test('Soundtrack starts on gesture, changes cues, pauses on blur and resumes onl
   }
   let now=40;
   const ui=await shell(840,390,true,{}, {},{Audio,performance:{now:()=>now+=17}});
-  assert.equal(songs.length,7);assert.ok(songs.every(m=>m.paused&&m.loop));
+  assert.equal(songs.length,10);assert.ok(songs.every(m=>m.paused&&m.loop));
   ui.tap(12,15);ui.frames(25);assert.equal(ui.state().music,true);
   assert.equal(ui.state().track,'menu');assert.ok(songs.find(m=>m.src.endsWith('/menu.mp3')).volume>0.25);
   ui.tap(488,199);await flush();ui.frames(28);
   assert.equal(ui.state().track,'menu');assert.equal(songs.filter(m=>!m.paused).length,1);
   ui.tap(300,90);ui.tap(370,90);await flush();ui.frames(2);ui.tap(145,137);ui.frames(124);
-  assert.equal(ui.state().track,'mayo');assert.ok(songs.find(m=>m.src.endsWith('/mayo.mp3')).volume>0.3);
+  assert.equal(ui.state().track,'quito');assert.ok(songs.find(m=>m.src.endsWith('/quito.mp3')).volume>0.3);
   ui.window.emit('blur');ui.frames(8);assert.ok(songs.every(m=>m.paused));
   ui.tap(310,122);ui.frames(47);assert.equal(ui.state().music,true);
 });
@@ -466,7 +466,7 @@ test('Invites open on the first interactive frame, before secondary sheets finis
   assert.ok(ui.nodes['#room'].open);
   assert.equal(ui.nodes['#roomTitle'].textContent,'Invitar a un amigo');
   assert.equal(ui.state().net,null);
-  assert.ok(songs.every(s=>s.paused));
+  assert.equal(songs.filter(s=>!s.paused).length,1);
   ui.nodes['#roomExit'].onclick();
   release();await flush();ui.frames(3);
   assert.equal(ui.state().track,'menu');assert.ok(ui.state().music);

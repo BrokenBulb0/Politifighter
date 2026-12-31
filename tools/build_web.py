@@ -111,7 +111,7 @@ def publish_text(dest, text):
 def build():
     script = compile_game()
     tracks = {}
-    for name in ("title","menu","quito","mayo","lima","brasilia","victory"):
+    for name in ("title","menu","quito","mayo","guayaquil","obelisco","lima","brasilia","samba","victory"):
         for ext in ("mp3","wav"):
             asset = "assets/audio/music/" + name + "." + ext
             if (ROOT / asset).exists():

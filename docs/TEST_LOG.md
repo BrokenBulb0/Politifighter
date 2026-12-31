@@ -362,3 +362,11 @@ En [la ejecución de 2a6db14](https://github.com/BrokenBulb0/Politifighter/actio
 - El barrido adicional del plantel completó 625 duelos por parejas, 625 repeticiones con resultado idéntico y 200 ejercicios. Se revisaron 208.573 cuadros de presentación durante el recorrido.
 - Tras añadir **Ver K.O.**, las 129 pruebas pasaron en local. Se comprobó también el tramo final en ambas copias de la partida de red con retraso variable. El nuevo barrido produjo 625 fragmentos y 625 repeticiones completas con el mismo resultado que el combate original. El juego ofrece únicamente la pelea completa tras ganar por tiempo. Se validó el ajuste de todos los párrafos de Historia con la función de dibujo del juego.
 - Con la carga de efectos retrasada, la sala abre desde el primer cuadro interactivo y devuelve el vals al cerrarse. Las 130 pruebas locales de Node pasaron. Se añadieron tres referencias de archivo para revisar. Los archivos de voz conservan sus versiones anteriores.
+
+## Sala y música · pruebas locales
+
+- 35 países, 71 fichas, 247 referencias, 25 luchadores y seis escenarios. Se validaron 112 dibujos de poderes y 640 poses de combate entre las 25 hojas.
+- En Godot 4.8 sin pantalla se cargaron las diez pistas. Las pruebas nativas terminaron sin fallos. La paridad cubrió 62 cruces con 11.721 puntos de control y 151.755 pasos.
+- La matriz local verificó música por sede y ronda, 625 combates de CPU, 1.445 cierres por K.O., 625 repeticiones completas, 625 finales y 200 ejercicios. El barrido de navegación recorrió 2.175 combinaciones sin detectar superposición ni controles inaccesibles.
+- Dos clientes con el servicio en SQLite en memoria y WebRTC ausente verificaron una invitación, doble toque, recuperación de la plaza, rechazo de un tercero, controles del invitado, pausa, reanudación, 240 pasos confirmados y salida limpia. La preparación de una prueba real de navegador se registra en `tests/browser_rooms.cjs`.
+- Se escucharon las fuentes y las diez versiones MP3 con sus empalmes. Quedan por medir los altavoces físicos, la respuesta de dos redes celulares y el regreso desde mensajería en dispositivos reales.

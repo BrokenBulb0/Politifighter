@@ -17,7 +17,7 @@ Las hojas de gente, prensa, fauna y vehículos se leen por regiones. La animaci�
 
 [feedback.py](../tools/feedback.py) produce y comprueba quince señales PCM mono, 8 bits y 22.050 Hz. Cubren menús, confirmación, pausa, cuenta de ronda, desplazamientos, contactos, defensa, escape, poderes y cierre. Cada técnica combina una preparación y un acento al activarse con velocidades e intensidades particulares. Los golpes fuertes añaden una segunda muestra que distingue a los cuatro participantes. Al aterrizar suena una versión más grave y suave del desplazamiento. Los canales de efectos y música tienen niveles separados. El [archivo sonoro](../references/VOICES.md) identifica los 21 extractos de voz real. Se conservan la velocidad y el tono de las grabaciones.
 
-Se solicitaron a Sound dos instrumentales originales para las plazas, con referencias de pasillo y tango. La transferencia al disco quedó bloqueada. Los temas no están en los paquetes ni en el vídeo. Los adaptadores admiten `assets/audio/music/quito` y `assets/audio/music/mayo` con extensión MP3 o WAV. Antes de incluirlos, registrar procedencia, comprobar el formato y reproducir un ciclo completo en cada destino. Los volúmenes deben permitir distinguir al oído una guardia, un agarre y un ataque especial.
+Las diez piezas de [la banda sonora](../assets/audio/music) son composiciones instrumentales originales en 8 bits. La portada tiene un bucle de 15 segundos. El vals de 30 segundos acompaña el menú y las salas. Una fanfarria cierra Arcade o la última pelea de una etapa ganada. Los efectos y las voces conservan sus controles independientes.
 
 [Registro de producción de imágenes](../references/ART.md) · [Fuentes de investigación](SOURCES.md) · [Licencias](../LICENSE_NOTES.md)
 
@@ -36,23 +36,24 @@ Los [cuatro marcos de anuncio](../assets/ui/ribbons.png) tienen el fondo vacío 
 
 ## Música por escenario
 
-**Pendiente de implementación.** El escenario elegido determina el repertorio de combate. Cambiar de personaje, de rival, de jugador local o de biografía debe conservar el estilo de la sede. El vals del menú y la celebración de victoria mantienen su función.
+La sede y la ronda determinan el arreglo. El mismo criterio sirve en campaña, práctica, versus, sala, repetición y **Ver K.O.**. Los nombres de género indican la inspiración rítmica de estas composiciones originales de consola.
 
-| País de la sede | Escenarios actuales | Repertorio pendiente |
+| Sede | Género | Diseño en 8 bits |
 |---|---|---|
-| Argentina | Plaza de Mayo y Obelisco, Buenos Aires | Cumbia villera y tango |
-| Brasil | Congreso Nacional, Brasilia | Bossa nova y samba |
-| Ecuador | Plaza Grande, Quito y Malecón, Guayaquil | Revisar las referencias de cada ciudad y definir los arreglos locales |
-| Perú | Plaza Mayor, Lima | Revisar las referencias de la ciudad y definir los arreglos locales |
+| Plaza Grande, Quito | Sanjuanito | Frases pentatónicas, respuestas agudas y acentos de bombo |
+| Plaza de Mayo, Buenos Aires | Tango | Dos ondas de pulso alternan marcato, cortes y frases de bandoneón |
+| Malecón, Guayaquil | Pasillo | Bajo ternario y adornos de requinto en la melodía |
+| Obelisco, Buenos Aires | Cumbia villera | Teclado deslizante, bajo sincopado y raspado de güiro |
+| Plaza Mayor, Lima | Chicha | Melodía de guitarra eléctrica en pulsos, contratiempo y percusión |
+| Congreso Nacional, Brasilia | Bossa nova en la primera ronda | Acordes cortos, bajo de dos tiempos y melodía suave |
+| Congreso Nacional, Brasilia | Samba desde la segunda ronda | Surdo, tamborim y respuestas rápidas entre los canales melódicos |
 
-Al incorporar nuevos países, documentar los géneros, instrumentos y referencias locales de cada escenario. Componer piezas originales. La asignación de cada género a una plaza o un momento del combate queda abierta a las pruebas de escucha.
+La edición usa bucles ajustados al pulso, fundidos breves y reducción a 8 bits antes de comprimir para distribución. Los MP3 estéreo a 48 kHz miden aproximadamente −20 LUFS en combate y −22 LUFS en portada y menú, antes del control de volumen del jugador. La mezcla sube con poca vida, baja durante el K.O. y la pausa, y deja espacio para escuchar las grabaciones del archivo. El navegador necesita un primer gesto. Perder el foco suspende el sonido.
 
-### Pruebas de aceptación
-
-- [ ] Jugar con Correa y Moreno en Buenos Aires. Cambiar a uno de ellos por Lula. Ambos cruces deben mantener el repertorio argentino.
-- [ ] Llevar la misma pareja a Brasilia. Comprobar que ahora se escucha el repertorio brasileño. Repetir con ambos puestos intercambiados.
-- [ ] Cambiar de plaza entre duelos de Arcade y capítulos de Historia. Comprobar que la música sigue la nueva sede también en línea, al reproducir la pelea completa y al usar **Ver K.O.**
-- [ ] Escuchar la transición, el bucle y la mezcla a poca vida y en el K.O. con las voces activadas y silenciadas. Conservar el volumen elegido y el funcionamiento sin conexión.
+- [x] Escuchar las diez ediciones y sus empalmes. Verificar el género de cada tarjeta y los cambios de ronda.
+- [x] Cruzar las 625 parejas en ambas direcciones y con ambos puestos iguales en las seis sedes. Confirmar que la música sigue el escenario.
+- [ ] Comparar altavoces y auriculares en dos teléfonos físicos, con voz, sin voz, a poca vida, durante el K.O. y al volver de compartir.
+- [ ] Revisar con músicos de cada localidad los acentos y la instrumentación de las nuevas sedes.
 
 ## Próximas audiciones
 

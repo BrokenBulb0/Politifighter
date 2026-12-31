@@ -1,165 +1,27 @@
 'use strict';
 
-// No signaling server. An invite and a reply carry complete descriptions,
-// exchanged by the two players. No message is sent on opening an invite.
-function PFInvites(version,count=4){
-  const prefix='PF1.';
-  const validNumber=(n,end)=>Number.isSafeInteger(n)&&n>=0&&n<end;
-  const invalid=()=>{throw new Error('Código de sala no válido. Copia el texto completo.')};
-  function valid(row,type){
-    if(!Array.isArray(row)||row.length!==9)invalid();
-    const [rules,id,role,seat,stage,assist,stun,expires,sdp]=row;
-    if(typeof rules!=='string'||!/^[0-9a-f]{16}$/.test(rules))invalid();
-    if(rules!==version)throw new Error('Versiones distintas. Actualicen el juego y creen otra sala.');
-    if(typeof id!=='string'||!/^[0-9a-f]{24}$/.test(id)||role!==type||!['offer','answer'].includes(role))invalid();
-    if(!validNumber(seat,count)||!validNumber(stage,6)||typeof assist!=='boolean'||typeof stun!=='boolean')invalid();
-    if(!Number.isSafeInteger(expires)||expires>Date.now()+30*60*1000)invalid();
-    if(expires<Date.now())throw new Error('El código caducó. Crea otra invitación.');
-    if(typeof sdp!=='string'||sdp.length>16384||!sdp.startsWith('v=0')||/[^\x20-\x7e\r\n]/.test(sdp))invalid();
-    const media=sdp.split(/\r?\n/).filter(l=>l.startsWith('m='));
-    if(media.length!==1||!/^m=application \d+ UDP\/DTLS\/SCTP webrtc-datachannel$/.test(media[0]))invalid();
-    if(!/^a=fingerprint:/m.test(sdp)||!/^a=ice-ufrag:/m.test(sdp)||!/^a=ice-pwd:/m.test(sdp))invalid();
-    if(!/^a=candidate:/m.test(sdp))throw new Error('Sin ruta directa. Comprueba la red o prueba la opción de Internet.');
-    return {id,role,seat,stage,assist,stun,expires,sdp};
-  }
-  function pack(info){
-    const row=[version,info.id,info.role,info.seat,info.stage,info.assist,info.stun,info.expires,info.sdp];
-    valid(row,info.role);
-    return prefix+btoa(JSON.stringify(row)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-  }
-  function read(value,kind,offer){
-    if(typeof value!=='string'||value.length>25600)invalid();
-    const code=value.trim().split('#sala=').at(-1);
-    if(!code.startsWith(prefix)||!/^[\w-]+$/.test(code.slice(prefix.length)))invalid();
-    let row;
-    try{row=JSON.parse(atob(code.slice(prefix.length).replaceAll('-','+').replaceAll('_','/')))}catch{invalid()}
-    const info=valid(row,kind);
-    if(offer&&(info.id!==offer.id||info.stage!==offer.stage||info.expires!==offer.expires))
-      throw new Error('La respuesta es de otra sala.');
-    return info;
-  }
-  return {read,pack};
-}
-
+// Only the invitation is shared. Each browser generates its own seat secret.
+// Nothing is requested on a preview or before the player taps the button.
+const PFRoomURL='https://politifighter-salas.bloomingcurio3.chatgpt.site/api/room';
 function PFRooms(g,bundle,actions){
-  const A=PF.app;
-  const el=id=>document.querySelector('#'+id);
-  const dialog=el('room');
+  const A=PF.app,el=id=>document.querySelector('#'+id),dialog=el('room');
   if(!dialog||typeof dialog.showModal!=='function')return null;
-  const code=PFInvites(bundle.rules,g.db.length);
-  const fragment=location.hash?.startsWith('#sala=')?location.hash.slice(6):'';
-  if(fragment){
-    try{history.replaceState(null,'',location.pathname+'?sala')}catch{}
-  }
-  const available=typeof RTCPeerConnection==='function'&&['https:','http:'].includes(location.protocol);
-  g.can_link=available||location.protocol==='file:';
-  const picked=el('myFighter'),place=el('myPlace'),useStun=el('useStun');
-  const input=el('offerIn'),reply=el('answerIn'),output=el('shareOut');
-  const create=el('makeCode'),connect=el('connectGuest'),ready=el('readyToFight');
-  let guest=false,link=null;
-  for(const [i,row] of g.db.entries()){
-    picked.add(new Option(row.kit.country+' · '+row.kit.name,String(i)));
-  }
-  const mark=text=>{el('roomState').textContent=text};
+  const picked=el('myFighter'),place=el('myPlace'),enter=el('enterRoom'),ready=el('readyToFight');
+  const share=el('shareLink'),copy=el('copyLink'),fallback=el('fallbackLink');
+  const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  const invitation=/^#duelo=([a-f0-9]{32})$/.exec(location.hash||'');
+  const obsolete=location.hash?.startsWith('#sala=')||(!invitation&&location.hash?.startsWith('#duelo='));
+  let guestId=invitation?.[1]||'',link=null,retry=null;
+  if(guestId||obsolete)try{history.replaceState(null,'',location.pathname+'?sala')}catch{}
+  g.can_link=['http:','https:','file:'].includes(location.protocol);
+  for(const [i,row] of g.db.entries())picked.add(new Option(row.kit.country+' · '+row.kit.name,String(i)));
+  const mark=(text,error=false)=>{
+    el('roomState').textContent=text;
+    el('roomState').className=error?'error':'';
+  };
   function panel(name){
     for(const id of ['setupRoom','exchangeRoom','confirmedRoom'])el(id).hidden=id!==name;
     dialog.scrollTop=0;
-  }
-  function controls(working){
-    for(const field of [picked,place,input,reply,useStun,el('hosting'),el('joining'),create,connect,el('pasteReply')])field.disabled=working;
-  }
-  function setup(join,resetPick=true){
-    guest=join;
-    panel('setupRoom');
-    controls(false);
-    if(resetPick)picked.value=String(g.pick[guest?1:0]);
-    preview();
-    place.value=String(g.stage);
-    el('hosting').setAttribute('aria-pressed',String(!guest));
-    el('joining').setAttribute('aria-pressed',String(guest));
-    el('placeChoice').hidden=guest;
-    el('theirOffer').hidden=!guest;
-    el('roomTitle').textContent=guest?'Aceptar desafío':'Invitar a un amigo';
-    create.textContent=guest?'Crear mi respuesta':'Crear enlace privado';
-    mark(guest?'Elige a tu luchador. Juegas a la derecha como J2.':'Elige a tu luchador y el escenario. Tu amigo recibirá un enlace y te devolverá un código.');
-    if(guest&&input.value)describe();
-    if(!available){
-      mark('Este navegador necesita WebRTC. Abre el juego en un navegador compatible.');
-      controls(true);
-    }
-  }
-  function describe(){
-    if(!guest)return;
-    try{
-      const invite=code.read(input.value,'offer');
-      mark(g.db[invite.seat].kit.name+' · '+PF.arena.NAMES[invite.stage]+(invite.stun?' · Internet':' · Red local'));
-      if(invite.stun&&!useStun.checked)mark(el('roomState').textContent+' · Activa Internet si estás en otra red.');
-    }catch(error){mark(error.message)}
-  }
-  function forget(){
-    input.value='';reply.value='';output.value='';
-  }
-  function closePeer(notify=false,drain=false){
-    const old=link;
-    link=null;
-    if(!old)return;
-    clearTimeout(old.expiry);
-    clearTimeout(old.timeout);
-    old.cancel?.();
-    const ch=old.channel;
-    if(notify&&ch?.readyState==='open'){try{ch.send('["bye"]')}catch{}}
-    function finish(){
-      try{ch?.close()}catch{}
-      try{old.pc.close()}catch{}
-    }
-    if(drain||notify)setTimeout(finish,1200);else finish();
-  }
-  function leave(){
-    closePeer(true);
-    forget();
-    dialog.close();
-    g.invite=false;
-    actions.reset();
-    actions.focus();
-    actions.wake();
-  }
-  function open(join=false){
-    if(dialog.open)return;
-    g.invite=false;
-    actions.reset();
-    if(location.protocol==='file:'){
-      const bridge=window.webkit?.messageHandlers?.pfInvite;
-      if(bridge)bridge.postMessage('open');
-      else window.open('https://brokenbulb0.github.io/Politifighter/jugar/?sala','_blank','noopener,noreferrer');
-      return;
-    }
-    setup(join);
-    dialog.showModal();
-    if(join)input.focus({preventScroll:true});
-  }
-  function cancel(message){
-    closePeer(false);
-    forget();
-    if(g.live)A.drop(g,message);
-    if(!dialog.open)open(guest);else setup(guest,false);
-    mark(message);
-  }
-  function send(data){
-    const ch=link?.channel;
-    if(!ch||ch.readyState!=='open'||ch.bufferedAmount>32768)return false;
-    try{ch.send(JSON.stringify(data));return true}catch{return false}
-  }
-  function begin(){
-    if(!link||!link.me||!link.them)return;
-    const [a,b]=link.sides;
-    if(!A.join(g,link.seat,a.seat,b.seat,a.stage,a.assist,b.assist)){
-      cancel('No se pudo iniciar esta sala.');return;
-    }
-    link.fighting=true;
-    link.last=performance.now();
-    forget();dialog.close();
-    actions.reset();actions.focus();
-    if(document.hidden||actions.blocked())A.interrupt(g);
   }
   function portrait(side,fighter,title){
     const sprite=g.atlas[fighter.id],im=el(side+'Face');
@@ -176,211 +38,319 @@ function PFRooms(g,bundle,actions){
   }
   function preview(){
     const fighter=g.db[+picked.value].kit;
-    portrait('pick',fighter,(guest?'J2':'J1')+' · '+fighter.name);
+    portrait('pick',fighter,(guestId?'J2':'J1')+' · '+fighter.name);
   }
-  function faceoff(){
-    clearTimeout(link.expiry);clearTimeout(link.timeout);
+  function setup(){
+    panel('setupRoom');
+    el('roomTitle').textContent=guestId?'Aceptar desafío':'Invitar a un amigo';
+    el('placeChoice').hidden=!!guestId;
+    el('roomChoices').className=guestId?'choice solo':'choice';
+    enter.textContent=guestId?'Unirme':'Crear invitación';
+    picked.disabled=place.disabled=enter.disabled=false;
+    picked.value=String(g.screen==='select'&&!guestId?g.highlight:g.pick[guestId?1:0]);
+    place.value=String(g.stage);
+    preview();
+    fallback.hidden=true;fallback.value='';
+    mark(guestId?'Juegas como J2. Elige a tu luchador.':'Elige a tu luchador y la sede. Comparte un solo enlace.');
+  }
+  function open(){
+    g.invite=false;
+    if(dialog.open)return;
+    actions.reset();
+    if(location.protocol==='file:'){
+      const bridge=window.webkit?.messageHandlers?.pfInvite;
+      if(bridge)bridge.postMessage('open');
+      else window.open('https://brokenbulb0.github.io/Politifighter/jugar/?sala','_blank','noopener,noreferrer');
+      return;
+    }
+    setup();dialog.showModal();
+  }
+  const reasons={gone:'La sala caducó o tu amigo salió. Crea una invitación nueva.',full:'La sala ya tiene dos jugadores.',
+    version:'Están usando versiones distintas. Actualicen el juego y creen otra invitación.',input:'La invitación no es válida.'};
+  async function request(p,action,fields={}){
+    const control=new AbortController();
+    const timeout=setTimeout(()=>control.abort(),6500);
+    try{
+      const response=await fetch(PFRoomURL,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',
+        signal:control.signal,keepalive:action==='leave',headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify({...p.auth,action,...fields})});
+      const data=await response.json();
+      if(!response.ok){
+        const error=new Error('room');
+        error.reason=reasons[data.error];
+        throw error;
+      }
+      return data;
+    }finally{clearTimeout(timeout)}
+  }
+  function closePeer(remove){
+    const p=link;
+    link=null;
+    if(!p)return;
+    clearTimeout(p.timer);clearTimeout(p.iceTimer);
+    if(remove)request(p,'leave').catch(()=>{});
+    try{p.pc?.close()}catch{}
+    p.url='';p.tail=[];
+  }
+  function leave(){
+    closePeer(true);retry=null;guestId='';fallback.value='';dialog.close();
+    actions.reset();actions.focus();actions.wake();
+  }
+  function cancel(text,remove=false){
+    closePeer(remove);retry=null;guestId='';
+    if(g.live)A.drop(g,text);
+    if(!dialog.open)open();else setup();
+    mark(text,true);
+  }
+  function waiting(p){
+    panel('exchangeRoom');
+    el('matchInfo').textContent=g.db[p.pick].kit.short+' · '+PF.arena.NAMES[p.stage];
+    el('expires').textContent='Invitación válida hasta '+new Date(p.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    share.hidden=typeof navigator.share!=='function';
+    copy.className=share.hidden?'gold':'';
+    mark('Esperando a tu amigo…');
+  }
+  function faceoff(p,row){
+    if(!Array.isArray(row.players)||row.players.length!==2||!PF.arena.STAGES[row.stage]||
+      !row.players.every(x=>Array.isArray(x)&&Number.isInteger(x[0])&&g.db[x[0]]&&typeof x[1]==='boolean'))return cancel(reasons.input);
+    p.sides=row.players;p.stage=row.stage;p.until=row.until;
+    p.url='';fallback.value='';
     for(const [seat,side] of ['left','right'].entries()){
-      const fighter=g.db[link.sides[seat].seat].kit;
+      const fighter=g.db[p.sides[seat][0]].kit;
       portrait(side,fighter,'J'+(seat+1)+' · '+fighter.short);
     }
+    el('roomTitle').textContent=PF.arena.NAMES[p.stage];
+    el('whoAmI').textContent='Eres J'+(1+p.auth.side)+'. Usa tus controles habituales.';
     ready.disabled=false;
     panel('confirmedRoom');
-    mark('Conexión directa · '+PF.arena.NAMES[link.sides[0].stage]);
-    el('whoAmI').textContent='Eres J'+(1+link.seat)+'. Usa tus controles de J1.';
-    forget();
-    ready.focus({preventScroll:true});
+    mark(actions.blocked()?'Gira tu celular para confirmar.':'Sala lista. Confirmen los dos para pelear.');
+    if(!p.auth.side)direct(p,'').catch(()=>{});
   }
-  function greet(peer){
-    const [a,b]=peer.sides;
-    return ['hello',bundle.rules,a.id,a.seat,b.seat,a.stage,a.assist,b.assist];
+  function begin(p){
+    if(link!==p||!p.me||!p.them||p.fighting)return;
+    const [a,b]=p.sides;
+    if(!A.join(g,p.auth.side,a[0],b[0],p.stage,a[1],b[1]))return cancel('No se pudo iniciar esta sala.',true);
+    p.fighting=true;p.last=performance.now();
+    dialog.close();actions.reset();actions.focus();
+    if(document.hidden||actions.blocked())A.interrupt(g);
+    service();
   }
-  // Only an ordered, fully reliable, single data channel is supported.
-  function attach(peer,ch){
-    if(link!==peer||peer.channel||ch.label!=='pf-duel-1'||!ch.ordered||ch.maxRetransmits!=null||ch.maxPacketLifeTime!=null){
+
+  // Use one ordered sequence for both transports. An HTTP retry, an out-of-order
+  // response or a late direct packet may repeat a window, never a punch.
+  function receive(p,seq,tail){
+    if(link!==p||!p.sides||!Number.isSafeInteger(seq)||seq<=p.seen)return;
+    if(!Array.isArray(tail)||tail.length>32||seq-p.seen>tail.length)return cancel('Se perdió la conexión con tu rival.',true);
+    for(const msg of tail.slice(tail.length-(seq-p.seen))){
+      if(link!==p)return;
+      if(!Array.isArray(msg))return cancel(reasons.input,true);
+      p.seen++;p.last=performance.now();
+      if(msg[0]==='bye')return cancel('Tu rival salió de la sala.');
+      if(!p.fighting){
+        if(msg.length!==1||msg[0]!=='go'||p.them)return cancel(reasons.input,true);
+        p.them=true;mark('Tu rival ya está listo. Confirma para empezar.');
+        begin(p);
+      }else{
+        if(!A.receive(g,msg))return cancel('Se perdió la sincronización. Combate descartado.',true);
+        service();
+      }
+    }
+  }
+  function fast(p){
+    return p.channel?.readyState==='open'&&p.directAt&&performance.now()-p.directAt<1300;
+  }
+  function transmit(p,items){
+    if(!items.length)return;
+    p.seq+=items.length;
+    p.tail=p.tail.concat(items).slice(-32);
+    if(p.channel?.readyState==='open'&&p.channel.bufferedAmount<32768){
+      try{p.channel.send(JSON.stringify([p.seq,p.tail]))}catch{p.directAt=0}
+    }
+    if(!fast(p)||!p.fighting||items.some(m=>m[0]!=='i'))schedule(p,0);
+  }
+  function attach(p,ch){
+    if(link!==p||ch.label!=='pf-duel-2'||p.channel||!ch.ordered||ch.maxRetransmits!=null||ch.maxPacketLifeTime!=null){
       ch.close();return;
     }
-    peer.channel=ch;
-    // J1 initiates. A remote data channel can already be open when it is
-    // delivered to J2. Answer only after validating J1's greeting. This
-    // also proves J1 has installed its message listener before J2 sends.
-    const handshake=()=>{
-      if(link!==peer||peer.sent||ch.readyState!=='open'||!peer.sides[1])return;
-      if(peer.seat===1&&!peer.hello)return;
-      peer.sent=true;
-      if(!send(greet(peer)))cancel('No se pudo confirmar la sala.');
-      else if(peer.hello)faceoff();
+    p.channel=ch;
+    const opened=()=>{
+      if(link===p&&ch.readyState==='open')try{ch.send(JSON.stringify([p.seq,p.tail]))}catch{}
     };
-    ch.onopen=handshake;
-    ch.onclose=ch.onerror=()=>{
-      if(link===peer)cancel('Conexión cerrada. No se asignó una victoria.');
-    };
+    ch.onopen=opened;
+    ch.onerror=ch.onclose=()=>{p.directAt=0;schedule(p,0)};
     ch.onmessage=({data})=>{
-      if(link!==peer)return;
-      let p;
-      if(typeof data==='string'&&data.length<=512)try{p=JSON.parse(data)}catch{}
-      if(!Array.isArray(p)||p.length<1){cancel('Mensaje de sala no válido.');return}
-      peer.last=performance.now();
-      if(p[0]==='bye'){cancel('El rival salió de la sala.');return}
-      if(!peer.hello){
-        if(JSON.stringify(p)!==JSON.stringify(greet(peer))){cancel('Los datos de la sala no coinciden.');return}
-        peer.hello=true;
-        if(peer.sent)faceoff();else handshake();
+      if(link!==p||typeof data!=='string'||data.length>12000)return;
+      let pair;
+      try{pair=JSON.parse(data)}catch{return}
+      if(Array.isArray(pair)&&pair.length===2){
+        p.directAt=performance.now();receive(p,pair[0],pair[1]);
+      }
+    };
+    opened();
+  }
+  // ICE is only a latency optimization. The guest can join, confirm and play
+  // over HTTPS even if no candidate is available or the browser lacks WebRTC.
+  async function direct(p,remote){
+    if(typeof RTCPeerConnection!=='function'||link!==p)return;
+    const side=p.auth.side;
+    if(remote){
+      if(p.got||remote.length>16384||!/^v=0/.test(remote))return;
+      const lines=remote.split(/\r?\n/).filter(l=>l.startsWith('m='));
+      if(lines.length!==1||!/^m=application \d+ UDP\/DTLS\/SCTP webrtc-datachannel$/.test(lines[0]))return;
+      p.got=true;
+      if(!side){
+        await p.pc?.setRemoteDescription({type:'answer',sdp:remote});return;
+      }
+    }
+    const pc=p.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    if(side){
+      pc.ondatachannel=e=>attach(p,e.channel);
+      await pc.setRemoteDescription({type:'offer',sdp:remote});
+    }else attach(p,pc.createDataChannel('pf-duel-2',{ordered:true}));
+    if(link!==p)return;
+    await pc.setLocalDescription(side?await pc.createAnswer():await pc.createOffer());
+    if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{
+      p.iceTimer=setTimeout(resolve,2800);
+      pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')resolve()};
+    });
+    if(link!==p)return;
+    clearTimeout(p.iceTimer);pc.onicegatheringstatechange=null;
+    const s=pc.localDescription?.sdp||'';
+    if(s.length<=16384&&/^a=candidate:/m.test(s)&&/^a=ice-ufrag:/m.test(s)&&/^a=ice-pwd:/m.test(s)&&/^a=fingerprint:/m.test(s)){
+      p.signal=s;schedule(p,0);
+    }
+  }
+  function schedule(p,ms){
+    if(link!==p||p.busy)return;
+    const due=performance.now()+ms;
+    if(p.timer&&p.due<=due)return;
+    clearTimeout(p.timer);p.due=due;
+    p.timer=setTimeout(()=>{p.timer=null;poll(p)},ms);
+  }
+  async function poll(p){
+    if(link!==p||p.busy)return;
+    p.busy=true;
+    const seq=p.seq,signal=p.signal,write=seq>p.uploaded;
+    const before=performance.now();
+    let delay=500;
+    try{
+      const row=await request(p,'sync',{seq,tail:p.tail,write,signal});
+      if(link!==p)return;
+      if(signal!==undefined&&signal===p.signal)p.signal=undefined;
+      p.uploaded=seq;
+      if(p.failures&&!p.fighting)mark(p.sides?'Conexión recuperada.':'Esperando a tu amigo…');
+      p.failures=0;
+      if(row.players&&!p.sides)faceoff(p,row);
+      if(link!==p)return;
+      if(row.signal&&!p.got)direct(p,row.signal).catch(()=>{});
+      if(p.sides)receive(p,row.seq,row.tail);
+      if(link!==p)return;
+      if(p.finished&&p.uploaded>=p.seq){closePeer(false);return}
+      const fighting=p.fighting&&!g.room.paused;
+      if(p.signal!==undefined||p.seq>p.uploaded&&(!fast(p)||!fighting||p.finished))delay=0;
+      else if(!p.sides)delay=document.hidden?2500:1050;
+      else if(!fighting)delay=350;
+      else if(fast(p))delay=850;
+      else delay=Math.max(0,48-(performance.now()-before));
+    }catch(error){
+      if(link!==p)return;
+      if(error.reason){
+        if(p.finished)closePeer(false);
+        else cancel(error.reason);
         return;
       }
-      if(!peer.fighting){
-        if(p.length!==1||p[0]!=='go'||peer.them){cancel('No se pudo confirmar el inicio.');return}
-        peer.them=true;mark('El rival está listo. Confirma para empezar.');
-        begin();return;
+      if(p.signal!==undefined&&error.name==='TypeError')p.signal=undefined;
+      if(++p.failures>=6&&!fast(p)){
+        if(p.finished)closePeer(false);
+        else cancel('No se pudo recuperar la conexión con la sala.');
+        return;
       }
-      if(!A.receive(g,p)){cancel('Se perdió la sincronización. Combate descartado.');return}
-      service();
-    };
-    handshake();
-  }
-  function gather(peer){
-    const pc=peer.pc;
-    if(pc.iceGatheringState==='complete')return Promise.resolve();
-    return new Promise((resolve,reject)=>{
-      const finish=()=>{
-        clearTimeout(timer);pc.onicegatheringstatechange=null;peer.cancel=null;
-        if(link===peer)resolve();else reject(new Error('Sala cerrada.'));
-      };
-      const timer=setTimeout(finish,9000);
-      peer.cancel=finish;
-      pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')finish()};
-    });
-  }
-  function starting(peer){
-    if(peer.hello)return;
-    peer.timeout=setTimeout(()=>{
-      if(link===peer&&!peer.hello)cancel('No se encontró ruta directa. Prueba la misma red Wi-Fi.');
-    },30000);
-  }
-  function problem(err){
-    return err.constructor===Error?err.message:'WebRTC no pudo conectar. Comprueba el código y la red.';
-  }
-  async function prepare(){
-    if(link||!available)return;
-    let offer;
-    if(guest){
-      try{offer=code.read(input.value,'offer')}catch(e){mark(e.message);return}
-    }
-    const pad=g.cfg.pad;
-    const id=offer?.id||Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
-    const own={id,role:guest?'answer':'offer',seat:+picked.value,stage:offer?.stage??+place.value,
-      assist:pad.profile===0||(pad.profile===2&&!!pad.assist),stun:useStun.checked,expires:offer?.expires||Date.now()+900000};
-    const peer={sides:guest?[offer,own]:[own,null],seat:+guest};
-    controls(true);mark('Buscando rutas para conectar…');
-    try{
-      peer.pc=new RTCPeerConnection({iceServers:own.stun?[{urls:'stun:stun.l.google.com:19302'}]:[]});
-      link=peer;
-      const pc=peer.pc;
-      pc.onconnectionstatechange=()=>{
-        if(link===peer&&pc.connectionState==='failed')cancel('Sin conexión directa. Prueba otra red Wi-Fi.');
-      };
-      peer.expiry=setTimeout(()=>{if(link===peer)cancel('El código caducó. Crea otra sala.')},Math.max(1,own.expires-Date.now()));
-      if(guest){
-        pc.ondatachannel=e=>attach(peer,e.channel);
-        await pc.setRemoteDescription({type:'offer',sdp:offer.sdp});
-        await pc.setLocalDescription(await pc.createAnswer());
-      }else{
-        attach(peer,pc.createDataChannel('pf-duel-1',{ordered:true}));
-        await pc.setLocalDescription(await pc.createOffer());
-      }
-      if(link!==peer)return;
-      await gather(peer);
-      if(link!==peer)return;
-      own.sdp=pc.localDescription.sdp;
-      const token=code.pack(own);
-      const address=location.origin+location.pathname+'?sala#sala=';
-      output.value=guest?token:address+token;
-      controls(false);
-      el('outTitle').textContent=guest?'Devuelve este código a tu amigo':'1 · Envía el enlace a tu amigo';
-      el('pasteReply').hidden=guest||typeof navigator.clipboard?.readText!=='function';
-      el('shareCode').hidden=typeof navigator.share!=='function';
-      el('nextStep').textContent=guest?'J1 debe pegar este código y pulsar Conectar. Vuelve aquí para confirmar.':'J2 abre el enlace, elige su luchador y te devuelve un código. Mantén esta sala abierta.';
-      el('returnStep').hidden=guest;
-      panel('exchangeRoom');mark('Código de un solo uso · Válido hasta '+new Date(own.expires).toLocaleTimeString());
-    }catch(e){
-      if(link===peer||!peer.pc){closePeer();controls(false);mark(problem(e))}
-    }
-  }
-  async function accept(){
-    const peer=link;
-    if(!peer||guest||peer.hello||peer.sides[1])return;
-    let answer;
-    try{answer=code.read(reply.value,'answer',peer.sides[0])}catch(e){mark(e.message);return}
-    controls(true);mark('Comprobando la conexión…');peer.sides[1]=answer;
-    try{
-      await peer.pc.setRemoteDescription({type:'answer',sdp:answer.sdp});
-      if(link===peer)starting(peer);
-    }catch(e){if(link===peer)cancel(problem(e))}
+      if(!p.fighting)mark('Reconectando a la sala…');
+      delay=Math.min(2000,p.failures*350);
+    }finally{p.busy=false;schedule(p,delay)}
   }
   function service(){
     if(g.invite)open();
-    if(!link?.fighting)return;
+    const p=link;
+    if(!p?.fighting||p.finished)return;
+    if(g.room?.out?.length)transmit(p,g.room.out.splice(0));
+    if(g.live&&g.room.finished)A.link_state(g);
     if(!g.live){
-      if(g.screen==='result')closePeer(false,true);
-      else closePeer(true);
+      if(g.screen==='result'){
+        // The remote peer may still need the final ack. Publish before closing.
+        p.finished=true;schedule(p,0);
+      }else closePeer(true);
       return;
     }
-    for(const msg of g.room.out.splice(0)){
-      if(!send(msg)){cancel('Se interrumpió el envío de órdenes.');return}
+    if(g.room.paused||document.hidden)p.last=performance.now();
+    if(performance.now()-p.last>20000)cancel('Se agotó la espera. El combate no se guardó.',true);
+  }
+  async function enterRoom(){
+    if(link||enter.disabled)return;
+    actions.wake();
+    const side=guestId?1:0,pad=g.cfg.pad;
+    const auth=retry||{id:guestId||random(),side,key:random(),rules:bundle.rules};
+    const p=link={auth,pick:+picked.value,stage:+place.value,seq:0,seen:0,uploaded:0,tail:[],busy:true,failures:0};
+    picked.disabled=place.disabled=enter.disabled=true;
+    mark(side?'Entrando a la sala…':'Creando la invitación…');
+    try{
+      const row=await request(p,side?'join':'create',{stage:p.stage,pick:p.pick,assist:pad.profile===0||(pad.profile===2&&!!pad.assist)});
+      if(link!==p){request(p,'leave').catch(()=>{});return}
+      p.until=row.until;p.busy=false;retry=null;
+      if(row.players)faceoff(p,row);
+      else{
+        if(side)return cancel('No se pudo reservar tu puesto.');
+        p.url=new URL('jugar/?sala#duelo='+auth.id,document.baseURI).href;
+        waiting(p);
+      }
+      schedule(p,0);
+    }catch(e){
+      if(link!==p)return;
+      if(e.reason)return cancel(e.reason);
+      retry=auth;closePeer(false);enter.disabled=false;
+      enter.textContent='Reintentar';
+      mark('No se pudo contactar con la sala. Revisa Internet y vuelve a intentarlo.',true);
     }
-    if(g.room.finished){
-      A.link_state(g);
-      closePeer(false,true);
-      return;
-    }
-    if(g.room.paused)link.last=performance.now();
-    if(performance.now()-link.last>20000)cancel('Tiempo de espera agotado. El combate no se guardó.');
   }
   el('roomExit').onclick=leave;
   dialog.addEventListener('cancel',e=>{e.preventDefault();leave()});
-  el('hosting').onclick=()=>setup(false);
-  el('joining').onclick=()=>setup(true);
+  dialog.addEventListener('pointerdown',actions.wake);
+  dialog.addEventListener('keydown',actions.wake);
+  if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&link)schedule(link,0);
+  });
   picked.onchange=preview;
-  input.oninput=describe;useStun.onchange=describe;
-  create.onclick=prepare;connect.onclick=accept;
-  el('resetCode').onclick=()=>{closePeer();forget();setup(guest,false)};
-  output.onclick=()=>output.select();
-  el('copyOut').onclick=async()=>{
-    try{await navigator.clipboard.writeText(output.value);mark('Copiado. Ahora compártelo en privado.')}
-    catch{output.focus();output.select();mark('Seleccionado. Usa Copiar en el menú de tu dispositivo.')}
-  };
-  el('pasteReply').onclick=async()=>{
-    const peer=link;
-    if(!peer||guest||peer.hello||peer.sides[1])return;
-    let value;
-    try{value=await navigator.clipboard.readText()}
-    catch{
-      if(link===peer&&!peer.sides[1]){reply.focus();mark('Pega la respuesta en el campo y pulsa Conectar.')}
-      return;
+  enter.onclick=enterRoom;
+  fallback.onclick=()=>fallback.select();
+  copy.onclick=async()=>{
+    const p=link;
+    if(!p?.url)return;
+    try{
+      await navigator.clipboard.writeText(p.url);
+      if(link===p&&!p.sides)mark('Enlace copiado. Envíalo por privado.');
+    }catch{
+      if(link!==p||p.sides)return;
+      fallback.value=p.url;fallback.hidden=false;fallback.focus();fallback.select();
+      mark('Usa Copiar en el menú de tu celular.');
     }
-    if(link!==peer||peer.sides[1])return;
-    // Never display or persist unrelated clipboard contents.
-    try{code.read(value,'answer',peer.sides[0])}catch(e){mark(e.message);return}
-    reply.value=value;
-    await accept();
   };
-  el('shareCode').onclick=async()=>{
-    if(!link||!output.value)return;
-    try{await navigator.share(guest?{text:output.value}:{title:'POLITIFIGHTER',text:'¡Te reto a pelear en Politifighter! Elige a tu luchador y devuélveme el código.',url:output.value})}
-    catch(e){if(e.name!=='AbortError')mark('Usa Copiar y comparte el código en privado.')}
+  share.onclick=async()=>{
+    const p=link;
+    if(!p?.url)return;
+    try{await navigator.share({title:'POLITIFIGHTER',text:'¡Te reto a pelear en Politifighter!',url:p.url})}
+    catch(e){if(e.name!=='AbortError'&&link===p&&!p.sides)mark('Usa Copiar enlace para compartirlo.')}
   };
   ready.onclick=()=>{
-    if(!link?.hello||link.me||document.hidden)return;
-    if(actions.blocked()){mark('Gira tu dispositivo para jugar en horizontal.');return}
-    actions.wake();
-    if(!send(['go'])){cancel('Se perdió la conexión.');return}
-    link.me=true;ready.disabled=true;
-    mark('Esperando la confirmación del rival…');
-    begin();
+    const p=link;
+    if(!p?.sides||p.me||document.hidden)return;
+    if(actions.blocked()){mark('Gira tu celular para jugar en horizontal.');return}
+    actions.wake();p.me=true;ready.disabled=true;
+    mark('Esperando que tu rival confirme…');
+    transmit(p,[['go']]);begin(p);
   };
-  if(fragment||location.search==='?sala'){
-    input.value=fragment.slice(0,25600);
-    open(!!fragment);
+  if(guestId||obsolete||location.search==='?sala'){
+    open();
+    if(obsolete)mark('Este enlace es de la sala anterior. Pide una invitación nueva.',true);
   }
   return {service,open:()=>dialog.open};
 }

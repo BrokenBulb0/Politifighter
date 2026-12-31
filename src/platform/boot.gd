@@ -92,7 +92,7 @@ func _ready():
 		textures[id] = load(ASSETS[id])
 	for cue in CUES:
 		audio[cue] = load("res://assets/audio/sfx/"+cue+".wav")
-	for cue in ["title","menu","quito","mayo","lima","brasilia","victory"]:
+	for cue in Game.Arena.STAGES + ["samba","title","menu","victory"]:
 		var path = "res://assets/audio/music/"+cue+".mp3"
 		if ResourceLoader.exists(path):
 			var stream = load(path)

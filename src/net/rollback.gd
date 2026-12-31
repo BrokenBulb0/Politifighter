@@ -5,10 +5,12 @@ const B = preload("res://src/combat/bout.gd")
 const C = preload("res://src/input/commands.gd")
 const J = preload("res://src/playback/journal.gd")
 const WINDOW = 8
+# A server round trip may take longer than a direct data channel.
+const RELAY_WINDOW = 16
 const HELD = C.L | C.R | C.D | C.G
 
 static func create(initial, seat):
-	return {"seat":seat,"known":B.snapshot(initial),"view":B.snapshot(initial),
+	return {"window":WINDOW,"seat":seat,"known":B.snapshot(initial),"view":B.snapshot(initial),
 		"local":[],"remote":[],"commits":[],"received":0,"sent":0,"forecast":0,
 		"buffer":0,"stalled":false,"corrections":0,"stalls":0,"depth":0}
 
@@ -17,7 +19,7 @@ static func create(initial, seat):
 static func receive(n,sequence,mask):
 	if not J.bounded(sequence,1,2147483647) or not J.bounded(mask,0,C.ALL):
 		return false
-	if sequence != n.received+1 or sequence > n.sent+WINDOW:
+	if sequence != n.received+1 or sequence > n.sent+n.window:
 		return false
 	n.received = sequence
 	if n.known.phase != "done":
@@ -41,7 +43,7 @@ static func advance(n,db,mask,tape):
 	n.commits.clear()
 	if n.known.phase == "done":
 		return []
-	if n.local.size() >= WINDOW and n.remote.is_empty():
+	if n.local.size() >= n.window and n.remote.is_empty():
 		# Preserve the first attack chord while waiting, including its direction.
 		if n.buffer == 0 and (mask & ~HELD) != 0:
 			n.buffer = mask & C.ALL

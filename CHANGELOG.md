@@ -123,3 +123,8 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Historia admite 25 protagonistas y 25 biografías, con 29 rutas y 87 capítulos. Se conservan las partidas de las ocho rutas originales. Arcade presenta cinco cruces con un reto que se evalúa aparte del resultado.
 - El vals se activa en el menú y la mezcla cambia en el último cuarto de vida y el K.O. Quedan pendientes la revisión de los [cortes de archivo](docs/PODERES.md) y el traje de la toma de posesión de Milei.
 - La pantalla de resultados permite repetir el último K.O. y volver a la pelea completa. Se ajustaron cuatro textos de Historia para que quepan antes de los controles.
+
+## Salas por enlace y banda sonora de 8 bits
+
+- Un enlace de J1 permite a J2 elegir personaje y unirse. Ambos confirman. La sala admite entrega por HTTPS y negociación automática de un canal directo.
+- Diez bucles instrumentales nuevos. La selección muestra el género de cada plaza. La música sigue la sede y la ronda en combate y repetición. La pausa y el archivo atenúan la mezcla.

@@ -470,6 +470,20 @@ func check_books(g):
 		press(sample,"back")
 	check(App.restore(sample,sample.cfg) and sample.cfg.books[7] == [1,1] and sample.cfg.books[28] == [1,1],"Restored book")
 
+func check_score(source):
+	var g = source.duplicate(true)
+	var cues = ["quito","mayo","guayaquil","obelisco","lima","brasilia"]
+	for id in cues+["title","menu","victory","samba"]:
+		var song = load("res://assets/audio/music/"+id+".mp3")
+		check(song != null and song.get_length() >= 10.0,"Missing score "+id)
+	for i in range(cues.size()):
+		App.matchup(g,2,true,i,3)
+		check(App.track(g) == cues[i],"Training music")
+		g.s.round = 2
+		check(App.track(g) == ("samba" if i == 5 else cues[i]),"Second round music")
+		App.pause(g)
+		check(not App.quiet(g) and App.score_gain(g)<0.4,"Pause music")
+
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
 	check(g.db.size() == 25,"Sudamérica · 25 kits")
@@ -490,6 +504,7 @@ func _initialize():
 			if t == 8:
 				check(App.Cast.pose(probe,a) == 6,"Punch sync")
 				render_frame(probe)
+	check_score(g)
 	check_screens(g)
 	check_menus(g)
 	check_books(g)

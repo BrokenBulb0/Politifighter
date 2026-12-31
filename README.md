@@ -6,7 +6,7 @@
 
 Contra CPU, Historia, Dos jugadores, Entrenamiento, Arcade y Tutorial abren el mismo plantel de 25. En la sala en línea cada jugador elige en su propio dispositivo. En Arcade eliges a tu luchador y el juego prepara tres rivales. Correa y Moreno, Lula y Bolsonaro, Milei y Perón, Chávez y Uribe, y Morales y Paz tienen una apertura y un reto opcional si se enfrentan. Los cruces entre épocas son ficticios. En Historia elige a quién controlar y luego la biografía que quieres leer.
 
-En el navegador, toca la pantalla o pulsa una tecla para escuchar el vals del menú. La música de combate sube al quedar un cuarto de vida y baja durante el K.O. En **Ajustes → Imagen y audio** puedes ajustar la música por separado. La cámara se acerca al impacto de K.O. y recupera la velocidad antes de anunciar al vencedor. El modo de movimiento reducido evita el acercamiento y las transiciones rápidas.
+En el navegador, toca la pantalla o pulsa una tecla para escuchar el vals del menú en 8 bits. Hay diez pistas instrumentales. La sede decide la música incluso en las repeticiones. En Buenos Aires suena tango en Plaza de Mayo y cumbia villera en el Obelisco. En Brasilia la primera ronda lleva bossa nova y las siguientes samba. Quito tiene sanjuanito, Guayaquil pasillo y Lima chicha. La música de combate sube al quedar un cuarto de vida y baja durante el K.O. En **Ajustes → Imagen y audio** puedes ajustar la música por separado. La cámara se acerca al impacto de K.O. y recupera la velocidad antes de anunciar al vencedor. El modo de movimiento reducido evita el acercamiento y las transiciones rápidas.
 
 Además de Quito y la Plaza de Mayo, visita [el Malecón de Guayaquil](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-correa-guayaquil), [el Obelisco](https://brokenbulb0.github.io/Politifighter/jugar/?vs=milei-peron-obelisco), [la Plaza Mayor de Lima](https://brokenbulb0.github.io/Politifighter/jugar/?vs=garcia-fujimori-lima) y [el Congreso Nacional en Brasilia](https://brokenbulb0.github.io/Politifighter/jugar/?vs=lula-bolsonaro-brasilia).
 
@@ -54,14 +54,11 @@ Acceso directo con el protagonista de la biografía elegida · [Bucaram](https:/
 
 ## Sala privada en el navegador
 
-Pulsa [**Invitar a un amigo**](https://brokenbulb0.github.io/Politifighter/jugar/?sala) en el menú principal. La app y el HTML local abren la sala en el navegador. Ambos jugadores usan su propia pantalla, primer mando o teclas de J1. El anfitrión controla el lado izquierdo. La persona invitada controla el derecho.
+1. Abre [**Invitar a un amigo**](https://brokenbulb0.github.io/Politifighter/jugar/?sala). Elige luchador y escenario. Pulsa **Crear invitación** y **Compartir enlace** o **Copiar enlace**. Vuelve a la sala.
+2. Tu amigo abre el enlace, elige a su luchador y toca **Unirme**. La sala muestra los dos retratos.
+3. Giren los celulares en horizontal y pulsen **Estoy listo**. Cada uno usa sus controles habituales. Cualquiera puede pausar y ambos confirman para reanudar.
 
-1. J1 elige luchador y escenario, pulsa **Crear enlace privado** y usa **Compartir** o **Copiar** para enviarlo por privado. Deja la sala abierta.
-2. J2 abre el enlace, elige luchador y pulsa **Crear mi respuesta**. Devuelve el código a J1.
-3. J1 usa **Pegar y conectar** si está disponible o pega la respuesta a mano y pulsa **Conectar**. Ambos comprueban el duelo y eligen **Estoy listo**.
-4. Cualquiera puede pausar. Ambos deben aceptar para continuar. Si la conexión se rompe antes del resultado, se descarta la partida.
-
-La opción inicial sirve para la misma red. Para jugar entre redes distintas, ambos pueden activar **Jugar por Internet** antes de generar los códigos. Esa opción consulta un servidor STUN de Google. Algunas redes impiden la conexión directa. Los códigos caducan a los 15 minutos y pueden contener direcciones de red. Comparte el enlace solo con el otro jugador. [Cómo funciona y qué se guarda](docs/ROOMS.md).
+El enlace privado reserva una plaza para quien primero se una y vence a los 15 minutos. Se puede jugar desde redes distintas. La versión instalada abre el navegador para este modo. [Funcionamiento de la sala y privacidad](docs/ROOMS.md).
 
 ## Ensaya un poder
 

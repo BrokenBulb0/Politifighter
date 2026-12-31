@@ -225,7 +225,7 @@
   }
   function syncMusic(){
     if(!musicUnlocked)return;
-    const next=audio[A.track(g)],muted=A.quiet(g)||document.hidden||portrait||rooms?.open();
+    const next=audio[A.track(g)],muted=A.quiet(g)||document.hidden||(portrait&&!rooms?.open());
     const now=performance.now(),step=Math.min(80,Math.max(0,now-scoreStamp))/220;
     scoreStamp=now;
     if(muted||!next){
@@ -233,7 +233,7 @@
       playing='';
       return;
     }
-    const gain=g.cfg.music/100*A.score_gain(g);
+    const gain=g.cfg.music/100*(rooms?.open()?0.43:A.score_gain(g));
     if(playing!==next){
       next.volume=Math.min(0.025,gain);
       playing=next;
@@ -432,7 +432,7 @@
     return out;
   }
   function loop(now){
-    if(document.hidden||portrait||rooms?.open()){last=0;requestAnimationFrame(loop);return}
+    if(document.hidden||portrait||rooms?.open()){last=0;syncMusic();requestAnimationFrame(loop);return}
     const pads=gamepadInput();
     if(loadingGate()||promptDemo){last=0;requestAnimationFrame(loop);return}
     const delta=last===0?0:Math.min(125,now-last);last=now;elapsed+=delta*A.cinema_rate(g);

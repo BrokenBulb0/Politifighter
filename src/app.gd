@@ -1,4 +1,5 @@
 extends RefCounted
+const Arena = preload("res://src/view/arena.gd")
 const Cast = preload("res://src/view/actors.gd")
 const Campaign = preload("res://src/modes/campaign.gd")
 const Cues = preload("res://src/audio/cues.gd")
@@ -480,6 +481,7 @@ static func join(g,seat,left,right,stage,assist_left,assist_right):
 	g.s.fighters[0].pad.assisted = assist_left
 	g.s.fighters[1].pad.assisted = assist_right
 	g.room = Link.create(g.s,seat)
+	g.room.net.window = Link.R.RELAY_WINDOW
 	g.live = true
 	return true
 
@@ -530,20 +532,23 @@ static func linked_tick(g,mask):
 	g.s = room.net.view
 	link_state(g)
 
-# Route both adapters through the same cue list. Guest countries without
-# a dedicated arrangement use the selected arena's instrumental.
+# The venue and confirmed round also drive replays and both online seats.
 static func track(g):
 	if g.screen == "home" and not g.menu_music and g.time < 900:
 		return "title"
 	if g.screen == "result" and g.s.winner == 0 and g.series == 2 and g.mode in ["arcade","campaign"]:
 		return "victory"
 	if g.screen in ["fight","pause","result","replay"] or g.screen in ["settings","guide"] and g.back_to == "pause":
-		var themes = {"Argentina":"mayo","Ecuador":"quito","Perú":"lima","Brasil":"brasilia"}
-		return themes.get(g.db[g.pick[1]].kit.country,["quito","mayo","quito","mayo","lima","brasilia"][g.stage])
+		var venue = Arena.STAGES[g.stage]
+		return "samba" if venue == "brasilia" and g.s.round >= 2 else venue
 	return "menu"
 
 # Presentation only. Neither the tape nor the network clock follows the score.
 static func score_gain(g):
+	if g.screen == "voices" and g.listening > 0:
+		return 0.10
+	if g.screen == "pause" or g.screen in ["settings","guide"] and g.back_to == "pause" or g.screen == "replay" and g.replay.paused:
+		return 0.27
 	if g.screen in ["fight","replay"] and B.knockout(g.s):
 		return 0.28
 	if g.screen in ["fight","replay"] and g.s.phase == "fight" and mini(g.s.fighters[0].hp,g.s.fighters[1].hp) <= 250:
@@ -551,7 +556,7 @@ static func score_gain(g):
 	return 0.62 if track(g) in ["title","menu"] else 0.72
 
 static func quiet(g):
-	return g.cfg.music == 0 or g.screen in ["pause","voices"] or g.screen in ["settings","guide"] and g.back_to == "pause" or g.screen == "replay" and g.replay.paused
+	return g.cfg.music == 0
 
 # The KO pose already advances one in three ticks. Stretch those frames on
 # the presentation clock only. Never slow lockstep, seeking or a time-out.

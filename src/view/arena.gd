@@ -11,6 +11,7 @@ const GOLD = "#ffda44"
 const SKY = "#66f4f4"
 const RED = "#ff4933"
 const STAGES = ["quito","mayo","guayaquil","obelisco","lima","brasilia"]
+const GENRES = ["Sanjuanito","Tango","Pasillo","Cumbia villera","Chicha","Bossa nova / Samba"]
 const NAMES = ["PLAZA GRANDE","PLAZA DE MAYO","MALECÓN","OBELISCO","PLAZA MAYOR","CONGRESO NACIONAL"]
 const CITIES = ["QUITO  /  ECUADOR","BUENOS AIRES  /  ARGENTINA","GUAYAQUIL  /  ECUADOR","BUENOS AIRES  /  ARGENTINA","LIMA  /  PERÚ","BRASILIA  /  BRASIL"]
 
