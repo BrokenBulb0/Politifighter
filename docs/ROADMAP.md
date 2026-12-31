@@ -4,9 +4,13 @@
 
 - [ ] **Milei**. Usar como referencia la [posesión del 10 de diciembre de 2023](https://www.revistagente.com/lifestyle/los-detalles-del-look-presidencial-de-javier-milei-en-su-asuncion/) y el [detalle del vestuario](https://www.parati.com.ar/news/el-look-regular-fit-que-eligio-javier-milei-para-su-traspaso-de-mando-presidencial/). Redibujar el traje gris grafito, la camisa celeste, la corbata gris oscuro, las solapas, el pantalón y los zapatos. Revisar la silueta de perfil, el movimiento de la chaqueta y el parecido entre retrato, selección y combate. Conservar la estética General Ancap como alternativa.
 - [ ] **Música de menú**. El vals se activa en Inicio con el primer gesto y al volver al menú. Queda escuchar en teléfonos reales el bucle, el cierre de sala, el volumen guardado, el silencio y el regreso de una pelea.
+- [ ] **Música de combate por escenario**. Cambiar la selección de pista para que dependa del país donde se pelea, incluso cuando ambos luchadores son extranjeros. Mantener la identidad musical de la sede en Historia, Arcade, Versus contra la CPU, local y en línea, Entrenamiento, Tutorial y repeticiones.
+  - [ ] **Argentina**. Preparar arreglos originales de cumbia villera y tango para los escenarios de Buenos Aires.
+  - [ ] **Brasil**. Preparar arreglos originales de bossa nova y samba para los escenarios brasileños.
+  - [ ] **Demás países**. Elegir ritmos e instrumentación propios de cada sede. Revisar primero Quito, Guayaquil y Lima. Registrar las decisiones y pruebas en [dirección musical](ART_AUDIO.md#música-por-escenario).
 - [ ] **Audio de poderes**. Revisar los [125 poderes y sus cortes actuales](PODERES.md). Buscar momentos ridículos o insólitos protagonizados por el propio dirigente, con «¡Y ahora!» como referencia. Verificar la grabación íntegra, la cita, el contexto y los permisos. Mantener el efecto si falta un corte adecuado. Probar a ciegas, con repeticiones y con subtítulos antes de aprobarlos.
 - [ ] **Combate**. Dar un plan y respuestas propias a cada CPU, probar cancelación de combos, defensa en el aire y mezcla musical según el asalto. Medir en móviles.
-- [ ] **Rivalidades y escenarios**. Ampliar los cinco retos actuales, añadir arreglos musicales por duelo y llegar a dos plazas animadas por país con ambientación local verificada.
+- [ ] **Rivalidades y escenarios**. Ampliar los cinco retos actuales, adaptar sus motivos musicales al repertorio de la sede y llegar a dos plazas animadas por país con ambientación local verificada.
 - [x] **Ver K.O.** Reproducir el tramo final desde el resultado y conservar la pelea completa.
 
 ## Primera versión · Sesión extraordinaria
@@ -28,7 +32,7 @@ Las fichas de los doce países sudamericanos ya aparecen en la selección, los e
 | Alta | Parecido de los 25 participantes | Conservar resultados de revisores independientes por persona y época. Volver a dibujar los rasgos que se confundan |
 | Alta | Animación humana | Preparar más dibujos para las técnicas que comparten poses en las 23 hojas nuevas. Revisar expresiones, entrada, guardias, gestos, impactos, victoria y derrota antes de aprobar |
 | Alta | Experiencia móvil | Probar con ambos pulgares en equipos Android y iOS físicos. Registrar pulsaciones accidentales, latencia, temperatura, memoria, regularidad de cuadros y visibilidad en cada perfil |
-| Alta | Música y mezcla | Comprobar los siete temas en altavoces de teléfonos físicos, auriculares y cambios de salida. Ampliar los arreglos por país. |
+| Alta | Música y mezcla | Comprobar los siete temas en altavoces de teléfonos físicos, auriculares y cambios de salida. Ampliar los arreglos por país del escenario. |
 | Media | Balance | Combinar partidas entre personas, análisis de aperturas y repeticiones con pruebas de CPU. Comprobar que la defensa y el movimiento vencen a los patrones repetitivos |
 | Media | Distribución | Repetir instalación, actualización, guardado e interrupciones en equipos físicos. Completar firma y revisión de cada tienda con credenciales de su propietario |
 

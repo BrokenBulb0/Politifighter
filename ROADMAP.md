@@ -9,4 +9,8 @@ La [versión jugable](https://brokenbulb0.github.io/Politifighter/) está en la 
 | 3. Expansión | 71 fichas con fuentes visuales de 35 países, 25 luchadores con repertorios propios y 21 voces de archivo | Revisar las 25 fichas del selector, ampliar el catálogo jugable y llegar a dos escenarios por país |
 | 4. Producto | Exportaciones de prueba, controles configurables, música, historial, salas web por invitación y distribución web | Ampliar la campaña de 29 rutas, supervivencia, torneo, localización completa, pruebas de red entre dispositivos, distribución y accesibilidad verificadas |
 
+## Pendiente de música por escenario
+
+- [ ] Elegir la música de combate por el país del escenario en todos los modos. Preparar cumbia villera y tango para Argentina, bossa nova y samba para Brasil, y repertorios locales para el resto de las sedes. [Criterios de prueba](docs/ART_AUDIO.md#música-por-escenario).
+
 [Plan detallado](docs/ROADMAP.md) · [Criterios de calidad](docs/QA.md) · [Pruebas realizadas](docs/TEST_LOG.md) · [Registro de cambios](CHANGELOG.md)

@@ -34,6 +34,26 @@ Los diez ataques normales de cada luchador tienen una altura de contacto medida 
 Los [cuatro marcos de anuncio](../assets/ui/ribbons.png) tienen el fondo vacío para componer el texto con Cabildo. Los laureles presentan el número de ronda y los rayos señalan la salida. El sello rojo acompaña el K. O., tiempo agotado o empate. Si la ronda tiene ganador, la cinta de estrellas anuncia el lado ganador durante los últimos 65 pasos. [Muestra de salida](qa/signal.png).
 
 
+## Música por escenario
+
+**Pendiente de implementación.** El escenario elegido determina el repertorio de combate. Cambiar de personaje, de rival, de jugador local o de biografía debe conservar el estilo de la sede. El vals del menú y la celebración de victoria mantienen su función.
+
+| País de la sede | Escenarios actuales | Repertorio pendiente |
+|---|---|---|
+| Argentina | Plaza de Mayo y Obelisco, Buenos Aires | Cumbia villera y tango |
+| Brasil | Congreso Nacional, Brasilia | Bossa nova y samba |
+| Ecuador | Plaza Grande, Quito y Malecón, Guayaquil | Revisar las referencias de cada ciudad y definir los arreglos locales |
+| Perú | Plaza Mayor, Lima | Revisar las referencias de la ciudad y definir los arreglos locales |
+
+Al incorporar nuevos países, documentar los géneros, instrumentos y referencias locales de cada escenario. Componer piezas originales. La asignación de cada género a una plaza o un momento del combate queda abierta a las pruebas de escucha.
+
+### Pruebas de aceptación
+
+- [ ] Jugar con Correa y Moreno en Buenos Aires. Cambiar a uno de ellos por Lula. Ambos cruces deben mantener el repertorio argentino.
+- [ ] Llevar la misma pareja a Brasilia. Comprobar que ahora se escucha el repertorio brasileño. Repetir con ambos puestos intercambiados.
+- [ ] Cambiar de plaza entre duelos de Arcade y capítulos de Historia. Comprobar que la música sigue la nueva sede también en línea, al reproducir la pelea completa y al usar **Ver K.O.**
+- [ ] Escuchar la transición, el bucle y la mezcla a poca vida y en el K.O. con las voces activadas y silenciadas. Conservar el volumen elegido y el funcionamiento sin conexión.
+
 ## Próximas audiciones
 
 La [selección de audios](PODERES.md) identifica las técnicas, las frases de archivo que ya suenan y los cortes pendientes de cada luchador. Revisar el [inventario de cortes](../references/VOICES.md) antes de una prueba de voces. La mezcla de menú ya usa el vals tras la primera interacción. Falta registrar la escucha en dispositivos físicos.
