@@ -48,7 +48,7 @@ static func owner(id, seat, other):
 	return seat
 
 static func duel(g):
-	return g.presidents and maxi(g.pick[0],g.pick[1]) >= STARS.size()
+	return g.presidents and g.energy
 
 static func chosen(g,id,seat,other):
 	if g.presidents:
@@ -146,10 +146,120 @@ static func throw_height(g,f):
 	# lifted pelvis over the hands and meet the simulated floor on landing.
 	return [0,1,4,10,21,34,46,53,58,59,56,50,37,24,13,5][n]
 
+# Full-body South American sheets. Cell 0 stands 224 source pixels tall.
+# Each pose has its own extremity, but all share the same ground pivot.
+const CELL = [416,336,178,296]
+const STRIKES = {
+	"lp":[[1],[5],[1,0]],"mp":[[1,4],[6],[5,1,0]],"hp":[[1,4,4,5],[6],[5,1,0]],
+	"lk":[[8],[9],[8,0]],"mk":[[1,8],[9],[8,1,0]],"hk":[[4,1,8,8],[9],[8,1,0]],
+	"cp":[[1,12],[12],[12,1]],"ck":[[12,1],[10],[12,1,0]],
+	"ap":[[11],[6],[5,11]],"ak":[[11,8],[9],[8,11]],
+	"show":[[0,1],[19],[1,0]],"super":[[1,4,16,16,16],[17],[17,16,1,0]]
+}
+
+static func region(frame):
+	return [(frame%4)*CELL[0],int(frame/4.0)*CELL[1],CELL[0],CELL[1]]
+
+static func body_rest(a,tick,calm):
+	if calm:
+		return 0
+	var period = 14+(a%4)*2
+	return 1 if tick%(period+9) >= period else 0
+
+static func body_attack(g,f):
+	var m = B.move_data(g.db,f)
+	if STRIKES.has(f.move):
+		return interval(f,m,STRIKES[f.move])
+	if f.move == "throw":
+		if not f.landed:
+			return interval(f,m,[[1,4],[5],[1,0]])
+		var hold = f.age-m.start
+		if hold <= 3:
+			return 5
+		if hold <= 7:
+			return 16
+		if hold <= 12:
+			return 7
+		return at([10,12,1,0] if f.reverse else [6,5,1,0],hold-13,12)
+	var sheet = g.atlas.motions[g.db[f.id].kit.id]
+	var frame = sheet.poses[{"s0":0,"s1":1,"s2":2,"s3":3}[f.move]]
+	if frame == 18:
+		return interval(f,m,[[1,3],[18],[3,2,0]])
+	if frame in [7,9,10,11]:
+		return interval(f,m,[[1,12,8 if frame == 9 else 4],[frame],[8 if frame == 9 else 12,1,0]])
+	if frame == 13:
+		return interval(f,m,[[1],[13],[1,0]])
+	return interval(f,m,[[1,16 if frame == 17 else 4],[frame],[1,0]])
+
+static func body_pose(g,f,n):
+	if n >= 0:
+		if n < 4:
+			return 14
+		if f.y > 0:
+			return 11 if n < 10 else 15
+		return 15 if f.stun > 6 or f.mode == "ko" else 12
+	if f.mode == "ko":
+		return 14 if g.s.freeze > 0 or f.vy > 0 else 15
+	if f.mode == "win":
+		if g.s.finisher.has("move") and g.s.finisher.elapsed <= 18:
+			var fin = g.s.finisher.duplicate()
+			fin.age += fin.elapsed
+			return body_attack(g,fin)
+		if f.y > 0:
+			return 11
+		return at([0,1,19,19],B.OUTRO-g.s.pause_ticks,48)
+	if f.hold > 0:
+		return 14
+	if f.mode in ["hitstun","knockdown"]:
+		if f.tumble:
+			if f.y > 0 or f.vy > 0:
+				return 14 if f.vy > 3 else 15
+			return 15 if f.stun > 11 else (12 if f.stun > 5 else 1)
+		return 14 if f.stun > 5 or f.spark > 0 else 1
+	if f.mode in ["guard","blockstun"]:
+		return 12 if (f.pad.held & C.D) != 0 else 13
+	if f.move != "":
+		return body_attack(g,f)
+	if f.mode == "crouch":
+		return 12
+	if f.mode == "dash":
+		return at([1,18,18,18,3] if f.dash_x == f.face else [1,4,3,2,1],9-f.dash,10)
+	if f.mode == "jump" or f.y > 0:
+		return 8 if f.vy > 30 else (11 if f.y > 48 else 12)
+	if f.mode == "walk":
+		var step = int(g.motion/5.0)%4
+		return [2,3,2,0][step if C.axis(f.pad.held)*f.face > 0 else 3-step]
+	if f.mode == "recovery":
+		return 1
+	if g.s.phase == "intro":
+		return at([19,19,0,3,2,0,1,0,0],90-g.s.pause_ticks,84)
+	return body_rest(f.id,g.motion+f.seat*19,g.cfg.calm)
+
+static func body_box(x,y,height,flip,advance):
+	var scale = height/224.0
+	var w = roundi(CELL[0]*scale)
+	var h = roundi(CELL[1]*scale)
+	var anchor = roundi(CELL[2]*scale)-advance
+	return [x-(w-anchor if flip else anchor),y-roundi(CELL[3]*scale),w,h]
+
+static func body_position(g,f,frame,x,y):
+	var kit = g.db[f.id].kit
+	var height = kit.height+16
+	var advance = 0
+	var source = f
+	if f.mode == "win" and g.s.finisher.has("move"):
+		source = g.s.finisher
+	if (f.mode == "active" or f.mode == "win") and IMPACT.has(source.move) and STRIKES[source.move][1][0] == frame:
+		var tip = g.atlas.motions[kit.id].tips[frame]
+		advance = B.reach(source,B.move_data(g.db,source))-roundi(height*tip[0]/224.0)
+	return body_box(x,y,height,f.face < 0,advance)
+
 static func pose(g,f):
 	var a = index(g,f)
 	var mode = f.mode
 	var n = thrown(g,f)
+	if a >= STARS.size():
+		return body_pose(g,f,n)
 	if n >= 0:
 		if n < 4:
 			return 84
@@ -225,6 +335,8 @@ static func pose(g,f):
 static func position(g,f,pan,frame):
 	var x = roundi(f.x/4.0)-64-pan
 	var y = GROUND-roundi(f.y/4.0)-throw_height(g,f)
+	if index(g,f) >= STARS.size():
+		return body_position(g,f,frame,x,y)
 	var drawing = g.atlas.actors[STARS[index(g,f)]][frame]
 	var rect = drawing[0]
 	var h = drawing[1]
@@ -243,6 +355,10 @@ static func position(g,f,pan,frame):
 # Only the rendering layer uses these offsets. The simulation, replay
 # journal and rollback snapshots never depend on pixels in the atlas.
 static func contact_height(g,f):
+	if index(g,f) >= STARS.size():
+		var kit = g.db[f.id].kit
+		var frame = STRIKES[f.move][1][0]
+		return roundi((kit.height+16)*g.atlas.motions[kit.id].tips[frame][1]/224.0)
 	return g.atlas.actors[STARS[index(g,f)]][IMPACT[f.move]][3]
 
 static func contact_point(g,event):
@@ -274,13 +390,19 @@ static func shadow(v,g,f,pan):
 	v.oval(x,GROUND,28*k,1.5,"#ffda44" if f.seat == 0 else "#66f4f4",0.82)
 
 static func draw(v,g,f,pan):
-	var id = STARS[index(g,f)]
+	var actor = index(g,f)
+	var id = g.db[actor].kit.id
 	var frame = pose(g,f)
-	var rect = g.atlas.actors[id][frame][0]
+	var rect = region(frame) if actor >= STARS.size() else g.atlas.actors[id][frame][0]
 	var p = position(g,f,pan,frame)
 	v.image("actor-"+id,rect,p[0],p[1],p[2],p[3],f.face < 0,1.0)
 
 static func preview(v,g,actor,center,ground,height,flip):
+	if actor >= STARS.size():
+		var p = body_box(center,ground,height,flip,0)
+		var cell = body_rest(actor,g.motion+actor*19,g.cfg.calm)
+		v.image("actor-"+g.db[actor].kit.id,region(cell),p[0],p[1],p[2],p[3],flip,1.0)
+		return
 	var id = STARS[actor]
 	var frame = idle(actor,g.motion+actor*19,g.cfg.calm)
 	var row = g.atlas.actors[id][frame]
@@ -297,6 +419,17 @@ static func socket(g,f,pan,foot=false):
 	if duel(g):
 		var bounds = B.hurt(g.db,f)[0]
 		return [x+f.face*12,y-roundi((bounds[3]-f.y)/8.0)]
+	if index(g,f) >= STARS.size():
+		var cell = pose(g,f)
+		var kit = g.db[f.id].kit
+		var scale = (kit.height+16)/224.0
+		var tip = g.atlas.motions[kit.id].tips[cell]
+		if cell == 16:
+			return [x+f.face*roundi(33*scale),y-roundi(95*scale)]
+		if cell in [5,6,7,9,10,12,13,17,18]:
+			var box_at = position(g,f,pan,cell)
+			var lead = roundi((CELL[2]+tip[0])*scale)
+			return [box_at[0]+(lead if f.face > 0 else box_at[2]-lead),y-roundi(tip[1]*scale)]
 	if f.move == "super" and f.id < 2:
 		var frame = pose(g,f)
 		var box = position(g,f,pan,frame)
@@ -333,9 +466,14 @@ static func study_step(g):
 
 static func study_draw(v,g):
 	var s = g.study.s
-	var sample = {"s":s,"presidents":false,"players":[-1,-1],"cfg":g.cfg,"db":g.db,"atlas":g.atlas,"motion":s.ticks}
+	var sample = {"s":s,"presidents":true,"energy":false,"players":[-1,-1],"cfg":g.cfg,"db":g.db,"atlas":g.atlas,"motion":s.ticks}
 	var f = s.fighters[0]
 	var frame = pose(sample,f)
+	if f.id >= STARS.size():
+		# All 20 drawings share a pivot. Keep the same scale across the loop.
+		v.oval(150,291,81,7,"#0d0c22",0.6)
+		v.image("actor-"+g.db[f.id].kit.id,region(frame),20,87,287,232,false,1.0)
+		return
 	var box = position(sample,f,0,frame)
 	var id = STARS[f.id]
 	var rect = g.atlas.actors[id][frame][0]

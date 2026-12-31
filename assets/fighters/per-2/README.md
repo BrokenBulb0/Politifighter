@@ -1,6 +1,8 @@
 # Alan García · El Orador
 
-Perú · 2006 · Poderes invitados
+Perú · 2006 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con García](https://brokenbulb0.github.io/Politifighter/jugar/?combate=garcia)
 
 [Retrato](../sur/surcuatro.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia4.png)
 

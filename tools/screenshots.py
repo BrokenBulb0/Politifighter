@@ -30,8 +30,8 @@ LABELS = {
     "godot-select": "Selección",
     "godot-grip0": "Bucaram · Lazo de tarima",
     "godot-grip1": "Milei · Cadena de valor",
-    "godot-grip2": "Poder invitado de Correa · Órbita mental",
-    "godot-grip3": "Poder invitado de Moreno · Pinza hidráulica",
+    "godot-grip2": "Correa · Órbita mental",
+    "godot-grip3": "Moreno · Pinza hidráulica",
     "godot-books": "Historia · los cuatro libros",
     "godot-chapter": "Historia · primera página de la ruta de Correa",
     "godot-quest": "Historia · reto opcional de poder",
@@ -118,8 +118,8 @@ def main():
     release["files"]["descargas/"+standalone.name] = digest
     lines.append(f"""<nav aria-label="Jugar">
 <a href="../descargas/{standalone.name}" download>Descargar para jugar sin conexión · {standalone.stat().st_size / 1e6:.1f} MB</a>
-<a href="../jugar/?combate=bucaram-mayo">Bucaram contra Milei</a><a href="../?sudamerica">Poderes invitados</a><a href="../referencias/">Archivo visual</a>
-<a href="../jugar/?combate=quito">Combatir en Quito</a><a href="../jugar/?combate=mayo">Combatir en Buenos Aires</a>
+<a href="../jugar/?combate=bucaram-mayo">Bucaram contra Milei</a><a href="../jugar/?presidentes">25 luchadores</a><a href="../referencias/">Archivo visual</a>
+<a href="../jugar/?vs=correa-moreno-quito">Correa contra Moreno</a><a href="../jugar/?combate=mayo">Combatir en Buenos Aires</a>
 <a href="../?sala">Crear sala privada</a><a href="../?controles">Probar controles</a>
 <a href="../jugar/?duelo=quito">Entrenar en Quito</a><a href="../jugar/?duelo=bucaram-mayo">Entrenar en Buenos Aires</a>
 <a href="../?voces">Archivo sonoro</a><a href="../?galeria">Galería</a><a href="../jugar/?prueba=combate">Reconocer luchadores</a><a href="../?prueba=duelo">Reconocer perfiles</a><a href="../?prueba=rostros">Reconocer retratos</a></nav>

@@ -1,6 +1,8 @@
 # José Mujica · El Austero
 
-Uruguay · 2012 · Poderes invitados
+Uruguay · 2012 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Mujica](https://brokenbulb0.github.io/Politifighter/jugar/?combate=mujica)
 
 [Retrato](../sur/surcinco.png), arriba a la derecha · [Cuerpo entero](../sur/guardia5.png)
 

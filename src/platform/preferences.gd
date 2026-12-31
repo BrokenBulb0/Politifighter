@@ -92,6 +92,8 @@ static func history(dest,rows,count):
 		var row = {"mode":src.mode,"win":src.win,"a":src.a,"b":src.b,"arena":src.arena,"p":src.p.duplicate()}
 		if typeof(src.get("presidents",0)) == TYPE_BOOL and src.presidents:
 			row["presidents"] = true
+			if typeof(src.get("energy",0)) == TYPE_BOOL:
+				row["energy"] = src.energy
 		elif vector(src.get("players",0),2) and J.bounded(src.players[0],-1,1) and J.bounded(src.players[1],-1,1):
 			row["players"] = src.players.duplicate()
 		if J.bounded(src.get("seconds",-1),0,36000):

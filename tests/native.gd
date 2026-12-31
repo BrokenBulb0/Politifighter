@@ -10,6 +10,7 @@ const Opponent = preload("res://src/ai/cpu.gd")
 var failures = 0
 var operation_count = 0
 var stills = []
+var actors = {}
 
 func box(_x,_y,_width,_height,_color,_a=1.0):
 	operation_count += 1
@@ -35,7 +36,7 @@ func label(title,_x,_y,sz,_color,_align=0,_w=0,_style=0):
 
 func image(id,src,x,y,w,h,flip=false,alpha=1.0):
 	operation_count += 1
-	check(Boot.ASSETS.has(id) or id=="editions" or id.begins_with("ultimas") or id.begins_with("sur") or id.begins_with("guardia"),"Unknown texture "+id)
+	check(Boot.ASSETS.has(id) or actors.has(id) or id=="editions" or id.begins_with("ultimas") or id.begins_with("sur") or id.begins_with("guardia"),"Unknown texture "+id)
 	check(w > 0 and h > 0 and alpha >= 0 and alpha <= 1.0,"Invalid texture dimensions")
 	if id in ["bucaram","milei","correa","moreno"] or id.begins_with("duel-") or id.begins_with("sur") or id.begins_with("guardia"):
 		stills.append([id,src,x,y,w,h,flip,alpha])
@@ -99,7 +100,7 @@ func check_screens(g):
 	press(test_game,"test_body")
 	var old = test_game.s.duplicate(true)
 	for j in range(2):
-		check(test_game.body_test and test_game.order.size() == 2,"Only animated fighters")
+		check(test_game.body_test and test_game.order.size() == 2,"Two fighters per body test")
 		press(test_game,"study_pause")
 		App.tick(test_game,0,0)
 		check(test_game.study.s.ticks == 0,"Paused body preview")
@@ -465,6 +466,23 @@ func check_books(g):
 func _initialize():
 	var g = App.create(Boot.read_json("res://data/league.json"),Boot.read_json("res://data/atlas.json"),true)
 	check(g.db.size() == 25,"Sudamérica · 25 kits")
+	for id in g.atlas.motions:
+		var sheet = g.atlas.motions[id]
+		var path = "res://assets/fighters/"+sheet.code+"/combate.png"
+		check(ResourceLoader.exists(path),"Missing actor "+id)
+		actors["actor-"+id] = true
+	check(actors.size() == 23,"Missing regional sheets")
+	var probe = g.duplicate(true)
+	for i in range(2,g.db.size()):
+		App.matchup(probe,i,true,0,i)
+		probe.s.phase = "fight"
+		var a = probe.s.fighters[0]
+		check(App.UI.extra_art(probe).has("actor-"+probe.db[i].kit.id),"Missing body request")
+		for t in range(12):
+			App.tick(probe,Cmd.MP if t == 0 else 0,0)
+			if t == 8:
+				check(App.Cast.pose(probe,a) == 6,"Punch sync")
+				render_frame(probe)
 	check_screens(g)
 	check_menus(g)
 	check_books(g)

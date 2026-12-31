@@ -1,6 +1,8 @@
 # Horacio Cartes · El Empresario
 
-Paraguay · 2013 · Poderes invitados
+Paraguay · 2013 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Cartes](https://brokenbulb0.github.io/Politifighter/jugar/?combate=cartes)
 
 [Retrato](../sur/surcuatro.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia4.png)
 

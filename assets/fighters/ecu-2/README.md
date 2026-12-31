@@ -1,6 +1,8 @@
 # Rafael Correa · El Sabatino
 
-Poderes invitados de Rafael Correa. Elige a Bucaram o Milei para ejecutarlos.
+Combate cuerpo a cuerpo con técnicas propias.
+
+[20 poses](combate.png) · [Jugar con Correa](https://brokenbulb0.github.io/Politifighter/jugar/?combate=correa)
 
 [Ver concepto de cuerpo entero](duel.png) · [Abrir el entrenamiento](https://brokenbulb0.github.io/Politifighter/?duelo=correa) · [Ver retrato](https://brokenbulb0.github.io/Politifighter/?galeria=correa) · [Abrir técnicas](https://brokenbulb0.github.io/Politifighter/?tecnicas=correa) · [Referencias del rostro](../../../references/ROSTROS.md) · [Fuentes históricas](../../../docs/SOURCES.md)
 

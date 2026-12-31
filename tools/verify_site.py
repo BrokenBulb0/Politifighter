@@ -54,7 +54,9 @@ if __name__=="__main__":
     required = ["index.html","referencias/index.html","app.webmanifest","sw.js","runtime.js","bundle.js",
                 "capturas/android-restored.png", "jugar/index.html", "capturas/chromium-room.png", "descargas/Politifighter-offline.zip",
                 *["assets/fighters/"+code+"/"+file+"."+art for code in ("arg-1","ecu-1","ecu-2","ecu-3") for file in ("portrait","duel")]]
-    required.extend(f"assets/fighters/{who}/combate.{art}" for who in ("ecu-1", "arg-1"))
+    countries = "arg bol bra chl col ecu guy pry per sur ury ven".split()
+    required.extend(f"assets/fighters/{country}-{i}/combate.{art}"
+                    for country in countries for i in range(1, 4 if country == "ecu" else 3))
     required.extend(["capturas/godot-mayo.png", "capturas/godot-impact.png", "capturas/godot-fight.png", "capturas/duelos.mp4", f"assets/fx/gritos.{art}"])
     if release.get("ios_captures"):
         required.extend("capturas/ios-"+key+".png" for key in ("home","fight","pause"))

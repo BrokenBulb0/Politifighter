@@ -1,6 +1,8 @@
 # Hugo Chávez · El Comandante
 
-Venezuela · 2006 · Poderes invitados
+Venezuela · 2006 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Chávez](https://brokenbulb0.github.io/Politifighter/jugar/?combate=chavez)
 
 [Retrato](../sur/surcinco.png), abajo a la derecha · [Cuerpo entero](../sur/guardia5.png)
 

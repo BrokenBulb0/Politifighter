@@ -1,6 +1,8 @@
 # Fernando Lugo · El Obispo
 
-Paraguay · 2008 · Poderes invitados
+Paraguay · 2008 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Lugo](https://brokenbulb0.github.io/Politifighter/jugar/?combate=lugo)
 
 [Retrato](../sur/surtres.png), abajo a la derecha · [Cuerpo entero](../sur/guardia3.png)
 

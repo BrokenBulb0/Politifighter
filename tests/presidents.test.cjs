@@ -37,37 +37,49 @@ function art(g){
     assert.ok(!words.some(label=>String(label).startsWith('Poderes de ')));
     const info=g.atlas[kit.id];
     const key=info.stance||'duel-'+kit.id;
-    if(Math.max(...g.pick)>1){
+    if(g.energy){
       const piece=images.find(image=>image[0]===key&&image[1]===info.duel&&image[6]===(seat===1));
       assert.ok(piece,kit.id+' seat '+seat);
       pieces.push(piece);
       assert.ok(!images.some(image=>image[0].startsWith('actor-')));
       if(idx>=4)for(const k of [key,info.sheet,PF.arena.burst_name(idx)])assert.ok(needed.includes(k),k);
-    }else assert.ok(images.some(image=>image[0]==='actor-'+kit.id));
+    }else{
+      const f=g.s.fighters[seat],id='actor-'+kit.id;
+      const cell=actors.pose(g,f);
+      const piece=images.find(im=>im[0]===id&&im[6]===(f.face<0));
+      assert.ok(piece,kit.id+' seat '+seat);
+      assert.deepEqual(piece[1],idx<2?g.atlas.actors[kit.id][cell][0]:actors.region(cell));
+      if(idx>=2)assert.ok(needed.includes(id));
+      if(idx>=4)for(const k of [info.sheet,PF.arena.burst_name(idx)])assert.ok(needed.includes(k),k);
+      assert.equal(images.filter(im=>im[0].startsWith('actor-')).length,2);
+    }
   }
   return pieces;
 }
-test('Every ordered pair including mirror matches can be picked on screen and launch its actual super',()=>{
+for(const energy of [false,true])test('Every ordered pair picks and launches its own super in '+(energy?'energy':'animated')+' mode',()=>{
   const g=make();
   let checked=0;
   for(let left=0;left<g.db.length;left++)for(let right=0;right<g.db.length;right++){
-    Game.go(g,'home');choose(g,'presidents');pick(g,left);pick(g,right);
+    Game.go(g,'home');choose(g,'presidents');
+    assert.equal(g.energy,false);if(energy)choose(g,'style');
+    pick(g,left);pick(g,right);assert.equal(actors.duel(g),energy);
     assert.equal(g.screen,'stage');choose(g,'stage',(left+right)%2);
     assert.deepEqual(g.pick,[left,right]);
     g.mode='local';
     for(let i=0;i<98;i++)Game.tick(g,0,0);
-    const before=art(g);
+    const before=art(g),standing=actors.pose(g,g.s.fighters[0]);
     g.sounds.length=0;
     g.s.fighters[0].meter=100;
     for(let t=0;t<g.db[left].book.super.start+2;t++)Game.tick(g,C.X,0);
     assert.equal(g.s.fighters[0].move,'super');
     assert.deepEqual(art(g),before);
+    if(!energy)assert.notEqual(actors.pose(g,g.s.fighters[0]),standing);
     const kit=g.db[left].kit;
     assert.ok(g.sounds.some(cue=>cue[0]===kit.specials.super[12]),kit.id);
     if(kit.voice)assert.ok(g.sounds.some(cue=>cue[0]===kit.voice));
     checked++;
   }
-  console.log('PF_PAIRS',checked);
+  assert.equal(checked,625);console.log('PF_PAIRS',energy?'energy':'animated',checked);
 });
 test('The record, save, replay and private room preserve the identity of both presidents',()=>{
   const g=make();Game.matchup(g,2,false,0,3);choose(g,'challenge');
@@ -86,4 +98,56 @@ test('The record, save, replay and private room preserve the identity of both pr
     const room=make();assert.ok(Game.join(room,seat,7,8,0,true,true));
     art(room);
   }
+});
+
+test('The 23 extra atlases register contact on both sides and keep the floor pivot',()=>{
+  const g=make(),{bout:B}=PF;
+  for(let id=2;id<g.db.length;id++){
+    Game.matchup(g,id,true,0,id);
+    g.s.phase='fight';
+    const kit=g.db[id].kit, sheet=g.atlas.motions[kit.id];
+    for(const f of g.s.fighters){
+      const center=Math.round(f.x/4)-64;
+      for(const name of Object.keys(actors.IMPACT)){
+        const m=g.db[id].book[name];
+        for(const buff of [0,60]){
+          Object.assign(f,{mode:'active',move:name,age:m.start+1,buff});
+          const cell=actors.pose(g,f);
+          const [x,y,w]=actors.position(g,f,0,cell);
+          const scale=(kit.height+16)/224;
+          const reach=Math.round(178*scale)+Math.round(sheet.tips[cell][0]*scale);
+          const tip=f.face>0?x+reach:x+w-reach;
+          assert.equal(tip,center+f.face*B.reach(f,m),kit.id+'/'+name);
+          assert.equal(y+Math.round(296*scale),282);
+          assert.equal(actors.contact_height(g,f),Math.round(sheet.tips[cell][1]*scale));
+        }
+      }
+      for(const [n,name] of ['s0','s1','s2','s3','super'].entries()){
+        const m=g.db[id].book[name];
+        Object.assign(f,{mode:'active',move:name,age:m.start+1,buff:0});
+        assert.equal(actors.pose(g,f),n===4?17:sheet.poses[n],kit.id+'/'+name);
+        assert.ok(actors.socket(g,f,0).every(Number.isFinite));
+      }
+    }
+  }
+});
+
+test('Loading a legacy energy replay or previewing a drill does not change the selected style',()=>{
+  const g=make();
+  Game.matchup(g,2,false,0,3);choose(g,'challenge');
+  const bot=cpu.init();
+  for(let n=0;n<23000&&g.screen==='fight';n++)Game.tick(g,cpu.choose(bot,g.s,g.db,0,2),0);
+  assert.equal(g.cfg.history[0].energy,false);
+  for(const value of [undefined,false,true]){
+    const cfg=structuredClone(g.cfg),again=make();
+    if(value===undefined)delete cfg.history[0].energy;else cfg.history[0].energy=value;
+    assert.ok(Game.restore(again,cfg));
+    choose(again,'history');choose(again,'watch',0);
+    assert.equal(actors.duel(again),value!==false);art(again);
+    Game.end_review(again);assert.equal(again.energy,false);
+  }
+  Game.go(g,'home');choose(g,'presidents');choose(g,'style');
+  Game.action(g,'card',3);Game.action(g,'drill',0);
+  assert.equal(g.energy,false);assert.ok(screens.extra_art(g).includes('actor-moreno'));
+  Game.action(g,'drill_back');assert.equal(g.energy,true);
 });

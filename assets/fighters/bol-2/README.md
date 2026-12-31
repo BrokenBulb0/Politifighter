@@ -1,6 +1,8 @@
 # Víctor Paz Estenssoro · El Reformista
 
-Bolivia · 1985 · Poderes invitados
+Bolivia · 1985 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Paz](https://brokenbulb0.github.io/Politifighter/jugar/?combate=paz)
 
 [Retrato](../sur/suruno.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia1.png)
 

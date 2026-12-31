@@ -1,6 +1,8 @@
 # Ronald Venetiaan · El Matemático
 
-Surinam · 2005 · Poderes invitados
+Surinam · 2005 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Venetiaan](https://brokenbulb0.github.io/Politifighter/jugar/?combate=venetiaan)
 
 [Retrato](../sur/surcuatro.png), abajo a la derecha · [Cuerpo entero](../sur/guardia4.png)
 

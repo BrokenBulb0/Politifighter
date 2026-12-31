@@ -88,10 +88,7 @@ func run():
 	g.cfg.pad.touch = true
 	var names = ["wave","storm","mind","platform"]
 	for i in range(4):
-		g.mode = "training"
-		g.pick = [i,i^1]
-		g.stage = [1,0,1,0][i]
-		App.start(g)
+		App.matchup(g,i,true,[1,0,1,0][i],i^1)
 		tick(100)
 		if i in [1,3]:
 			tick(34,Cmd.R)
@@ -119,9 +116,8 @@ func run():
 	tick(100)
 	await shot("coach")
 	for i in range(4):
+		App.matchup(g,i,false,int(i/2.0),i^1)
 		g.mode = "local"
-		g.pick = [i,i^1]
-		g.stage = int(i/2.0)
 		App.start(g)
 		tick(98)
 		tick(50,Cmd.R,Cmd.L)

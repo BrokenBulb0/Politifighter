@@ -1,6 +1,8 @@
 # Gabriel Boric · El Orador
 
-Chile · 2022 · Poderes invitados
+Chile · 2022 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Boric](https://brokenbulb0.github.io/Politifighter/jugar/?combate=boric)
 
 [Retrato](../sur/surdos.png), arriba a la derecha · [Cuerpo entero](../sur/guardia2.png)
 

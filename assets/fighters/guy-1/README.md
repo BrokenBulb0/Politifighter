@@ -1,6 +1,8 @@
 # Irfaan Ali · El Anfitrión
 
-Guyana · 2023 · Poderes invitados
+Guyana · 2023 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Ali](https://brokenbulb0.github.io/Politifighter/jugar/?combate=ali)
 
 [Retrato](../sur/surtres.png), arriba a la derecha · [Cuerpo entero](../sur/guardia3.png)
 

@@ -74,7 +74,7 @@ static func face_off(v, g):
 	for f in g.s.fighters:
 		var x = station(f.seat)
 		var actor = Body.index(g,f)
-		var h = HEIGHTS[actor]
+		var h = HEIGHTS[actor] if actor < HEIGHTS.size() else 178+clampi(g.db[actor].kit.height-136,-12,16)
 		var side = 1-f.seat*2
 		v.oval(x,BASELINE,roundi(h*0.56),9,INK,0.41)
 		v.oval(x,BASELINE-1,roundi(h*0.48),5,INK,0.42)

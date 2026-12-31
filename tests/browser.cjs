@@ -131,7 +131,7 @@ async function verify(name){
         await page.waitForFunction(()=>pfInspect().tier===2);assert.equal((await state()).art.ready,24);
         await tap(410,147);await wait('cover');await tap(470,249);await wait('chapter');
         await tap(364,309);await wait('fight');
-        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,23);
+        assert.equal((await state()).mode,'campaign');assert.equal((await state()).art.ready,24);
         await page.keyboard.press('Escape');await wait('pause');
         await tap(308,241);await wait('home');
         await tap(382,319);await wait('guide');
@@ -146,11 +146,16 @@ async function verify(name){
         await tap(324,320);await tap(422,320);await wait('blind');
         for(let i=0;i<4;i++){await tap(466,198);await tap(464,240)}
         await wait('recognition');await tap(544,312);await wait('gallery');
+        const who=(await state()).guide;
+        const foe=await page.evaluate(i=>PF_ASSETS.league.kits[i].foe??(i^1),who);
         await tap(515,320);await wait('blind');
         await tap(376,314);await tap(470,314);
-        for(let i=0;i<2;i++){await tap(456,193);await tap(475,192)}
+        for(let i=0;i<2;i++){
+          await wait('blind');await tap(456,193);await tap(475,192);
+        }
         await wait('recognition');
-        assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')).bodies.slice(0,2)),[[1,1],[1,1]]);
+        const results=await page.evaluate(()=>JSON.parse(localStorage.getItem('politifighter.1')).bodies);
+        assert.deepEqual([results[who],results[foe]],[[1,1],[1,1]]);
         await tap(544,312);await wait('gallery');
         await tap(557,321);await wait('home');
       }
@@ -295,7 +300,8 @@ async function verify(name){
         await page.goto(base+'jugar/?combate=bucaram-mayo');
         await page.waitForSelector('#game[data-screen="ready"]');
         assert.match(await page.locator('#game').getAttribute('aria-label'),/ABDALÁ BUCARAM contra JAVIER MILEI en PLAZA DE MAYO/);
-        assert.deepEqual(await page.evaluate(()=>Object.keys(PF_ASSETS.images).filter(k=>k.startsWith('actor-')).sort()),['actor-bucaram','actor-milei']);
+        assert.deepEqual(await page.evaluate(()=>Object.keys(PF_ASSETS.images).filter(k=>k.startsWith('actor-')).sort()),
+          await page.evaluate(()=>PF_ASSETS.league.kits.map(k=>'actor-'+k.id).sort()));
         await page.keyboard.press('Enter');
         await page.waitForSelector('#game[data-screen="fight"]');
       }

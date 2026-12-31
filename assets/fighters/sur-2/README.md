@@ -1,6 +1,8 @@
 # Chan Santokhi · El Inspector
 
-Surinam · 2020 · Poderes invitados
+Surinam · 2020 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Santokhi](https://brokenbulb0.github.io/Politifighter/jugar/?combate=santokhi)
 
 [Retrato](../sur/surcinco.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia5.png)
 

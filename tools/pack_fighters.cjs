@@ -182,6 +182,8 @@ async function faces(){
   }else await pic.png().toFile(file);
 }
 if(!report)(async()=>{
+  require("node:child_process").execFileSync(process.execPath,
+    [path.join(__dirname,"measure_motion.cjs"),...(check?["--check"]:[])],{stdio:"inherit"});
   await faces();
   const result={};
   for(const [id,dir] of Object.entries(artists))result[id]=await pack(id,dir);

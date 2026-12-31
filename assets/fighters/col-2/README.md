@@ -1,6 +1,8 @@
 # Álvaro Uribe · El Jinete
 
-Colombia · 2002–2010 · Poderes invitados
+Colombia · 2002–2010 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Uribe](https://brokenbulb0.github.io/Politifighter/jugar/?combate=uribe)
 
 [Retrato](../sur/surtres.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia3.png)
 

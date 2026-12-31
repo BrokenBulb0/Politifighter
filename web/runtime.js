@@ -19,6 +19,7 @@
     else volatileStorage=true;
   }
   const extras=new Set(Object.keys(bundle.images).filter(k=>k.startsWith('sur')||k.startsWith('guardia')||k.startsWith('ultimas')));
+  for(const id of Object.keys(bundle.atlas.motions))extras.add('actor-'+id);
   const textures=PFTextures(bundle.images,mobile,extras);
   const audio={}, keys=new Set(), held=new Set();
   const listen=document.querySelector('#listen');
@@ -164,7 +165,7 @@
   let requestingArt=false,artKey='';
   function canIllustrate(){
     if(requestingArt)return false;
-    const key=g.screen+'-'+g.generation+'-'+g.expanded+'-'+g.presidents+'-'+g.region_page+'-'+g.stage+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
+    const key=g.screen+'-'+g.generation+'-'+g.expanded+'-'+g.presidents+'-'+g.energy+'-'+g.region_page+'-'+g.stage+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
     if(artKey===key)return true;
     const needed=PF.screens.extra_art(g).filter(k=>extras.has(k));
     for(const key of retained)if(!needed.includes(key)){
@@ -446,9 +447,10 @@
       }
     }
     if(location.search==='?galeria')A.action(g,'gallery');
-    if(['?presidentes','?sudamerica','?america'].includes(location.search)){
+    if(['?presidentes','?sudamerica','?america','?energia'].includes(location.search)){
       A.action(g,'presidents');
       if(location.search==='?sudamerica')g.focus=4;
+      if(location.search==='?energia')g.energy=true;
       if(location.search==='?america')A.action(g,'roster_page');
     }
     const pair=/^\?(vs|practica)=([a-z]+)-([a-z]+)(?:-([a-z]+))?$/.exec(location.search);

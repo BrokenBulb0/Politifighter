@@ -1,6 +1,8 @@
 # Gustavo Petro · El Tribuno
 
-Colombia · 2022 · Poderes invitados
+Colombia · 2022 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Petro](https://brokenbulb0.github.io/Politifighter/jugar/?combate=petro)
 
 [Retrato](../sur/surdos.png), abajo a la derecha · [Cuerpo entero](../sur/guardia2.png)
 

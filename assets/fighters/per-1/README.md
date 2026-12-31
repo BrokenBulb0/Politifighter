@@ -1,6 +1,8 @@
 # Alberto Fujimori · El Ingeniero
 
-Perú · DÉCADA DE 1990 · Poderes invitados
+Perú · DÉCADA DE 1990 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Fujimori](https://brokenbulb0.github.io/Politifighter/jugar/?combate=fujimori)
 
 [Retrato](../sur/surcuatro.png), arriba a la derecha · [Cuerpo entero](../sur/guardia4.png)
 

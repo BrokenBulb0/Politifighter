@@ -1,6 +1,8 @@
 # Evo Morales · El Cocalero
 
-Bolivia · 2006 · Poderes invitados
+Bolivia · 2006 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Morales](https://brokenbulb0.github.io/Politifighter/jugar/?combate=morales)
 
 [Retrato](../sur/suruno.png), arriba a la derecha · [Cuerpo entero](../sur/guardia1.png)
 

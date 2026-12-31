@@ -98,7 +98,7 @@ static func home(v, g):
 	button(v,g,528,305,83,31,"Historial","history")
 	button(v,g,58,154,231,34,"Bucaram vs. Milei","mode","cpu")
 	v.box(-g.border,340,640+2*g.border,20+g.below,INK)
-	v.label(str(g.db.size())+" PRESIDENTES    /    DUELOS DE PODERES",13,350,10,LI,-1,314,1)
+	v.label(str(g.db.size())+" PRESIDENTES    /    COMBATE ANIMADO",13,350,10,LI,-1,314,1)
 	v.label("TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC",625,350,10,GOLD,1,245,1)
 
 static func region_screen(v, g):
@@ -140,12 +140,13 @@ static func region_screen(v, g):
 	v.label(chosen.name,127,216,18,W,0,238,2)
 	v.label(chosen.titles[4],127,236,13,GOLD,0,231,1)
 	if g.presidents:
-		v.label("DUELO DE PODERES   /   FIGURAS FIJAS" if active >= 2 or (g.seat == 1 and g.pick[0] >= 2) else "COMBATE ANIMADO CON BUCARAM O MILEI",126,254,10,SKY,0,229,1)
+		v.label("DUELO DE ENERGÍA   /   FIGURAS FIJAS" if g.energy else "COMBATE ANIMADO   /   CUERPO A CUERPO",126,254,10,SKY,0,229,1)
 		if g.db.size() > 25:
 			button(v,g,15,264,225,34,"Norte, Centro y Caribe   ›" if first_index == 0 else "‹   Sudamérica","roster_page",0,true)
 		else:
-			button(v,g,15,264,225,34,"Ver técnicas","card",active)
-		button(v,g,15,305,133,38,"Dos animados","region")
+			button(v,g,15,264,103,34,"Técnicas","card",active)
+			button(v,g,125,264,115,34,"Cuerpo a cuerpo" if g.energy else "Usar energía","style")
+		button(v,g,15,305,133,38,"Dúo clásico","region")
 		button(v,g,158,305,82,38,"Volver","back")
 	else:
 		v.label("TÉCNICAS PROPIAS" if active < Cast.STARS.size() else "PODERES INVITADOS",126,255,10,SKY,0,224,1)
@@ -877,10 +878,13 @@ static func add_stance(g, needed, index):
 
 static func extra_art(g):
 	var needed = {}
-	if Cast.duel(g) and g.screen in ["ready","fight","pause","result","replay","story","chapter"]:
+	if g.presidents and g.screen in ["ready","fight","pause","result","replay","story","chapter","calibrate"]:
 		for id in g.pick:
 			add_art(g,needed,id,false)
-			add_stance(g,needed,id)
+			if Cast.duel(g):
+				add_stance(g,needed,id)
+			elif id >= Cast.STARS.size() and g.screen != "chapter":
+				needed["actor-"+g.db[id].kit.id] = true
 	if g.screen in ["fight","pause","replay","result"]:
 		for f in g.s.fighters:
 			if f.id >= 4:
@@ -896,6 +900,10 @@ static func extra_art(g):
 		add_stance(g,needed,g.guide)
 	elif g.screen == "voices":
 		add_art(g,needed,g.listen_id,false)
+	elif g.screen == "blind" and g.body_test:
+		var who = g.order[g.blind]
+		if who >= Cast.STARS.size():
+			needed["actor-"+g.db[who].kit.id] = true
 	elif g.screen in ["blind","recognition"]:
 		for i in g.order:
 			if g.duel_test:

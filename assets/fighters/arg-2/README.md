@@ -1,6 +1,8 @@
 # Juan Domingo Perón · El General
 
-Argentina · 1952 · Poderes invitados
+Argentina · 1952 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Perón](https://brokenbulb0.github.io/Politifighter/jugar/?combate=peron)
 
 [Retrato](../sur/suruno.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia1.png)
 

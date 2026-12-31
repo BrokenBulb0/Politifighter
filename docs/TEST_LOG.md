@@ -338,3 +338,10 @@ En [la ejecución de 2a6db14](https://github.com/BrokenBulb0/Politifighter/actio
 - Verifiqué en Pages el commit `eb2b797`, los hashes de 18 archivos publicados y tres rutas de juego. Revisé las capturas nativas del selector, Correa contra Moreno y Lula contra Bolsonaro. La matriz de 625 cruces abarca las doce selecciones nacionales sudamericanas.
 - `node tools/pack_fighters.cjs --check` confirmó dos atlas de 90 poses, de 2048 × 1886 y 2048 × 2014. Revisé secuencias del [cambio de lado](qa/lance.png) y [K.O.](qa/remate.png) en el renderizador portátil. Bajé 15 puntos el pico del arco para despejar el marcador.
 - Corregí un salto en la incorporación cuando terminaba antes el movimiento del lanzador. Hice que el control de memoria usara las medidas reales del atlas. Pasaron 117 de 117 pruebas de Node, incluidos 32 remates, agarres en los dos sentidos y duración de los 125 poderes. Estos resultados son del destino portátil. Queda la comprobación de la revisión en Godot y móviles.
+
+## 30 de diciembre de 2026 · 25 luchadores animados
+
+- Se cotejaron los 23 PNG con el paquete de sprites. El comprobador de hojas registró 460 celdas nuevas y 90 por cada luchador clásico. La conversión WebP comprobó 135.713.644 píxeles en 66 imágenes.
+- Las 120 pruebas en Node pasaron. Se recorrieron las 625 parejas ordenadas con animación y las mismas 625 en modo de energía, incluidos los espejos. Se comprobaron los extremos de los golpes en ambos sentidos, las cinco técnicas de cada ficha nueva y las repeticiones antiguas.
+- Godot 4.8 sin interfaz pasó las pruebas nativas. En 62 enfrentamientos, la comparación con el destino portátil coincidió en 11.721 estados de 151.755 pasos.
+- El ejecutable local de Chromium no estaba instalado. La validación real de Chromium, WebKit, Godot 4.4.1 con imagen y los emuladores corresponde al flujo de GitHub Actions. No se usaron teléfonos físicos en esta revisión.

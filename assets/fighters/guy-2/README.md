@@ -1,6 +1,8 @@
 # Forbes Burnham · El Fundador
 
-Guyana · DÉCADA DE 1970 · Poderes invitados
+Guyana · DÉCADA DE 1970 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Burnham](https://brokenbulb0.github.io/Politifighter/jugar/?combate=burnham)
 
 [Retrato](../sur/surtres.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia3.png)
 

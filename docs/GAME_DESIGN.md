@@ -1,6 +1,6 @@
 # Combate · Sesión extraordinaria
 
-Una urna parlante pide la palabra y consigue que se suspenda la gravedad. Bucaram y Milei se enfrentan en la plaza. Si se eligen poderes invitados, el marcador muestra su procedencia bajo la barra del luchador. Las marcas bajo sus pies indican el bando, la curva iluminada muestra la defensa y la estela indica de quién viene cada ataque. La posición del luchador determina el alcance, el salto y el contacto. Las facultades, enfrentamientos y diálogos de la plaza son ficticios.
+Una urna parlante pide la palabra y consigue que se suspenda la gravedad. Se pueden enfrentar dos de los 25 luchadores en cada plaza, incluso dos versiones del mismo personaje. Si se eligen poderes invitados, el marcador muestra su procedencia bajo la barra del luchador. Las marcas bajo sus pies indican el bando, la curva iluminada muestra la defensa y la estela indica de quién viene cada ataque. La posición del luchador determina el alcance, el salto y el contacto. Las facultades, enfrentamientos y diálogos de la plaza son ficticios.
 
 ## Duelo
 

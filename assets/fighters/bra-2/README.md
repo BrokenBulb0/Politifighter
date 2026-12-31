@@ -1,6 +1,8 @@
 # Jair Bolsonaro · El Capitán
 
-Brasil · 2019 · Poderes invitados
+Brasil · 2019 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Bolsonaro](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bolsonaro)
 
 [Retrato](../sur/surdos.png), arriba a la izquierda · [Cuerpo entero](../sur/guardia2.png)
 

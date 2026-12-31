@@ -1,6 +1,8 @@
 # Nicolás Maduro · El Conductor
 
-Venezuela · 2013 · Poderes invitados
+Venezuela · 2013 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Maduro](https://brokenbulb0.github.io/Politifighter/jugar/?combate=maduro)
 
 [Retrato](../sur/surseis.png), hoja individual · [Cuerpo entero](../sur/guardia6.png)
 

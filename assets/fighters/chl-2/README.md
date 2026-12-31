@@ -1,6 +1,8 @@
 # Michelle Bachelet · La Estratega
 
-Chile · 2014 · Poderes invitados
+Chile · 2014 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Bachelet](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bachelet)
 
 [Retrato](../sur/surdos.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia2.png)
 

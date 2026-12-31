@@ -1,6 +1,8 @@
 # Luiz Inácio Lula da Silva · El Metalúrgico
 
-Brasil · 2023 · Poderes invitados
+Brasil · 2023 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Lula](https://brokenbulb0.github.io/Politifighter/jugar/?combate=lula)
 
 [Retrato](../sur/suruno.png), abajo a la derecha · [Cuerpo entero](../sur/guardia1.png)
 

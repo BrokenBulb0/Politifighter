@@ -36,7 +36,7 @@ static func create(data, atlas, mobile=false):
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
-		"book_id":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
+		"book_id":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"body_test":false,"study":{},"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
@@ -93,7 +93,7 @@ static func go(g, screen, focus=0):
 	if g.screen in ["calibrate","pad_report"] and screen not in ["calibrate","pad_report"]:
 		g.trial = {}
 	if screen == "blind" and g.body_test:
-		g.study = {"s":B.create(g.order[g.blind],1-g.order[g.blind],true,false),"paused":g.cfg.calm}
+		g.study = {"s":B.create(g.order[g.blind],g.order[1-g.blind],true,false),"paused":g.cfg.calm}
 	elif not g.study.is_empty():
 		g.study = {}
 	if screen == "home" and g.live:
@@ -104,6 +104,7 @@ static func go(g, screen, focus=0):
 	if screen == "home":
 		g.players = [-1,-1]
 		g.presidents = false
+		g.energy = false
 		g.region_page = 0
 	if screen == "select" and g.expanded:
 		g.region_page = int(focus/25.0)
@@ -165,6 +166,7 @@ static func matchup(g, leader, training=false, plaza=-1, rival=-1):
 	var kit = g.db[leader].kit
 	g.pick = [leader,rival if J.bounded(rival,0,g.db.size()-1) else kit.get("foe",leader^1)]
 	g.presidents = maxi(g.pick[0],g.pick[1]) >= Cast.STARS.size()
+	g.energy = false
 	g.stage = plaza if plaza >= 0 else kit.get("stage",int(leader/2.0))
 	g.expanded = g.presidents
 	g.series = 0
@@ -323,6 +325,7 @@ static func record(g):
 	var entry = {"a":g.pick[0],"b":g.pick[1],"arena":g.stage,"mode":g.mode,"win":s.winner,"p":s.points.duplicate(),"seconds":int(s.ticks/60.0)}
 	if g.presidents:
 		entry["presidents"] = true
+		entry["energy"] = g.energy
 	elif g.players[0] >= 0 or g.players[1] >= 0:
 		entry["players"] = g.players.duplicate()
 	if not g.tape.full:
@@ -342,6 +345,7 @@ static func restart_replay(g,row):
 	g.s = B.create(row.a,row.b)
 	g.players = row.get("players",[-1,-1]).duplicate()
 	g.presidents = row.get("presidents",false)
+	g.energy = row.get("energy",g.presidents and maxi(row.a,row.b) >= Cast.STARS.size())
 	g.pick = [row.a,row.b]
 	g.mode = row.mode
 	g.stage = row.arena
@@ -362,7 +366,7 @@ static func review(g, index):
 		note(g,"Repetición incompatible")
 		return
 	g.original = {}
-	for k in ["screen","mode","s","stage","pick","players","presidents","motion","pan","shake","film","caster","fx","focus","boxes"]:
+	for k in ["screen","mode","s","stage","pick","players","presidents","energy","motion","pan","shake","film","caster","fx","focus","boxes"]:
 		g.original[k] = g[k]
 	restart_replay(g,entry)
 
@@ -435,6 +439,7 @@ static func join(g,seat,left,right,stage,assist_left,assist_right):
 	g.players = [-1,-1]
 	g.pick = [left,right]
 	g.presidents = maxi(left,right) >= Cast.STARS.size()
+	g.energy = false
 	start(g)
 	g.s.fighters[0].pad.assisted = assist_left
 	g.s.fighters[1].pad.assisted = assist_right
@@ -631,6 +636,8 @@ static func hit_index(g, x, y):
 static func page(g, route, index):
 	if Campaign.open_page(g,g.book_id,route,index):
 		g.players = [-1,-1]
+		g.presidents = true
+		g.energy = false
 		go(g,"chapter")
 
 static func action(g, act, arg: Variant=0):
@@ -661,12 +668,15 @@ static func action(g, act, arg: Variant=0):
 		g.presidents = true
 		g.players = [-1,-1]
 		go(g,"select",g.pick[g.seat])
+	elif act == "style" and g.screen == "select" and g.presidents:
+		g.energy = not g.energy
 	elif act == "roster_page" and g.expanded and g.db.size() > 25:
 		var first = 25 if g.region_page == 0 else 0
 		var saved = g.pick[g.seat]
 		go(g,"select",saved if saved >= first and saved < first+25 else first)
 	elif act == "borrow":
 		g.presidents = false
+		g.energy = false
 		g.players = [Cast.owner(g.pick[0],0,g.pick[1]),Cast.owner(g.pick[1],1,g.pick[0])]
 		go(g,"select",g.pick[g.seat])
 	elif act == "mode":
@@ -685,6 +695,7 @@ static func action(g, act, arg: Variant=0):
 			g.pick = [Cast.owner(g.pick[0],0,g.pick[1]),Cast.owner(g.pick[1],1,g.pick[0])]
 			g.seat = 0
 		g.presidents = false
+		g.energy = false
 		g.expanded = not g.expanded
 		if g.expanded:
 			g.players[g.seat] = Cast.cast(g,g.seat)
@@ -840,7 +851,8 @@ static func action(g, act, arg: Variant=0):
 		# A different order without perturbing the combat RNG.
 		g.order = [0,1,2,3]
 		if g.body_test:
-			g.order = [0,1]
+			# Two bodies per round, anchored to the current gallery card.
+			g.order = [g.guide,g.db[g.guide].kit.get("foe",g.guide^1)]
 		elif g.guide >= 4:
 			var first = mini(g.db.size()-4,int(g.guide/4.0)*4)
 			g.order = [first,first+1,first+2,first+3]

@@ -2,15 +2,17 @@
 
 [**Jugar con los presidentes**](https://brokenbulb0.github.io/Politifighter/jugar/?presidentes) · [Descargar para jugar sin conexión](https://brokenbulb0.github.io/Politifighter/descargas/Politifighter-offline.zip) · [Galería](https://brokenbulb0.github.io/Politifighter/?galeria) · [Archivo sonoro](https://brokenbulb0.github.io/Politifighter/?voces) · [Prueba de reconocimiento](https://brokenbulb0.github.io/Politifighter/?prueba=rostros) · [Capturas del juego](https://brokenbulb0.github.io/Politifighter/capturas/) · [Estado de las compilaciones](https://github.com/BrokenBulb0/Politifighter/actions/workflows/verify.yml) · [Pruebas](docs/TEST_LOG.md)
 
-## Duelo de poderes
+## Combate cuerpo a cuerpo
 
-Elige entre 25 presidentes de los doce países sudamericanos. [Correa contra Moreno](https://brokenbulb0.github.io/Politifighter/jugar/?vs=correa-moreno-quito) y [Lula contra Bolsonaro](https://brokenbulb0.github.io/Politifighter/jugar/?vs=lula-bolsonaro) abren la previa. Pulsa **Combatir** o **Entrenar**.
+Elige entre 25 presidentes de los doce países sudamericanos. Cada uno entra al combate con sus propias animaciones y técnicas. [Correa contra Moreno](https://brokenbulb0.github.io/Politifighter/jugar/?vs=correa-moreno-quito) y [Lula contra Bolsonaro](https://brokenbulb0.github.io/Politifighter/jugar/?vs=lula-bolsonaro) abren la previa. Pulsa **Combatir** o **Entrenar**.
 
-[![Correa usa Influjo psíquico contra Moreno en Quito](docs/qa/presidentes-quito.png)](https://brokenbulb0.github.io/Politifighter/jugar/?practica=correa-moreno-quito)
+[![Correa usa Influjo psíquico contra Moreno en Quito](https://brokenbulb0.github.io/Politifighter/capturas/godot-correa.png)](https://brokenbulb0.github.io/Politifighter/jugar/?practica=correa-moreno-quito)
 
-Los presidentes permanecen en sus puestos con ilustraciones fijas de cuerpo entero. Mueve tu energía hacia la del rival. La marca J1 sigue el punto que proteges. Salta, esquiva, bloquea con **G**, conecta golpes con **P** o **K**, y ejecuta **S** sola o con adelante, atrás o abajo. Con la barra llena usa **X**. Puedes practicar con energía ilimitada en los enlaces de práctica.
+En el móvil, usa la palanca izquierda para avanzar, retroceder, saltar o agacharte. Pulsa **G** para bloquear, **P** para dar un puñetazo y **K** para lanzar una patada. Pulsa **S** sola o con adelante, atrás o abajo para ejecutar las cuatro técnicas. Con la barra llena usa **X**. Puedes practicar con energía ilimitada en los enlaces de práctica.
 
-## Combate animado
+El [duelo de energía](https://brokenbulb0.github.io/Politifighter/jugar/?energia) sigue disponible con **Usar energía** en la selección. Las figuras permanecen en su puesto y mueves el núcleo que lleva tu número. Pulsa **Cuerpo a cuerpo** para volver al combate animado.
+
+## Dúo clásico
 
 **Plaza de Mayo.** [Juega con Abdalá Bucaram contra Javier Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=bucaram-mayo) o [empieza del lado de Milei](https://brokenbulb0.github.io/Politifighter/jugar/?combate=mayo). Pulsa **Combatir** para desafiar a la CPU o **Entrenar** para practicar con energía ilimitada.
 
@@ -22,9 +24,9 @@ Los presidentes permanecen en sus puestos con ilustraciones fijas de cuerpo ente
 
 [**Ver ambos duelos con sonido**](https://brokenbulb0.github.io/Politifighter/capturas/duelos.mp4) · [Ensayar ¡Y ahora!](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5) · [Ensayar la motosierra](https://brokenbulb0.github.io/Politifighter/?ensayo=milei-5) · [Práctica en Quito](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=quito) · [Práctica en Plaza de Mayo](https://brokenbulb0.github.io/Politifighter/jugar/?duelo=bucaram-mayo)
 
-En **Sesión extraordinaria**, una urna parlante reclama su turno y el pleno deroga la gravedad. Es una sátira ficticia. Hay dos luchadores animados con [90 poses de cuerpo entero y cuatro primeros planos por persona](references/cels/README.md). Los rostros parten de la captura que aportó el usuario. El parecido espera una prueba independiente.
+En **Sesión extraordinaria**, una urna parlante reclama su turno y el pleno deroga la gravedad. Es una sátira ficticia. Bucaram y Milei conservan [90 poses de cuerpo entero y cuatro primeros planos por persona](references/cels/README.md). Los otros 23 luchadores tienen [20 poses cada uno](docs/ARCHITECTURE.md#dibujo-de-luchadores). Varias técnicas comparten dibujos con tiempos y efectos distintos. El parecido espera una prueba independiente.
 
-Para jugar con otros presidentes, abre **Presidentes / CPU**. En **Versus local**, **Entrenamiento** o **Arcade** puedes entrar con **Todos los presidentes**. Cada jugador elige por separado. La opción secundaria **Prestar poderes** conserva el combate animado con técnicas prestadas.
+Para elegir cualquier pareja, abre **Presidentes / CPU**. En **Versus local**, **Entrenamiento** o **Arcade** puedes entrar con **Todos los presidentes**. Cada jugador elige por separado. La opción secundaria **Prestar poderes** conserva el combate animado con técnicas prestadas.
 
 [**Poderes de Sudamérica**](https://brokenbulb0.github.io/Politifighter/?sudamerica) · [Archivo visual de las Américas](https://brokenbulb0.github.io/Politifighter/referencias/) · [71 fichas de 35 países](ROSTER.md) · [247 fuentes de consulta](references/FOTOS.md) · [Vestuario y diseño](references/SUDAMERICA.md)
 

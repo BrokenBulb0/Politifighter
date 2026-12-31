@@ -102,3 +102,10 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 - Bucaram y Milei pasan a 90 poses por luchador con preparación, presa, elevación, inversión, caída y recuperación. El escape y el fallo no muestran la presa cerrada.
 - Se prolongan el primer plano, la iluminación y la estela de los poderes. Se conservan daño, mando, ventanas de contacto y coste.
 - El golpe de K.O. conserva la postura final y ralentiza la caída, las chispas y el ambiente. El final por tiempo y el entrenamiento conservan su ritmo.
+
+## Combate animado de Sudamérica
+
+- Los 25 luchadores se enfrentan cuerpo a cuerpo. Las 23 hojas nuevas suman 460 poses. El juego conserva los atlas de Bucaram y Milei.
+- Se puede elegir el modo de energía en la selección y reproducir duelos guardados con su presentación original.
+- En la galería, la prueba de cuerpo utiliza la ficha abierta y su rival. Los ensayos y las historias muestran los cuerpos de sus protagonistas.
+- El control de publicación comprueba la presencia de las 25 hojas y las sumas de los archivos publicados.

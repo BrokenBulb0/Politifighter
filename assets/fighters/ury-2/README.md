@@ -1,6 +1,8 @@
 # Tabaré Vázquez · El Médico
 
-Uruguay · 2015 · Poderes invitados
+Uruguay · 2015 · Combate cuerpo a cuerpo
+
+[20 poses](combate.png) · [Jugar con Vázquez](https://brokenbulb0.github.io/Politifighter/jugar/?combate=vazquez)
 
 [Retrato](../sur/surcinco.png), abajo a la izquierda · [Cuerpo entero](../sur/guardia5.png)
 

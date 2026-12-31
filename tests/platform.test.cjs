@@ -356,7 +356,7 @@ test('Story art is loaded only for the books and released on entering combat, in
     assert.equal(ui.state().art.ready,missing?23:24);
     ui.tap(410,147);ui.tap(470,249);assert.equal(ui.state().screen,'chapter');
     ui.tap(364,309);await next();assert.equal(ui.state().screen,'fight');
-    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,23);
+    assert.equal(ui.state().mode,'campaign');assert.equal(ui.state().art.ready,24);
     assert.equal(count,1);
   }
 });
@@ -392,19 +392,22 @@ test('the Plaza de Mayo links paint human combat sheets in the requested order a
     ['?combate=bucaram-mayo','ecu-1','arg-1','PLAZA DE MAYO'],
     ['?duelo=mayo','arg-1','ecu-1','PLAZA DE MAYO'],
     ['?duelo=milei-quito','arg-1','ecu-1','PLAZA GRANDE'],
-    ['?combate=quito','ecu-1','arg-1','PLAZA GRANDE']
+    ['?combate=quito','ecu-1','arg-1','PLAZA GRANDE'],
+    ['?vs=correa-moreno-quito','ecu-2','ecu-3','PLAZA GRANDE'],
+    ['?vs=lula-maduro-mayo','bra-1','ven-2','PLAZA DE MAYO']
   ]){
     const images=[];
     const location={protocol:'https:',hostname:'example.test',search,pathname:'/Politifighter/jugar/'};
     const ui=await shell(844,390,true,{},{},{location},(im,...rect)=>{
       assert.doesNotMatch(im.src,/constructs/);
-      const actor=/fighters\/(ecu-1|arg-1)\/combate\./.exec(im.src);
+      const actor=/fighters\/([a-z]{3}-[123])\/combate\./.exec(im.src);
       if(actor)images.push([actor[1],...rect]);
     });
     const panel=ui.nodes['#game'];
-    if(search.includes('combate')){
+    if(search.includes('combate')||search.includes('?vs=')){
       assert.equal(panel.dataset.screen,'ready',search);
       ui.key('Enter');
+      for(let n=0;n<3;n++){await new Promise(done=>setImmediate(done));ui.frames(1)}
     }
     ui.frames(3);
     assert.equal(panel.dataset.screen,'fight',search);
