@@ -153,7 +153,7 @@ const ROUTES = [
 		["1984  /  El puerto","Abdalá Bucaram asume la Alcaldía de Guayaquil, la ciudad donde nació y donde crece la base electoral de su partido."],
 		["1996  /  Primera vuelta","Jaime Nebot queda primero. Bucaram, candidato del Partido Roldosista Ecuatoriano, pasa con él a la segunda vuelta."],
 		["7 JUL 1996  /  La remontada","El orden se invierte en la segunda vuelta. Bucaram derrota a Nebot y gana la presidencia de Ecuador."],
-		["El rumbo a Carondelet","La victoria lleva a Bucaram de la política municipal a la presidencia. Rosalía Arteaga es elegida vicepresidenta."],
+		["El rumbo a Carondelet","Bucaram gana la presidencia. Rosalía Arteaga es elegida vicepresidenta."],
 		["Dato","Las siglas PRE correspondían al Partido Roldosista Ecuatoriano."]],
 	[
 		["10 AGO 1996  /  Quito","Bucaram asume la presidencia de Ecuador. El nuevo gobierno inicia su mandato en la capital."],
@@ -183,7 +183,7 @@ const ROUTES = [
 		["28 SEP 2008  /  Referéndum","El electorado aprueba la nueva Constitución elaborada en Montecristi. Se abre un nuevo ciclo electoral."],
 		["2009  /  Nuevas elecciones","En la primera elección presidencial bajo la nueva Constitución, Correa y Moreno ganan en primera vuelta."],
 		["2013  /  Otra fórmula","Correa gana de nuevo la presidencia. Esta vez lo acompaña Jorge Glas como candidato a vicepresidente."],
-		["24 MAY 2017  /  El relevo","Después de una década en la presidencia, Correa entrega el mando a Lenín Moreno, su primer vicepresidente."],
+		["24 MAY 2017  /  El relevo","Tras diez años en el poder, Correa entrega el mando a Lenín Moreno."],
 		["Dato","La Constitución de 2008 sustituyó a la de 1998."]],
 	[
 		["15 ENE 2007  /  El binomio","Lenín Moreno asume la Vicepresidencia de Ecuador junto a Rafael Correa, ganador de las elecciones de 2006."],
@@ -232,7 +232,7 @@ const ROUTES = [
 		["2021  /  La segunda vuelta","José Antonio Kast y Boric pasan a la segunda vuelta. El 19 de diciembre, Boric gana la elección presidencial."],
 		["2022  /  Valparaíso","Boric asume la presidencia de Chile el 11 de marzo en el Congreso Nacional y sucede a Sebastián Piñera."],
 		["Ficción  /  Marea alta","La ola arrastra el podio de la liga hasta el puerto. Un remolcador y dos surfistas escoltan al campeón."],
-		["Dato","Boric nació en Punta Arenas y representó a Magallanes en dos períodos."]],
+		["Dato","Boric representó a Magallanes durante dos períodos."]],
 	[
 		["2000  /  El gabinete","Michelle Bachelet asume el Ministerio de Salud de Chile. En enero de 2002 pasa a dirigir Defensa Nacional."],
 		["2006  /  Santiago","El 11 de marzo, Bachelet comienza su primer mandato. Es la primera mujer en ocupar la presidencia de Chile."],
@@ -304,7 +304,7 @@ const ROUTES = [
 		["2005  /  El gabinete","Tabaré Vázquez asume la presidencia y Mujica pasa al Ministerio de Ganadería, Agricultura y Pesca."],
 		["2010  /  La presidencia","Tras ganar las elecciones de noviembre de 2009, Mujica asume en marzo de 2010. Su mandato concluye en 2015."],
 		["Ficción  /  Última ronda","La copa del torneo tiene una bombilla. El campeón la llena de agua caliente y la hace circular por las gradas."],
-		["Dato","Durante su mandato, Mujica siguió viviendo en su chacra de Rincón del Cerro."]],
+		["Dato","Mujica siguió viviendo en su chacra de Rincón del Cerro."]],
 	[
 		["1990  /  Montevideo","Tabaré Vázquez asume la Intendencia de Montevideo. Dirige el gobierno de la capital uruguaya hasta 1994."],
 		["2005  /  El Frente Amplio","Vázquez inicia su primer mandato como presidente de Uruguay. Es el primer gobierno nacional del Frente Amplio."],

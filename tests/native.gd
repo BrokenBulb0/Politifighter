@@ -211,6 +211,14 @@ func check_replay(g):
 	if vm.screen != "result":
 		return
 	var last = Combat.snapshot(vm.s)
+	if mini(last.fighters[0].hp,last.fighters[1].hp) == 0:
+		press(vm,"watch_ko",0)
+		check(vm.screen == "replay" and vm.s.ticks > 0,"KO replay checkpoint")
+		for n in range(350):
+			App.tick(vm,0,0)
+		check(vm.replay.ok,"KO replay diverged")
+		press(vm,"back")
+		check(vm.s == last,"KO replay changed result")
 	check(App.restore(vm,Boot.unpack(JSON.parse_string(JSON.stringify(vm.cfg)))),"Restore preference format")
 	press(vm,"watch",0)
 	if vm.screen != "replay":

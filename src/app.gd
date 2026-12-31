@@ -35,7 +35,7 @@ static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
 		"s":B.create(0,1),"stage":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"wipe":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
-		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
+		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"highlights":[],"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"book_id":0,"hero":-1,"card_focus":0,"highlight":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"goal_hits":0,"ladder":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"menu_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"body_test":false,"study":{},"blind":0,"revealed":false,"answers":[0,0,0,0]}
@@ -121,6 +121,7 @@ static func go(g, screen, focus=0):
 		g.report = [Pace.summary(g.metrics.frames),Pace.summary(g.metrics.arrivals)]
 	if screen in ["home","select"]:
 		g.rewind.clear()
+		g.highlights.clear()
 	g.hot.clear()
 	g.focus = focus
 	g.capture = -1
@@ -183,6 +184,7 @@ static func matchup(g, leader, training=false, plaza=-1, rival=-1):
 		go(g,"ready")
 
 static func start(g):
+	g.highlights.clear()
 	g.metrics = Pace.create()
 	g.report = []
 	g.tape = J.empty()
@@ -345,7 +347,25 @@ static func record(g):
 		g.cfg.history.pop_front()
 	g.dirty = true
 
-static func restart_replay(g,row):
+# Five recent checkpoints bound both memory and seek time. Only take a
+# snapshot after a real combat step or an acknowledged online input.
+static func remember_finish(g):
+	if g.s.phase != "fight" or g.s.practice or g.tape.full:
+		return
+	var saved = g.highlights
+	if not saved.is_empty():
+		if saved[0].s.round != g.s.round:
+			saved.clear()
+		elif g.s.ticks-saved[saved.size()-1].s.ticks < 45:
+			return
+	var snap = {"s":B.snapshot(g.s),"fx":g.fx.duplicate(true)}
+	for key in Lab.VISUAL_CLOCKS:
+		snap[key] = g[key]
+	if saved.size() == 5:
+		saved.pop_front()
+	saved.append(snap)
+
+static func restart_replay(g,row,highlight=false):
 	g.replay = J.start(row)
 	g.s = B.create(row.a,row.b)
 	g.players = row.get("players",[-1,-1]).duplicate()
@@ -361,10 +381,21 @@ static func restart_replay(g,row):
 	g.fx = []
 	g.boxes = false
 	go(g,"replay")
+	g.replay.origin = 0
+	# Assign after go so clear_input cannot erase held commands in the clip.
+	if highlight and not g.highlights.is_empty():
+		var snap = g.highlights[0].duplicate(true)
+		if J.seek(g.replay,snap.s.ticks):
+			for key in snap.keys():
+				g[key] = snap[key]
+			g.replay.origin = g.s.ticks
+			return
 	sound(g,"start",g.stage)
 
-static func review(g, index):
+static func review(g, index, highlight=false):
 	if index < 0 or index >= g.cfg.history.size() or g.screen not in ["history","result"]:
+		return
+	if highlight and (g.screen != "result" or index != g.cfg.history.size()-1 or g.highlights.is_empty() or mini(g.s.fighters[0].hp,g.s.fighters[1].hp) > 0):
 		return
 	var entry = g.cfg.history[index]
 	if not J.valid(entry.get("tape",{})):
@@ -373,7 +404,7 @@ static func review(g, index):
 	g.original = {}
 	for k in ["screen","mode","s","stage","pick","players","presidents","energy","motion","pan","shake","film","caster","fx","focus","boxes"]:
 		g.original[k] = g[k]
-	restart_replay(g,entry)
+	restart_replay(g,entry,highlight)
 
 static func end_review(g):
 	g.generation += 1
@@ -495,6 +526,7 @@ static func linked_tick(g,mask):
 		if B.motion_tick(frame):
 			g.motion += 1
 		update_view(g)
+		remember_finish(g)
 	g.s = room.net.view
 	link_state(g)
 
@@ -512,9 +544,9 @@ static func track(g):
 
 # Presentation only. Neither the tape nor the network clock follows the score.
 static func score_gain(g):
-	if g.screen == "fight" and B.knockout(g.s):
+	if g.screen in ["fight","replay"] and B.knockout(g.s):
 		return 0.28
-	if g.screen == "fight" and g.s.phase == "fight" and mini(g.s.fighters[0].hp,g.s.fighters[1].hp) <= 250:
+	if g.screen in ["fight","replay"] and g.s.phase == "fight" and mini(g.s.fighters[0].hp,g.s.fighters[1].hp) <= 250:
 		return 0.86
 	return 0.62 if track(g) in ["title","menu"] else 0.72
 
@@ -587,6 +619,7 @@ static func tick(g, p1, p2):
 	if g.mode == "training":
 		Lab.log_step(g.lab,s,g.db,left,prior_hp)
 	update_view(g)
+	remember_finish(g)
 	if g.mode == "tutorial":
 		lesson_step(g)
 	if s.phase == "done":
@@ -932,11 +965,11 @@ static func action(g, act, arg: Variant=0):
 	elif act == "history":
 		g.archive = 0
 		go(g,"history")
-	elif act == "watch":
-		review(g,arg)
+	elif act in ["watch","watch_ko"]:
+		review(g,arg,act == "watch_ko")
 	elif act == "playback":
 		if g.replay.ended:
-			restart_replay(g,g.replay.record)
+			restart_replay(g,g.replay.record,g.replay.origin > 0)
 		else:
 			g.replay.paused = not g.replay.paused
 	elif act == "play_speed":

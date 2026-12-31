@@ -318,7 +318,12 @@ static func results(v, g):
 		button(v,g,299,120,232,40,"Siguiente duelo" if again else "Revancha","continue" if again else "retry",0,true)
 		button(v,g,299,170,232,36,"Cambiar selección","mode",g.mode)
 	if g.cfg.history.size() > 0 and g.cfg.history[g.cfg.history.size()-1].has("tape"):
-		button(v,g,299,216,232,36,"Ver repetición","watch",g.cfg.history.size()-1)
+		var index = g.cfg.history.size()-1
+		if not g.highlights.is_empty() and mini(s.fighters[0].hp,s.fighters[1].hp) == 0:
+			button(v,g,299,216,133,36,"Pelea completa","watch",index)
+			button(v,g,441,216,90,36,"Ver K.O.","watch_ko",index,true)
+		else:
+			button(v,g,299,216,232,36,"Ver repetición","watch",index)
 	button(v,g,299,262,232,36,"Menú principal","home")
 	if g.mode == "campaign":
 		var saved = g.cfg.books[g.chapter.issue]
@@ -709,16 +714,19 @@ static func replay(v, g):
 	A.draw(v,g)
 	var r = g.replay
 	var tape = r.record.tape
-	var label = "REPETICIÓN"
+	var origin = r.get("origin",0)
+	var duration = maxi(1,tape.ticks-origin)
+	var elapsed = g.s.ticks-origin
+	var label = "ÚLTIMO K.O." if origin > 0 else "REPETICIÓN"
 	if r.ended:
 		label = "FIN  /  "+str(g.s.points[0])+" – "+str(g.s.points[1]) if r.ok else "REPETICIÓN INCOMPATIBLE"
 	elif r.paused:
 		label = "REPETICIÓN EN PAUSA"
 	v.box(-g.border,285,640+g.border*2,75+g.below,INK,0.94)
 	v.box(0,284,640,4,"#383b5a")
-	v.box(0,284,roundi(640*g.s.ticks/float(tape.ticks)),4,SKY)
+	v.box(0,284,roundi(640*elapsed/float(duration)),4,SKY)
 	v.label(label,20,310,13,GOLD,-1,200,1)
-	v.label(str(int(g.s.ticks/60.0))+" s  /  "+str(int(tape.ticks/60.0))+" s",20,334,13,W,-1,156)
+	v.label(str(int(elapsed/60.0))+" s  /  "+str(int(duration/60.0))+" s",20,334,13,W,-1,156)
 	var first = "Reiniciar" if r.ended else ("Seguir" if r.paused else "Pausa")
 	button(v,g,215,304,110,38,first,"playback")
 	button(v,g,337,304,74,38,["1×","2×","4×"][r.speed],"play_speed")

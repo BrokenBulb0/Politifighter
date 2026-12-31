@@ -4,9 +4,10 @@
 
 - [ ] **Milei**. Usar como referencia la [posesión del 10 de diciembre de 2023](https://www.revistagente.com/lifestyle/los-detalles-del-look-presidencial-de-javier-milei-en-su-asuncion/) y el [detalle del vestuario](https://www.parati.com.ar/news/el-look-regular-fit-que-eligio-javier-milei-para-su-traspaso-de-mando-presidencial/). Redibujar el traje gris grafito, la camisa celeste, la corbata gris oscuro, las solapas, el pantalón y los zapatos. Revisar la silueta de perfil, el movimiento de la chaqueta y el parecido entre retrato, selección y combate. Conservar la estética General Ancap como alternativa.
 - [ ] **Música de menú**. El vals se activa en Inicio con el primer gesto y al volver al menú. Queda escuchar en teléfonos reales el bucle, el cierre de sala, el volumen guardado, el silencio y el regreso de una pelea.
-- [ ] **Audio de poderes**. Preparar una ficha por técnica para los 25 luchadores. Definir qué se oye al anticipar, acertar, fallar y bloquear, qué se dirá, quién lo dirá y cuándo. Revisar los [primeros candidatos](PODERES.md) frente a sus fuentes. Audicionar momentos ridículos o inesperados, con «¡Y ahora!» como referencia. Probar a ciegas, con repeticiones y con subtítulos antes de aprobarlos.
-- [ ] **Combate**. Dar un plan y respuestas propias a cada CPU, probar cancelación de combos, defensa en el aire, repetición inmediata del K.O. y mezcla musical según el asalto. Medir en móviles.
+- [ ] **Audio de poderes**. Revisar los [125 poderes y sus cortes actuales](PODERES.md). Buscar momentos ridículos o insólitos protagonizados por el propio dirigente, con «¡Y ahora!» como referencia. Verificar la grabación íntegra, la cita, el contexto y los permisos. Mantener el efecto si falta un corte adecuado. Probar a ciegas, con repeticiones y con subtítulos antes de aprobarlos.
+- [ ] **Combate**. Dar un plan y respuestas propias a cada CPU, probar cancelación de combos, defensa en el aire y mezcla musical según el asalto. Medir en móviles.
 - [ ] **Rivalidades y escenarios**. Ampliar los cinco retos actuales, añadir arreglos musicales por duelo y llegar a dos plazas animadas por país con ambientación local verificada.
+- [x] **Ver K.O.** Reproducir el tramo final desde el resultado y conservar la pelea completa.
 
 ## Primera versión · Sesión extraordinaria
 

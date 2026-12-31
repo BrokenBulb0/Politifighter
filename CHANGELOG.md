@@ -121,4 +121,5 @@ Añadido Lenín Moreno, rediseñado Rafael Correa y establecidos requisitos de p
 
 - Inicio agrupa los duelos por tipo y reúne las ayudas de entrenamiento. **Invitar a un amigo** abre la sala con retrato, definitiva y envío privado. La respuesta admite pegado manual y lectura del portapapeles bajo demanda.
 - Historia admite 25 protagonistas y 25 biografías, con 29 rutas y 87 capítulos. Se conservan las partidas de las ocho rutas originales. Arcade presenta cinco cruces con un reto que se evalúa aparte del resultado.
-- El vals se activa en el menú y la mezcla cambia en el último cuarto de vida y el K.O. El [guion de poderes](docs/PODERES.md) y el vestuario alternativo de Milei están en preproducción.
+- El vals se activa en el menú y la mezcla cambia en el último cuarto de vida y el K.O. Quedan pendientes la revisión de los [cortes de archivo](docs/PODERES.md) y el traje de la toma de posesión de Milei.
+- La pantalla de resultados permite repetir el último K.O. y volver a la pelea completa. Se ajustaron cuatro textos de Historia para que quepan antes de los controles.

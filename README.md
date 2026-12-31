@@ -139,7 +139,7 @@ En macOS, `bash tools/capture.sh` genera un [vídeo reproducible](tools/showcase
 
 ## Repeticiones
 
-Elige **Ver repetición** tras el resultado o **Ver** en el historial. Puedes pausar, avanzar un fotograma, acelerar a 2× y 4× o reiniciar. Se guardan hasta 32 resultados y las entradas de los tres últimos combates, solo en el dispositivo. La versión del simulador se comprueba antes de reproducir y el resultado se contrasta al final. Las partidas que superen los límites de almacenamiento conservan su marcador.
+Tras un nocaut, elige **Ver K.O.** para repetir los últimos segundos o **Pelea completa** para ver todo el combate. Tras un resultado por tiempo, elige **Ver repetición**. En el historial, **Ver** abre la pelea completa. Puedes pausar, avanzar un fotograma, acelerar a 2× y 4× o reiniciar. Se guardan hasta 32 resultados y las entradas de los tres últimos combates, solo en el dispositivo. La versión del simulador se comprueba antes de reproducir y el resultado se contrasta al final. Las partidas que superen los límites de almacenamiento conservan su marcador.
 
 Las fichas de **Técnicas** incluyen botones básicos y tácticas individuales. Los episodios y cierres de arcade son ficción satírica escrita para el juego.
 

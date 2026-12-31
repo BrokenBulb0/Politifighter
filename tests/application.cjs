@@ -325,6 +325,21 @@ test('input replays reproduce every simulated frame, including pauses and device
     assert.ok(PF.journal.valid(record.tape));assert.ok(record.tape.runs.length<g.s.ticks/2);
     assert.equal(record.tape.runs.filter(r=>r[3]&1).length,3);
     const saved=JSON.stringify(g.cfg.history),finalState=JSON.stringify(g.s);
+    if(g.s.fighters.some(f=>f.hp===0)){
+      assert.ok(g.highlights.length>0&&g.highlights.length<=5);
+      press(g,'watch_ko',index);const first=g.s.ticks;
+      assert.ok(first>0&&states.length-first<=PF.bout.OUTRO+225);
+      assert.equal(g.replay.origin,first);
+      assert.ok(draw(g).some(op=>op[1]==='ÚLTIMO K.O.'));
+      for(let tick=first;tick<states.length;tick++){
+        A.tick(g,C.G,C.L);assert.equal(PF.journal.summary(g.s),states[tick]);
+      }
+      assert.ok(g.replay.ended&&g.replay.ok);
+      press(g,'playback');assert.equal(g.s.ticks,first);
+      press(g,'play_step');wait(g,4);assert.equal(g.s.ticks,first+1);
+      press(g,'back');assert.equal(JSON.stringify(g.cfg.history),saved);
+      assert.equal(JSON.stringify(g.s),finalState);
+    }
     press(g,'watch',index);
     assert.equal(g.screen,'replay');
     for(let tick=0;tick<states.length;tick++){
@@ -1689,4 +1704,29 @@ test('Home offers a private invite, keeps navigation reachable and switches the 
   g.s.fighters[0].hp=0;g.s.phase='round_end';assert.ok(A.score_gain(g)<normal);
   A.go(g,'home');assert.equal(A.track(g),'menu');
   g.cfg.music=0;assert.ok(A.quiet(g));
+});
+
+test('Every history panel fits between its heading and the next control at the real line breaks',()=>{
+  const M=PF.campaign;
+  function lines(text){
+    const rows=[];
+    PF.screens.paragraph({label:value=>rows.push(value)},text,317,113,288,38,'#fff');
+    return rows.length;
+  }
+  for(const line of M.LEADS)assert.ok(lines(line)<=4,line);
+  for(const [book,panels] of M.ROUTES.entries())for(const [i,[headline,body]] of panels.entries()){
+    const limit=i===4?2:i===3&&book<M.EXTRA.length?3:4;
+    assert.ok(lines(body)<=limit,headline+' '+body);
+  }
+});
+
+test('A timeout offers the full replay and never labels it a KO',()=>{
+  const g=make();fight(g,'local');
+  wait(g,105);assert.ok(g.highlights.length);
+  g.s.fighters[0].hp=850;g.s.clock=1;g.s.points=[0,1];wait(g,128);
+  assert.equal(g.screen,'result');draw(g);
+  assert.ok(g.hot.some(b=>b[4]==='watch'));
+  assert.ok(!g.hot.some(b=>b[4]==='watch_ko'));
+  A.action(g,'watch_ko',0);assert.equal(g.screen,'result');
+  press(g,'home');assert.equal(g.highlights.length,0);
 });

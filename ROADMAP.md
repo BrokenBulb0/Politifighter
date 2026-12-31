@@ -1,6 +1,6 @@
 # POLITIFIGHTER · Hoja de ruta
 
-La [versión jugable](https://brokenbulb0.github.io/Politifighter/) está en la primera fase. El siguiente hito es revisar el vestuario de Milei, el [guion de 125 poderes](docs/PODERES.md) y la comodidad móvil. El selector regional ya permite probar los 25 repertorios sudamericanos. El parecido y la ergonomía siguen pendientes de evaluación humana.
+La [versión jugable](https://brokenbulb0.github.io/Politifighter/) está en la primera fase. El siguiente hito es revisar el vestuario de Milei, la [selección de audio para los 125 poderes](docs/PODERES.md) y la comodidad móvil. El selector regional ya permite probar los 25 repertorios sudamericanos. El parecido y la ergonomía siguen pendientes de evaluación humana.
 
 | Fase | Avance | Qué falta para cerrarla |
 |---|---|---|

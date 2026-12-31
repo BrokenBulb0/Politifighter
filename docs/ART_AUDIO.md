@@ -36,4 +36,4 @@ Los [cuatro marcos de anuncio](../assets/ui/ribbons.png) tienen el fondo vacío 
 
 ## Próximas audiciones
 
-El [guion de poderes](PODERES.md) propone señales para los cuatro especiales y la definitiva de cada luchador. Revisar el [inventario de cortes](../references/VOICES.md) antes de una prueba de voces. La mezcla de menú ya usa el vals tras la primera interacción. Falta registrar la escucha en dispositivos físicos.
+La [selección de audios](PODERES.md) identifica las técnicas, las frases de archivo que ya suenan y los cortes pendientes de cada luchador. Revisar el [inventario de cortes](../references/VOICES.md) antes de una prueba de voces. La mezcla de menú ya usa el vals tras la primera interacción. Falta registrar la escucha en dispositivos físicos.

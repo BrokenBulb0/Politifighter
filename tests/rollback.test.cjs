@@ -211,6 +211,14 @@ for(const leftAssist of [true,false])test('Both applications confirm finish, cue
     const visitor=A.create(league,atlas);
     assert.ok(A.restore(visitor,JSON.parse(JSON.stringify(g.cfg))));
     assert.deepEqual(visitor.cfg.history[0],g.cfg.history[0]);
+    if(g.s.fighters.some(f=>f.hp===0)){
+      const previous=g.s.ticks;
+      A.review(g,0,true);assert.ok(g.replay.origin>0);
+      assert.ok(previous-g.s.ticks<=PF.bout.OUTRO+225);
+      for(let f=0;f<350&&!g.replay.ended;f++)A.tick(g,0,0);
+      assert.ok(g.replay.ok);A.end_review(g);
+      assert.equal(g.screen,'result');assert.equal(g.cfg.history.length,1);
+    }
     A.review(g,0);
     for(let f=0;f<25000&&!g.replay.ended;f++)A.tick(g,0,0);
     assert.equal(g.replay.ok,true);

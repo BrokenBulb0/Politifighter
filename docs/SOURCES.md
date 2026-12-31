@@ -39,7 +39,7 @@ Consultas del 31 de diciembre de 2026. Los capítulos recogen hechos biográfico
 
 ### Las otras 21 biografías
 
-La tabla vincula los tres capítulos de cada etapa con las referencias consultadas el 31 de diciembre de 2026. Las plazas representan sedes del torneo. Los combates, los poderes, las frases del relator y los epílogos marcados como ficción son invenciones del juego. Las fechas describen el período narrado.
+La tabla vincula los tres capítulos de cada etapa con las referencias consultadas el 31 de diciembre de 2026. Las plazas representan sedes del torneo. Los combates, los poderes y los epílogos marcados como ficción son invenciones del juego. Las fechas describen el período narrado.
 
 | Historia jugable | Hechos de los capítulos | Referencias |
 |---|---|---|

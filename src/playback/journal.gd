@@ -67,6 +67,20 @@ static func valid(tape):
 static func start(row):
 	return {"record":row,"index":0,"part":0,"paused":false,"ended":false,"ok":false,"speed":0,"step":false}
 
+# Position the cursor immediately after a previously confirmed snapshot.
+# The last run may have grown since the checkpoint was taken.
+static func seek(replay,consumed):
+	if consumed < 0 or consumed >= replay.record.tape.ticks:
+		return false
+	var runs = replay.record.tape.runs
+	for i in range(runs.size()):
+		if consumed < runs[i][0]:
+			replay.index = i
+			replay.part = consumed
+			return true
+		consumed -= runs[i][0]
+	return false
+
 static func resume_round(replay, s, db):
 	var tape = replay.record.tape
 	if replay.ended or replay.index >= tape.runs.size():
