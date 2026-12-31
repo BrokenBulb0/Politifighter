@@ -9,8 +9,6 @@
   const mobile=matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0;
   const g=A.create(bundle.league,bundle.atlas,mobile);
   g.has_music=Object.keys(bundle.tracks).length>0;
-  // Reserve the same target while the other assets stream in.
-  g.can_link=typeof globalThis.RTCPeerConnection==='function'||location.protocol==='file:';
   const key='politifighter.1';
   let volatileStorage=false,rooms=null;
   try {
@@ -550,6 +548,8 @@
       promptDemo=true;listen.hidden=false;
       listen.addEventListener('click',beginDemo);
     }
+    // Register the room with the first interactive frame, before loading fight effects.
+    rooms=PFRooms(g,bundle,{wake,reset,blocked:()=>portrait,focus:()=>canvas.focus({preventScroll:true})});
     started=true;draw();requestAnimationFrame(loop);
     if(tier!==2){
       progress.max=textures.keys.length;
@@ -559,7 +559,6 @@
       await textures.load(textures.keys.filter(key=>!textures.has(key)),quality,progress);
       tier=2;
     }
-    rooms=PFRooms(g,bundle,{wake,reset,blocked:()=>portrait,focus:()=>canvas.focus({preventScroll:true})});
     configureUpdates().catch(()=>{});
   }
   function failBoot(err){

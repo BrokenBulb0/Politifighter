@@ -41,6 +41,16 @@ Los enlaces abren la definitiva de cada personaje. La columna de voz reproduce e
 - Localizar material de Paz Estenssoro, Cartes, Fujimori y Venetiaan. Si no existe una grabación con procedencia y uso autorizados, el efecto queda solo.
 - Registrar fuente, fecha, acto, contexto, marcas de tiempo, transcripción literal y permiso. Escuchar el corte con el efecto y con la música del escenario. Evitar que la repetición constante tape el golpe. Probar subtítulos y sonido en teléfono.
 
+## Momentos reales para localizar en archivo
+
+Estas referencias documentan las palabras y el contexto. Todavía hay que localizar la grabación íntegra, elegir el corte y verificar el permiso de uso. Las tres propuestas están pendientes de escucha y quedan fuera de la compilación.
+
+| Luchador | Pasaje que se busca | Prueba en el juego |
+|---|---|---|
+| Rafael Correa | «Un abrazo a todos esos sufridores», al hablar de quienes seguían la sabatina para criticarla. [Enlace ciudadano 294, reseña de El Comercio](https://www.elcomercio.com/actualidad/politica/enlace-ciudadano-no-294/) | Comparar con «Jamás olvidar» al activar Influjo Psíquico. Escuchar si se alcanza a distinguir el final sin acelerar la grabación. |
+| Hugo Chávez | «Huele a azufre todavía», al referirse al orador del día anterior en la Asamblea General de la ONU de 2006. [Intervención en Naciones Unidas](https://static.un.org/webcast/ga/61/pdfs/venezuela-s.pdf#page=1) | Probar la pausa natural antes de la ráfaga y comparar con «La piedra fundamental». |
+| Nicolás Maduro | El pasaje del «pajarito chiquitico» en Barinas, al inicio de la campaña de 2013. [Reseña de El Universo](https://www.eluniverso.com/2013/04/03/1/1361/maduro-chavez-aparecio-forma-pajarito-chiquitico-me-bendijo.html/) | Escuchar la intervención y comparar con «¡Venga por mí!». Mantener la actual si el fragmento pierde sentido al separarlo de su relato. |
+
 ## Efectos a evaluar para los cuatro especiales
 
 Cada celda describe la señal que se quiere reconocer al ejecutar el movimiento. El orden coincide con [las técnicas del juego](../data/league.json). El acierto, el fallo y el bloqueo necesitan respuestas distintas. Estas ideas quedan pendientes de audición.

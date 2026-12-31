@@ -31,6 +31,11 @@ async function shell(w,h,mobile=true,saved={},insets={},resources={},onImage=nul
   });
   const field={clientWidth:w,clientHeight:h};
   const nodes={'#field':field,'#game':canvas,'#progress':target(),'#boot':target(),'#turn':target(),'#status':target()};
+  if(resources.RTCPeerConnection){
+    for(const [,id] of fs.readFileSync('web/index.html','utf8').matchAll(/id="(\w+)"/g)){
+      nodes['#'+id]??=Object.assign(target(),{value:'',focus(){},add(){},showModal(){this.open=true},close(){this.open=false}});
+    }
+  }
   const doc=Object.assign(target(),{querySelector:q=>nodes[q]});
   let raf=null;
   const gamepads=[];
@@ -443,4 +448,27 @@ test('Soundtrack starts on gesture, changes cues, pauses on blur and resumes onl
   assert.equal(ui.state().track,'mayo');assert.ok(songs.find(m=>m.src.endsWith('/mayo.mp3')).volume>0.3);
   ui.window.emit('blur');ui.frames(8);assert.ok(songs.every(m=>m.paused));
   ui.tap(310,122);ui.frames(47);assert.equal(ui.state().music,true);
+});
+
+
+test('Invites open on the first interactive frame, before secondary sheets finish loading',async()=>{
+  let release;
+  const pending=new Promise(resolve=>release=resolve),songs=[];
+  class Image{async decode(){if(this.src.includes('/fx/')&&!this.src.includes('/broadcast'))await pending}}
+  class Audio{
+    constructor(src){this.src=src;this.paused=true;this.volume=1;songs.push(this)}
+    play(){this.paused=false;return Promise.resolve()}
+    pause(){this.paused=true}
+  }
+  const ui=await shell(844,390,true,{}, {},{Image,Audio,Option:class{},RTCPeerConnection:class{}});
+  assert.ok(ui.state().canLink);assert.ok(ui.state().tier<2);
+  ui.tap(174,169);
+  assert.ok(ui.nodes['#room'].open);
+  assert.equal(ui.nodes['#roomTitle'].textContent,'Invitar a un amigo');
+  assert.equal(ui.state().net,null);
+  assert.ok(songs.every(s=>s.paused));
+  ui.nodes['#roomExit'].onclick();
+  release();await flush();ui.frames(3);
+  assert.equal(ui.state().track,'menu');assert.ok(ui.state().music);
+  assert.equal(ui.state().tier,2);
 });
