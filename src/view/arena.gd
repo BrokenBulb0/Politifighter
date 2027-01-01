@@ -1,4 +1,5 @@
 extends RefCounted
+const Words = preload("res://src/ui/words.gd")
 const Tour = preload("res://src/view/tour.gd")
 const Campaign = preload("res://src/modes/campaign.gd")
 const Body = preload("res://src/view/actors.gd")
@@ -943,7 +944,7 @@ static func label_position(x, y, g, points, previous):
 static func player_tag(g,seat):
 	if g.mode == "exhibition":
 		return "CPU "+str(seat+1)
-	return "J1" if seat == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
+	return Words.lookup(g.cfg.language,"J1" if seat == 0 else ("J2" if g.mode in ["local","online"] else "CPU"))
 
 static func indicators(v, g, positions, pan):
 	var points = T.layout(g.cfg.pad,g.margin) if g.cfg.pad.touch and g.screen == "fight" else []
@@ -1063,7 +1064,7 @@ static func hud(v, g):
 	v.label("--" if s.practice else str(secs),320,29,31,RED if secs <= 10 else W,0,57,2)
 	if g.live and (g.room.net.stalled or s.phase == "done"):
 		slant(v,216,90,203,22,6,INK,0.97)
-		v.label("Confirmando resultado" if s.phase == "done" else "Esperando conexión…",320,101,13,GOLD,0,191,1)
+		v.label(Words.lookup(g.cfg.language,"Confirmando resultado" if s.phase == "done" else "Esperando conexión…"),320,101,13,GOLD,0,191,1)
 	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode not in ["tutorial","drill","training","exhibition"]:
 		v.label(NAMES[g.stage]+"   /   R"+str(s.round),320,339,12,W,0,270,2)
 

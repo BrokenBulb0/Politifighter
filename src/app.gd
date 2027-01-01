@@ -1462,7 +1462,7 @@ static func draw(v, g):
 	UI.transition(v,g)
 	if g.notice > 0:
 		v.box(140,139,360,42,"#11112e",0.96)
-		v.label(g.notice_text,320,160,14,"#ffe580",0,350,1)
+		v.label(UI.word(g,g.notice_text),320,160,14,"#ffe580",0,350,1)
 	if g.cfg.fps:
 		v.box(1,340,55,18,"#11112e",0.87)
 		v.label(str(g.frame_rate)+" FPS",28,349,10,"#fff2c8")

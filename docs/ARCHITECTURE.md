@@ -110,6 +110,12 @@ El [archivo de investigación](../tools/portraits.py) prepara dos ediciones a pa
 
 Los gestos 81 a 89 se comparten entre agarre normal, cambio de lado y K.O. El reloj del lanzador guía ambos cuerpos. Las curvas de movimiento complementan las poses dibujadas solo mientras el rival es inmune. La posición de los pies vuelve a coincidir con el suelo al caer. La estela se disipa detrás de los jugadores durante 28 ticks en los especiales y 50 en los definitivos después de la ventana activa y cuatro ticks de transición. No puede dañar ni bloquear.
 
+## Idioma de cada jugador
+
+El catálogo de `ui/words.gd` se carga antes de `view/arena.gd` en el destino web. El tutorial adapta sus indicaciones al idioma, al perfil táctil y a las teclas asignadas. Las voces y las citas conservan el idioma de la fuente. En Historia se traducen los botones y los objetivos. Las crónicas se conservan en español.
+
+La sala consulta ese mismo catálogo al abrirse y al cambiar de estado. Cada extremo compone sus avisos y la identificación del puesto en su idioma local. Las reglas, el enlace y los paquetes que sincronizan la simulación siguen siendo independientes del idioma.
+
 ## Menú, escenarios y música
 
 Los seis modos reutilizan la cuadrícula de 25 y los mismos puntos de entrada táctil. La sala muestra el retrato recortado del atlas del jugador y su técnica definitiva. Solo **Prestar poderes** sustituye el repertorio. Los índices 0 y 1 de las arenas se mantienen para las repeticiones. Los índices 2 a 5 corresponden a Guayaquil, Obelisco, Lima y Brasilia. El selector necesita las cuatro texturas adicionales. El combate libera las que deja de usar.

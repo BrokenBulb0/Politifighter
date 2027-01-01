@@ -2011,3 +2011,23 @@ test('Seal previews use the chosen player and the combat timing for all 125 powe
     }
   }
 });
+
+test('All tutorial prompts respect the menu language, assigned keys and touch profile',()=>{
+  const g=make();fight(g,'tutorial',0,1);
+  for(let lang=0;lang<5;lang++){
+    g.cfg.language=lang;
+    const t=key=>PF.words.lookup(lang,key);
+    for(let i=0;i<7;i++){
+      g.lesson=i;g.passed=0;g.cfg.pad.touch=true;g.cfg.pad.profile=0;
+      const lines=draw(g).filter(o=>o[0]==='label').map(o=>o[1]);
+      assert.ok(lines.includes((i+1)+'/7    '+t(PF.screens.LESSONS[i])));
+      assert.ok(lines.includes(t(PF.screens.HINTS[i])));
+      if(lang>0)assert.notEqual(t(PF.screens.HINTS[i]),PF.screens.HINTS[i]);
+      g.cfg.pad.profile=1;
+      if(i===4)assert.ok(draw(g).some(o=>o[1]===t('Pulsa P y luego MP al conectar')));
+      g.cfg.pad.touch=false;g.cfg.keys[0][7]='Z';
+      if(i===3)assert.ok(draw(g).some(o=>o[1]===t('Mantén')+' Z'));
+      g.passed=1;assert.ok(draw(g).some(o=>o[1]===t('¡HECHO!')));
+    }
+  }
+});

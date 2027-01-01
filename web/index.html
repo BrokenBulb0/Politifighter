@@ -91,18 +91,18 @@
       <div class="stack">
         <div class="selection"><div class="window"><img alt="" id="pickFace"></div><div class="pickInfo"><strong id="pickName"></strong><span id="pickPowers"></span></div></div>
         <div class="choice" id="roomChoices">
-          <label>Elige a tu luchador<select id="myFighter"></select></label>
-          <label id="placeChoice">Escenario<select id="myPlace"></select></label>
+          <label><span id="fighterLabel">Elige a tu luchador</span><select id="myFighter"></select></label>
+          <label id="placeChoice"><span id="stageLabel">Escenario</span><select id="myPlace"></select></label>
         </div>
         <button id="enterRoom" class="gold wide">Crear invitación</button>
-        <p class="small">Solo dos jugadores. La sala sincroniza los controles. La conexión directa puede mostrar tu dirección IP a tu rival y usa STUN de Google. No se usa cámara ni micrófono.</p>
+        <p class="small" id="roomPrivacy">Solo dos jugadores. La sala sincroniza los controles. La conexión directa puede mostrar tu dirección IP a tu rival y usa STUN de Google. No se usa cámara ni micrófono.</p>
       </div>
     </div>
     <div id="exchangeRoom" class="stack" hidden>
       <div class="ticket"><div><strong id="matchInfo"></strong><p id="expires"></p></div></div>
       <div class="line"><button class="gold" id="shareLink">Compartir enlace</button><button id="copyLink">Copiar enlace</button></div>
       <input id="fallbackLink" type="text" readonly spellcheck="false" hidden aria-label="Enlace de invitación">
-      <p class="small">Envía el enlace a tu amigo y vuelve a esta pantalla. Cuando se una, verás a los dos luchadores.</p>
+      <p class="small" id="sendHelp">Envía el enlace a tu amigo y vuelve a esta pantalla. Cuando se una, verás a los dos luchadores.</p>
     </div>
     <div id="confirmedRoom" class="stack" hidden>
       <div class="face-off"><div><div class="window"><img alt="" id="leftFace"></div><strong id="leftName"></strong><span id="leftPowers"></span></div><b>VS</b><div><div class="window"><img alt="" id="rightFace"></div><strong id="rightName"></strong><span id="rightPowers"></span></div></div>

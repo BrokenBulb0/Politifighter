@@ -41,6 +41,6 @@ Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](.
 ## Producto completo
 
 - Revisar las dos etapas de cada biografía con lectores de cada país. Probar la recuperación de Supervivencia y Torneo entre duelos en teléfonos físicos. El cuadro conserva los marcadores de los duelos simulados entre CPU.
-- La navegación principal ya permite elegir español, inglés, portugués, francés y neerlandés. Completar los textos de campaña, las ayudas, el HUD y los diálogos de salas. Comprobar diacríticos, longitud de títulos y ayudas de mando.
+- Los menús, el tutorial, las acciones de Historia y las salas ya ofrecen cinco idiomas. Completar los textos narrativos de campaña, la guía de técnicas y los mensajes de combate. Comprobar diacríticos, longitud de títulos y ayudas de mando.
 - Medir las salas de un enlace en dos celulares físicos en distintas operadoras, con Wi-Fi y datos móviles, y verificar el regreso desde la aplicación donde se comparte. Comparar latencia directa y por servidor.
 - Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.

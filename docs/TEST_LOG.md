@@ -1,5 +1,11 @@
 # Registro de pruebas
 
+## 1 de enero de 2027 · Cinco idiomas
+
+- Las siete lecciones se comprobaron en español, inglés, portugués, francés y neerlandés con botones casuales, clásicos y una tecla reasignada.
+- Se probaron cuatro salas de dos participantes en el servidor local de pruebas. J1 usa uno de los idiomas adicionales y J2 usa español. Se comprobó el aviso de privacidad, la invitación, el rechazo al tercer participante, el nombre de cada puesto, la confirmación y la pausa.
+- La prueba de carga detectó que el marcador accedía al catálogo de traducciones antes de su inicialización. Tras ordenar los módulos, pasaron 151 pruebas web y Godot terminó sin fallos. Los resultados coincidieron en 10 695 puntos de control a lo largo de 136 024 pasos.
+
 ## 1 de enero de 2027 · Campañas y técnicas
 
 - Se recorrieron las dos etapas de cada biografía y se comprobó la restauración de guardados de 8, 29 y 50 filas. Se revisaron los límites de los textos y las tres victorias con sello por recorrido.

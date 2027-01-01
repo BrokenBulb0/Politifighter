@@ -20,8 +20,20 @@ function PFRooms(g,bundle,actions){
   if(guestId||obsolete)try{history.replaceState(null,'',location.pathname+'?sala')}catch{}
   g.can_link=['http:','https:','file:'].includes(location.protocol);
   for(const [i,row] of g.db.entries())picked.add(new Option(row.kit.country+' · '+row.kit.name,String(i)));
+  const t=key=>PF.words.lookup(g.cfg.language,key);
+  function localize(){
+    dialog.lang=['es','en','pt','fr','nl'][g.cfg.language]||'es';
+    const labels={
+      roomExit:'Salir',fighterLabel:'Elige a tu luchador',stageLabel:'Escenario',
+      readyToFight:'Estoy listo',shareLink:'Compartir enlace',copyLink:'Copiar enlace',
+      roomPrivacy:'Solo dos jugadores. La sala sincroniza los controles. La conexión directa puede mostrar tu dirección IP a tu rival y usa STUN de Google. No se usa cámara ni micrófono.',
+      sendHelp:'Envía el enlace a tu amigo y vuelve a esta pantalla. Cuando se una, verás a los dos luchadores.'
+    };
+    for(const [id,label] of Object.entries(labels))el(id).textContent=t(label);
+    fallback.setAttribute('aria-label',t('Enlace de invitación'));
+  }
   const mark=(text,error=false)=>{
-    el('roomState').textContent=text;
+    el('roomState').textContent=t(text);
     el('roomState').className=error?'error':'';
   };
   function panel(name){
@@ -43,14 +55,14 @@ function PFRooms(g,bundle,actions){
   }
   function preview(){
     const fighter=g.db[+picked.value].kit;
-    portrait('pick',fighter,(guestId?'J2':'J1')+' · '+fighter.name);
+    portrait('pick',fighter,t(guestId?'J2':'J1')+' · '+fighter.name);
   }
   function setup(){
-    panel('setupRoom');
-    el('roomTitle').textContent=guestId?'Aceptar desafío':'Invitar a un amigo';
+    localize();panel('setupRoom');
+    el('roomTitle').textContent=t(guestId?'Aceptar desafío':'Invitar a un amigo');
     el('placeChoice').hidden=!!guestId;
     el('roomChoices').className=guestId?'choice solo':'choice';
-    enter.textContent=guestId?'Unirme':'Crear invitación';
+    enter.textContent=t(guestId?'Unirme':'Crear invitación');
     picked.disabled=place.disabled=enter.disabled=false;
     picked.value=String(g.screen==='select'&&!guestId?g.highlight:g.pick[guestId?1:0]);
     place.value=String(PF.arena.STAGES[g.stage]?g.stage:0);
@@ -110,7 +122,7 @@ function PFRooms(g,bundle,actions){
   function waiting(p){
     panel('exchangeRoom');
     el('matchInfo').textContent=g.db[p.pick].kit.short+' · '+PF.arena.NAMES[p.stage];
-    el('expires').textContent='Invitación válida hasta '+new Date(p.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    el('expires').textContent=t('Invitación válida hasta')+' '+new Date(p.until).toLocaleTimeString(dialog.lang,{hour:'2-digit',minute:'2-digit'});
     share.hidden=typeof navigator.share!=='function';
     copy.className=share.hidden?'gold':'';
     mark('Esperando a tu amigo…');
@@ -123,10 +135,10 @@ function PFRooms(g,bundle,actions){
     p.url='';fallback.value='';
     for(const [seat,side] of ['left','right'].entries()){
       const fighter=g.db[p.sides[seat][0]].kit;
-      portrait(side,fighter,'J'+(seat+1)+' · '+fighter.short);
+      portrait(side,fighter,t('J'+(seat+1))+' · '+fighter.short);
     }
     el('roomTitle').textContent=PF.arena.NAMES[p.stage];
-    el('whoAmI').textContent='Eres J'+(1+p.auth.side)+'. Usa tus controles habituales.';
+    el('whoAmI').textContent=t('Eres J{n}. Usa tus controles habituales.').replace('{n}',1+p.auth.side);
     ready.disabled=false;
     panel('confirmedRoom');
     mark(actions.blocked()?'Gira tu celular para confirmar.':'Sala lista. Confirmen los dos para pelear.');
@@ -327,7 +339,7 @@ function PFRooms(g,bundle,actions){
       if(link!==p)return;
       if(e.reason)return cancel(e.reason);
       retry=auth;closePeer(false);enter.disabled=false;
-      enter.textContent='Reintentar';
+      enter.textContent=t('Reintentar');
       mark('No se pudo contactar con la sala. Revisa Internet y vuelve a intentarlo.',true);
     }
   }
@@ -359,7 +371,7 @@ function PFRooms(g,bundle,actions){
   share.onclick=async()=>{
     const p=link;
     if(!p?.url)return;
-    try{await navigator.share({title:'POLITIFIGHTER',text:'¡Te reto a pelear en Politifighter!',url:p.url})}
+    try{await navigator.share({title:'POLITIFIGHTER',text:t('¡Te reto a pelear en Politifighter!'),url:p.url})}
     catch(e){if(e.name!=='AbortError'&&link===p&&!p.sides)mark('Usa Copiar enlace para compartirlo.')}
   };
   ready.onclick=()=>{

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1 de enero de 2027 · Idiomas de práctica, Historia y salas
+
+- El tutorial y las acciones de Historia siguen el idioma de los menús. Las dos primeras lecciones indican que debes moverte y saltar.
+- Los diálogos de invitación, confirmación, pausa y reconexión usan el idioma local de cada jugador.
+
 ## 1 de enero de 2027 · Dos etapas por biografía
 
 - 21 etapas nuevas con fuentes, 63 capítulos y 21 desenlaces de ficción. Los índices de progreso de las versiones anteriores se conservan.

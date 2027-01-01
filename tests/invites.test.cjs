@@ -9,6 +9,7 @@ const source=fs.readFileSync('web/rooms.js','utf8');
 const events=()=>new Promise(resolve=>setImmediate(resolve));
 function device(api,hash='',opts={}){
   const g=PF.app.create(PF_ASSETS.league,PF_ASSETS.atlas,true);
+  g.cfg.language=opts.language??0;
   const nodes=new Map(),timers=new Map();
   let id=0,url='',portrait=false;
   function el(id){
@@ -148,4 +149,31 @@ test('A mobile data outage freezes both players and resumes after mutual consent
   await sync();await sync();
   for(const who of [host,guest])assert.ok(who.g.live&&!who.g.room.paused);
   api.sql.close();
+});
+
+
+test('Invitations keep the local language for both players through join, confirmation, and pause',async()=>{
+  for(const [language,create,join,seat,exit] of [[1,'Create invite','Join','P2','Leave room'],[2,'Criar convite','Entrar','J2','Sair da sala'],[3,'Créer une invitation','Rejoindre','J2','Quitter le salon'],[4,'Uitnodiging maken','Meedoen','S2','Kamer verlaten']]){
+    const api=await server(),host=device(api,'',{language}),hint=host.el('roomPrivacy').textContent;
+    assert.equal(host.el('enterRoom').textContent,create);assert.match(hint,/STUN/);assert.match(hint,/IP/);
+    await host.enter();await host.el('copyLink').onclick();
+    const hash=new URL(host.url()).hash,guest=device(api,hash),spectator=device(api,hash,{language});
+    assert.equal(guest.el('enterRoom').textContent,'Unirme');assert.equal(spectator.el('enterRoom').textContent,join);
+    assert.ok(spectator.el('pickName').textContent.startsWith(seat));
+    await guest.enter();await host.poll();await spectator.enter();
+    assert.equal(spectator.el('roomState').textContent,PF.words.lookup(language,'La sala ya tiene dos jugadores.'));
+    assert.equal(guest.el('whoAmI').textContent,'Eres J2. Usa tus controles habituales.');
+    assert.ok(host.el('whoAmI').textContent.includes(seat[0]+'1'));
+    assert.equal(host.el('readyToFight').textContent,PF.words.lookup(language,'Estoy listo'));
+    host.ready();guest.ready();
+    for(let i=0;i<5;i++){await host.poll();await guest.poll()}
+    assert.ok(host.g.live&&guest.g.live);
+    PF.app.pause(host.g);
+    for(let i=0;i<6;i++){host.room.service();guest.room.service();await host.poll();await guest.poll()}
+    assert.equal(host.g.screen,'pause');assert.equal(guest.g.screen,'pause');
+    assert.equal(PF.screens.word(host.g,'Abandonar sala'),exit);
+    assert.equal(PF.screens.word(guest.g,'Abandonar sala'),'Abandonar sala');
+    PF.app.action(host.g,'home');host.room.service();await events();await guest.poll();
+    api.sql.close();
+  }
 });
