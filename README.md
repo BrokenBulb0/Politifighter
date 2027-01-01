@@ -4,7 +4,7 @@
 
 [**Ver pelea en vivo**](https://brokenbulb0.github.io/Politifighter/jugar/?exhibicion) · [**Correa y Moreno en el Zócalo**](https://brokenbulb0.github.io/Politifighter/jugar/?exhibicion=correa-moreno-zocalo) · [**Lula y Bolsonaro en Río**](https://brokenbulb0.github.io/Politifighter/jugar/?exhibicion=lula-bolsonaro-rio)
 
-En **Ver pelea**, dos CPU disputan un asalto. Puedes cambiar de cruce con **Siguiente duelo**. **Jugar este duelo** te pone al mando de J1 desde el inicio de una partida normal. La exhibición recorre los 25 luchadores y las 70 sedes sin ocupar el historial. En el navegador toca una vez para oír la música.
+En **Ver pelea**, dos CPU disputan un asalto. Puedes cambiar de cruce con **Otra**. **Jugar** te pone al mando de J1 desde el inicio de una partida normal. La exhibición recorre los 25 luchadores y las 70 sedes sin ocupar el historial. En el navegador toca una vez para oír la música.
 
 En el aire, mantén la guardia para cubrir un ataque normal. Las definitivas atraviesan la guardia aérea. Tras acertar un puñetazo en salto, pulsa patada para enlazar otro golpe. En el perfil táctil los botones son **G**, **P** y **K**. El entrenamiento indica cuándo entra la patada.
 
@@ -32,7 +32,7 @@ Elige entre 25 presidentes de los doce países sudamericanos. Cada uno entra al 
 
 En el móvil, usa la palanca izquierda para avanzar, retroceder, saltar o agacharte. Pulsa **G** para bloquear, **P** para dar un puñetazo y **K** para lanzar una patada. Pulsa **S** sola o con adelante, atrás o abajo para ejecutar las cuatro técnicas. Con la barra llena usa **X**. Puedes practicar con energía ilimitada en los enlaces de práctica.
 
-El [duelo de energía](https://brokenbulb0.github.io/Politifighter/jugar/?energia) sigue disponible con **Usar energía** en la selección. Las figuras permanecen en su puesto y mueves el núcleo que lleva tu número. Pulsa **Cuerpo a cuerpo** para volver al combate animado.
+El [duelo de energía](https://brokenbulb0.github.io/Politifighter/jugar/?energia) sigue disponible con **Usar energía** en la selección. Los luchadores atacan y reaccionan desde sus puestos mientras mueves el núcleo que lleva tu número. Pulsa **Cuerpo a cuerpo** para volver al combate animado.
 
 ## Dúo clásico
 

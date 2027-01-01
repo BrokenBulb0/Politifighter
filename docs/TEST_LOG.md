@@ -2,6 +2,10 @@
 
 ## 1 de enero de 2027 · Movimiento, combate y nuevas sedes
 
+- La prueba de exhibición recorre las 25 aperturas, comprueba que la técnica conecta, mide la variedad de fotogramas y verifica qué voz corresponde a cada ataque. En el primer pase del video, los botones tapaban las dos líneas de subtítulos. Tras moverlos se comprueba el espacio disponible con los perfiles casual y clásico, en ambas orientaciones de los controles.
+- `node tools/balance.cjs 8 3100` simuló 14 400 partidas entre las 600 parejas sin espejo en ambos órdenes y tres dificultades. De 35 775 asaltos, 29 fueron empates y ninguno llegó al límite de tiempo. El intervalo de victorias por personaje fue de 40,8 % a 58,0 %. La muestra corresponde a CPU contra CPU.
+- Se decodificaron las 97 pistas y los 21 WAV de voz. Duración de los bucles entre 11,62 y 31,16 segundos. Pausa continua más larga de 350 ms por debajo de −60 dBFS en ventanas de 50 ms. Se comprobó la huella de cada voz con el inventario.
+
 - Godot local 4.8 y destino web. Los 62 cruces coinciden en 10 695 puntos de control a lo largo de 136 024 pasos. Se mantienen los formatos de repetición 1 y 2.
 - Pruebas de defensa y bloqueo preciso en el aire, encadenamiento al impactar, fallo a distancia y bloqueo sin continuación. Exhibición con pausa, rotación y paso al control de J1.
 - Verificación de los 70 índices de escenario en las salas locales, las 97 pistas, las dos sedes por país, la última página incompleta, los límites de las miniaturas y el movimiento reducido.

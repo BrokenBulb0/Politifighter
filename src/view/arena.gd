@@ -940,6 +940,11 @@ static func label_position(x, y, g, points, previous):
 				return [xx,yy]
 	return [x,y]
 
+static func player_tag(g,seat):
+	if g.mode == "exhibition":
+		return "CPU "+str(seat+1)
+	return "J1" if seat == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
+
 static func indicators(v, g, positions, pan):
 	var points = T.layout(g.cfg.pad,g.margin) if g.cfg.pad.touch and g.screen == "fight" else []
 	var previous = []
@@ -960,7 +965,7 @@ static func indicators(v, g, positions, pan):
 		previous = label_position(x,label_y,g,points,previous)
 		x = previous[0]
 		label_y = previous[1]
-		var mark = "CPU 1" if f.seat == 0 and g.mode == "exhibition" else "J1" if f.seat == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
+		var mark = player_tag(g,f.seat)
 		var color = GOLD if f.seat == 0 else SKY
 		if g.boxes:
 			boxes(v,g,f,pan)
@@ -1024,7 +1029,7 @@ static func hud(v, g):
 		if not g.presidents and f.id >= Body.STARS.size():
 			slant(v,edge if i == 0 else edge-131,53,131,14,4,INK,0.95)
 			v.label("Poderes de "+g.db[f.id].kit.short,edge+6*d,60,10,g.db[f.id].kit.light,-d,120,1)
-		var tag = "CPU 1" if i == 0 and g.mode == "exhibition" else "J1" if i == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
+		var tag = player_tag(g,i)
 		if g.live and i == g.seat:
 			tag = "TÚ "+tag
 		v.label(tag,origin+273*d,19,11,col,d,35,1)
@@ -1143,7 +1148,7 @@ static func round_banner(v,g):
 		elif s.winner >= 0 and s.pause_ticks <= win_start:
 			index = 3
 			age = win_start-s.pause_ticks
-			top = "GANA "+("CPU 1" if s.winner == 0 and g.mode == "exhibition" else "J1" if s.winner == 0 else ("J2" if g.mode in ["local","online"] else "CPU"))
+			top = "GANA "+player_tag(g,s.winner)
 		announcement(v,g,top,index,age)
 		if s.phase == "intro" and s.round == 1 and s.pause_ticks >= 27:
 			slant(v,208,310,218,22,6,INK,0.96)
@@ -1444,21 +1449,25 @@ static func draw(v, g):
 	indicators(v,g,positions,pan)
 	if caption and not (g.mode == "training" and g.lab.open):
 		var title = g.db[g.s.fighters[g.caster].id].kit.titles[4]
-		var tight = T.classic(g.cfg.pad) and g.cfg.pad.touch
+		var tight = g.mode != "exhibition" and T.classic(g.cfg.pad) and g.cfg.pad.touch
 		var cx = (375 if g.cfg.pad.mirror else 265) if tight else 320
-		var span = 195 if tight else (230 if g.cfg.pad.touch else 331)
+		var span = 195 if tight else (230 if g.cfg.pad.touch and g.mode != "exhibition" else 331)
 		slant(v,cx-span*0.5-3,306,span,25,7,INK,0.96)
 		v.label(title,cx,318,16,GOLD,0,span-10,1)
 	var repeated = quote >= 0 and caption and g.db[quote].kit.id == "bucaram"
 	if quote >= 0 and not repeated and g.cfg.subtitles and g.mode != "tutorial" and not (g.mode == "training" and g.lab.open):
 		var kit = g.db[quote].kit
-		var tight = T.classic(g.cfg.pad) and g.cfg.pad.touch
+		var tight = g.mode != "exhibition" and T.classic(g.cfg.pad) and g.cfg.pad.touch
 		var cx = (375 if g.cfg.pad.mirror else 265) if tight else 320
-		var span = 192 if tight else 226
+		var span = 192 if tight else (323 if g.mode == "exhibition" else 226)
 		var top = 332 if caption else 310
 		slant(v,cx-span*0.5-3,top,span,19,6,INK,0.94)
 		var source = kit.short+"  " if quote >= Body.STARS.size() else ""
 		v.label(source+"«"+kit.phrase+"»",cx,top+9,13,"#fff9e4",0,span-13)
+	if g.mode == "exhibition" and not caption and (quote < 0 or not g.cfg.subtitles):
+		slant(v,154,308,325,41,6,INK,0.9)
+		v.label(NAMES[g.stage]+"   /   "+GENRES[g.stage],320,320,14,GOLD,0,303,1)
+		v.label(CITIES[g.stage],320,338,11,W,0,303)
 	if duel and g.s.phase == "fight" and g.s.ticks < 335 and g.mode in ["cpu","local","arcade"] and not caption and quote < 0:
 		slant(v,203,306,228,20,6,INK,0.93)
 		v.label("MUEVE TU ENERGÍA   /   S  +  DIRECCIÓN",320,316,12,GOLD,0,216,1)

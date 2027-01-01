@@ -114,7 +114,7 @@ static func signal_event(g, e, actor, weight):
 			if e.kind == "active":
 				var gain = recipe[3]
 				if ultimate:
-					gain = 44 if call else 96
+					gain = 29 if call else 96
 				g.sounds.append([recipe[1],recipe[2],gain])
 			elif not ultimate:
 				g.sounds.append(["power",recipe[0],74])
@@ -127,12 +127,12 @@ static func signal_event(g, e, actor, weight):
 				var whoosh = "arc" if e.detail in ["toe","kick","axe","sweep","air"] else "swing"
 				g.sounds.append([whoosh,pitch+23-weight*10,32+4*weight])
 	elif e.kind == "super":
-		g.sounds.append(["super",TECHNIQUES[signature][0],34 if call else 94])
+		g.sounds.append(["super",TECHNIQUES[signature][0],24 if call else 94])
 		if call:
 			g.duck = maxi(g.duck,g.db[actor].kit.phrase_frames)
 			g.sounds.append([spoken,100,g.cfg.voice])
 	elif e.kind == "beat":
-		g.sounds.append(["arc",pitch+11,21 if call and ultimate else 40])
+		g.sounds.append(["arc",pitch+11,14 if call and ultimate else 40])
 	elif e.kind == "discharge":
 		g.sounds.append(["hit",72,100])
 		g.sounds.append(["discharge",100,96])
@@ -149,9 +149,9 @@ static func signal_event(g, e, actor, weight):
 			cue = "low"
 		elif e.detail in ["kick","axe","piston","air","vault"]:
 			cue = "heel"
-		g.sounds.append([cue,91+int(pitch/6.0)-4*mini(5,weight),44 if call and ultimate else 100])
+		g.sounds.append([cue,91+int(pitch/6.0)-4*mini(5,weight),25 if call and ultimate else 100])
 		if weight >= 3:
-			g.sounds.append([["fight","block","parry","tech"][material],[128,87,144,65][material],16 if call and ultimate else 41])
+			g.sounds.append([["fight","block","parry","tech"][material],[128,87,144,65][material],10 if call and ultimate else 41])
 	elif e.kind in ["jump","parry","tech","fight","round_end"]:
 		queue(g,e.kind,actor)
 

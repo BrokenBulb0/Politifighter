@@ -2,6 +2,9 @@ extends RefCounted
 ## Navigation only. Keep quotations, source attribution and proper names intact.
 const NAMES = ["Menús  /  Español","Menus  /  English","Menus  /  Português","Menus  /  Français","Menu’s  /  Nederlands"]
 const TERMS = {
+	"Pausa": ["Pause", "Pausa", "Pause", "Pauze"],
+	"Jugar": ["Play", "Jogar", "Jouer", "Spelen"],
+	"Otra": ["Next", "Outra", "Suite", "Volgende"],
 	"Ver pelea": ["Watch fight", "Ver luta", "Voir le duel", "Kijk mee"],
 	"Jugar este duelo": ["Play this match", "Jogar este duelo", "Jouer ce duel", "Speel dit duel"],
 	"Exhibición": ["Exhibition", "Exibição", "Démonstration", "Demonstratie"],

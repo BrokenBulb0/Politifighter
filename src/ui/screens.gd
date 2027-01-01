@@ -1150,10 +1150,11 @@ static func draw(v, g):
 		A.draw(v,g)
 		if screen == "fight":
 			if g.mode == "exhibition":
-				button(v,g,14,312,100,36,"Menú","home")
-				button(v,g,121,312,103,36,"Pausa","pause")
-				button(v,g,231,312,192,36,"Jugar este duelo","challenge",0,true)
-				button(v,g,431,312,193,36,"Siguiente duelo","show_next")
+				# Leave the two centre rows for the technique and the speaker.
+				button(v,g,9,308,64,41,"Menú","home")
+				button(v,g,81,308,63,41,"Pausa","pause")
+				button(v,g,494,308,66,41,"Jugar","challenge",0,true)
+				button(v,g,568,308,62,41,"Otra","show_next")
 				return
 			if g.mode == "tutorial":
 				lesson(v,g)

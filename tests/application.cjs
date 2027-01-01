@@ -683,7 +683,7 @@ test('the 125 real inputs each release a distinct two-stage sound at the active 
     A.tick(g,0,0);
     const release=g.sounds[call?2:1];
     const recipe=PF.cues.TECHNIQUES[m.tag].slice(1);
-    if(slot===4)recipe[2]=call?44:96;
+    if(slot===4)recipe[2]=call?29:96;
     assert.deepEqual(release.slice(0,3),recipe);
     assert.equal(release[0],m.tag);assert.ok(Math.abs(release[3])<=50);
     assert.ok(g.s.events.some(e=>e.kind==='active'&&e.detail===m.tag));
@@ -1885,7 +1885,7 @@ test('Exhibition uses real inputs, pauses and lets J1 start the matchup without 
   assert.equal(seen.size,25);
   assert.equal(g.tape.ticks,0);assert.deepEqual(g.cfg,cfg);
   const ids=[...g.pick],stage=g.stage;
-  A.pointer(g,1,8,326,331,true);
+  A.pointer(g,1,8,527,331,true);
   assert.equal(g.mode,'cpu');assert.deepEqual(g.pick,ids);assert.equal(g.stage,stage);
   assert.deepEqual(g.s.fighters.map(f=>f.meter),[0,0]);assert.equal(g.cfg.history.length,0);
 });
@@ -1918,4 +1918,41 @@ test('Continental stages animate on the game clock, keep thumbnails inside cards
     A.matchup(g,0,true,i,1);
     assert.ok(g.sounds.every(([,pitch])=>Number.isFinite(pitch)));
   }
+});
+
+test('Exhibition controls leave the spoken quote and the signature readable on touch layouts',()=>{
+  for(const classic of [true,false])for(const mirror of [true,false]){
+    const g=make();g.cfg.pad.profile=classic?1:0;g.cfg.pad.mirror=mirror;
+    A.exhibit(g,11,12,28);
+    for(let t=0;t<75;t++)A.tick(g,0,0);
+    const lines=draw(g).filter(op=>op[0]==='label'&&(op[1].includes('«')||op[1]===g.db[11].kit.titles[4]));
+    assert.equal(lines.length,2);assert.equal(g.hot.length,4);
+    for(const [,,x,,,,,w] of lines)for(const [bx,,bw] of g.hot)
+      assert.ok(bx+bw<x-w/2-3||bx>x+w/2+3);
+    A.pointer(g,1,9,596,330,true);assert.equal(g.stage,41);
+  }
+});
+
+test('All 25 exhibition openers use combat cels, connect and credit the correct speaker',()=>{
+  let voices=0;
+  for(let i=0;i<25;i++){
+    const g=make(),kit=g.db[i].kit,frames=new Set(),calls=[];
+    A.exhibit(g,i,(i+1)%25,(17*i)%70);
+    let contact=false,quote=false;
+    for(let t=0;t<169;t++){
+      A.tick(g,0,0);
+      frames.add(PF.actors.pose(g,g.s.fighters[0]));
+      if(g.s.events.some(e=>e.side===0&&e.kind==='hit'&&e.detail===g.db[i].book.super.tag))contact=true;
+      for(const [name] of g.sounds.splice(0))if(t<106&&PF.cues.VOICE_GAIN[name])calls.push(name);
+      if(t===94){
+        const text=draw(g).filter(row=>row[0]==='label').map(row=>row[1]);
+        quote=kit.voice&&text.some(label=>label.includes(kit.phrase))||kit.id==='bucaram'&&text.includes(kit.titles[4]);
+      }
+    }
+    assert.ok(frames.size>=5,kit.id+' needs a moving opening');
+    assert.ok(contact,kit.id+' missed');
+    assert.deepEqual(calls,kit.voice?[kit.voice]:[],kit.id);
+    if(kit.voice){assert.ok(quote,kit.id+' lacks its caption');voices++}
+  }
+  assert.equal(voices,21);
 });

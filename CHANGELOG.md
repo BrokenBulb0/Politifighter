@@ -2,7 +2,7 @@
 
 ## 1 de enero de 2027 · Exhibición y gira de las Américas
 
-- **Ver pelea** ejecuta combates entre CPU. Puedes cambiar de pareja o empezar a jugar en cualquier momento.
+- **Ver pelea** ejecuta combates entre CPU. Los botones quedan a los lados de los subtítulos y los golpes bajan de volumen durante las voces. Puedes cambiar de pareja o empezar a jugar en cualquier momento.
 - Los 25 luchadores usan sus fotogramas de combate en selección, técnicas y duelo de energía. Las 23 definitivas regionales tienen secuencias propias.
 - Se puede cubrir en el aire y enlazar puño y patada en salto tras acertar. Las repeticiones siguen usando sus propias reglas.
 - 70 sedes en 35 países, 97 pistas en la radio y dos pasajes por sede. La sala privada admite las doce páginas.
