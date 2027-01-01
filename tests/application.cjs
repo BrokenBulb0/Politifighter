@@ -1819,3 +1819,19 @@ test('Cups and survival preserve separate runs and terminate on defeat or the fi
   const h=make();A.restore(h,{...g.cfg,cup:[0,1000,0,1,false],survival:[0,0,24,1,true]});
   assert.deepEqual(h.cfg.cup,[]);assert.deepEqual(h.cfg.survival,[]);
 });
+
+test('Menu language round-trips in five languages without rewriting the archive',()=>{
+  const g=make();press(g,'settings');
+  assert.ok(Object.keys(PF.words.TERMS).length>=100);
+  assert.ok(Object.values(PF.words.TERMS).every(row=>row.length===4&&row.every(x=>x.length)));
+  for(const [index,label] of ['Settings','Configurações','Réglages','Instellingen','Ajustes'].entries()){
+    press(g,'language');assert.equal(g.cfg.language,(index+1)%5);
+    assert.ok(draw(g).some(o=>o[0]==='label'&&o[1]===label));
+    const h=make();assert.ok(A.restore(h,g.cfg));
+    assert.ok(draw(h).some(o=>o[0]==='label'&&o[1]===label));
+    press(h,'radio');press(h,'voices');
+    assert.ok(draw(h).some(o=>o[0]==='label'&&o[1]==='«¡Y ahora!»'));
+    press(h,'back');press(h,'back');press(h,'events');press(h,'mode','cup');press(h,'fighter',7);
+    press(h,'stage',4);draw(h);press(h,'start');A.pause(h);draw(h);
+  }
+});

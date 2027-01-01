@@ -6,6 +6,8 @@
 
 Contra CPU, Historia, Dos jugadores, Entrenamiento, Arcade y Tutorial abren el mismo plantel de 25. En la sala en línea cada jugador elige en su propio dispositivo. En Arcade eliges a tu luchador y el juego prepara tres rivales. Correa y Moreno, Lula y Bolsonaro, Milei y Perón, Chávez y Uribe, y Morales y Paz tienen una apertura y un reto opcional si se enfrentan. Los cruces entre épocas son ficticios. En Historia elige a quién controlar y luego la biografía que quieres leer.
 
+En **Ajustes → Controles → Menús** puedes alternar español, inglés, portugués, francés y neerlandés. Se guarda tu elección. La traducción cubre la navegación principal y los controles de audio. Las biografías, las notas de archivo y parte de las ayudas siguen en español. Las voces y sus citas se conservan en el idioma de origen.
+
 **Copas** ofrece un torneo de ocho participantes y una supervivencia contra 24 rivales. Cada modo guarda su duelo pendiente. La dificultad de supervivencia sube cada ocho victorias hasta alcanzar el nivel máximo. Las salas privadas conservan las seis sedes del protocolo original.
 
 En el navegador, toca la pantalla o pulsa una tecla para escuchar el tema del menú. Abre **Música** para elegir entre la apertura y el vals, recorrer 33 pistas instrumentales de 8 bits o escuchar las voces. Cada escenario tiene una pista de apertura propia. En la selección de escenario, **Más sedes** recorre cuatro páginas con 24 escenarios de doce países. [Consulta los ritmos de cada sede](docs/ART_AUDIO.md#música-por-escenario).

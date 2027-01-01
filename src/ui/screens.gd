@@ -1,4 +1,5 @@
 extends RefCounted
+const Words = preload("res://src/ui/words.gd")
 const Campaign = preload("res://src/modes/campaign.gd")
 const Cast = preload("res://src/view/actors.gd")
 const A = preload("res://src/view/arena.gd")
@@ -26,6 +27,9 @@ const BASIC = ["Ligero","Medio","Fuerte","Agarre o escape","Defensa baja","Despl
 const CASUAL = ["P / K","Adelante + P / K","Atrás + P / K","P + K","Abajo + G","Doble dirección"]
 const CLASSIC = ["P / K","MP / MK","HP / HK","P + K","Abajo + G","Doble dirección"]
 
+static func word(g,key):
+	return Words.lookup(g.cfg.language,key)
+
 static func hot(g, x, y, w, h, act, arg: Variant=0):
 	g.hot.append([x,y,w,h,act,arg])
 	return g.focus == g.hot.size()-1
@@ -38,7 +42,7 @@ static func button(v, g, x, y, w, h, title, act, arg: Variant=0, primary=false):
 	A.slant(v,x,y,w,h,5,bg)
 	if selected:
 		v.box(x+4,y+1,w-4,2,W,0.67)
-	v.label(title,x+w*0.5+2,y+h*0.5,minf(h*0.5,16.0),col,0,w-9,1)
+	v.label(word(g,title),x+w*0.5+2,y+h*0.5,minf(h*0.5,16.0),col,0,w-9,1)
 
 static func background(v, g):
 	var ext = g.border
@@ -55,9 +59,9 @@ static func header(v, g, title, side=""):
 	v.box(-g.border,-g.above,640+2*g.border,52+g.above,INK,0.92)
 	A.slant(v,-5,8,13,34,9,RED)
 	A.slant(v,12,8,5,34,9,GOLD)
-	v.label(title,32,25,24,W,-1,365,1)
+	v.label(word(g,title),32,25,24,W,-1,365,1)
 	if side != "":
-		v.label(side,615,26,13,GOLD,1,208,1)
+		v.label(word(g,side),615,26,13,GOLD,1,208,1)
 	v.box(0,50,640,2,RED)
 
 # The short diagonal wipe uses presentation time. It never captures input.
@@ -93,7 +97,7 @@ static func home(v, g):
 	A.slant(v,303,-g.above,7,360+g.above+g.below,87,RED)
 	A.slant(v,297,-g.above,3,360+g.above+g.below,87,GOLD)
 	v.label("VERSUS",404,30,21,W,-1,105,1)
-	v.label("SUDAMÉRICA",612,32,12,GOLD,1,113,1)
+	v.label(word(g,"SUDAMÉRICA"),612,32,12,GOLD,1,113,1)
 	v.box(399,49,213,2,"#485178")
 	button(v,g,392,59,107,37,"Contra CPU","presidents","cpu")
 	button(v,g,508,59,100,37,"Dos jugadores","mode","local")
@@ -109,7 +113,7 @@ static func home(v, g):
 			A.slant(v,x+1,y+4,width,35,7,RED)
 		A.slant(v,x,y,width,35,7,GOLD if active else NAVY)
 		A.slant(v,x+4,y+4,4,27,5,INK if active else "#535c8c")
-		v.label(words[i],x+21,y+18,17,INK if active else W,-1,width-54,1)
+		v.label(word(g,words[i]),x+21,y+18,17,INK if active else W,-1,width-54,1)
 		v.label("›",x+width-14,y+17,22,INK if active else LI,0,20,1)
 	button(v,g,363,226,118,32,"Técnicas","help")
 	button(v,g,491,226,117,32,"Tutorial","mode","tutorial")
@@ -120,8 +124,8 @@ static func home(v, g):
 	button(v,g,511,274,97,32,"Música","radio")
 	button(v,g,505,144,101,35,"Copas","events")
 	v.box(-g.border,340,640+2*g.border,20+g.below,INK)
-	v.label(str(g.db.size())+" LUCHADORES    /    "+str(A.STAGES.size())+" ESCENARIOS",13,350,10,LI,-1,315,1)
-	v.label("TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC",625,350,10,GOLD,1,245,1)
+	v.label(str(g.db.size())+" "+word(g,"LUCHADORES")+"    /    "+str(A.STAGES.size())+" "+word(g,"ESCENARIOS"),13,350,10,LI,-1,315,1)
+	v.label(word(g,"TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC"),625,350,10,GOLD,1,245,1)
 
 static func select_screen(v, g):
 	var first_index = g.region_page*25
@@ -138,7 +142,7 @@ static func select_screen(v, g):
 	var question = "Elige a tu luchador" if g.seat == 0 else ("Elige al jugador 2" if g.mode == "local" else "Elige al rival")
 	if g.mode == "tutorial" and g.seat == 1:
 		question = "Elige con quién practicar"
-	header(v,g,question if g.presidents else "Prestar poderes",MODES[g.mode].to_upper()+"    /    "+role)
+	header(v,g,question if g.presidents else "Prestar poderes",word(g,MODES[g.mode]).to_upper()+"    /    "+role)
 	v.poly([0,52,280,52,202,360,0,360],chosen.accent,0.18)
 	v.poly([0,156,229,63,251,63,0,215],chosen.accent,0.25)
 	v.poly([8,208,269,92,269,110,20,216],chosen.accent,0.14)
@@ -172,14 +176,14 @@ static func select_screen(v, g):
 			button(v,g,154,292,84,39,"Volver","back")
 			return
 		var style = "DUELO DE ENERGÍA" if g.energy else "CUERPO A CUERPO"
-		v.label(style if g.seat == 0 else "J1   /   "+g.db[g.pick[0]].kit.short+"    VS    "+role,126,254,11,SKY,0,229,1)
+		v.label(word(g,style) if g.seat == 0 else "J1   /   "+g.db[g.pick[0]].kit.short+"    VS    "+role,126,254,11,SKY,0,229,1)
 		if g.db.size() > 25:
 			button(v,g,15,264,225,34,"Norte, Centro y Caribe   ›" if first_index == 0 else "‹   Sudamérica","roster_page",0,true)
 		else:
 			button(v,g,15,264,103,34,"Técnicas","card",active)
 			button(v,g,125,264,115,34,"Cuerpo a cuerpo" if g.energy else "Usar energía","style")
 		if g.mode in ["cup","survival"]:
-			v.label("UNA SOLA VIDA",81,324,11,GOLD,0,130,1)
+			v.label(word(g,"UNA SOLA VIDA"),81,324,11,GOLD,0,130,1)
 		elif g.can_link and g.mode == "local" and g.seat == 0:
 			button(v,g,15,305,133,38,"Invitar a un amigo","invite",0,true)
 		else:
@@ -238,10 +242,10 @@ static func stage_screen(v, g):
 			A.slant(v,x+161,y,27,24,5,GOLD)
 			v.label("›",x+177,y+11,19,INK,0,23,1)
 	if g.mode in ["cpu","arcade","cup","survival"]:
-		button(v,g,25,297,123,38,"CPU  ·  "+LEVELS[g.cfg.level],"adjust",["level",1])
+		button(v,g,25,297,123,38,"CPU  ·  "+word(g,LEVELS[g.cfg.level]),"adjust",["level",1])
 	else:
 		v.label(Cast.fighter(g,0).name+"   VS   "+Cast.fighter(g,1).name,26,316,12,W,-1,119,1)
-	button(v,g,166,297,130,38,"Más sedes  "+str(g.stage_page+1)+"/4","next_plaza")
+	button(v,g,166,297,130,38,word(g,"Más sedes")+"  "+str(g.stage_page+1)+"/4","next_plaza")
 	button(v,g,311,297,148,38,PROFILES[g.cfg.pad.profile],"adjust",["profile",1])
 	button(v,g,482,297,127,38,"Volver","back")
 
@@ -249,7 +253,7 @@ static func overlay(v, g, title, sub):
 	v.box(-g.border,-80,640+g.border*2,520,INK,0.8)
 	A.slant(v,135,25,354,61,16,RED)
 	A.slant(v,144,21,354,61,16,INK)
-	v.label(title,324,44,25,W,0,336,1)
+	v.label(word(g,title),324,44,25,W,0,336,1)
 	v.label(sub,324,68,12,GOLD,0,340,1)
 
 static func performance_panel(v,g):
@@ -270,7 +274,7 @@ static func performance_panel(v,g):
 	v.label(("P95   "+Pace.ms(presses[2])) if presses[0] > 0 else "Sin muestras",21,281,12,W,-1,126)
 
 static func paused(v, g):
-	overlay(v,g,"PAUSA",MODES[g.mode]+"   /   "+A.NAMES[g.stage])
+	overlay(v,g,"PAUSA",word(g,MODES[g.mode])+"   /   "+A.NAMES[g.stage])
 	if g.cfg.fps and g.report.size() == 2 and g.mode not in ["drill","tutorial"]:
 		performance_panel(v,g)
 	if g.live:
@@ -312,11 +316,11 @@ static func results(v, g):
 	var s = g.s
 	var kit = Cast.fighter(g,s.winner)
 	var win = s.winner == 0
-	var text = "GANA "+kit.name
+	var text = word(g,"GANA")+" "+kit.name
 	var again = g.mode == "arcade" and win and g.series < 2
 	if g.mode == "arcade" and win and not again:
 		text = "¡SESIÓN CERRADA!"
-	overlay(v,g,text,str(s.points[0])+"    /    "+str(s.points[1])+"       •       "+MODES[g.mode])
+	overlay(v,g,text,str(s.points[0])+"    /    "+str(s.points[1])+"       •       "+word(g,MODES[g.mode]))
 	A.illustration(v,g,kit.id,186,295,173)
 	if g.mode == "campaign":
 		if win:
@@ -372,18 +376,18 @@ static func events(v,g):
 		var x = 34+295*i
 		var row = g.cfg[mode]
 		A.slant(v,x,70,270,212,11,INK,0.95)
-		v.label(MODES[mode].to_upper(),x+137,98,22,GOLD,0,238,1)
-		v.label(["Ocho participantes. Gana tres duelos.","Vence a tus 24 rivales sin perder."][i],x+136,126,13,W,0,237)
-		v.label("Títulos  "+str(g.cfg.crowns) if i == 0 else "Récord  "+str(g.cfg.best)+" de 24",x+136,151,13,SKY,0,230,1)
+		v.label(word(g,MODES[mode]).to_upper(),x+137,98,22,GOLD,0,238,1)
+		v.label(word(g,["Ocho participantes. Gana tres duelos.","Vence a tus 24 rivales sin perder."][i]),x+136,126,13,W,0,237)
+		v.label(word(g,"Títulos")+"  "+str(g.cfg.crowns) if i == 0 else word(g,"Récord")+"  "+str(g.cfg.best)+" "+word(g,"de")+" 24",x+136,151,13,SKY,0,230,1)
 		if row.size() == 5:
-			button(v,g,x+19,171,225,37,g.db[row[0]].kit.short+"   /   Duelo "+str(row[2]+1),"resume_run",mode,true)
+			button(v,g,x+19,171,225,37,g.db[row[0]].kit.short+"   /   "+word(g,"Duelo")+" "+str(row[2]+1),"resume_run",mode,true)
 		button(v,g,x+19,223,225,38,"Nueva partida","mode",mode)
-	v.label("Se guarda al iniciar cada duelo.",35,318,13,LI,-1,345)
+	v.label(word(g,"Se guarda al iniciar cada duelo."),35,318,13,LI,-1,345)
 	button(v,g,469,300,126,36,"Volver","back")
 
 static func fixture(v,g):
 	var cup = g.mode == "cup"
-	var part = ["CUARTOS","SEMIFINAL","FINAL"][g.series] if cup else "DUELO "+str(g.series+1)+" DE 24"
+	var part = ["CUARTOS","SEMIFINAL","FINAL"][g.series] if cup else word(g,"Duelo").to_upper()+" "+str(g.series+1)+" "+word(g,"de").to_upper()+" 24"
 	header(v,g,MODES[g.mode],part)
 	v.label(A.NAMES[g.stage]+"    /    "+A.CITIES[g.stage],320,78,14,SKY,0,570,1)
 	if cup:
@@ -438,12 +442,12 @@ static func onoff(enabled):
 
 static func row(v, g, x, y, name, value, key, flip=false):
 	v.box(x,y,282,35,NAVY,0.79)
-	v.label(name,x+10,y+17,13,W,-1,132)
+	v.label(word(g,name),x+10,y+17,13,W,-1,132)
 	if flip:
 		button(v,g,x+157,y+2,116,30,str(value),"toggle",key)
 	else:
 		button(v,g,x+144,y+2,28,30,"−","adjust",[key,-1])
-		v.label(str(value),x+209,y+18,12,GOLD,0,69,1)
+		v.label(word(g,str(value)),x+209,y+18,12,GOLD,0,69,1)
 		button(v,g,x+246,y+2,28,30,"+","adjust",[key,1])
 
 static func settings(v, g):
@@ -481,7 +485,9 @@ static func settings(v, g):
 			row(v,g,330,252,"Música",str(cfg.music)+"%","music")
 		row(v,g,330,206,"Subtítulos",onoff(cfg.subtitles),"subtitles",true)
 		row(v,g,25,252,"Voces",str(cfg.voice)+"%","voice")
-	if g.section == 2:
+	if g.section == 0:
+		button(v,g,204,306,244,34,Words.NAMES[g.cfg.language],"language")
+	elif g.section == 2:
 		button(v,g,204,306,244,34,"Radio 8 bits","radio")
 	if g.section == 1:
 		button(v,g,204,306,244,34,"Probar controles","test_pad")
@@ -546,7 +552,7 @@ const SONGS = {
 }
 
 static func radio(v,g):
-	header(v,g,"Radio 8 bits","PISTA  "+str(g.track_id+1)+"   /   "+str(A.MUSIC.size()))
+	header(v,g,"Radio 8 bits",word(g,"PISTA")+"  "+str(g.track_id+1)+"   /   "+str(A.MUSIC.size()))
 	var song = SONGS[A.MUSIC[g.track_id]]
 	A.slant(v,38,79,558,130,18,INK,0.96)
 	v.label(song[1],320,102,15,SKY,0,409,1)
@@ -556,9 +562,9 @@ static func radio(v,g):
 		v.box(179+i*8,189-h,5,h,RED if i%4 == 0 else SKY)
 	button(v,g,48,116,51,48,"‹","tune",-1)
 	button(v,g,535,116,51,48,"›","tune",1)
-	button(v,g,44,229,222,37,"Menú  /  "+("Vals" if g.cfg.waltz else "Apertura"),"waltz")
+	button(v,g,44,229,222,37,word(g,"Menú")+"  /  "+word(g,"Vals" if g.cfg.waltz else "Apertura"),"waltz")
 	button(v,g,287,229,53,37,"−","adjust",["music",-1])
-	v.label("Música  "+str(g.cfg.music)+"%",423,248,14,W,0,141,1)
+	v.label(word(g,"Música")+"  "+str(g.cfg.music)+"%",423,248,14,W,0,141,1)
 	button(v,g,506,229,52,37,"+","adjust",["music",1])
 	button(v,g,44,289,222,40,"Voces de archivo","voices")
 	button(v,g,379,289,181,40,"Volver","back")
@@ -586,7 +592,7 @@ static func recordings(v,g):
 	v.label(clip.credit,235,231,13,LI,-1,368)
 	v.label(clip.rights,235,252,13,SKY,-1,238,1)
 	v.label(str(clip.ms)+" ms",601,252,12,LI,1,110)
-	v.label("Grabación recortada. Combate de ficción.",236,273,12,LI,-1,367)
+	v.label(word(g,"Grabación recortada. Combate de ficción."),236,273,12,LI,-1,367)
 	button(v,g,229,295,117,43,"Detener" if g.listening > 0 else "Escuchar","listen",0,true)
 	button(v,g,27,295,82,43,"‹","record",-1)
 	button(v,g,118,295,82,43,"›","record",1)
@@ -829,7 +835,7 @@ static func history(v, g):
 		v.label(historical_name(g,rec,0),38,y+17,14,GOLD if rec.win == 0 else LI,-1,107,1)
 		v.label(str(rec.p[0])+" – "+str(rec.p[1]),159,y+17,15,W,0,40,1)
 		v.label(historical_name(g,rec,1),191,y+17,14,GOLD if rec.win == 1 else LI,-1,111,1)
-		v.label(MODES[rec.mode],315,y+17,12,W,-1,88)
+		v.label(word(g,MODES[rec.mode]),315,y+17,12,W,-1,88)
 		v.label(A.NAMES[rec.arena],512,y+17,11,SKY,1,101)
 		if rec.has("tape"):
 			button(v,g,534,y,69,31,"Ver","watch",idx)

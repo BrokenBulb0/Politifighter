@@ -187,7 +187,6 @@ static func matchup(g, leader, training=false, plaza=-1, rival=-1):
 		go(g,"ready")
 
 static func start(g):
-	g.duck = 0
 	g.highlights.clear()
 	g.duck = 0
 	g.metrics = Pace.create()
@@ -909,6 +908,9 @@ static func action(g, act, arg: Variant=0):
 		go(g,"home")
 	elif act == "back":
 		back(g)
+	elif act == "language" and g.screen == "settings":
+		cfg.language = (cfg.language+1)%UI.Words.NAMES.size()
+		g.dirty = true
 	elif act == "section":
 		g.section = arg
 		g.focus = arg

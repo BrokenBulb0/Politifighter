@@ -3,10 +3,10 @@
 ## 31 de diciembre de 2026 · Copas y música regional
 
 - Se validaron 21 grabaciones, sus huellas, duraciones y formas de onda. El pasaje de Lula se cotejó con la transcripción y los niveles del audio oficial. Queda pendiente la revisión de oído en dispositivos.
-- Las 134 pruebas de Node pasaron. Se comprobaron las 24 grabaciones de apertura distintas y los volúmenes de canales independientes. Incluyen las 24 sedes por página, el país de cada pista, la radio, el silencio, navegación con teclado y reanudación de las dos competiciones. Las pruebas de progresión fuerzan el resultado de los duelos.
+- Las 135 pruebas de Node pasaron. Se probó el guardado del idioma de navegación y la conservación de la cita de Bucaram en los cinco idiomas. Se comprobaron las 24 grabaciones de apertura distintas y los volúmenes de canales independientes. Incluyen las 24 sedes por página, el país de cada pista, la radio, el silencio, navegación con teclado y reanudación de las dos competiciones. Las pruebas de progresión fuerzan el resultado de los duelos.
 - Godot 4.8 en modo sin pantalla pasó las pruebas nativas y la comparación con el destino web de 62 cruces, 10 621 puntos de control y 135 443 pasos. Se verificaron el catálogo, las 21 ilustraciones estáticas y los 112 cuadros de efectos.
 - En 18 000 duelos CPU contra CPU, el intervalo de victorias por luchador fue de 40,9 a 57,5 % frente al 17,5 a 78,1 % anterior. Se usaron ambas orientaciones, tres niveles y diez semillas, sin duelos espejo. Es una medición de los agentes automáticos.
-- La prueba integral de navegador quedó pendiente porque faltaba el ejecutable de Chromium. Sigue pendiente la validación en teléfonos reales, la publicación y la prueba de salas con dos redes externas.
+- [La ejecución de GitHub Actions de la primera entrega](https://github.com/BrokenBulb0/Politifighter/actions/runs/53069297829) validó Chromium, WebKit, Godot y el emulador de Android 14. GitHub Pages verificó la revisión 591faab y sus recursos. Las pruebas de la ampliación musical y de idioma se reportan en la ejecución del commit correspondiente. Sigue pendiente la validación en teléfonos reales y la prueba de salas con dos redes externas.
 
 ## 26 de diciembre de 2026 · núcleo inicial
 

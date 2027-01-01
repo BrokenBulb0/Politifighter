@@ -41,6 +41,6 @@ Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](.
 ## Producto completo
 
 - Profundizar en las 21 biografías de una sola etapa. Probar la recuperación de Supervivencia y Torneo entre duelos en teléfonos físicos. El cuadro del torneo usa un sorteo determinista para resolver los demás cruces.
-- Completar la localización en español, inglés, portugués, francés y neerlandés. Comprobar diacríticos, longitud de títulos y ayudas de mando.
+- La navegación principal ya permite elegir español, inglés, portugués, francés y neerlandés. Completar los textos de campaña, las ayudas, el HUD y los diálogos de salas. Comprobar diacríticos, longitud de títulos y ayudas de mando.
 - Medir las salas de un enlace en dos celulares físicos en distintas operadoras, con Wi-Fi y datos móviles, y verificar el regreso desde la aplicación donde se comparte. Comparar latencia directa y por servidor.
 - Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.
