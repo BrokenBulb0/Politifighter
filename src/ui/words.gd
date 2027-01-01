@@ -2,6 +2,9 @@ extends RefCounted
 ## Navigation only. Keep quotations, source attribution and proper names intact.
 const NAMES = ["Menús  /  Español","Menus  /  English","Menus  /  Português","Menus  /  Français","Menu’s  /  Nederlands"]
 const TERMS = {
+	"Ver pelea": ["Watch fight", "Ver luta", "Voir le duel", "Kijk mee"],
+	"Jugar este duelo": ["Play this match", "Jogar este duelo", "Jouer ce duel", "Speel dit duel"],
+	"Exhibición": ["Exhibition", "Exibição", "Démonstration", "Demonstratie"],
 	"G al impacto para bloqueo preciso": ["Tap G on impact to parry", "G no impacto para aparar", "G à l’impact pour parer", "Druk G bij impact om te pareren"],
 	"Salto   •   G cubre   /   P y luego K al acertar": ["Jump   •   G guards   /   P, then K on hit", "Salto   •   G defende   /   P e K ao acertar", "Saut   •   G garde   /   P puis K si touché", "Sprong   •   G dekt   /   P en K bij treffer"],
 	"Contra CPU": ["Vs CPU", "Contra CPU", "Contre IA", "Tegen CPU"],

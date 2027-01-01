@@ -17,7 +17,7 @@ Las hojas de gente, prensa, fauna y vehículos se leen por regiones. La animaci�
 
 [feedback.py](../tools/feedback.py) produce y comprueba quince señales PCM mono, 8 bits y 22.050 Hz. Cubren menús, confirmación, pausa, cuenta de ronda, desplazamientos, contactos, defensa, escape, poderes y cierre. Cada técnica combina una preparación y un acento al activarse con velocidades e intensidades particulares. Los golpes fuertes añaden una segunda muestra que distingue a los cuatro participantes. Al aterrizar suena una versión más grave y suave del desplazamiento. Los canales de efectos y música tienen niveles separados. El [archivo sonoro](../references/VOICES.md) identifica los 21 extractos de voz real. Se conservan la velocidad y el tono de las grabaciones.
 
-Las 51 piezas de [la banda sonora](../assets/audio/music) son composiciones instrumentales originales en 8 bits. La portada tiene un bucle de 15 segundos. En Música se puede elegir el tema del menú o el vals anterior. El mismo tema acompaña la sala. Una fanfarria cierra Arcade o la última pelea de una etapa ganada. Los efectos y las voces conservan sus controles independientes.
+Las 97 piezas de [la banda sonora](../assets/audio/music) son composiciones instrumentales originales en 8 bits. La portada tiene un bucle de 15 segundos. En Música se puede elegir el tema del menú o el vals anterior. El mismo tema acompaña la sala. Una fanfarria cierra Arcade o la última pelea de una etapa ganada. Los efectos y las voces conservan sus controles independientes.
 
 [Registro de producción de imágenes](../references/ART.md) · [Fuentes de investigación](SOURCES.md) · [Licencias](../LICENSE_NOTES.md)
 
@@ -65,10 +65,42 @@ La sede y la ronda determinan el arreglo. El mismo criterio sirve en campaña, p
 | Palacio Presidencial, Paramaribo, Surinam | Kaseko | [La ribera](../assets/audio/music/kaseko.mp3) | [Aan de rivier](../assets/audio/music/rivier.mp3) |
 | El Muelle, Nieuw Nickerie, Surinam | Kawina | [Tambores del muelle](../assets/audio/music/kawina.mp3) | [Noche en Nickerie](../assets/audio/music/nickerie.mp3) |
 
-La edición incorpora 41 piezas instrumentales originales generadas con Sound. Los bucles se ajustaron por similitud de energía y espectro, con fundido corto en el empalme y cuantización antes de la compresión MP3 a 48 kHz. El volumen de la música baja al entrar una voz o un K.O. y en pausa. La ganancia de cada voz se compensa durante la reproducción. Cada corte conserva su velocidad original. El navegador necesita un primer gesto. Perder el foco suspende el sonido.
+### Norte, Centroamérica y Caribe
 
-- [x] Comprobar la asignación de música de las 24 sedes y los cambios de ronda en todas las sedes.
-- [x] Escuchar en conjunto las 41 piezas nuevas y sus empalmes.
+Las dos sedes de cada fila comparten un tema instrumental original de dos pasajes. La primera empieza con A y cambia a B. La segunda invierte el orden. Las 46 pistas se pueden escuchar por separado en Música. La selección y la pelea usan el mismo reloj para animar el entorno. Los nombres de género describen la inspiración de cada pieza.
+
+| País | Ritmo | Sede y pasaje A | Sede y pasaje B |
+|---|---|---|---|
+| Canadá | Reel quebequense | [Château Frontenac](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-quebec) · La cuesta del reloj | [Harbourfront](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-toronto) · Torre entre la nieve |
+| Estados Unidos | Jump blues | [East River](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-newyork) · Jazz del elevado | [Golden Gate](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-goldengate) · Puente de cobre |
+| México | Son jalisciense | [El Zócalo](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-zocalo) · Campanas del valle | [Plaza de Armas](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-guadalajara) · Serenata tapatía |
+| Belice | Brukdown | [Fort George](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-belize) · Luz del muelle | [Ambergris Caye](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-sanpedro) · Bajo los cayos |
+| Costa Rica | Punto guanacasteco | [Teatro Nacional](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-sanjose) · Telón de marimba | [Parque Central](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-liberia) · Brisa de Guanacaste |
+| El Salvador | Xuc | [Plaza Barrios](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-sansalvador) · Volcán de fondo | [Parque Libertad](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-santaana) · Dos agujas |
+| Guatemala | Son de marimba | [Santa Catalina](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-antigua) · Bajo el arco | [Lago Petén Itzá](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-flores) · Orilla de jade |
+| Honduras | Punta | [Plaza Morazán](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-tegucigalpa) · Vuelta por los cerros | [Muelle histórico](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-laceiba) · Tambor del litoral |
+| Nicaragua | Palo de mayo | [La Catedral](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-leon) · Pasos en la plaza | [La bahía](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-bluefields) · Viento de mayo |
+| Panamá | Cumbia panameña | [Cinta Costera](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-panama) · Cristal del istmo | [Agua Clara](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-colon) · Turno de esclusas |
+| Antigua y Barbuda | Benna | [Heritage Quay](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-stjohns) · Pregón en el puerto | [El astillero](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-englishharbour) · Marea de bronce |
+| Bahamas | Junkanoo | [Bay Street](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-nassau) · Desfile de medianoche | [Port Lucaya](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-freeport) · Caracol de luz |
+| Barbados | Spouge | [Careenage](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-bridgetown) · Reloj de coral | [Esplanade](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-speightstown) · Vuelta al malecón |
+| Cuba | Son montuno | [El Capitolio](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-habana) · Son de la escalinata | [Parque Céspedes](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-santiagocuba) · Patio de oriente |
+| Dominica | Bouyon | [Old Market](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-roseau) · Mañana de mercado | [Cabrits](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-portsmouth) · Eco en la colina |
+| República Dominicana | Merengue | [Alcázar de Colón](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-santodomingo) · Patio de piedra | [El Monumento](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-santiagord) · Subida al Cibao |
+| Granada | Soca | [Carenage](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-stgeorges) · Vuelta del puerto | [El embarcadero](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-gouyave) · Viernes junto al mar |
+| Haití | Konpa | [Place Notre-Dame](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-caphaitien) · Dos torres al sol | [Paseo marítimo](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-jacmel) · Balcones de colores |
+| Jamaica | Ska | [Waterfront](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-kingston) · Bajo en la bahía | [Turtle Beach](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-ochorios) · Arena y contratiempo |
+| San Cristóbal y Nieves | String band | [The Circus](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-basseterre) · El reloj de la plaza | [Muelle de Nevis](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-charlestown) · Falda del volcán |
+| Santa Lucía | Kwadril | [Derek Walcott Sq.](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-castries) · Cuadrilla del parque | [Los Pitons](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-soufriere) · Doble cumbre |
+| San Vicente y las Granadinas | Ragga soca | [Bay Street](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-kingstown) · Ritmo de las arcadas | [Admiralty Bay](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-bequia) · Velas al viento |
+| Trinidad y Tobago | Calipso y soca | [Queen’s Park](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-portspain) · Vuelta a la sabana | [Fort King George](https://brokenbulb0.github.io/Politifighter/jugar/?vs=bucaram-milei-scarborough) · Última llamada |
+
+Las plazas reinterpretan rasgos urbanos y del paisaje en pixel art. Algunas referencias de arquitectura son [Château Frontenac](https://www.pc.gc.ca/apps/dfhd/page_nhs_eng.aspx?i=88184&id=676), el [centro de Ciudad de México](https://whc.unesco.org/en/list/412/), [Antigua Guatemala](https://whc.unesco.org/en/list/65/), la [Catedral de León](https://whc.unesco.org/en/list/1236/) y [Bridgetown](https://whc.unesco.org/en/list/1376/). Se dibujan durante la partida. La vista del escenario se desplaza en capas con el combate. El tránsito, las olas, las embarcaciones, el viento y el público usan el reloj de presentación. Reducir efectos detiene el movimiento ambiental.
+
+Sound generó 41 piezas de la ampliación sudamericana y los 23 temas de esta gira. Los bucles se ajustaron por similitud de energía y espectro, con fundido corto en el empalme y cuantización antes de la compresión MP3 a 48 kHz. El volumen de la música baja al entrar una voz o un K.O. y en pausa. La ganancia de cada voz se compensa durante la reproducción. Cada corte conserva su velocidad original. El navegador necesita un primer gesto. Perder el foco suspende el sonido.
+
+- [x] Comprobar la asignación de música y los cambios de ronda en las 70 sedes.
+- [x] Revisar las pistas sudamericanas y escuchar muestras de los 46 empalmes nuevos. Se recortaron tres pausas al final de los segundos pasajes de México, Barbados y Trinidad y Tobago.
 - [ ] Comparar altavoces y auriculares en dos teléfonos físicos, con voz, sin voz, a poca vida, durante el K.O. y al volver de compartir.
 - [ ] Revisar con músicos de cada localidad los acentos y la instrumentación de las nuevas sedes.
 

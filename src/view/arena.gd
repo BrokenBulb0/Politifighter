@@ -1,4 +1,5 @@
 extends RefCounted
+const Tour = preload("res://src/view/tour.gd")
 const Campaign = preload("res://src/modes/campaign.gd")
 const Body = preload("res://src/view/actors.gd")
 const B = preload("res://src/combat/bout.gd")
@@ -10,14 +11,14 @@ const W = "#fff8df"
 const GOLD = "#ffda44"
 const SKY = "#66f4f4"
 const RED = "#ff4933"
-const STAGES = ["quito", "mayo", "guayaquil", "obelisco", "lima", "brasilia", "santiago", "valparaiso", "montevideo", "colonia", "lapaz", "sucre", "rio", "cusco", "bogota", "cartagena", "caracas", "maracaibo", "asuncion", "encarnacion", "georgetown", "newamsterdam", "paramaribo", "nickerie"]
-const GENRES = ["Sanjuanito","Tango","Pasillo","Cumbia villera","Chicha","Bossa nova / Samba","Cueca","Cueca porteña","Candombe","Milonga","Caporales","Bailecito","Bossa nova","Chicha","Vallenato","Cumbia costeña","Joropo","Gaita zuliana","Polca paraguaya","Guarania","Calipso","Chutney soca","Kaseko","Kawina"]
-const NAMES = ["PLAZA GRANDE", "PLAZA DE MAYO", "MALECÓN", "OBELISCO", "PLAZA MAYOR", "CONGRESO NACIONAL", "LA MONEDA", "CERRO ALEGRE", "PLAZA INDEPENDENCIA", "EL FARO", "EL MIRADOR", "PLAZA 25 DE MAYO", "COPACABANA", "PLAZA DE ARMAS", "PLAZA DE BOLÍVAR", "TORRE DEL RELOJ", "EL SILENCIO", "LA CHINITA", "PALACIO DE LÓPEZ", "COSTANERA", "ST. GEORGE", "AYUNTAMIENTO", "PALACIO PRESIDENCIAL", "EL MUELLE"]
-const CITIES = ["QUITO  /  ECUADOR", "BUENOS AIRES  /  ARGENTINA", "GUAYAQUIL  /  ECUADOR", "BUENOS AIRES  /  ARGENTINA", "LIMA  /  PERÚ", "BRASILIA  /  BRASIL", "SANTIAGO  /  CHILE", "VALPARAÍSO  /  CHILE", "MONTEVIDEO  /  URUGUAY", "COLONIA  /  URUGUAY", "LA PAZ  /  BOLIVIA", "SUCRE  /  BOLIVIA", "RÍO DE JANEIRO  /  BRASIL", "CUSCO  /  PERÚ", "BOGOTÁ  /  COLOMBIA", "CARTAGENA  /  COLOMBIA", "CARACAS  /  VENEZUELA", "MARACAIBO  /  VENEZUELA", "ASUNCIÓN  /  PARAGUAY", "ENCARNACIÓN  /  PARAGUAY", "GEORGETOWN  /  GUYANA", "NEW AMSTERDAM  /  GUYANA", "PARAMARIBO  /  SURINAM", "NIEUW NICKERIE  /  SURINAM"]
+const STAGES = ["quito","mayo","guayaquil","obelisco","lima","brasilia","santiago","valparaiso","montevideo","colonia","lapaz","sucre","rio","cusco","bogota","cartagena","caracas","maracaibo","asuncion","encarnacion","georgetown","newamsterdam","paramaribo","nickerie","quebec","toronto","newyork","goldengate","zocalo","guadalajara","belize","sanpedro","sanjose","liberia","sansalvador","santaana","antigua","flores","tegucigalpa","laceiba","leon","bluefields","panama","colon","stjohns","englishharbour","nassau","freeport","bridgetown","speightstown","habana","santiagocuba","roseau","portsmouth","santodomingo","santiagord","stgeorges","gouyave","caphaitien","jacmel","kingston","ochorios","basseterre","charlestown","castries","soufriere","kingstown","bequia","portspain","scarborough"]
+const GENRES = ["Sanjuanito","Tango","Pasillo","Cumbia villera","Chicha","Bossa nova / Samba","Cueca","Cueca porteña","Candombe","Milonga","Caporales","Bailecito","Bossa nova","Chicha","Vallenato","Cumbia costeña","Joropo","Gaita zuliana","Polca paraguaya","Guarania","Calipso","Chutney soca","Kaseko","Kawina","Reel quebequense","Reel quebequense","Jump blues","Jump blues","Son jalisciense","Son jalisciense","Brukdown","Brukdown","Punto guanacasteco","Punto guanacasteco","Xuc","Xuc","Son de marimba","Son de marimba","Punta","Punta","Palo de mayo","Palo de mayo","Cumbia panameña","Cumbia panameña","Benna","Benna","Junkanoo","Junkanoo","Spouge","Spouge","Son montuno","Son montuno","Bouyon","Bouyon","Merengue","Merengue","Soca","Soca","Konpa","Konpa","Ska","Ska","String band","String band","Kwadril","Kwadril","Ragga soca","Ragga soca","Calipso y soca","Calipso y soca"]
+const NAMES = ["PLAZA GRANDE","PLAZA DE MAYO","MALECÓN","OBELISCO","PLAZA MAYOR","CONGRESO NACIONAL","LA MONEDA","CERRO ALEGRE","PLAZA INDEPENDENCIA","EL FARO","EL MIRADOR","PLAZA 25 DE MAYO","COPACABANA","PLAZA DE ARMAS","PLAZA DE BOLÍVAR","TORRE DEL RELOJ","EL SILENCIO","LA CHINITA","PALACIO DE LÓPEZ","COSTANERA","ST. GEORGE","AYUNTAMIENTO","PALACIO PRESIDENCIAL","EL MUELLE","CHÂTEAU FRONTENAC","HARBOURFRONT","EAST RIVER","GOLDEN GATE","EL ZÓCALO","PLAZA DE ARMAS","FORT GEORGE","AMBERGRIS CAYE","TEATRO NACIONAL","PARQUE CENTRAL","PLAZA BARRIOS","PARQUE LIBERTAD","SANTA CATALINA","LAGO PETÉN ITZÁ","PLAZA MORAZÁN","MUELLE HISTÓRICO","LA CATEDRAL","LA BAHÍA","CINTA COSTERA","AGUA CLARA","HERITAGE QUAY","EL ASTILLERO","BAY STREET","PORT LUCAYA","CAREENAGE","ESPLANADE","EL CAPITOLIO","PARQUE CÉSPEDES","OLD MARKET","CABRITS","ALCÁZAR DE COLÓN","EL MONUMENTO","CARENAGE","EL EMBARCADERO","PLACE NOTRE-DAME","PASEO MARÍTIMO","WATERFRONT","TURTLE BEACH","THE CIRCUS","MUELLE DE NEVIS","DEREK WALCOTT SQ.","LOS PITONS","BAY STREET","ADMIRALTY BAY","QUEEN’S PARK","FORT KING GEORGE"]
+const CITIES = ["QUITO  /  ECUADOR","BUENOS AIRES  /  ARGENTINA","GUAYAQUIL  /  ECUADOR","BUENOS AIRES  /  ARGENTINA","LIMA  /  PERÚ","BRASILIA  /  BRASIL","SANTIAGO  /  CHILE","VALPARAÍSO  /  CHILE","MONTEVIDEO  /  URUGUAY","COLONIA  /  URUGUAY","LA PAZ  /  BOLIVIA","SUCRE  /  BOLIVIA","RÍO DE JANEIRO  /  BRASIL","CUSCO  /  PERÚ","BOGOTÁ  /  COLOMBIA","CARTAGENA  /  COLOMBIA","CARACAS  /  VENEZUELA","MARACAIBO  /  VENEZUELA","ASUNCIÓN  /  PARAGUAY","ENCARNACIÓN  /  PARAGUAY","GEORGETOWN  /  GUYANA","NEW AMSTERDAM  /  GUYANA","PARAMARIBO  /  SURINAM","NIEUW NICKERIE  /  SURINAM","QUEBEC  /  CANADÁ","TORONTO  /  CANADÁ","NUEVA YORK  /  ESTADOS UNIDOS","SAN FRANCISCO  /  ESTADOS UNIDOS","CIUDAD DE MÉXICO  /  MÉXICO","GUADALAJARA  /  MÉXICO","CIUDAD DE BELICE  /  BELICE","SAN PEDRO  /  BELICE","SAN JOSÉ  /  COSTA RICA","LIBERIA  /  COSTA RICA","SAN SALVADOR  /  EL SALVADOR","SANTA ANA  /  EL SALVADOR","ANTIGUA GUATEMALA  /  GUATEMALA","FLORES  /  GUATEMALA","TEGUCIGALPA  /  HONDURAS","LA CEIBA  /  HONDURAS","LEÓN  /  NICARAGUA","BLUEFIELDS  /  NICARAGUA","PANAMÁ  /  PANAMÁ","COLÓN  /  PANAMÁ","SAINT JOHN’S  /  ANTIGUA Y BARBUDA","ENGLISH HARBOUR  /  ANTIGUA Y BARBUDA","NASÁU  /  BAHAMAS","FREEPORT  /  BAHAMAS","BRIDGETOWN  /  BARBADOS","SPEIGHTSTOWN  /  BARBADOS","LA HABANA  /  CUBA","SANTIAGO DE CUBA  /  CUBA","ROSEAU  /  DOMINICA","PORTSMOUTH  /  DOMINICA","SANTO DOMINGO  /  REPÚBLICA DOMINICANA","SANTIAGO DE LOS CABALLEROS  /  REPÚBLICA DOMINICANA","SAINT GEORGE’S  /  GRANADA","GOUYAVE  /  GRANADA","CAP-HAÏTIEN  /  HAITÍ","JACMEL  /  HAITÍ","KINGSTON  /  JAMAICA","OCHO RÍOS  /  JAMAICA","BASSETERRE  /  SAN CRISTÓBAL Y NIEVES","CHARLESTOWN  /  SAN CRISTÓBAL Y NIEVES","CASTRIES  /  SANTA LUCÍA","SOUFRIÈRE  /  SANTA LUCÍA","KINGSTOWN  /  SAN VICENTE Y LAS GRANADINAS","PORT ELIZABETH  /  SAN VICENTE Y LAS GRANADINAS","PUERTO ESPAÑA  /  TRINIDAD Y TOBAGO","SCARBOROUGH  /  TRINIDAD Y TOBAGO"]
 
-const TRACKS = ["quito","mayo","guayaquil","obelisco","lima","brasilia","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","selva","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina"]
-const MUSIC = ["menu","vals","title","victory","quito","andes","mayo","arrabal","guayaquil","rio","obelisco","villera","lima","selva","brasilia","samba","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina","maipo","pacifico","barrio","orilla","cumbre","patio","carioca","piedra","sabana","muralla","llanos","lago","lapacho","parana","demerara","berbice","rivier","nickerie"]
-const SECOND = ["andes","arrabal","rio","villera","selva","samba","maipo","pacifico","barrio","orilla","cumbre","patio","carioca","piedra","sabana","muralla","llanos","lago","lapacho","parana","demerara","berbice","rivier","nickerie"]
+const TRACKS = ["quito","mayo","guayaquil","obelisco","lima","brasilia","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","selva","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina","cana","canb","usaa","usab","mexa","mexb","blza","blzb","cria","crib","slva","slvb","gtma","gtmb","hnda","hndb","nica","nicb","pana","panb","atga","atgb","bhsa","bhsb","brba","brbb","cuba","cubb","dmaa","dmab","doma","domb","grda","grdb","htia","htib","jama","jamb","knaa","knab","lcaa","lcab","vcta","vctb","ttoa","ttob"]
+const MUSIC = ["menu","vals","title","victory","quito","andes","mayo","arrabal","guayaquil","rio","obelisco","villera","lima","selva","brasilia","samba","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina","maipo","pacifico","barrio","orilla","cumbre","patio","carioca","piedra","sabana","muralla","llanos","lago","lapacho","parana","demerara","berbice","rivier","nickerie","cana","canb","usaa","usab","mexa","mexb","blza","blzb","cria","crib","slva","slvb","gtma","gtmb","hnda","hndb","nica","nicb","pana","panb","atga","atgb","bhsa","bhsb","brba","brbb","cuba","cubb","dmaa","dmab","doma","domb","grda","grdb","htia","htib","jama","jamb","knaa","knab","lcaa","lcab","vcta","vctb","ttoa","ttob"]
+const SECOND = ["andes","arrabal","rio","villera","selva","samba","maipo","pacifico","barrio","orilla","cumbre","patio","carioca","piedra","sabana","muralla","llanos","lago","lapacho","parana","demerara","berbice","rivier","nickerie","canb","cana","usab","usaa","mexb","mexa","blzb","blza","crib","cria","slvb","slva","gtmb","gtma","hndb","hnda","nicb","nica","panb","pana","atgb","atga","bhsb","bhsa","brbb","brba","cubb","cuba","dmab","dmaa","domb","doma","grdb","grda","htib","htia","jamb","jama","knab","knaa","lcab","lcaa","vctb","vcta","ttob","ttoa"]
 
 static func display_type(title, size, style):
 	return style > 0 and (size >= 20 or title.to_upper() == title)
@@ -260,6 +261,13 @@ static func crowd(v, g, pan, seam):
 			bystander(v,g,0,step,x,foot,12+4*i,i == 0)
 
 static func stage(v, g, pan, faded=false):
+	if g.stage >= Tour.FIRST:
+		Tour.paint(v,g,g.stage,pan,0,0,false)
+		if faded:
+			v.box(-g.border,-g.above,640+2*g.border,360+g.above+g.below,"#090c24",0.55)
+		else:
+			crowd(v,g,pan,268)
+		return
 	var scene = STAGES[g.stage]
 	var t = 0 if g.cfg.calm else g.motion
 	var pad = g.border
@@ -952,7 +960,7 @@ static func indicators(v, g, positions, pan):
 		previous = label_position(x,label_y,g,points,previous)
 		x = previous[0]
 		label_y = previous[1]
-		var mark = "J1" if f.seat == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
+		var mark = "CPU 1" if f.seat == 0 and g.mode == "exhibition" else "J1" if f.seat == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
 		var color = GOLD if f.seat == 0 else SKY
 		if g.boxes:
 			boxes(v,g,f,pan)
@@ -1016,7 +1024,7 @@ static func hud(v, g):
 		if not g.presidents and f.id >= Body.STARS.size():
 			slant(v,edge if i == 0 else edge-131,53,131,14,4,INK,0.95)
 			v.label("Poderes de "+g.db[f.id].kit.short,edge+6*d,60,10,g.db[f.id].kit.light,-d,120,1)
-		var tag = "J1" if i == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
+		var tag = "CPU 1" if i == 0 and g.mode == "exhibition" else "J1" if i == 0 else ("J2" if g.mode in ["local","online"] else "CPU")
 		if g.live and i == g.seat:
 			tag = "TÚ "+tag
 		v.label(tag,origin+273*d,19,11,col,d,35,1)
@@ -1051,7 +1059,7 @@ static func hud(v, g):
 	if g.live and (g.room.net.stalled or s.phase == "done"):
 		slant(v,216,90,203,22,6,INK,0.97)
 		v.label("Confirmando resultado" if s.phase == "done" else "Esperando conexión…",320,101,13,GOLD,0,191,1)
-	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode not in ["tutorial","drill","training"]:
+	if s.phase == "fight" and g.screen != "replay" and not g.cfg.pad.touch and g.mode not in ["tutorial","drill","training","exhibition"]:
 		v.label(NAMES[g.stage]+"   /   R"+str(s.round),320,339,12,W,0,270,2)
 
 # A ring of light behind the last contact separates the two silhouettes.
@@ -1135,7 +1143,7 @@ static func round_banner(v,g):
 		elif s.winner >= 0 and s.pause_ticks <= win_start:
 			index = 3
 			age = win_start-s.pause_ticks
-			top = "GANA "+("J1" if s.winner == 0 else ("J2" if g.mode in ["local","online"] else "CPU"))
+			top = "GANA "+("CPU 1" if s.winner == 0 and g.mode == "exhibition" else "J1" if s.winner == 0 else ("J2" if g.mode in ["local","online"] else "CPU"))
 		announcement(v,g,top,index,age)
 		if s.phase == "intro" and s.round == 1 and s.pause_ticks >= 27:
 			slant(v,208,310,218,22,6,INK,0.96)
@@ -1230,7 +1238,10 @@ static func coach(v,g):
 		title = Lab.describe(g.db,a,a.move).to_upper()
 		var m = B.move_data(g.db,a)
 		tip = Lab.STATES.get(a.mode,"")+"   /   "+str(a.age)+" F"
-		if a.pad.assisted and a.chain in [1,2] and B.can_cancel(g.db,a,"mp" if a.chain == 1 else "hp"):
+		if a.move == "ap" and B.can_cancel(g.db,a,"ak",g.s.rules):
+			tip = "Patada aérea   /   "+("K" if pad.touch else g.cfg.keys[0][5])
+			color = SKY
+		elif a.pad.assisted and a.chain in [1,2] and B.can_cancel(g.db,a,"mp" if a.chain == 1 else "hp",g.s.rules):
 			tip = "Repite "+punch+" para encadenar"
 			color = SKY
 		elif a.hit and g.lab.result in ["Bloqueo","Preciso"]:

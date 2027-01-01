@@ -66,7 +66,7 @@ module.exports=async function testRooms(browser,base,capture,name){
     assert.match(await host.locator('#pickName').innerText(),/maduro/i);
     await wait(host,()=>document.querySelector('#pickFace').naturalWidth>0);
     await host.locator('#myFighter').selectOption('2');
-    assert.equal(await host.locator('#myPlace option').count(),24);
+    assert.equal(await host.locator('#myPlace option').count(),70);
     await host.locator('#myPlace').selectOption('23');
     assert.equal(await host.locator('#answerIn,#offerIn,#pasteReply').count(),0);
     await host.screenshot({path:path.join(capture,name+'-lobby.png')});

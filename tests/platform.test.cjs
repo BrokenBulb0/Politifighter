@@ -439,7 +439,7 @@ test('Soundtrack starts on gesture, changes cues, pauses on blur and resumes onl
   }
   let now=40;
   const ui=await shell(840,390,true,{}, {},{Audio,performance:{now:()=>now+=17}});
-  assert.equal(songs.length,51);assert.ok(songs.every(m=>m.paused&&m.loop));
+  assert.equal(songs.length,97);assert.ok(songs.every(m=>m.paused&&m.loop));
   ui.tap(12,15);ui.frames(25);assert.equal(ui.state().music,true);
   assert.equal(ui.state().track,'menu');assert.ok(songs.find(m=>m.src.endsWith('/menu.mp3')).volume>0.25);
   ui.tap(488,199);await flush();ui.frames(28);
@@ -471,4 +471,16 @@ test('Invites open on the first interactive frame, before secondary sheets finis
   release();await flush();ui.frames(3);
   assert.equal(ui.state().track,'menu');assert.ok(ui.state().music);
   assert.equal(ui.state().tier,2);
+});
+
+test('Exhibition link loads the requested cast and takes over on the last continent page',async()=>{
+  const location={protocol:'https:',hostname:'example.test',search:'?exhibicion=correa-moreno-scarborough',pathname:'/Politifighter/jugar/'};
+  const ui=await shell(844,390,true,{},{},{location});
+  ui.frames(115);
+  const panel=ui.nodes['#game'];
+  assert.equal(panel.dataset.screen,'fight');assert.equal(panel.dataset.match,'69/2/3/exhibition');
+  assert.match(panel['aria-label'],/FORT KING GEORGE.*Exhibición/);
+  ui.key('Escape');ui.frames(2);assert.equal(panel.dataset.screen,'pause');
+  ui.key('ArrowDown');ui.frames(2);ui.key('Enter');ui.frames(2);
+  assert.equal(panel.dataset.match,'69/2/3/cpu');
 });

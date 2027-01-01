@@ -1,5 +1,13 @@
 # Registro de pruebas
 
+## 1 de enero de 2027 · Movimiento, combate y nuevas sedes
+
+- Godot local 4.8 y destino web. Los 62 cruces coinciden en 10 695 puntos de control a lo largo de 136 024 pasos. Se mantienen los formatos de repetición 1 y 2.
+- Pruebas de defensa y bloqueo preciso en el aire, encadenamiento al impactar, fallo a distancia y bloqueo sin continuación. Exhibición con pausa, rotación y paso al control de J1.
+- Verificación de los 70 índices de escenario en las salas locales, las 97 pistas, las dos sedes por país, la última página incompleta, los límites de las miniaturas y el movimiento reducido.
+- Se revisaron las entradas y los empalmes de las 46 pistas nuevas. Se ajustaron tres finales con silencio. Duraciones superiores a diez segundos y comprobación de las muestras decodificadas.
+- Registro de seis combates en la versión de movimiento, 900 fotogramas en 30 segundos con sonido de los eventos del motor. Sigue pendiente la prueba en dispositivos físicos.
+
 ## 31 de diciembre de 2026 · Copas y música regional
 
 - Se validaron 21 grabaciones, sus huellas, duraciones y formas de onda. El pasaje de Lula se cotejó con la transcripción y los niveles del audio oficial. Se escucharon los 21 cortes seguidos y se volvieron a probar las salidas de Morales, Bolsonaro, Uribe y García tras recortar la sílaba siguiente o el ruido final. Sigue pendiente la escucha en teléfonos físicos.

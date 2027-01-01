@@ -21,7 +21,7 @@
   const extras=new Set(Object.keys(bundle.images).filter(k=>k.startsWith('sur')||k.startsWith('guardia')||k.startsWith('ultimas')));
   for(const id of Object.keys(bundle.atlas.motions))extras.add('actor-'+id);
   // Keep the extra full-size plazas off the mobile heap between visits.
-  for(const id of PF.arena.STAGES.slice(2))extras.add(id);
+  for(const id of PF.arena.STAGES.slice(2,PF.tour.FIRST))extras.add(id);
   const textures=PFTextures(bundle.images,mobile,extras);
   const audio={}, keys=new Set(), held=new Set();
   const listen=document.querySelector('#listen');
@@ -213,12 +213,13 @@
   }
   function draw(){
     if(loadingGate())return;
-    if(canvas.dataset.screen!==g.screen){
+    if(canvas.dataset.screen!==g.screen||canvas.dataset.match!==[g.stage,...g.pick,g.mode].join("/")){
+      canvas.dataset.match=[g.stage,...g.pick,g.mode].join("/");
       showUpgrade();
       canvas.dataset.screen=g.screen;
       if(g.screen==='fight'||g.screen==='ready'){
         const left=PF.actors.fighter(g,0).name,right=PF.actors.fighter(g,1).name;
-        const intro=g.screen==='ready'?'Pulsa Enter para combatir.':'Pulsa Escape para pausar.';
+        const intro=g.mode==='exhibition'?'Exhibición. Pulsa un botón de ataque para jugar o Escape para pausar.':g.screen==='ready'?'Pulsa Enter para combatir.':'Pulsa Escape para pausar.';
         canvas.setAttribute('aria-label',`Politifighter · ${left} contra ${right} en ${PF.arena.NAMES[g.stage]}. ${intro}`);
       }else{
         canvas.setAttribute('aria-label','Politifighter · '+g.screen+'. Usa flechas y Enter para elegir. Escape para volver o pausar.');
@@ -492,11 +493,15 @@
       if(location.search==='?energia')g.energy=true;
       if(location.search==='?america')A.action(g,'roster_page');
     }
-    const pair=/^\?(vs|practica)=([a-z]+)-([a-z]+)(?:-([a-z]+))?$/.exec(location.search);
+    if(location.search==='?exhibicion')A.exhibit(g);
+    const pair=/^\?(vs|practica|exhibicion)=([a-z]+)-([a-z]+)(?:-([a-z]+))?$/.exec(location.search);
     if(pair){
       const [left,right]=pair.slice(2,4).map(name=>g.db.findIndex(d=>d.kit.id===name));
       const plaza=PF.arena.STAGES.indexOf(pair[4]);
-      if(left>=0&&right>=0&&(!pair[4]||plaza>=0))A.matchup(g,left,pair[1]==='practica',plaza,right);
+      if(left>=0&&right>=0&&(!pair[4]||plaza>=0)){
+        if(pair[1]==='exhibicion')A.exhibit(g,left,right,plaza>=0?plaza:0);
+        else A.matchup(g,left,pair[1]==='practica',plaza,right);
+      }
     }
     if(location.search==='?copas')A.action(g,'events');
     const radio=/^\?musica(?:=([a-z]+))?$/.exec(location.search);
@@ -514,11 +519,11 @@
       if(hero<0)A.action(g,'mode','campaign');
       else A.action(g,'cover',hero);
     }
-    const duel=/^\?(duelo|combate)=([a-z]+)(?:-(quito|mayo|guayaquil|obelisco|lima|brasilia|santiago|valparaiso|montevideo|colonia|lapaz|sucre|rio|cusco|bogota|cartagena|caracas|maracaibo|asuncion|encarnacion|georgetown|newamsterdam|paramaribo|nickerie))?$/.exec(location.search);
+    const duel=/^\?(duelo|combate)=([a-z]+)(?:-([a-z]+))?$/.exec(location.search);
     if(duel){
       const lead=duel[2]==='quito'?0:duel[2]==='mayo'?1:g.db.findIndex(d=>d.kit.id===duel[2]);
       const stage=PF.arena.STAGES.indexOf(duel[3]||duel[2]);
-      if(lead>=0&&(!duel[3]||!PF.arena.STAGES.includes(duel[2]))){
+      if(lead>=0&&(!duel[3]||stage>=0&&!PF.arena.STAGES.includes(duel[2]))){
         A.matchup(g,lead,duel[1]==='duelo',stage);
       }
     }
@@ -538,7 +543,7 @@
     // The title and matchup screens need the current stage and two stances.
     // Load portraits next so selecting fighters can overlap the final FX sheets.
     const title=entry==='home',preview=entry==='ready';
-    const first=title||preview?[PF.arena.STAGES[g.stage],'plaza-life','broadcast',
+    const first=title||preview?[...(g.stage<PF.tour.FIRST?[PF.arena.STAGES[g.stage]]:[]),'plaza-life','broadcast',
       'actor-bucaram','actor-milei',...(title?['logo']:PF.actors.duel(g)?g.pick.filter(n=>n<4).map(n=>'duel-'+g.db[n].kit.id):[])]:reading()?g.db.slice(0,4).map(d=>d.kit.id):textures.keys;
     const optional=PF.screens.extra_art(g).filter(k=>extras.has(k));
     for(const k of optional)retained.add(k);

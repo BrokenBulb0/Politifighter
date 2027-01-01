@@ -97,7 +97,7 @@ def bundle(script, tracks, art, offline=False):
     rules = script.encode() + (ROOT/"data/league.json").read_bytes()
     # The deployed service accepts six slots. Each page is a separate match
     # configuration, negotiated before either participant can take the guest seat.
-    package["roomRules"] = [hashlib.sha256(rules + bytes([page])).hexdigest()[:16] for page in range(4)]
+    package["roomRules"] = [hashlib.sha256(rules + bytes([page])).hexdigest()[:16] for page in range(12)]
     package["rules"] = package["roomRules"][0]
     return script + "\nglobalThis.PF_ASSETS=" + json.dumps(package,ensure_ascii=False,separators=(",",":")) + ";\n"
 
@@ -116,7 +116,7 @@ def publish_text(dest, text):
 def build():
     script = compile_game()
     tracks = {}
-    for name in ["menu","vals","title","victory","quito","andes","mayo","arrabal","guayaquil","rio","obelisco","villera","lima","selva","brasilia","samba","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina","maipo","pacifico","barrio","orilla","cumbre","patio","carioca","piedra","sabana","muralla","llanos","lago","lapacho","parana","demerara","berbice","rivier","nickerie"]:
+    for name in ["menu","vals","title","victory","quito","andes","mayo","arrabal","guayaquil","rio","obelisco","villera","lima","selva","brasilia","samba","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina","maipo","pacifico","barrio","orilla","cumbre","patio","carioca","piedra","sabana","muralla","llanos","lago","lapacho","parana","demerara","berbice","rivier","nickerie","cana","canb","usaa","usab","mexa","mexb","blza","blzb","cria","crib","slva","slvb","gtma","gtmb","hnda","hndb","nica","nicb","pana","panb","atga","atgb","bhsa","bhsb","brba","brbb","cuba","cubb","dmaa","dmab","doma","domb","grda","grdb","htia","htib","jama","jamb","knaa","knab","lcaa","lcab","vcta","vctb","ttoa","ttob"]:
         for ext in ("mp3","wav"):
             asset = "assets/audio/music/" + name + "." + ext
             if (ROOT / asset).exists():

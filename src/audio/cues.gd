@@ -84,7 +84,7 @@ static func output_gain(sample,level,effects):
 	return 0.36*bus*level*trim/1000000.0
 
 static func queue(g, name, tone=0):
-	g.sounds.append([name,TONE[tone],100])
+	g.sounds.append([name,TONE[tone%TONE.size()],100])
 
 static func event(g, e, actor, weight):
 	var pos = 0

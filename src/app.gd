@@ -38,7 +38,7 @@ static func create(data, atlas, mobile=false):
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"highlights":[],"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"book_id":0,"hero":-1,"card_focus":0,"highlight":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"goal_hits":0,"ladder":[],"bracket":[],"parallel_bout":{},"cup_scores":[],"section":0,
-		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"duck":0,"track_id":0,"disc_from":"home","menu_music":false,"generation":0,"archive":0,
+		"exhibit":{},"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"duck":0,"track_id":0,"disc_from":"home","menu_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"body_test":false,"study":{},"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
 static func restore(g,saved):
@@ -103,6 +103,9 @@ static func go(g, screen, focus=0):
 		g.room = {}
 		g.mode = "cpu"
 	if screen == "home":
+		if g.mode == "exhibition":
+			g.mode = "cpu"
+			g.exhibit = {}
 		g.menu_music = true
 		g.hero = -1
 		g.players = [-1,-1]
@@ -210,8 +213,9 @@ static func start(g):
 	g.lab = Lab.init()
 	g.rewind.clear()
 	g.boxes = false
-	g.cfg.played = true
-	g.dirty = true
+	if g.mode != "exhibition":
+		g.cfg.played = true
+		g.dirty = true
 	go(g,"fight")
 	if g.mode == "tutorial":
 		place_lesson(g)
@@ -672,6 +676,55 @@ static func cinema_rate(g):
 		return 0.52+0.48*phase*phase*phase
 	return 1.0
 
+# A live, local one-round showcase. Both sides submit normal controller
+# masks. The short opening demonstrates a signature before both CPUs take over.
+static func exhibit(g, left=0, right=1, venue=0):
+	if g.live or not J.bounded(left,0,g.db.size()-1) or not J.bounded(right,0,g.db.size()-1) or not J.bounded(venue,0,Arena.STAGES.size()-1):
+		return
+	g.mode = "exhibition"
+	g.players = [-1,-1]
+	g.pick = [left,right]
+	g.stage = venue
+	g.presidents = true
+	g.expanded = true
+	g.energy = false
+	g.series = 0
+	g.seat = 0
+	g.exhibit = {"ai":AI.init(),"elapsed":0}
+	start(g)
+	g.s.pause_ticks = 42
+	g.s.fighters[0].x = 1190
+	g.s.fighters[1].x = 1882
+	g.s.fighters[0].meter = 100
+	g.s.fighters[1].meter = 72
+
+static func next_show(g):
+	# 17 and 13 are coprime with the two catalogue sizes.
+	exhibit(g,(g.pick[0]+17)%g.db.size(),(g.pick[1]+17)%g.db.size(),(g.stage+13)%Arena.STAGES.size())
+
+static func show_tick(g):
+	var s = g.s
+	if s.phase == "done" or s.round > 1:
+		next_show(g)
+		return
+	var a = 0
+	var b = 0
+	if s.phase == "fight":
+		var n = g.exhibit.elapsed
+		if n < 23:
+			a = C.R if n < 17 else 0
+			b = C.L if n < 17 else 0
+		elif n == 23:
+			a = C.X
+		elif n > 64:
+			a = AI.choose(g.exhibit.ai,s,g.db,0,2)
+			b = AI.choose(g.cpu,s,g.db,1,2)
+		g.exhibit.elapsed += 1
+	if B.motion_tick(s):
+		g.motion += 1
+	B.step(s,g.db,a,b)
+	update_view(g)
+
 static func tick(g, p1, p2):
 	g.time += 1
 	g.wipe = maxi(0,g.wipe-1)
@@ -691,6 +744,12 @@ static func tick(g, p1, p2):
 		return
 	if g.resume > 0:
 		g.resume -= 1
+		return
+	if g.mode == "exhibition":
+		if p1 != 0:
+			action(g,"challenge")
+		else:
+			show_tick(g)
 		return
 	if g.live:
 		linked_tick(g,p1|T.read(g.touch))
@@ -850,6 +909,10 @@ static func action(g, act, arg: Variant=0):
 		go(g,"events")
 	elif act == "resume_run" and arg in ["cup","survival"] and cfg[arg].size() == 5:
 		prepare_run(g,arg,cfg[arg])
+	elif act == "exhibit" and g.screen == "home":
+		exhibit(g,0,1,g.stage)
+	elif act == "show_next" and g.mode == "exhibition":
+		next_show(g)
 	elif act == "quick":
 		var id = int(g.time/3.0)%g.db.size()
 		matchup(g,id,false,int(g.time/11.0)%Arena.STAGES.size(),(id+1+int(g.time/7.0)%(g.db.size()-1))%g.db.size())
@@ -927,8 +990,9 @@ static func action(g, act, arg: Variant=0):
 				g.ladder = [foe,(arg+8)%g.db.size(),(arg+17)%g.db.size()]
 				g.pick[1] = g.ladder[0]
 			go(g,"stage",g.stage%6)
-	elif act == "next_plaza" and g.screen == "stage":
-		g.stage_page = (g.stage_page+1)%4
+	elif act in ["next_plaza","prev_plaza"] and g.screen == "stage":
+		var pages = int((Arena.STAGES.size()+5)/6.0)
+		g.stage_page = (g.stage_page+pages+(1 if act == "next_plaza" else -1))%pages
 		g.focus = 0
 	elif act == "stage" and J.bounded(arg,0,Arena.STAGES.size()-1):
 		g.stage = arg
@@ -941,6 +1005,7 @@ static func action(g, act, arg: Variant=0):
 	elif act == "start":
 		start(g)
 	elif act == "challenge":
+		g.exhibit = {}
 		g.mode = "cpu"
 		start(g)
 	elif act == "warmup":
@@ -1335,6 +1400,14 @@ static func pointer(g, phase, finger, x, y, is_touch):
 			g.haptic = pad.vibration
 		return
 	if g.screen == "fight":
+		if g.mode == "exhibition":
+			if phase == 1:
+				var choice = hit_index(g,x,y)
+				if choice >= 0:
+					activate(g,choice)
+				elif y < 70:
+					pause(g)
+			return
 		if phase == 1 and g.mode == "training" and g.lab.open:
 			var panel_button = hit_index(g,x,y)
 			if panel_button >= 0 and (not g.cfg.pad.touch or T.nearest(T.layout(g.cfg.pad,g.margin),x,y) == -1):

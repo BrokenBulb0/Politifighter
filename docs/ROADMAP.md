@@ -3,12 +3,12 @@
 ## Pendientes de dirección artística y sonora
 
 - [ ] **Milei**. Usar como referencia la [posesión del 10 de diciembre de 2023](https://www.revistagente.com/lifestyle/los-detalles-del-look-presidencial-de-javier-milei-en-su-asuncion/) y el [detalle del vestuario](https://www.parati.com.ar/news/el-look-regular-fit-que-eligio-javier-milei-para-su-traspaso-de-mando-presidencial/). Redibujar el traje gris grafito, la camisa celeste, la corbata gris oscuro, las solapas, el pantalón y los zapatos. Revisar la silueta de perfil, el movimiento de la chaqueta y el parecido entre retrato, selección y combate. Conservar la estética General Ancap como alternativa.
-- [x] **Banda sonora en 8 bits**. 33 bucles instrumentales entre portada, menú, sala, las 24 sedes y celebración. [Arreglos y pruebas](ART_AUDIO.md#música-por-escenario).
+- [x] **Banda sonora en 8 bits**. 97 bucles instrumentales entre portada, menú, sala, las 70 sedes y celebración. [Arreglos y pruebas](ART_AUDIO.md#música-por-escenario).
 - [x] **Sede y ronda**. Buenos Aires alterna tango y cumbia villera según la plaza. Brasilia pasa de bossa nova a samba en la segunda ronda. Quito lleva sanjuanito, Guayaquil pasillo y Lima chicha.
 - [x] **Sala de un enlace**. J2 elige personaje, pulsa **Unirme** y confirma. La conexión HTTPS funciona con WebRTC desactivado en las pruebas locales.
 - [ ] **Audio de poderes**. Revisar los [125 poderes y sus cortes actuales](PODERES.md). Buscar momentos ridículos o insólitos protagonizados por el propio dirigente, con «¡Y ahora!» como referencia. Verificar la grabación íntegra, la cita, el contexto y los permisos. Mantener el efecto si falta un corte adecuado. Probar a ciegas, con repeticiones y con subtítulos antes de aprobarlos.
-- [ ] **Combate**. Dar un plan y respuestas propias a cada CPU, probar cancelación de combos, defensa en el aire y mezcla musical según el asalto. Medir en móviles.
-- [ ] **Rivalidades y escenarios**. Hay 12 retos y 24 sedes. Revisar referencias locales, variedad de público y motivos de cada rivalidad con músicos de la región.
+- [ ] **Combate**. La CPU puede confirmar el golpe antes de encadenar otro en el aire. La guardia aérea y el cambio de música por asalto están activos. Medir el balance con personas y en teléfonos físicos.
+- [ ] **Rivalidades y escenarios**. Hay 12 retos y 70 sedes. Revisar referencias locales, variedad de público y motivos de cada rivalidad con músicos de la región.
 - [x] **Ver K.O.** Reproducir el tramo final desde el resultado y conservar la pelea completa.
 
 ## Primera versión · Sesión extraordinaria
@@ -17,7 +17,7 @@ El primer lote se concentra en Abdalá Bucaram, Javier Milei, Rafael Correa y Le
 
 ### Selección y campaña
 
-Los modos locales y la sala web permiten jugar con los 25 luchadores. Ya hay 25 biografías, 29 etapas, 87 capítulos y 24 plazas. Revisar cada ruta con lectores locales, contrastar sus [fuentes](SOURCES.md#historia-jugable) y ampliar la cobertura de cada época.
+Los modos locales y la sala web permiten jugar con los 25 luchadores. Ya hay 25 biografías, 29 etapas, 87 capítulos y 70 plazas. Revisar cada ruta con lectores locales, contrastar sus [fuentes](SOURCES.md#historia-jugable) y ampliar la cobertura de cada época.
 
 ### Expansión de desarrollo
 
@@ -30,7 +30,7 @@ Las fichas de los doce países sudamericanos ya aparecen en la selección, los e
 | Alta | Parecido de los 25 participantes | Conservar resultados de revisores independientes por persona y época. Volver a dibujar los rasgos que se confundan |
 | Alta | Animación humana | Preparar más dibujos para las técnicas que comparten poses en las 23 hojas nuevas. Revisar expresiones, entrada, guardias, gestos, impactos, victoria y derrota antes de aprobar |
 | Alta | Experiencia móvil | Probar con ambos pulgares en equipos Android y iOS físicos. Registrar pulsaciones accidentales, latencia, temperatura, memoria, regularidad de cuadros y visibilidad en cada perfil |
-| Alta | Música y mezcla | Comprobar los 33 temas en altavoces de teléfonos físicos, auriculares, cambios de salida y al volver de compartir. |
+| Alta | Música y mezcla | Comprobar los 97 temas en altavoces de teléfonos físicos, auriculares, cambios de salida y al volver de compartir. |
 | Media | Balance | Combinar partidas entre personas, análisis de aperturas y repeticiones con pruebas de CPU. Comprobar que la defensa y el movimiento vencen a los patrones repetitivos |
 | Media | Distribución | Repetir instalación, actualización, guardado e interrupciones en equipos físicos. Completar firma y revisión de cada tienda con credenciales de su propietario |
 
@@ -40,7 +40,7 @@ Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](.
 
 ## Producto completo
 
-- Profundizar en las 21 biografías de una sola etapa. Probar la recuperación de Supervivencia y Torneo entre duelos en teléfonos físicos. El cuadro del torneo usa un sorteo determinista para resolver los demás cruces.
+- Profundizar en las 21 biografías de una sola etapa. Probar la recuperación de Supervivencia y Torneo entre duelos en teléfonos físicos. El cuadro conserva los marcadores de los duelos simulados entre CPU.
 - La navegación principal ya permite elegir español, inglés, portugués, francés y neerlandés. Completar los textos de campaña, las ayudas, el HUD y los diálogos de salas. Comprobar diacríticos, longitud de títulos y ayudas de mando.
 - Medir las salas de un enlace en dos celulares físicos en distintas operadoras, con Wi-Fi y datos móviles, y verificar el regreso desde la aplicación donde se comparte. Comparar latencia directa y por servidor.
 - Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.

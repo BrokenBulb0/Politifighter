@@ -14,7 +14,7 @@ El [servicio de salas](../service/rooms.mjs) recibe la versión de reglas, los p
 
 ## Sedes y recuperación
 
-J1 elige entre 24 plazas. El cliente conserva los seis puestos de escenario del servicio. Agrupa el catálogo en cuatro páginas y asigna a cada página su propia versión de reglas. El enlace incluye la página cuando hace falta. Ambos clientes reconstruyen el mismo escenario antes de iniciar el combate. Una página incorrecta se rechaza antes de reservar el puesto.
+J1 elige entre 70 plazas. El cliente conserva los seis puestos de escenario del servicio. Agrupa el catálogo en doce páginas de hasta seis sedes y asigna a cada página su propia versión de reglas. El enlace incluye la página cuando hace falta. Ambos clientes reconstruyen el mismo escenario antes de iniciar el combate. Una página incorrecta se rechaza antes de reservar el puesto.
 
 Después de dos fallos seguidos de la ruta HTTPS sin un canal directo activo, la partida se pausa. El cliente sigue intentando la conexión durante hasta un minuto desde el primer fallo. Ambos jugadores deben confirmar para seguir. El regreso de la red adelanta la siguiente consulta. Mantén la pestaña abierta.
 

@@ -3,6 +3,7 @@ const Words = preload("res://src/ui/words.gd")
 const Campaign = preload("res://src/modes/campaign.gd")
 const Cast = preload("res://src/view/actors.gd")
 const A = preload("res://src/view/arena.gd")
+const Tour = preload("res://src/view/tour.gd")
 const Drill = preload("res://src/combat/drill.gd")
 const Lab = preload("res://src/combat/training.gd")
 const TestPad = preload("res://src/input/calibration.gd")
@@ -19,7 +20,7 @@ const SKY = "#66f4f4"
 const LEVELS = ["Suave","Media","Intensa"]
 const PROFILES = ["Casual","Clásico","Personalizado"]
 const QUALITY = ["Bajo","Medio","Alto","Ultra"]
-const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","online":"Sala privada","training":"Entrenamiento","tutorial":"Tutorial","cup":"Torneo","survival":"Supervivencia","arcade":"Arcade","campaign":"Historia"}
+const MODES = {"exhibition":"Exhibición","drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","online":"Sala privada","training":"Entrenamiento","tutorial":"Tutorial","cup":"Torneo","survival":"Supervivencia","arcade":"Arcade","campaign":"Historia"}
 const LESSONS = ["Avanza con la guardia","Eleva tu guardia","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
 const HINTS = ["Desliza la palanca a un lado","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
 const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
@@ -123,6 +124,7 @@ static func home(v, g):
 	button(v,g,49,151,246,34,"INVITAR A UN AMIGO" if g.can_link else "DUELO AL AZAR","invite" if g.can_link else "quick",0,true)
 	button(v,g,511,274,97,32,"Música","radio")
 	button(v,g,505,144,101,35,"Copas","events")
+	button(v,g,111,303,101,30,"Ver pelea","exhibit")
 	v.box(-g.border,340,640+2*g.border,20+g.below,INK)
 	v.label(str(g.db.size())+" "+word(g,"LUCHADORES")+"    /    "+str(A.STAGES.size())+" "+word(g,"ESCENARIOS"),13,350,10,LI,-1,315,1)
 	v.label(word(g,"TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC"),625,350,10,GOLD,1,245,1)
@@ -222,12 +224,19 @@ static func stage_screen(v, g):
 	header(v,g,"Elige escenario",Cast.fighter(g,0).short+"    VS    "+Cast.fighter(g,1).short)
 	for cell in range(6):
 		var i = 6*g.stage_page+cell
+		if i >= A.STAGES.size():
+			break
 		var x = 20+(cell%3)*203
 		var y = 64+int(cell/3.0)*111
 		var focus = hot(g,x-2,y-2,197,104,"stage",i)
 		var accent = GOLD if focus else "#474e73"
 		v.box(x-3,y-3,199,106,accent)
-		v.image(A.STAGES[i],[],x,y,193,100,false,1.0 if focus else 0.83)
+		if i < Tour.FIRST:
+			v.image(A.STAGES[i],[],x,y,193,100,false,1.0 if focus else 0.83)
+		else:
+			Tour.paint(v,g,i,0,x,y,true)
+			if not focus:
+				v.box(x,y,193,100,INK,0.17)
 		var tag = 27+A.GENRES[i].length()*6
 		A.slant(v,x,y,tag,17,-4,INK,0.94)
 		v.box(x+5,y+6,2,6,SKY)
@@ -245,7 +254,8 @@ static func stage_screen(v, g):
 		button(v,g,25,297,123,38,"CPU  ·  "+word(g,LEVELS[g.cfg.level]),"adjust",["level",1])
 	else:
 		v.label(Cast.fighter(g,0).name+"   VS   "+Cast.fighter(g,1).name,26,316,12,W,-1,119,1)
-	button(v,g,166,297,130,38,word(g,"Más sedes")+"  "+str(g.stage_page+1)+"/4","next_plaza")
+	button(v,g,157,297,40,38,"‹","prev_plaza")
+	button(v,g,202,297,99,38,str(g.stage_page+1)+" / "+str(int((A.STAGES.size()+5)/6.0))+"   ›","next_plaza")
 	button(v,g,311,297,148,38,PROFILES[g.cfg.pad.profile],"adjust",["profile",1])
 	button(v,g,482,297,127,38,"Volver","back")
 
@@ -275,6 +285,12 @@ static func performance_panel(v,g):
 
 static func paused(v, g):
 	overlay(v,g,"PAUSA",word(g,MODES[g.mode])+"   /   "+A.NAMES[g.stage])
+	if g.mode == "exhibition":
+		button(v,g,171,102,294,36,"Continuar","pause",0,true)
+		button(v,g,171,145,294,36,"Jugar este duelo","challenge")
+		button(v,g,171,188,294,36,"Siguiente duelo","show_next")
+		button(v,g,171,231,294,36,"Menú","home")
+		return
 	if g.cfg.fps and g.report.size() == 2 and g.mode not in ["drill","tutorial"]:
 		performance_panel(v,g)
 	if g.live:
@@ -572,7 +588,53 @@ const SONGS = {
 	"demerara": ["Demerara","Guyana  /  Calipso"],
 	"berbice": ["Sobre el Berbice","Guyana  /  Chutney soca"],
 	"rivier": ["Aan de rivier","Surinam  /  Kaseko"],
-	"nickerie": ["Noche en Nickerie","Surinam  /  Kawina"]
+	"nickerie": ["Noche en Nickerie","Surinam  /  Kawina"],
+	"cana": ["La cuesta del reloj","Canadá  /  Reel quebequense"],
+	"canb": ["Torre entre la nieve","Canadá  /  Reel quebequense"],
+	"usaa": ["Jazz del elevado","Estados Unidos  /  Jump blues"],
+	"usab": ["Puente de cobre","Estados Unidos  /  Jump blues"],
+	"mexa": ["Campanas del valle","México  /  Son jalisciense"],
+	"mexb": ["Serenata tapatía","México  /  Son jalisciense"],
+	"blza": ["Luz del muelle","Belice  /  Brukdown"],
+	"blzb": ["Bajo los cayos","Belice  /  Brukdown"],
+	"cria": ["Telón de marimba","Costa Rica  /  Punto guanacasteco"],
+	"crib": ["Brisa de Guanacaste","Costa Rica  /  Punto guanacasteco"],
+	"slva": ["Volcán de fondo","El Salvador  /  Xuc"],
+	"slvb": ["Dos agujas","El Salvador  /  Xuc"],
+	"gtma": ["Bajo el arco","Guatemala  /  Son de marimba"],
+	"gtmb": ["Orilla de jade","Guatemala  /  Son de marimba"],
+	"hnda": ["Vuelta por los cerros","Honduras  /  Punta"],
+	"hndb": ["Tambor del litoral","Honduras  /  Punta"],
+	"nica": ["Pasos en la plaza","Nicaragua  /  Palo de mayo"],
+	"nicb": ["Viento de mayo","Nicaragua  /  Palo de mayo"],
+	"pana": ["Cristal del istmo","Panamá  /  Cumbia panameña"],
+	"panb": ["Turno de esclusas","Panamá  /  Cumbia panameña"],
+	"atga": ["Pregón en el puerto","Antigua y Barbuda  /  Benna"],
+	"atgb": ["Marea de bronce","Antigua y Barbuda  /  Benna"],
+	"bhsa": ["Desfile de medianoche","Bahamas  /  Junkanoo"],
+	"bhsb": ["Caracol de luz","Bahamas  /  Junkanoo"],
+	"brba": ["Reloj de coral","Barbados  /  Spouge"],
+	"brbb": ["Vuelta al malecón","Barbados  /  Spouge"],
+	"cuba": ["Son de la escalinata","Cuba  /  Son montuno"],
+	"cubb": ["Patio de oriente","Cuba  /  Son montuno"],
+	"dmaa": ["Mañana de mercado","Dominica  /  Bouyon"],
+	"dmab": ["Eco en la colina","Dominica  /  Bouyon"],
+	"doma": ["Patio de piedra","República Dominicana  /  Merengue"],
+	"domb": ["Subida al Cibao","República Dominicana  /  Merengue"],
+	"grda": ["Vuelta del puerto","Granada  /  Soca"],
+	"grdb": ["Viernes junto al mar","Granada  /  Soca"],
+	"htia": ["Dos torres al sol","Haití  /  Konpa"],
+	"htib": ["Balcones de colores","Haití  /  Konpa"],
+	"jama": ["Bajo en la bahía","Jamaica  /  Ska"],
+	"jamb": ["Arena y contratiempo","Jamaica  /  Ska"],
+	"knaa": ["El reloj de la plaza","San Cristóbal y Nieves  /  String band"],
+	"knab": ["Falda del volcán","San Cristóbal y Nieves  /  String band"],
+	"lcaa": ["Cuadrilla del parque","Santa Lucía  /  Kwadril"],
+	"lcab": ["Doble cumbre","Santa Lucía  /  Kwadril"],
+	"vcta": ["Ritmo de las arcadas","San Vicente y las Granadinas  /  Ragga soca"],
+	"vctb": ["Velas al viento","San Vicente y las Granadinas  /  Ragga soca"],
+	"ttoa": ["Vuelta a la sabana","Trinidad y Tobago  /  Calipso y soca"],
+	"ttob": ["Última llamada","Trinidad y Tobago  /  Calipso y soca"]
 }
 
 static func radio(v,g):
@@ -1026,9 +1088,9 @@ static func extra_art(g):
 	elif g.screen in ["cover","chapter"]:
 		add_art(g,needed,g.book_id,false)
 	if g.screen == "stage":
-		for i in range(maxi(2,g.stage_page*6),g.stage_page*6+6):
+		for i in range(maxi(2,g.stage_page*6),mini(Tour.FIRST,g.stage_page*6+6)):
 			needed[A.STAGES[i]] = true
-	elif g.stage >= 2 and g.screen in ["home","fight","pause","result","replay","story","calibrate","edit","ready"]:
+	elif g.stage >= 2 and g.stage < Tour.FIRST and g.screen in ["home","fight","pause","result","replay","story","calibrate","edit","ready"]:
 		needed[A.STAGES[g.stage]] = true
 	if g.presidents and g.screen in ["ready","fight","pause","result","replay","story","chapter","calibrate"]:
 		for id in g.pick:
@@ -1087,6 +1149,12 @@ static func draw(v, g):
 	elif screen in ["fight","pause","result"]:
 		A.draw(v,g)
 		if screen == "fight":
+			if g.mode == "exhibition":
+				button(v,g,14,312,100,36,"Menú","home")
+				button(v,g,121,312,103,36,"Pausa","pause")
+				button(v,g,231,312,192,36,"Jugar este duelo","challenge",0,true)
+				button(v,g,431,312,193,36,"Siguiente duelo","show_next")
+				return
 			if g.mode == "tutorial":
 				lesson(v,g)
 			if g.mode == "drill":

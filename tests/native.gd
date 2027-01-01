@@ -478,6 +478,8 @@ func check_score(source):
 		check(song != null and song.get_length() >= 10.0,"Missing score "+id)
 	for i in range(cues.size()):
 		App.matchup(g,2,true,i,3)
+		App.draw(self,g)
+		check(g.sounds[-1][1]>0,"Venue entrance pitch")
 		check(App.track(g) == cues[i],"Training music")
 		g.s.round = 2
 		check(App.track(g) == App.Arena.SECOND[i] and App.track(g) != cues[i],"Second round music")

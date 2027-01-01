@@ -83,7 +83,7 @@ static func history(dest,rows,count):
 			continue
 		if src.mode not in ["local","cpu","arcade","online","campaign","cup","survival"] or not J.bounded(src.get("win",-1),0,1):
 			continue
-		if not J.bounded(src.get("a",-1),0,count-1) or not J.bounded(src.get("b",-1),0,count-1) or not J.bounded(src.get("arena",-1),0,23):
+		if not J.bounded(src.get("a",-1),0,count-1) or not J.bounded(src.get("b",-1),0,count-1) or not J.bounded(src.get("arena",-1),0,69):
 			continue
 		if not vector(src.get("p",0),2) or not J.bounded(src.p[0],0,2) or not J.bounded(src.p[1],0,2):
 			continue
@@ -108,7 +108,7 @@ static func restore(cfg,saved):
 	copy_fields(cfg,saved,["calm","fps","subtitles","played","waltz"],CFG_RANGE)
 	for mode in ["cup","survival"]:
 		var row = saved.get(mode,[])
-		if vector(row,5) and J.bounded(row[0],0,24) and J.bounded(row[1],0,23) and J.bounded(row[2],0,2 if mode == "cup" else 23) and J.bounded(row[3],0,2) and typeof(row[4]) == TYPE_BOOL:
+		if vector(row,5) and J.bounded(row[0],0,24) and J.bounded(row[1],0,69) and J.bounded(row[2],0,2 if mode == "cup" else 23) and J.bounded(row[3],0,2) and typeof(row[4]) == TYPE_BOOL:
 			cfg[mode] = row.duplicate()
 	if not cfg.cup.is_empty():
 		var expected = [0,3,4][cfg.cup[2]]

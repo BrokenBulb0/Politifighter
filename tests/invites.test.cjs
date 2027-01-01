@@ -114,7 +114,7 @@ test('Room version mismatch and interruption before the guest joins',async()=>{
 
 test('Every arena works on the six-slot relay, and the wrong page cannot claim a seat',async()=>{
   const api=await server();
-  for(let i=0;i<24;i++){
+  for(let i=0;i<70;i++){
     const host=device(api);
     host.el('myPlace').value=String(i);
     await host.enter();await host.el('copyLink').onclick();

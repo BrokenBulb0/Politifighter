@@ -1,10 +1,18 @@
 # Arquitectura de ejecución
 
+## Exhibición, salto y cámara
+
+La exhibición usa `Bout.step` con dos canales de entrada. Tras una apertura preparada, dos instancias de la CPU resuelven el asalto. La rotación avanza 17 posiciones en el plantel y 13 en las sedes. El botón para jugar inicia un encuentro normal con la misma pareja, la misma plaza y medidores a cero. Se puede entrar con `?exhibicion` o `?exhibicion=correa-moreno-zocalo`.
+
+La versión 3 de las reglas admite defensa aérea explícita y paso de puño aéreo a patada si conectó el golpe. El diario conserva las reglas 1 y 2. La presentación de las 23 definitivas regionales usa secuencias de inicio, contacto y recuperación sobre las hojas aportadas. El primer contacto se alinea con cada golpe simulado.
+
+`Tour.paint` genera los escenarios 24 a 69 con figuras geométricas en capas, paleta local y movimiento. Utiliza la misma función en la miniatura del selector y en la partida. La cámara y la animación ambiental quedan fuera del estado de red. Los primeros 24 escenarios conservan sus texturas.
+
 ## Sedes, radio y copas
 
-Los índices de las seis primeras sedes siguen siendo compatibles con las salas privadas. Arena define el catálogo, la correspondencia de pistas y los seis cambios de ronda. La radio y las voces son parte de la presentación. La música y la atenuación temporal quedan fuera de los datos de repetición. El archivo de voces incluye huellas de los 21 WAV y la forma de onda se genera con `tools/voice_clip.py`.
+Los índices de las seis primeras sedes siguen siendo compatibles con las salas privadas. Arena define el catálogo, la correspondencia de pistas y los cambios de ronda de las 70 sedes. La radio y las voces son parte de la presentación. La música y la atenuación temporal quedan fuera de los datos de repetición. El archivo de voces incluye huellas de los 21 WAV y la forma de onda se genera con `tools/voice_clip.py`.
 
-Torneo y Supervivencia guardan por separado el participante, la sede inicial, el índice del duelo, el nivel inicial y la modalidad de energía. Al reanudar se vuelve a construir el mismo orden de rivales. Abandonar un duelo permite volver al inicio de ese combate. Los resultados de los otros cruces del cuadro se determinan con el orden del sorteo. No se simulan partidas adicionales en segundo plano.
+Torneo y Supervivencia guardan por separado el participante, la sede inicial, el índice del duelo, el nivel inicial y la modalidad de energía. Al reanudar se vuelve a construir el mismo orden de rivales. Abandonar un duelo permite volver al inicio de ese combate. Los tres cuartos y la semifinal ajenos al jugador se resuelven en la misma simulación con dos CPU y una semilla por cruce. El cuadro guarda los marcadores.
 
 ## Un paso de combate
 
@@ -86,13 +94,13 @@ El [manifiesto de voces](../references/voice.json) registra quién habla, el int
 
 Cada entrada mantiene su `roster_id` original. Los primeros cuatro índices conservan el orden de la versión anterior. El resto agrupa 21 participantes con su propia movilidad, decisiones de CPU, efectos, sonidos y ajustes de contacto. Los golpes sucesivos consumen partes del daño del movimiento. Los campos de agarre, alcance y contragolpe los lee la simulación a 60 Hz. La configuración y las repeticiones se revalidan con la longitud real de la plantilla.
 
-Ambos motores consultan `Screens.extra_art` antes de dibujar. El menú regional añade seis láminas de retratos y seis de figuras, independientemente de la calidad. En combate se liberan las figuras de la selección y se conservan las caras del marcador, los dos atlas de los luchadores y las descargas de los dos puestos. Compartir una lámina no duplica memoria. El navegador bloquea el avance mientras llega un recurso necesario y restablece la entrada al atravesar ese límite. Las láminas originales quedan intactas. Los recortes de rostro y cuerpo se guardan en coordenadas de origen y se adaptan proporcionalmente al destino.
+Ambos motores consultan `Screens.extra_art` antes de dibujar. El selector añade seis láminas de retratos y solicita la hoja de movimientos del luchador resaltado. En web la carga deja libre la selección y libera hojas que ya no están a la vista. En combate se liberan las figuras de la selección y se conservan las caras del marcador, los dos atlas de los luchadores y las descargas de los dos puestos. Compartir una lámina no duplica memoria. El navegador bloquea el avance mientras llega un recurso necesario y restablece la entrada al atravesar ese límite. Las láminas originales quedan intactas. Los recortes de rostro y cuerpo se guardan en coordenadas de origen y se adaptan proporcionalmente al destino.
 
 El [archivo de investigación](../tools/portraits.py) prepara dos ediciones a partir del mismo inventario. La pública contiene los enlaces y usa las ilustraciones del juego. Se comprueba en el manifiesto de Pages. La local usa los binarios de consulta verificados por su huella. Su ZIP se crea fuera de `builds/web` y no entra en la PWA ni en Godot.
 
 ## Dos formas de presentar el combate
 
-`presidents` se conserva en historial, repetición y práctica. Las repeticiones antiguas siguen leyendo `players` y el crédito del poder prestado. El combate animado es la presentación inicial en las 625 parejas. El campo `energy` conserva la elección en cada repetición. Si falta en una grabación antigua de presidentes se recupera la presentación que correspondía a esa pareja. Con el duelo de energía activo, `Arena.delegates` registra dos figuras fijas de cuerpo entero en sus puestos. No dependen de la cámara, del tiempo, de la fase de la acción ni de las coordenadas del ataque. `Arena.field` presenta la energía que mueve cada jugador. Su núcleo, altura y borde de guardia se derivan de la misma posición y cajas que consulta `Bout`. Los tiempos, daños y comandos permanecen compartidos. Las salas transmiten los mismos índices. Cada prueba a ciegas de cuerpo reúne a la figura de la galería y su rival. La vista solicita una hoja a la vez. Los ensayos aíslan al personaje y restauran la modalidad anterior al volver.
+`presidents` se conserva en historial, repetición y práctica. Las repeticiones antiguas siguen leyendo `players` y el crédito del poder prestado. El combate animado es la presentación inicial en las 625 parejas. El campo `energy` conserva la elección en cada repetición. Si falta en una grabación antigua de presidentes se recupera la presentación que correspondía a esa pareja. En el duelo de energía, `Arena.delegates` mantiene los apoyos en sus puestos y utiliza los fotogramas de ataque, salto, guardia, impacto, caída y victoria de cada luchador. `Arena.field` presenta la energía que mueve cada jugador. Su núcleo, altura y borde de guardia se derivan de la misma posición y cajas que consulta `Bout`. Los tiempos, daños y comandos permanecen compartidos. Las salas transmiten los mismos índices. Cada prueba a ciegas de cuerpo reúne a la figura de la galería y su rival. La vista solicita una hoja a la vez. Los ensayos aíslan al personaje y restauran la modalidad anterior al volver.
 
 ### Lanzamiento y último golpe
 
@@ -104,7 +112,7 @@ Los gestos 81 a 89 se comparten entre agarre normal, cambio de lado y K.O. El re
 
 Los seis modos reutilizan la cuadrícula de 25 y los mismos puntos de entrada táctil. La sala muestra el retrato recortado del atlas del jugador y su técnica definitiva. Solo **Prestar poderes** sustituye el repertorio. Los índices 0 y 1 de las arenas se mantienen para las repeticiones. Los índices 2 a 5 corresponden a Guayaquil, Obelisco, Lima y Brasilia. El selector necesita las cuatro texturas adicionales. El combate libera las que deja de usar.
 
-`App.track` comparte la selección de diez piezas de 8 bits con Godot y el navegador. La lista de escenarios identifica seis pistas. Brasilia cambia a samba desde la segunda ronda. La simulación de red solo muestra cambios de ronda confirmados. Cada repetición recupera su sede y ronda. Portada, vals y celebración completan el repertorio. `App.score_gain` atenúa la pausa, las voces del archivo y el K.O. La sala usa el vals a menor volumen. Los archivos entran en la caché y el HTML local.
+`App.track` selecciona la música de la sede y la ronda confirmada. El repertorio de 97 pistas incluye portada, menú, vals y celebración. `App.score_gain` atenúa la música en pausa, durante las citas y al cerrar el asalto. Los archivos entran en la caché y el HTML local.
 
 `App.cinema_rate` espacia los pasos de presentación del golpe final sin cambiar el registro de comandos. Las salas privadas conservan el reloj de red. La lente de K.O. actúa sobre el mundo, y el marcador y los controles permanecen anclados. La carga de cada poder sigue el ancla corporal, la descarga usa el alcance real y las estelas se desactivan con movimiento reducido.
 

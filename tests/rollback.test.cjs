@@ -160,7 +160,7 @@ test('Pause interrupts both players, consent can be withdrawn and abandonment do
 
 test('An invalid invitation, forged command, premature acknowledgement or disagreement fails closed',()=>{
   const first=A.create(league,atlas);
-  for(const invite of [[0,league.kits.length,2,0,true,true],[2,0,1,0,true,true],[1,0,1,24,true,true],[1,0,1,-1,true,true],[0,0,1,1,true,0]]){
+  for(const invite of [[0,league.kits.length,2,0,true,true],[2,0,1,0,true,true],[1,0,1,70,true,true],[1,0,1,-1,true,true],[0,0,1,1,true,0]]){
     assert.equal(A.join(first,...invite),false);
   }
   for(const packet of [false,{},null,['i',1.5,4],['i',1,C.ALL+1],['ack',13],['check',120,'?'],['ready',1],['hold',0],['ready',null],['end',1,'abc']]){

@@ -10,7 +10,7 @@ function PFRooms(g,bundle,actions){
   const share=el('shareLink'),copy=el('copyLink'),fallback=el('fallbackLink');
   const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
   // Six server slots per page. Bind the page to the rules for both peers.
-  const invitation=/^#duelo=([a-f0-9]{32})(?:[.]([1-3]))?$/.exec(location.hash||'');
+  const invitation=/^#duelo=([a-f0-9]{32})(?:[.]([1-9]|1[01]))?$/.exec(location.hash||'');
   const pageSize=6,guestPage=Number(invitation?.[2]||0);
   for(const [i,name] of PF.arena.NAMES.entries()){
     place.add(new Option(name+' · '+PF.arena.CITIES[i].split('/')[0].trim(),String(i)));

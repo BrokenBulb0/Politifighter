@@ -1624,7 +1624,7 @@ test('Every pair hears the music of the venue in either order, including round c
 
 test('Menu, arena and celebration cues, visual transitions and slow KO run independently of simulation',()=>{
   const g=make();
-  assert.equal(Object.keys(PF_ASSETS.tracks).length,51);
+  assert.equal(Object.keys(PF_ASSETS.tracks).length,97);
   assert.equal(A.track(g),'title');assert.ok(!draw(g).some(o=>/galería/i.test(o[1])));
   press(g,'mode','local');assert.equal(A.track(g),'menu');assert.ok(g.wipe>0);
   wait(g,16);assert.equal(g.wipe,0);
@@ -1756,10 +1756,10 @@ test('A timeout offers the full replay and never labels it a KO',()=>{
   press(g,'home');assert.equal(g.highlights.length,0);
 });
 
-test('The four venue pages cover two stages per country, each with the right score',()=>{
+test('The twelve venue pages cover two stages per country, each with the right score',()=>{
   const counts={};
-  assert.equal(new Set(PF.arena.TRACKS).size,24);
-  for(let i=0;i<24;i++){
+  assert.equal(new Set(PF.arena.TRACKS).size,70);
+  for(let i=0;i<70;i++){
     const g=make();
     press(g,'mode','local');press(g,'fighter',7);press(g,'fighter',24);
     for(let p=0;p<Math.floor(i/6);p++)press(g,'next_plaza');
@@ -1774,7 +1774,7 @@ test('The four venue pages cover two stages per country, each with the right sco
       assert.equal(PF.screens.SONGS[track][1].split('/')[0].trim().toUpperCase(),country);
     }
   }
-  assert.equal(Object.keys(counts).length,12);
+  assert.equal(Object.keys(counts).length,35);
   assert.ok(Object.values(counts).every(n=>n===2));
 });
 
@@ -1794,7 +1794,7 @@ test('The radio covers every track and remembers the menu choice without overrid
 test('Cups and survival preserve separate runs and terminate on defeat or the final victory',()=>{
   function begin(g,mode){
     A.go(g,'home');press(g,'events');press(g,'mode',mode);press(g,'fighter',21);
-    for(let i=0;i<3&&g.stage_page!==0;i++)press(g,'next_plaza');
+    for(let i=0;i<12&&g.stage_page!==0;i++)press(g,'next_plaza');
     press(g,'stage',0);assert.equal(g.screen,'fixture');
   }
   function finish(g,winner){
@@ -1860,4 +1860,62 @@ test('CPU cup bracket runs the combat engine and restores the exact winners and 
   const final=make();A.restore(final,h.cfg);press(final,'events');press(final,'resume_run','cup');
   assert.equal(final.pick[1],A.qualifiers(h)[1+Math.floor(h.cup_scores[3]/2)]);
   assert.notEqual(final.pick[1],h.pick[1]);draw(final);
+});
+
+test('Exhibition uses real inputs, pauses and lets J1 start the matchup without polluting history',()=>{
+  const g=make(),cfg=structuredClone(g.cfg);press(g,'exhibit');
+  assert.equal(g.screen,'fight');assert.equal(g.mode,'exhibition');
+  const poses=new Set(),cues=new Set();
+  for(let t=0;t<340;t++){
+    A.tick(g,0,0);const f=g.s.fighters[0];
+    poses.add(PF.actors.pose(g,f));
+    for(const [name] of g.sounds.splice(0))cues.add(name);
+    if(t%23===0)draw(g);
+  }
+  assert.ok(cues.has('ahora')&&poses.size>10);
+  assert.ok(g.s.fighters.some(f=>f.hp<1000));
+  A.back(g);assert.equal(g.screen,'pause');
+  const frame=g.s.ticks;A.tick(g,0,0);assert.equal(g.s.ticks,frame);
+  press(g,'show_next');assert.equal(g.screen,'fight');assert.equal(g.stage,13);
+  const seen=new Set();
+  for(let i=0;i<25;i++){
+    seen.add(g.pick[0]);g.s.phase='done';A.tick(g,0,0);
+    draw(g);assert.ok(PF_ASSETS.tracks[A.track(g)]);
+  }
+  assert.equal(seen.size,25);
+  assert.equal(g.tape.ticks,0);assert.deepEqual(g.cfg,cfg);
+  const ids=[...g.pick],stage=g.stage;
+  A.pointer(g,1,8,326,331,true);
+  assert.equal(g.mode,'cpu');assert.deepEqual(g.pick,ids);assert.equal(g.stage,stage);
+  assert.deepEqual(g.s.fighters.map(f=>f.meter),[0,0]);assert.equal(g.cfg.history.length,0);
+});
+
+test('Continental stages animate on the game clock, keep thumbnails inside cards and respect calm mode',()=>{
+  const g=make(),country=new Set(require('../data/roster.json').map(r=>r.country.toUpperCase()));
+  assert.deepEqual(new Set(PF.arena.CITIES.map(k=>k.split('/')[1].trim())),country);
+  A.go(g,'stage');press(g,'prev_plaza');
+  assert.equal(g.stage_page,11);draw(g);
+  assert.equal(g.hot.filter(b=>b[4]==='stage').length,4);
+  press(g,'next_plaza');assert.equal(g.stage_page,0);
+  function paint(i,time,small){
+    g.motion=time;
+    let out=[];
+    PF.tour.paint(new Proxy({},{get:(_,key)=>(...args)=>out.push([key,...args])}),g,i,0,0,0,small);
+    return out;
+  }
+  for(let i=24;i<70;i++){
+    g.cfg.calm=false;
+    assert.notDeepEqual(paint(i,0,false),paint(i,68,false));
+    for(const [op,...args] of paint(i,77,true)){
+      let bounds=[];
+      if(op==='poly')bounds=args[0];
+      if(op==='oval')bounds=[args[0]-args[2],args[1]-args[3],args[0]+args[2],args[1]+args[3]];
+      if(op==='box')bounds=[args[0],args[1],args[0]+args[2],args[1]+args[3]];
+      assert.ok(bounds.every((n,j)=>n>=0&&n<=(j%2?100:193)),i+' '+op+' '+bounds);
+    }
+    g.cfg.calm=true;
+    assert.deepEqual(paint(i,0,false),paint(i,88,false));
+    A.matchup(g,0,true,i,1);
+    assert.ok(g.sounds.every(([,pitch])=>Number.isFinite(pitch)));
+  }
 });

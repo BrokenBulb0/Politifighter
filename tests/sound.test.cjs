@@ -143,13 +143,13 @@ test('Effects, voices and ambience use independent levels in both audio adapters
   assert.equal(g.duck,g.db[0].kit.phrase_frames);
 });
 
-test('All 24 opening tracks are distinct recordings and appear in the radio',()=>{
+test('All 70 opening tracks are distinct recordings and appear in the radio',()=>{
   const tracks=PF.arena.TRACKS;
-  assert.equal(tracks.length,24);
+  assert.equal(tracks.length,70);
   const hashes=tracks.map(name=>{
     assert.ok(PF.arena.MUSIC.includes(name));
     return createHash('sha256').update(fs.readFileSync('assets/audio/music/'+name+'.mp3')).digest('hex');
   });
-  assert.equal(new Set(hashes).size,24);
+  assert.equal(new Set(hashes).size,70);
   assert.deepEqual([...new Set(PF.arena.MUSIC)].sort(),Object.keys(PF.screens.SONGS).sort());
 });
