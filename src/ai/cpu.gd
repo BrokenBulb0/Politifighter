@@ -5,6 +5,10 @@ static func roll(s, n):
 	s.seed = int((s.seed * 48271) % 2147483647)
 	return s.seed % n
 
+# Recovery between decisions, in simulation ticks. All inputs still go
+# through the same command reader, with the same hit and damage windows.
+const TEMPO = [-6,-7,-5,-7,2,1,-6,8,-4,3,0,0,1,2,8,0,-7,3,1,1,0,-3,3,3,8]
+
 static func init():
 	return {"wait":0, "held":0, "last":0}
 
@@ -27,7 +31,7 @@ static func choose(bot, s, db, seat, level):
 	var kit = db[a.id].kit
 	var style = kit.id
 	var plan = kit.get("brain",{})
-	bot.wait = [16,9,5][level]+roll(s,6)
+	bot.wait = maxi(2,[16,9,5][level]+roll(s,6)+TEMPO[a.id])
 	bot.held = 0
 	var danger = b.mode == "startup" or b.mode == "active" or s.shots.size() > 0
 	if danger and roll_by < [18,48,74][level] and (gap < 142 or b.move == "super" or s.shots.size() > 0):
@@ -56,9 +60,13 @@ static func choose(bot, s, db, seat, level):
 	if kit.has("brain"):
 		if gap <= 60 and not danger and b.stun == 0 and b.y == 0 and roll_by < plan.throwrate:
 			return C.THROW
-		if gap > 86 and gap < plan.range and s.shots.is_empty() and roll_by < plan.aggression:
+		if gap > (148 if plan.style == "space" else 86) and gap < plan.range and s.shots.is_empty() and roll_by < plan.aggression:
 			return C.S if plan.favored == 0 else C.S | front
-		if plan.style == "space" and gap < 100 and roll_by > 79 and not danger:
+		if plan.style == "space" and gap >= 80 and gap <= 145 and not danger and roll_by < 56:
+			return C.S | front
+		if plan.style == "space" and gap < 80 and roll_by > 79 and not danger:
+			if gap < 61:
+				return C.THROW | back
 			bot.held = back
 			return back
 		if plan.style == "wall" and gap > 72 and gap < 104 and roll_by < 36:
@@ -67,6 +75,14 @@ static func choose(bot, s, db, seat, level):
 			return C.P
 		if plan.style == "tactical" and gap > 64 and gap < 126 and roll_by >= 75:
 			return C.S | back
+	if style == "milei" and gap < 91 and not danger and roll_by < 41:
+		return C.S
+	if style == "moreno" and gap > 76 and gap < 129 and roll_by < 52:
+		return C.S | front
+	if style == "correa" and gap > 87 and gap < 186 and roll_by < 48:
+		return C.S | front
+	if style == "bucaram" and gap > 78 and gap < 147 and roll_by < 45:
+		return C.S | front
 	if gap > 108:
 		if style == "correa" and gap > 151 and roll_by < 37 and s.shots.size() == 0:
 			return C.S
