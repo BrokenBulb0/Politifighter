@@ -509,7 +509,41 @@ static func credits(v, g):
 	button(v,g,259,304,183,38,"Archivo sonoro","voices")
 	button(v,g,477,306,132,34,"Volver","back",0,true)
 
-const SONGS = {"milonga": ["A la luz del faro", "Uruguay  /  Milonga"], "puerto": ["Subida al cerro", "Chile  /  Cueca porteña"], "menu": ["Sesión extraordinaria", "Menú  /  Apertura"], "vals": ["La mesa directiva", "Menú  /  Vals"], "title": ["Primera plana", "Portada"], "victory": ["Mayoría absoluta", "Victoria"], "andes": ["El pregón", "Ecuador  /  Sanjuanito"], "quito": ["Plaza Grande", "Ecuador  /  Sanjuanito"], "rio": ["Río Guayas", "Ecuador  /  Pasillo"], "guayaquil": ["El Malecón", "Ecuador  /  Pasillo"], "mayo": ["Casa Rosada", "Argentina  /  Tango"], "arrabal": ["Último corte", "Argentina  /  Tango"], "obelisco": ["Noche en el Obelisco", "Argentina  /  Cumbia villera"], "villera": ["La tribuna", "Argentina  /  Cumbia villera"], "lima": ["Plaza Mayor", "Perú  /  Chicha"], "selva": ["Luces del Cusco", "Perú  /  Chicha"], "brasilia": ["Las curvas de Brasilia", "Brasil  /  Bossa nova"], "ipanema": ["Olas de Río", "Brasil  /  Bossa nova"], "samba": ["Segunda vuelta", "Brasil  /  Samba"], "cueca": ["Vuelta en La Moneda", "Chile  /  Cueca"], "candombe": ["Llamadas del Sur", "Uruguay  /  Candombe"], "caporales": ["Altura", "Bolivia  /  Caporales"], "vallenato": ["La torre del reloj", "Colombia  /  Vallenato"], "joropo": ["Contrapunteo", "Venezuela  /  Joropo"], "polca": ["La costanera", "Paraguay  /  Polca paraguaya"], "calypso": ["La hora de la plaza", "Guyana  /  Calipso"], "kaseko": ["La ribera", "Surinam  /  Kaseko"]}
+const SONGS = {
+	"menu": ["Sesión extraordinaria","Menú  /  Apertura"],
+	"vals": ["La mesa directiva","Menú  /  Vals"],
+	"title": ["Primera plana","Portada"],
+	"victory": ["Mayoría absoluta","Victoria"],
+	"quito": ["Plaza Grande","Ecuador  /  Sanjuanito"],
+	"andes": ["El pregón","Ecuador  /  Sanjuanito"],
+	"mayo": ["Casa Rosada","Argentina  /  Tango"],
+	"arrabal": ["Último corte","Argentina  /  Tango"],
+	"guayaquil": ["El Malecón","Ecuador  /  Pasillo"],
+	"rio": ["Río Guayas","Ecuador  /  Pasillo"],
+	"obelisco": ["Noche en el Obelisco","Argentina  /  Cumbia villera"],
+	"villera": ["La tribuna","Argentina  /  Cumbia villera"],
+	"lima": ["Plaza Mayor","Perú  /  Chicha"],
+	"selva": ["Luces del Cusco","Perú  /  Chicha"],
+	"brasilia": ["Las curvas de Brasilia","Brasil  /  Bossa nova"],
+	"samba": ["Segunda vuelta","Brasil  /  Samba"],
+	"cueca": ["Vuelta en La Moneda","Chile  /  Cueca"],
+	"puerto": ["Subida al cerro","Chile  /  Cueca porteña"],
+	"candombe": ["Llamadas del Sur","Uruguay  /  Candombe"],
+	"milonga": ["A la luz del faro","Uruguay  /  Milonga"],
+	"caporales": ["Altura","Bolivia  /  Caporales"],
+	"bailecito": ["Pasos de Sucre","Bolivia  /  Bailecito"],
+	"ipanema": ["Olas de Río","Brasil  /  Bossa nova"],
+	"vallenato": ["Desde el balcón","Colombia  /  Vallenato"],
+	"costena": ["Ronda en la muralla","Colombia  /  Cumbia costeña"],
+	"joropo": ["Contrapunteo","Venezuela  /  Joropo"],
+	"gaita": ["Relámpago del lago","Venezuela  /  Gaita zuliana"],
+	"polca": ["Bajo los lapachos","Paraguay  /  Polca paraguaya"],
+	"guarania": ["Orillas del Paraná","Paraguay  /  Guarania"],
+	"calypso": ["La hora de la plaza","Guyana  /  Calipso"],
+	"chutney": ["Mercado del Berbice","Guyana  /  Chutney soca"],
+	"kaseko": ["La ribera","Surinam  /  Kaseko"],
+	"kawina": ["Tambores del muelle","Surinam  /  Kawina"]
+}
 
 static func radio(v,g):
 	header(v,g,"Radio 8 bits","PISTA  "+str(g.track_id+1)+"   /   "+str(A.MUSIC.size()))

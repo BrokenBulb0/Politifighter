@@ -1624,7 +1624,7 @@ test('Every pair hears the music of the venue in either order, including round c
 
 test('Menu, arena and celebration cues, visual transitions and slow KO run independently of simulation',()=>{
   const g=make();
-  assert.equal(Object.keys(PF_ASSETS.tracks).length,27);
+  assert.equal(Object.keys(PF_ASSETS.tracks).length,33);
   assert.equal(A.track(g),'title');assert.ok(!draw(g).some(o=>/galería/i.test(o[1])));
   press(g,'mode','local');assert.equal(A.track(g),'menu');assert.ok(g.wipe>0);
   wait(g,16);assert.equal(g.wipe,0);
@@ -1758,6 +1758,7 @@ test('A timeout offers the full replay and never labels it a KO',()=>{
 
 test('The four venue pages cover two stages per country, each with the right score',()=>{
   const counts={};
+  assert.equal(new Set(PF.arena.TRACKS).size,24);
   for(let i=0;i<24;i++){
     const g=make();
     press(g,'mode','local');press(g,'fighter',7);press(g,'fighter',24);

@@ -250,7 +250,9 @@
   const sampleCache=new Map(),routes=new Map(),voices=new Set();
   let previewNode=null;
   function sound(name,speed,level,position=0){
-    if(!ac||!g.cfg.sound||!bundle.effects[name])return;
+    if(!ac||!bundle.effects[name])return;
+    const gain=PF.cues.output_gain(name,level,g.cfg.sound);
+    if(gain<=0)return;
     if(ac.state!=='running'){
       // A keyboard activation can arrive before resume() resolves.
       if(ac.state==='suspended'&&g.screen==='voices'&&g.listening&&name===g.db[g.listen_id].kit.voice){
@@ -288,7 +290,7 @@
       const old=voices.values().next().value;
       old.stop();voices.delete(old);
     }
-    volume.gain.value=0.36*g.cfg.sound*level/10000*((PF.cues.VOICE_GAIN[name]??100)/100);
+    volume.gain.value=gain;
     node.connect(volume);volume.connect(routes.get(position));
     node.onended=()=>{voices.delete(node);node.disconnect();volume.disconnect()};
     if(g.screen==='voices'&&name===g.db[g.listen_id].kit.voice){
@@ -483,7 +485,12 @@
       if(left>=0&&right>=0&&(!pair[4]||plaza>=0))A.matchup(g,left,pair[1]==='practica',plaza,right);
     }
     if(location.search==='?copas')A.action(g,'events');
-    if(location.search==='?musica')A.action(g,'radio');
+    const radio=/^\?musica(?:=([a-z]+))?$/.exec(location.search);
+    if(radio){
+      A.action(g,'radio');
+      const index=PF.arena.MUSIC.indexOf(radio[1]);
+      if(index>=0)g.track_id=index;
+    }
     if(location.search==='?controles'){
       A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
     }
@@ -545,7 +552,7 @@
     boot.hidden=true;
     // A shared link can open before the browser allows Web Audio. Start the
     // voiced demonstration only after a gesture, without consuming the hit.
-    if(listen&&g.mode==='drill'&&g.drill.slot===4&&g.db[g.guide].kit.voice&&g.cfg.voice&&g.cfg.sound){
+    if(listen&&g.mode==='drill'&&g.drill.slot===4&&g.db[g.guide].kit.voice&&g.cfg.voice){
       listen.textContent='OÍR «'+g.db[g.guide].kit.phrase.toUpperCase()+'»';
       promptDemo=true;listen.hidden=false;
       listen.addEventListener('click',beginDemo);

@@ -1,9 +1,9 @@
 # Changelog
 
-## 31 de diciembre de 2026 · Cambios locales
+## 31 de diciembre de 2026 · Música regional y copas
 
-- 24 escenarios, 27 pistas, selección de música desde Inicio y dos temas de menú.
-- Nueva voz «Mudança!» de Lula con crédito del Arquivo da Câmara dos Deputados. Compensación por grabación y reducción de música durante las voces.
+- 24 escenarios con entradas musicales distintas, 33 pistas, selección de música desde Inicio y dos temas de menú.
+- Nueva voz «Mudança!» de Lula con crédito del Arquivo da Câmara dos Deputados. Compensación por grabación y reducción de música durante las voces. Volúmenes independientes para voces, música, ambiente y efectos.
 - Copas, Supervivencia, 12 rivalidades, sedes de campaña y ajustes de reacción de la CPU.
 - El acceso de las salas privadas sigue limitado a las seis sedes del servicio desplegado.
 

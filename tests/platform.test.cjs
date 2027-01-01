@@ -439,7 +439,7 @@ test('Soundtrack starts on gesture, changes cues, pauses on blur and resumes onl
   }
   let now=40;
   const ui=await shell(840,390,true,{}, {},{Audio,performance:{now:()=>now+=17}});
-  assert.equal(songs.length,27);assert.ok(songs.every(m=>m.paused&&m.loop));
+  assert.equal(songs.length,33);assert.ok(songs.every(m=>m.paused&&m.loop));
   ui.tap(12,15);ui.frames(25);assert.equal(ui.state().music,true);
   assert.equal(ui.state().track,'menu');assert.ok(songs.find(m=>m.src.endsWith('/menu.mp3')).volume>0.25);
   ui.tap(488,199);await flush();ui.frames(28);

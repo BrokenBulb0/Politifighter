@@ -57,7 +57,7 @@ if __name__=="__main__":
     countries = "arg bol bra chl col ecu guy pry per sur ury ven".split()
     required.extend(f"assets/fighters/{country}-{i}/combate.{art}"
                     for country in countries for i in range(1, 4 if country == "ecu" else 3))
-    required.extend(f"assets/audio/music/{track}.mp3" for track in ["andes","arrabal","brasilia","calypso","candombe","caporales","cueca","guayaquil","ipanema","joropo","kaseko","lima","mayo","menu","milonga","obelisco","polca","puerto","quito","rio","samba","selva","title","vallenato","vals","victory","villera"])
+    required.extend(f"assets/audio/music/{track}.mp3" for track in ["menu","vals","title","victory","quito","andes","mayo","arrabal","guayaquil","rio","obelisco","villera","lima","selva","brasilia","samba","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina"])
     required.extend(f"assets/stages/{scene}.{art}" for scene in ("ecu/quito","arg/mayo","ecu/guayaquil","arg/obelisco","per/lima","bra/brasilia"))
     required.extend(f"assets/stages/sur/{scene}.{art}" for scene in ["santiago", "valparaiso", "montevideo", "colonia", "lapaz", "sucre", "rio", "cusco", "bogota", "cartagena", "caracas", "maracaibo", "asuncion", "encarnacion", "georgetown", "newamsterdam", "paramaribo", "nickerie"])
     required.extend(["capturas/godot-mayo.png", "capturas/godot-impact.png", "capturas/godot-fight.png", "capturas/duelos.mp4", f"assets/fx/gritos.{art}"])

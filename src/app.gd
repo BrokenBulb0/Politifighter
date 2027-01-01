@@ -187,6 +187,7 @@ static func matchup(g, leader, training=false, plaza=-1, rival=-1):
 		go(g,"ready")
 
 static func start(g):
+	g.duck = 0
 	g.highlights.clear()
 	g.duck = 0
 	g.metrics = Pace.create()
@@ -942,8 +943,8 @@ static func action(g, act, arg: Variant=0):
 		var clip = g.db[g.listen_id].kit
 		if g.listening > 0:
 			g.listening = 0
-		elif cfg.sound == 0 or cfg.voice == 0:
-			note(g,"Sube Efectos y Voces en Ajustes")
+		elif cfg.voice == 0:
+			note(g,"Sube Voces en Ajustes")
 		else:
 			g.listening = clip.phrase_frames
 			g.sounds.append([clip.voice,100,cfg.voice,0])

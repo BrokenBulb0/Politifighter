@@ -113,7 +113,7 @@ def publish_text(dest, text):
 def build():
     script = compile_game()
     tracks = {}
-    for name in ["andes","arrabal","brasilia","calypso","candombe","caporales","cueca","guayaquil","ipanema","joropo","kaseko","lima","mayo","menu","milonga","obelisco","polca","puerto","quito","rio","samba","selva","title","vallenato","vals","victory","villera"]:
+    for name in ["menu","vals","title","victory","quito","andes","mayo","arrabal","guayaquil","rio","obelisco","villera","lima","selva","brasilia","samba","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina"]:
         for ext in ("mp3","wav"):
             asset = "assets/audio/music/" + name + "." + ext
             if (ROOT / asset).exists():

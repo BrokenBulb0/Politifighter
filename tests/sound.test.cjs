@@ -121,3 +121,35 @@ test('Only Bucaram uses the authorized first call, unchanged speed and independe
     assert.equal(h.sounds.filter(q=>q[0]==='super').length,2);
   }
 });
+
+test('Effects, voices and ambience use independent levels in both audio adapters',()=>{
+  const g=game();g.cfg.sound=0;g.cfg.voice=80;
+  A.action(g,'voices');A.action(g,'listen');
+  assert.ok(g.listening>0);
+  assert.ok(g.sounds.some(q=>q[0]==='ahora'&&q[2]===80));
+  assert.equal(FX.output_gain('hit',100,0),0);
+  assert.ok(FX.output_gain('hit',100,72)>0);
+  const samples=Object.values(require('../references/voice.json')).map(x=>x.sample);
+  assert.deepEqual(Object.keys(FX.VOICE_GAIN).sort(),samples.slice().sort());
+  for(const sample of samples.concat(FX.AMBIENT)){
+    const gain=FX.output_gain(sample,100,0);
+    assert.ok(gain>0&&gain<1);
+    assert.equal(FX.output_gain(sample,0,100),0);
+    assert.equal(FX.output_gain(sample,100,100),gain);
+    assert.equal(FX.output_gain(sample,50,100),gain/2);
+  }
+  g.s=B.create(0,1,false,false);
+  FX.event(g,{kind:'super',detail:'super',side:0,x:2304},0,6);
+  assert.equal(g.duck,g.db[0].kit.phrase_frames);
+});
+
+test('All 24 opening tracks are distinct recordings and appear in the radio',()=>{
+  const tracks=PF.arena.TRACKS;
+  assert.equal(tracks.length,24);
+  const hashes=tracks.map(name=>{
+    assert.ok(PF.arena.MUSIC.includes(name));
+    return createHash('sha256').update(fs.readFileSync('assets/audio/music/'+name+'.mp3')).digest('hex');
+  });
+  assert.equal(new Set(hashes).size,24);
+  assert.deepEqual([...new Set(PF.arena.MUSIC)].sort(),Object.keys(PF.screens.SONGS).sort());
+});

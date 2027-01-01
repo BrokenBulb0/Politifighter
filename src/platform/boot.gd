@@ -405,7 +405,8 @@ func _physics_process(_delta):
 		preview_speaker.stop()
 		preview_speaker = null
 	for e in game.sounds:
-		if game.cfg.sound > 0 and audio.has(e[0]):
+		var mix_level = Game.Cues.output_gain(e[0],e[2],game.cfg.sound)
+		if mix_level > 0 and audio.has(e[0]):
 			for scan in range(speakers.size()):
 				if not speakers[speaker].playing:
 					break
@@ -414,7 +415,7 @@ func _physics_process(_delta):
 			player.bus = routes.get(e[3] if e.size() > 3 else 0,"Master")
 			player.stream = audio[e[0]]
 			player.pitch_scale = e[1]/100.0
-			player.volume_db = linear_to_db(0.36*game.cfg.sound*e[2]/10000.0*Game.Cues.VOICE_GAIN.get(e[0],100)/100.0)
+			player.volume_db = linear_to_db(mix_level)
 			if game.screen == "voices" and e[0] == game.db[game.listen_id].kit.voice:
 				preview_speaker = player
 			player.play()

@@ -75,6 +75,14 @@ const TECHNIQUES = {
 	"parada":[78,"parada",100,80],"express":[95,"express",100,87],"freno":[62,"freno",100,74],"paso":[104,"paso",100,89],"autobus":[74,"autobus",100,96]
 }
 
+# Voice and crowd levels are already part of their cue. Give both
+# adapters the same reference mix, independent of the effects slider.
+const AMBIENT = ["crowd","quito_air","mayo_air","shutter","scooter","wings"]
+static func output_gain(sample,level,effects):
+	var trim = VOICE_GAIN.get(sample,100)
+	var bus = 72 if VOICE_GAIN.has(sample) or sample in AMBIENT else effects
+	return 0.36*bus*level*trim/1000000.0
+
 static func queue(g, name, tone=0):
 	g.sounds.append([name,TONE[tone],100])
 
@@ -121,8 +129,7 @@ static func signal_event(g, e, actor, weight):
 	elif e.kind == "super":
 		g.sounds.append(["super",TECHNIQUES[signature][0],34 if call else 94])
 		if call:
-			if g.cfg.sound > 0:
-				g.duck = maxi(g.duck,g.db[actor].kit.phrase_frames)
+			g.duck = maxi(g.duck,g.db[actor].kit.phrase_frames)
 			g.sounds.append([spoken,100,g.cfg.voice])
 	elif e.kind == "beat":
 		g.sounds.append(["arc",pitch+11,21 if call and ultimate else 40])
