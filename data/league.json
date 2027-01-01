@@ -143,7 +143,7 @@
       }
     },
     {
-      "id":"lula","timbre":"forja","roster_id":"bra-1","name":"LUIZ INÁCIO LULA DA SILVA","short":"LULA","alias":"El Metalúrgico","country":"Brasil","role":"RESISTENCIA Y CASTIGO","accent":"#ff643b","light":"#ffd081","voice":"seguranca","phrase":"Falta de segurança","phrase_frames":93,
+      "id":"lula","timbre":"forja","roster_id":"bra-1","name":"LUIZ INÁCIO LULA DA SILVA","short":"LULA","alias":"El Metalúrgico","country":"Brasil","role":"RESISTENCIA Y CASTIGO","accent":"#ff643b","light":"#ffd081","voice":"mudanca","phrase":"Mudança!","phrase_frames":69,
       "height":124,"wide":24,"walk":9,"dash":22,"jump":43,"bonus":2,"strength":106,"tone":76,"foe":8,"stage":1,
       "term":"BRASIL  /  2023","fact":"Luiz Inácio Lula da Silva trabajó como tornero y fue dirigente del sindicato de metalúrgicos de São Bernardo do Campo y Diadema.","fiction":"El horno de la plaza convierte los minutos de intervención en lingotes. Su puño de acero gana fuerza cuando intercepta otro golpe.",
       "closing":"La sesión entra en receso. El horno exige horas extra.",

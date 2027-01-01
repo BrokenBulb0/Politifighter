@@ -1,11 +1,12 @@
 extends RefCounted
 ## Each cue stores sample, rate, gain and optional stereo position in percent.
 ## Only the presentation layer receives it. Combat and replays store no audio.
+const VOICE_GAIN = {"ahora":86,"libertad":119,"olvidar":115,"sistema":138,"honras":72,"humanidad":114,"mudanca":77,"honra":105,"negarlo":110,"protect":233,"revivida":128,"diferencia":167,"trust":151,"condition":152,"resplandezca":78,"errores":126,"momentum":120,"vecina":100,"imprescindible":107,"piedra":78,"venga":189}
 const SAMPLES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win",
 	"dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","spin","shield","hydro","wave","storm","mind","platform",
 	"discharge","shutter","wings","scooter","crowd","quito_air","mayo_air",
 	"hook","smash","heel","low","braced","clamp","ground","step","swing","arc","gust",
-	"vecina","resplandezca","humanidad","condition","ahora","libertad","olvidar","sistema","honras","seguranca","honra","negarlo","protect","revivida","diferencia","trust","errores","momentum","imprescindible","piedra","venga",
+	"vecina","resplandezca","humanidad","condition","ahora","libertad","olvidar","sistema","honras","mudanca","honra","negarlo","protect","revivida","diferencia","trust","errores","momentum","imprescindible","piedra","venga",
 	"toque","gala","tacon","ala","marcha",
 	"raiz","surco","corteza","brote","vendaval",
 	"hoja","pagina","pliegue","margen","decretos",
@@ -120,6 +121,8 @@ static func signal_event(g, e, actor, weight):
 	elif e.kind == "super":
 		g.sounds.append(["super",TECHNIQUES[signature][0],34 if call else 94])
 		if call:
+			if g.cfg.sound > 0:
+				g.duck = maxi(g.duck,g.db[actor].kit.phrase_frames)
 			g.sounds.append([spoken,100,g.cfg.voice])
 	elif e.kind == "beat":
 		g.sounds.append(["arc",pitch+11,21 if call and ultimate else 40])
@@ -157,7 +160,7 @@ static func scene(g):
 		return
 	for e in g.s.events:
 		if e.kind == "round_end":
-			atmosphere(g,"crowd",[103,93,108,96,100,105][g.stage],60,0)
+			atmosphere(g,"crowd",[103,93,108,96,100,105][g.stage%6],60,0)
 	if g.s.freeze > 0 or g.s.phase not in ["fight","intro"]:
 		return
 	var t = g.motion

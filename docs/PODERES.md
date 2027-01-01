@@ -15,7 +15,7 @@ Los enlaces abren la definitiva de cada personaje. La columna de voz reproduce e
 | [Perón](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=peron-5) | MARCHA DE ECOS | «Tres honras» |
 | [Morales](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=morales-5) | VENDAVAL DE HOJAS | «Para bien de la humanidad» |
 | [Paz Estenssoro](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=paz-5) | REMOLINO DE DECRETOS | Pendiente de archivo |
-| [Lula](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=lula-5) | PUÑO DE ACERO | «Falta de segurança» |
+| [Lula](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=lula-5) | PUÑO DE ACERO | «Mudança!» |
 | [Bolsonaro](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=bolsonaro-5) | SALUDO SÓNICO | «É uma honra» |
 | [Boric](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=boric-5) | OLA DE DISCURSOS | «¿Quién podría negarlo?» |
 | [Bachelet](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=bachelet-5) | ESCUDO DE CONSENSO | «Action to protect» |
@@ -37,7 +37,7 @@ Los enlaces abren la definitiva de cada personaje. La columna de voz reproduce e
 ## Pendientes de selección
 
 - Conservar el grito de Bucaram. Revisar la relación entre el grito de Milei y la motosierra, el fragmento de Correa y el Influjo Psíquico, y el de Moreno y el Protocolo Presidencial X. Mantener intactos el tono y las palabras.
-- Revisar primero los cortes más genéricos. Buscar intervenciones más reconocibles para Lula, Bolsonaro, Bachelet, Ali, Santokhi y Chávez. Comparar el fragmento de Mujica sobre la vecina y el desafío de Maduro con la toma original para determinar si se entienden fuera del discurso.
+- Revisar primero los cortes más genéricos. Probar «Mudança!» de Lula frente al efecto del puño. Buscar intervenciones más reconocibles para Bolsonaro, Bachelet, Ali, Santokhi y Chávez. Comparar el fragmento de Mujica sobre la vecina y el desafío de Maduro con la toma original para determinar si se entienden fuera del discurso.
 - Localizar material de Paz Estenssoro, Cartes, Fujimori y Venetiaan. Si no existe una grabación con procedencia y uso autorizados, el efecto queda solo.
 - Registrar fuente, fecha, acto, contexto, marcas de tiempo, transcripción literal y permiso. Escuchar el corte con el efecto y con la música del escenario. Evitar que la repetición constante tape el golpe. Probar subtítulos y sonido en teléfono.
 

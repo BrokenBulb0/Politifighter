@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dhgh74ewkxl1"
-path="res://.godot/imported/seguranca.wav-42710f9e0266e7dbd3f9eab02d6b6ad2.sample"
+uid="uid://dw71cf83ny03l"
+path="res://.godot/imported/mudanca.wav-e66c6fa5603542f839d4c3cfc7525866.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/seguranca.wav"
-dest_files=["res://.godot/imported/seguranca.wav-42710f9e0266e7dbd3f9eab02d6b6ad2.sample"]
+source_file="res://assets/audio/sfx/mudanca.wav"
+dest_files=["res://.godot/imported/mudanca.wav-e66c6fa5603542f839d4c3cfc7525866.sample"]
 
 [params]
 

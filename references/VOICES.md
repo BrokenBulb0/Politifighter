@@ -44,7 +44,7 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=lula) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=lula-5)
 
-«Falta de segurança» · 8400 a 9950 ms de [Declaración sobre los ataques del 8 de enero de 2023](https://commons.wikimedia.org/wiki/File:Discurso_do_presidente_Lula_durante_os_ataques_de_8_de_janeiro.webm). Canal Gov · Brasil. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Fragmento de la intervención original. Recorte y ajuste de nivel para el combate ficticio.
+«Mudança!» · 97 175 a 98 325 ms de la [toma de posesión del 1 de enero de 2003](https://imagem.camara.leg.br/internet/audio/Resultado.asp?txtCodigo=18898). **Arquivo da Câmara dos Deputados** · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) según la [ficha de la grabación](https://commons.wikimedia.org/wiki/File:Discurso_de_posse_do_presidente_Luiz_In%C3%A1cio_Lula_da_Silva_-_Plen%C3%A1rio_da_C%C3%A2mara_dos_Deputados_-_2003-01-01.mp3). Copia de la Cámara a partir de las 15:21:23. Primera palabra de la [apertura después de los saludos](https://funag.gov.br/biblioteca-nova/produto/loc_pdf/298/1/discursos_selecionados_do_presidente_luiz_inacio_lula_da_silva#page=7). Corte continuo, filtrado, nivel y fundido. Exclamación editorial. El personaje de ficción usa el grito al lanzar el puño. La grabación no implica respaldo al juego.
 
 ## Jair Bolsonaro
 
