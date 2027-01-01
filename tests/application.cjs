@@ -1624,7 +1624,7 @@ test('Every pair hears the music of the venue in either order, including round c
 
 test('Menu, arena and celebration cues, visual transitions and slow KO run independently of simulation',()=>{
   const g=make();
-  assert.equal(Object.keys(PF_ASSETS.tracks).length,33);
+  assert.equal(Object.keys(PF_ASSETS.tracks).length,51);
   assert.equal(A.track(g),'title');assert.ok(!draw(g).some(o=>/galería/i.test(o[1])));
   press(g,'mode','local');assert.equal(A.track(g),'menu');assert.ok(g.wipe>0);
   wait(g,16);assert.equal(g.wipe,0);
@@ -1769,6 +1769,8 @@ test('The four venue pages cover two stages per country, each with the right sco
     for(const n of [1,2,3]){
       g.s.round=n;
       const track=A.track(g);assert.ok(PF_ASSETS.tracks[track]);
+      assert.equal(track,n===1?PF.arena.TRACKS[i]:PF.arena.SECOND[i]);
+      if(n>1)assert.notEqual(track,PF.arena.TRACKS[i]);
       assert.equal(PF.screens.SONGS[track][1].split('/')[0].trim().toUpperCase(),country);
     }
   }

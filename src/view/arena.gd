@@ -16,8 +16,8 @@ const NAMES = ["PLAZA GRANDE", "PLAZA DE MAYO", "MALECÓN", "OBELISCO", "PLAZA M
 const CITIES = ["QUITO  /  ECUADOR", "BUENOS AIRES  /  ARGENTINA", "GUAYAQUIL  /  ECUADOR", "BUENOS AIRES  /  ARGENTINA", "LIMA  /  PERÚ", "BRASILIA  /  BRASIL", "SANTIAGO  /  CHILE", "VALPARAÍSO  /  CHILE", "MONTEVIDEO  /  URUGUAY", "COLONIA  /  URUGUAY", "LA PAZ  /  BOLIVIA", "SUCRE  /  BOLIVIA", "RÍO DE JANEIRO  /  BRASIL", "CUSCO  /  PERÚ", "BOGOTÁ  /  COLOMBIA", "CARTAGENA  /  COLOMBIA", "CARACAS  /  VENEZUELA", "MARACAIBO  /  VENEZUELA", "ASUNCIÓN  /  PARAGUAY", "ENCARNACIÓN  /  PARAGUAY", "GEORGETOWN  /  GUYANA", "NEW AMSTERDAM  /  GUYANA", "PARAMARIBO  /  SURINAM", "NIEUW NICKERIE  /  SURINAM"]
 
 const TRACKS = ["quito","mayo","guayaquil","obelisco","lima","brasilia","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","selva","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina"]
-const MUSIC = ["menu","vals","title","victory","quito","andes","mayo","arrabal","guayaquil","rio","obelisco","villera","lima","selva","brasilia","samba","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina"]
-const SECOND = ["andes","arrabal","rio","villera","selva","samba"]
+const MUSIC = ["menu","vals","title","victory","quito","andes","mayo","arrabal","guayaquil","rio","obelisco","villera","lima","selva","brasilia","samba","cueca","puerto","candombe","milonga","caporales","bailecito","ipanema","vallenato","costena","joropo","gaita","polca","guarania","calypso","chutney","kaseko","kawina","maipo","pacifico","barrio","orilla","cumbre","patio","carioca","piedra","sabana","muralla","llanos","lago","lapacho","parana","demerara","berbice","rivier","nickerie"]
+const SECOND = ["andes","arrabal","rio","villera","selva","samba","maipo","pacifico","barrio","orilla","cumbre","patio","carioca","piedra","sabana","muralla","llanos","lago","lapacho","parana","demerara","berbice","rivier","nickerie"]
 
 static func display_type(title, size, style):
 	return style > 0 and (size >= 20 or title.to_upper() == title)

@@ -554,7 +554,25 @@ const SONGS = {
 	"calypso": ["La hora de la plaza","Guyana  /  Calipso"],
 	"chutney": ["Mercado del Berbice","Guyana  /  Chutney soca"],
 	"kaseko": ["La ribera","Surinam  /  Kaseko"],
-	"kawina": ["Tambores del muelle","Surinam  /  Kawina"]
+	"kawina": ["Tambores del muelle","Surinam  /  Kawina"],
+	"maipo": ["Vuelta por el Maipo","Chile  /  Cueca"],
+	"pacifico": ["Escaleras del puerto","Chile  /  Cueca porteña"],
+	"barrio": ["Barrio Sur","Uruguay  /  Candombe"],
+	"orilla": ["La orilla del Plata","Uruguay  /  Milonga"],
+	"cumbre": ["Sobre las nubes","Bolivia  /  Caporales"],
+	"patio": ["Danza en el patio","Bolivia  /  Bailecito"],
+	"carioca": ["Brisa de Copacabana","Brasil  /  Bossa nova"],
+	"piedra": ["Calles de piedra","Perú  /  Chicha"],
+	"sabana": ["La sabana","Colombia  /  Vallenato"],
+	"muralla": ["Noche en la muralla","Colombia  /  Cumbia costeña"],
+	"llanos": ["Al pie del Ávila","Venezuela  /  Joropo"],
+	"lago": ["El puente del lago","Venezuela  /  Gaita zuliana"],
+	"lapacho": ["Flor de lapacho","Paraguay  /  Polca paraguaya"],
+	"parana": ["Rumbo al Paraná","Paraguay  /  Guarania"],
+	"demerara": ["Demerara","Guyana  /  Calipso"],
+	"berbice": ["Sobre el Berbice","Guyana  /  Chutney soca"],
+	"rivier": ["Aan de rivier","Surinam  /  Kaseko"],
+	"nickerie": ["Noche en Nickerie","Surinam  /  Kawina"]
 }
 
 static func radio(v,g):

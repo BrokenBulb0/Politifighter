@@ -636,7 +636,7 @@ static func track(g):
 	if g.screen == "result" and g.s.winner == 0 and g.series == 2 and g.mode in ["arcade","campaign"]:
 		return "victory"
 	if g.screen in ["fight","pause","result","replay"] or g.screen in ["settings","guide"] and g.back_to == "pause":
-		if g.stage < 6 and g.s.round >= 2:
+		if g.s.round >= 2:
 			return Arena.SECOND[g.stage]
 		return Arena.TRACKS[g.stage]
 	return "vals" if g.cfg.waltz else "menu"
