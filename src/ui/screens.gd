@@ -163,7 +163,7 @@ static func select_screen(v, g):
 			v.box(x,y,18,13,SKY if first else GOLD)
 			v.label("J1" if first else role,x+9,y+6,9,INK,0,17,1)
 	v.oval(127,184,78,6,INK,0.68)
-	A.stance(v,g,chosen.id,127,184,128,g.seat != 0)
+	Cast.showcase(v,g,active,125,184,119,g.seat != 0)
 	A.slant(v,40,186,175,17,6,RED)
 	v.label(chosen.country.to_upper(),127,194,12,W,0,151,1)
 	v.label(chosen.name,127,216,18,W,0,238,2)
@@ -425,7 +425,7 @@ static func story(v, g):
 	header(v,g,"Acta 0"+str(g.series+1),"ARCADE   /   3 DUELOS")
 	var rival = Cast.fighter(g,1)
 	if Cast.duel(g):
-		A.stance(v,g,rival.id,510,278,186,true)
+		Cast.showcase(v,g,g.pick[1],510,278,168,true)
 	else:
 		Cast.preview(v,g,Cast.cast(g,1),510,278,186,true)
 	if g.pick[1] >= Cast.STARS.size() and not g.presidents:
@@ -702,7 +702,7 @@ static func bind(v, g):
 static func guide(v, g):
 	var kit = g.db[g.guide].kit
 	header(v,g,"Poderes" if g.guide >= Cast.STARS.size() else "Técnicas",kit.name)
-	A.stance(v,g,kit.id,99,240,159)
+	Cast.showcase(v,g,g.guide,95,240,145,false)
 	button(v,g,24,266,67,36,"‹","book",-1)
 	button(v,g,104,266,67,36,"›","book",1)
 	if g.guide_tab == 2:
@@ -1032,9 +1032,7 @@ static func extra_art(g):
 	if g.presidents and g.screen in ["ready","fight","pause","result","replay","story","chapter","calibrate"]:
 		for id in g.pick:
 			add_art(g,needed,id,false)
-			if Cast.duel(g):
-				add_stance(g,needed,id)
-			elif id >= Cast.STARS.size() and g.screen != "chapter":
+			if id >= Cast.STARS.size() and g.screen != "chapter":
 				needed["actor-"+g.db[id].kit.id] = true
 	if g.screen in ["fight","pause","replay","result"]:
 		for f in g.s.fighters:
@@ -1043,10 +1041,13 @@ static func extra_art(g):
 	elif g.screen == "select":
 		for i in range(maxi(4,g.region_page*25),mini(g.db.size(),(g.region_page+1)*25)):
 			add_art(g,needed,i,false)
-			add_stance(g,needed,i)
+		var selected = g.focus if g.focus >= 0 and g.focus < g.db.size() else g.highlight
+		if selected >= Cast.STARS.size() and selected < g.db.size():
+			needed["actor-"+g.db[selected].kit.id] = true
 	elif g.screen in ["guide","mastered"]:
 		add_art(g,needed,g.guide,true)
-		add_stance(g,needed,g.guide)
+		if g.guide >= Cast.STARS.size():
+			needed["actor-"+g.db[g.guide].kit.id] = true
 	elif g.screen == "voices":
 		add_art(g,needed,g.listen_id,false)
 	elif g.screen == "blind" and g.body_test:

@@ -160,14 +160,63 @@ const STRIKES = {
 static func region(frame):
 	return [(frame%4)*CELL[0],int(frame/4.0)*CELL[1],CELL[0],CELL[1]]
 
+# Three authored phrases per super: gather, discharge and follow-through.
+# The first discharge cel remains the measured contact. Each subsequent hit
+# returns to that drawing on its real beat instead of running a second clock.
+const SIGNATURE = {
+	"mind":[[0,1,4,16,16],[17,17,6],[17,16,13,4,1,0]],
+	"platform":[[0,4,12,16,16],[17,17,18],[17,4,13,1,0]],
+	"marcha":[[2,3,4,16],[17,5,6],[6,5,4,3,2,0]],
+	"vendaval":[[12,1,8,4,16],[17,7,4],[7,4,12,1,0]],
+	"decretos":[[13,0,1,4,16,16],[17,5,16],[6,5,13,1,0]],
+	"fundicion":[[1,12,4,4,16],[17,17,6],[6,5,4,13,1,0]],
+	"saludo":[[0,13,4,7,16],[17,5,4],[5,4,13,0]],
+	"oleaje":[[1,3,4,16],[17,6,4],[6,18,3,2,1,0]],
+	"consenso":[[1,12,13,13,16],[17,13,13],[13,12,1,0]],
+	"balcon":[[1,4,7,19,16],[17,7,16],[7,19,7,4,0]],
+	"cabalgata":[[2,8,3,4],[17,18,3],[18,3,2,1,0]],
+	"banquete":[[1,12,4,16],[17,8,4],[7,4,12,13,0]],
+	"muralla":[[0,1,12,4,13,16],[17,13,13],[13,4,12,1,0]],
+	"campanada":[[4,7,19,7,16],[17,7,16],[7,16,13,1,0]],
+	"fichas":[[13,1,4,16,13],[17,13,4],[13,1,16,1,0]],
+	"diagramas":[[2,1,4,16],[17,5,4],[5,6,4,1,0]],
+	"verbo":[[1,4,7,5,16],[17,5,6],[5,7,4,13,0]],
+	"geometria":[[12,13,4,8,16],[17,4,16],[4,8,13,1,0]],
+	"red":[[1,4,13,16],[17,6,16],[6,16,13,0]],
+	"escudomate":[[0,1,13,16],[17,17,13],[13,16,1,0]],
+	"diagnostico":[[12,4,5,16],[17,5,4],[5,13,4,1,0]],
+	"alo":[[1,7,4,16],[17,5,7],[7,4,5,1,0]],
+	"autobus":[[1,12,3,18,16],[17,18,18],[18,3,12,1,0]]
+}
+const RHYTHMS = [[0,0,1,1,0,4,0],[1,1,0,0,1,13,1,0],[0,0,0,1,4,1],[0,1,1,0,13,0,0,1],[1,0,0,4,0,0,1],[0,1,0,0,1,1,0]]
+const VICTORIES = [[1,4,7,19,19,7,19],[13,0,1,16,17,0,19],[12,1,0,4,7,19,19],[4,1,0,13,1,7,19]]
+const OPENS = [[19,7,4,1,0,13,0],[3,2,3,2,0,1,0],[12,1,4,7,19,1,0],[13,1,0,5,4,1,0],[1,4,16,17,4,1,0]]
+
 static func body_rest(a,tick,calm):
 	if calm:
 		return 0
-	var period = 14+(a%4)*2
-	return 1 if tick%(period+9) >= period else 0
+	var clip = RHYTHMS[a%RHYTHMS.size()]
+	return clip[int(tick/float(6+a%4))%clip.size()]
+
+static func signature(f,m):
+	var clip = SIGNATURE[m.tag]
+	var elapsed = f.age-m.start
+	if elapsed < 1 or elapsed > m.active or not m.has("beats"):
+		return interval(f,m,clip)
+	var last = 1
+	var following = m.active+1
+	for beat in m.beats:
+		if beat <= elapsed:
+			last = beat
+		elif beat < following:
+			following = beat
+	# A compressed return in a rapid flurry still gets a full contact cel.
+	return at(clip[1],elapsed-last,following-last)
 
 static func body_attack(g,f):
 	var m = B.move_data(g.db,f)
+	if f.move == "super" and SIGNATURE.has(m.tag):
+		return signature(f,m)
 	if STRIKES.has(f.move):
 		return interval(f,m,STRIKES[f.move])
 	if f.move == "throw":
@@ -184,12 +233,14 @@ static func body_attack(g,f):
 	var sheet = g.atlas.motions[g.db[f.id].kit.id]
 	var frame = sheet.poses[{"s0":0,"s1":1,"s2":2,"s3":3}[f.move]]
 	if frame == 18:
-		return interval(f,m,[[1,3],[18],[3,2,0]])
+		return interval(f,m,[[1,12,2,3],[18,18,3],[3,2,1,0]])
+	if frame == 17:
+		return interval(f,m,[[1,4,16],[17,17,6],[17,5,1,0]])
 	if frame in [7,9,10,11]:
 		return interval(f,m,[[1,12,8 if frame == 9 else 4],[frame],[8 if frame == 9 else 12,1,0]])
 	if frame == 13:
-		return interval(f,m,[[1],[13],[1,0]])
-	return interval(f,m,[[1,16 if frame == 17 else 4],[frame],[1,0]])
+		return interval(f,m,[[0,1,4],[13],[13,1,0]])
+	return interval(f,m,[[1,4,5 if frame == 6 else 1],[frame],[5 if frame == 6 else 4,1,0]])
 
 static func body_pose(g,f,n):
 	if n >= 0:
@@ -207,7 +258,7 @@ static func body_pose(g,f,n):
 			return body_attack(g,fin)
 		if f.y > 0:
 			return 11
-		return at([0,1,19,19],B.OUTRO-g.s.pause_ticks,48)
+		return at(VICTORIES[f.id%VICTORIES.size()],B.OUTRO-g.s.pause_ticks,69)
 	if f.hold > 0:
 		return 14
 	if f.mode in ["hitstun","knockdown"]:
@@ -225,14 +276,18 @@ static func body_pose(g,f,n):
 	if f.mode == "dash":
 		return at([1,18,18,18,3] if f.dash_x == f.face else [1,4,3,2,1],9-f.dash,10)
 	if f.mode == "jump" or f.y > 0:
-		return 8 if f.vy > 30 else (11 if f.y > 48 else 12)
+		if f.vy > 30:
+			return 8
+		if f.y <= 48:
+			return 12
+		return 11 if f.vy > -19 else 8
 	if f.mode == "walk":
 		var step = int(g.motion/5.0)%4
-		return [2,3,2,0][step if C.axis(f.pad.held)*f.face > 0 else 3-step]
+		return [2,3,2,1][step if C.axis(f.pad.held)*f.face > 0 else 3-step]
 	if f.mode == "recovery":
 		return 1
 	if g.s.phase == "intro":
-		return at([19,19,0,3,2,0,1,0,0],90-g.s.pause_ticks,84)
+		return at(OPENS[f.id%OPENS.size()],90-g.s.pause_ticks,77)
 	return body_rest(f.id,g.motion+f.seat*19,g.cfg.calm)
 
 static func body_box(x,y,height,flip,advance):
@@ -397,19 +452,42 @@ static func draw(v,g,f,pan):
 	var p = position(g,f,pan,frame)
 	v.image("actor-"+id,rect,p[0],p[1],p[2],p[3],f.face < 0,1.0)
 
-static func preview(v,g,actor,center,ground,height,flip):
+# The podium's feet stay at the emitter, but attacks, guard, landing, hurt
+# and victory are evaluated from the same confirmed pose as a regular duel.
+static func display_cel(v,g,actor,frame,center,ground,height,flip):
+	var id = g.db[actor].kit.id
 	if actor >= STARS.size():
 		var p = body_box(center,ground,height,flip,0)
-		var cell = body_rest(actor,g.motion+actor*19,g.cfg.calm)
-		v.image("actor-"+g.db[actor].kit.id,region(cell),p[0],p[1],p[2],p[3],flip,1.0)
+		v.image("actor-"+id,region(frame),p[0],p[1],p[2],p[3],flip,1.0)
 		return
-	var id = STARS[actor]
-	var frame = idle(actor,g.motion+actor*19,g.cfg.calm)
 	var row = g.atlas.actors[id][frame]
 	var rect = row[0]
 	var h = roundi(height*row[1]/float(g.atlas.actors[id][0][1]))
 	var w = roundi(h*rect[2]/float(rect[3]))
-	v.image("actor-"+id,rect,center-roundi(w*0.5),ground-h,w,h,flip,1.0)
+	var pivot = roundi(w*row[2]/100.0)
+	v.image("actor-"+id,rect,center-(w-pivot if flip else pivot),ground-h,w,h,flip,1.0)
+
+static func preview(v,g,actor,center,ground,height,flip):
+	var t = g.motion+actor*19
+	var frame = idle(actor,t,g.cfg.calm) if actor < 2 else body_rest(actor,t,g.cfg.calm)
+	display_cel(v,g,actor,frame,center,ground,height,flip)
+
+# Play one whole, timed move between guard cycles. The same move data is
+# used in training. No synthetic input, sound, simulation or save mutation.
+static func showcase(v,g,actor,center,ground,height,flip):
+	var tick = g.time%192
+	if g.cfg.calm or tick < 30:
+		preview(v,g,actor,center,ground,height,flip)
+		return
+	var key = "super" if tick < 114 else "s0"
+	var age = tick-29 if tick < 114 else tick-113
+	var m = g.db[actor].book[key]
+	if age > m.start+m.active+m.recover:
+		preview(v,g,actor,center,ground,height,flip)
+		return
+	var source = {"id":actor,"age":age,"move":key,"beat":0,"y":0}
+	var frame = attack(g,source,actor) if actor < 2 else body_attack(g,source)
+	display_cel(v,g,actor,frame,center,ground,height,flip)
 
 static func socket(g,f,pan,foot=false):
 	var x = roundi(f.x/4.0)-64-pan

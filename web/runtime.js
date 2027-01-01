@@ -57,6 +57,9 @@
     ring(x,y,r,w,c,a=1){ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()},
     poly(points,c,a=1){ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fill()},
     image(id,src,x,y,w,h,flip=false,a=1) {
+      // While cycling through the roster, never wait on one body sheet
+      // before accepting another input. The portrait grid stays interactive.
+      if(g.screen==='select'&&id.startsWith('actor-')&&!textures.has(id))return;
       const {image:im,sx,sy}=textures.get(id);ctx.globalAlpha=a;
       if(flip){ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);x=0;y=0}
       if(src.length)ctx.drawImage(im,src[0]*sx,src[1]*sy,src[2]*sx,src[3]*sy,x,y,w,h);
@@ -169,10 +172,10 @@
   // Resolve a scene transition before consuming a tick or an input. The
   // optional portrait and ability sheets are released together.
   const retained=new Set();
-  let requestingArt=false,artKey='';
+  let requestingArt=false,artKey='',previewInFlight='';
   function canIllustrate(){
     if(requestingArt)return false;
-    const key=g.screen+'-'+g.generation+'-'+g.expanded+'-'+g.presidents+'-'+g.energy+'-'+g.region_page+'-'+g.book_id+'-'+g.stage+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
+    const key=g.screen+'-'+(g.screen==='select'?g.focus+'-'+g.highlight:'')+'-'+g.generation+'-'+g.expanded+'-'+g.presidents+'-'+g.energy+'-'+g.region_page+'-'+g.book_id+'-'+g.stage+'-'+g.guide+'-'+g.listen_id+'-'+g.pick.join('-');
     if(artKey===key)return true;
     const needed=PF.screens.extra_art(g).filter(k=>extras.has(k));
     for(const key of retained)if(!needed.includes(key)){
@@ -181,6 +184,17 @@
     for(const key of needed)retained.add(key);
     const missing=needed.filter(k=>!textures.has(k));
     if(!missing.length){artKey=key;return true}
+    if(g.screen==='select'&&missing.length===1&&missing[0].startsWith('actor-')){
+      if(!previewInFlight){
+        const id=previewInFlight=missing[0];
+        textures.load([id],quality).catch(()=>{if(retained.has(id))artKey=key}).finally(()=>{
+          if(!retained.has(id))textures.drop(id);
+          previewInFlight='';
+        });
+      }
+      return true;
+    }
+    if(previewInFlight&&missing.includes(previewInFlight))return false;
     requestingArt=true;
     textures.load(missing,quality).catch(failBoot).finally(()=>{requestingArt=false});
     return false;

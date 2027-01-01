@@ -480,7 +480,7 @@ func check_score(source):
 		App.matchup(g,2,true,i,3)
 		check(App.track(g) == cues[i],"Training music")
 		g.s.round = 2
-		check(App.track(g) == (App.Arena.SECOND[i] if i < 6 else cues[i]),"Second round music")
+		check(App.track(g) == App.Arena.SECOND[i] and App.track(g) != cues[i],"Second round music")
 		App.pause(g)
 		check(not App.quiet(g) and App.score_gain(g)<0.4,"Pause music")
 

@@ -38,11 +38,14 @@ function art(g){
     const info=g.atlas[kit.id];
     const key=info.stance||'duel-'+kit.id;
     if(g.energy){
-      const piece=images.find(image=>image[0]===key&&image[1]===info.duel&&image[6]===(seat===1));
+      const piece=images.find(image=>image[0]==='actor-'+kit.id&&image[6]===(seat===1));
       assert.ok(piece,kit.id+' seat '+seat);
       pieces.push(piece);
-      assert.ok(!images.some(image=>image[0].startsWith('actor-')));
-      if(idx>=4)for(const k of [key,info.sheet,PF.arena.burst_name(idx)])assert.ok(needed.includes(k),k);
+      const cell=actors.pose(g,g.s.fighters[seat]);
+      assert.deepEqual(piece[1],idx<2?g.atlas.actors[kit.id][cell][0]:actors.region(cell));
+      assert.equal(images.filter(image=>image[0].startsWith('actor-')).length,2);
+      if(idx>=2)assert.ok(needed.includes('actor-'+kit.id));
+      if(idx>=4)for(const k of [info.sheet,PF.arena.burst_name(idx)])assert.ok(needed.includes(k),k);
     }else{
       const f=g.s.fighters[seat],id='actor-'+kit.id;
       const cell=actors.pose(g,f);
@@ -72,8 +75,9 @@ for(const energy of [false,true])test('Every ordered pair picks and launches its
     g.s.fighters[0].meter=100;
     for(let t=0;t<g.db[left].book.super.start+2;t++)Game.tick(g,C.X,0);
     assert.equal(g.s.fighters[0].move,'super');
-    assert.deepEqual(art(g),before);
-    if(!energy)assert.notEqual(actors.pose(g,g.s.fighters[0]),standing);
+    const after=art(g);
+    if(energy)assert.notDeepEqual(after[0][1],before[0][1]);
+    assert.notEqual(actors.pose(g,g.s.fighters[0]),standing);
     const kit=g.db[left].kit;
     assert.ok(g.sounds.some(cue=>cue[0]===kit.specials.super[12]),kit.id);
     if(kit.voice)assert.ok(g.sounds.some(cue=>cue[0]===kit.voice));
@@ -150,4 +154,34 @@ test('Loading a legacy energy replay or previewing a drill does not change the s
   Game.action(g,'card',3);Game.action(g,'drill',0);
   assert.equal(g.energy,false);assert.ok(screens.extra_art(g).includes('actor-moreno'));
   Game.action(g,'drill_back');assert.equal(g.energy,true);
+});
+
+test('Selectors and both combat styles cycle authored poses for every fighter and respect reduced motion',()=>{
+  for(let id=0;id<25;id++){
+    const g=make();Game.go(g,'select',id);
+    const key='actor-'+g.db[id].kit.id;
+    for(const calm of [false,true]){
+      g.cfg.calm=calm;
+      const seen=new Set();
+      for(let i=0;i<192;i+=3){
+        g.time=g.motion=i;
+        const op=frame(g).images.find(a=>a[0]===key);
+        assert.ok(op,key);
+        seen.add(JSON.stringify(op[1]));
+      }
+      if(calm)assert.equal(seen.size,1);else assert.ok(seen.size>=5,key+' '+seen.size);
+    }
+    g.cfg.calm=false;
+    for(const energy of [true,false]){
+      Game.matchup(g,id,true,0,(id+1)%25);g.presidents=true;g.energy=energy;
+      g.mode='local';g.s.phase='fight';g.s.fighters[0].meter=100;
+      const frames=new Set();
+      for(let i=0;i<95;i++){
+        Game.tick(g,i===0?C.X:0,0);
+        const im=frame(g).images.find(a=>a[0]===key);
+        assert.ok(im);frames.add(JSON.stringify(im[1]));
+      }
+      assert.ok(frames.size>=5,key+' '+energy+' '+frames.size);
+    }
+  }
 });

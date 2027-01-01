@@ -311,9 +311,9 @@ async function verify(name){
       if(w===667){
         await page.goto(base+'?qa');await wait('home');
         await tap(498,201);await wait('select');
-        await page.waitForFunction(()=>pfInspect().expanded&&pfInspect().art.ready===35&&!pfInspect().waiting);
+        await page.waitForFunction(()=>pfInspect().expanded&&pfInspect().art.ready===29&&!pfInspect().waiting);
         // Lula and Maduro occupy different sheets. Neither should keep the
-        // twelve menu sheets resident through the fight.
+        // menu sheets resident through the fight.
         await tap(438,144);
         await page.waitForFunction(()=>pfInspect().pick[0]===7);
         await page.screenshot({path:path.join(capture,name+'-region.png')});

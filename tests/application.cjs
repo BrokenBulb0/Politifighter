@@ -1372,7 +1372,7 @@ test('all 25 South American entries render independently and have two anonymous 
     assert.ok(fixed.some(a=>a[0]==='image'&&a[1]==='actor-'+kit.id));
     if(i>=2)assert.ok(!fixed.some(a=>a[0]==='label'&&a[1].includes('Poderes de ')));
     A.go(g,'guide');g.guide=i;
-    assert.ok(draw(g).some(a=>a[0]==='image'&&a[1]===key&&a[2]===info.duel));
+    assert.ok(draw(g).some(a=>a[0]==='image'&&a[1]==='actor-'+kit.id));
     A.matchup(g,i);
     const overlays=ops=>ops.filter(a=>a[0]==='image'&&/^(?:sur|guardia|ultimas)/.test(a[1]));
     function allLoaded(){

@@ -74,9 +74,6 @@ static func station(seat):
 	return 196 if seat == 0 else 444
 
 static func face_off(v, g):
-	if Body.duel(g):
-		delegates(v,g)
-		return
 	for f in g.s.fighters:
 		var x = station(f.seat)
 		var actor = Body.index(g,f)
@@ -88,8 +85,7 @@ static func face_off(v, g):
 			v.oval(x+k*h*0.36,BASELINE-1,24,4,INK,0.6)
 		Body.preview(v,g,actor,x,BASELINE,h,side < 0)
 
-# The two illustrations are printed at fixed left and right stations. Only
-# the power field has a position in the combat simulation. Its luminous core
+# The power field moves independently of the two performers. Its core
 # and leading shield are aligned to the same hurtboxes as training mode.
 static func podium(g,seat):
 	return 320+(2*seat-1)*(174+mini(36,int(g.margin*0.42)))
@@ -102,7 +98,9 @@ static func delegates(v,g):
 		var foot = 275
 		v.oval(x,foot,roundi(h*0.56),8,INK,0.36)
 		v.oval(x,foot,roundi(h*0.44),5,INK,0.48)
-		stance(v,g,kit.id,x,foot,h,seat == 1)
+		var f = g.s.fighters[seat]
+		var lift = 0 if g.cfg.calm else mini(40,roundi(f.y/12.0))
+		Body.display_cel(v,g,f.id,Body.pose(g,f),x,foot-lift,h,seat == 1)
 
 static func field(v,g,f,pan):
 	if f.mode == "ko":

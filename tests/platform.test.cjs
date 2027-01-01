@@ -246,7 +246,7 @@ test('a slow network displays the title, then the selector, without running a hi
   await flush();ui.frames(1);ui.key('Enter');assert.equal(ui.state().screen,'fight');assert.equal(ui.nodes['#boot'].hidden,false);
   ui.key('KeyJ');ui.frames(300);assert.equal(ui.state().tick,0);
   releaseFX();await new Promise(r=>setImmediate(r));ui.frames(4);
-  assert.equal(ui.state().art.ready,23);assert.equal(calls,39);assert.equal(ui.state().waiting,false);
+  assert.equal(ui.state().art.ready,23);assert.equal(calls,33);assert.equal(ui.state().waiting,false);
   assert.ok(ui.state().tick<5);assert.equal(ui.state().held,0);
   ui.frames(110);assert.ok(ui.state().tick>100);
 });
@@ -367,7 +367,7 @@ test('Story art is loaded only for the books and released on entering combat, in
   }
 });
 
-test('mobile regional menu releases all twelve plates and loads exactly the selected duel resources', async()=>{
+test('mobile regional menu releases the six portrait sheets and loads exactly the selected duel resources', async()=>{
   const ui=await shell(667,375);
   const settle=async()=>{
     for(let i=0;i<8;i++){
@@ -379,7 +379,7 @@ test('mobile regional menu releases all twelve plates and loads exactly the sele
   ui.tap(498,201);
   await settle();
   assert.ok(ui.state().expanded);
-  assert.equal(ui.state().art.ready,35);
+  assert.equal(ui.state().art.ready,29);
   ui.tap(438,144);ui.tap(582,314);await settle();
   assert.equal(ui.state().screen,'stage');assert.deepEqual([...ui.state().pick],[7,24]);
   assert.equal(ui.state().art.ready,27);
