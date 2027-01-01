@@ -513,11 +513,14 @@
     if(location.search==='?controles'){
       A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
     }
-    const story=/^\?historia(?:=([a-z0-9-]+))?$/.exec(location.search);
+    const story=/^\?historia(?:=([a-z0-9]+)(?:-([12]))?)?$/.exec(location.search);
     if(story){
       const hero=g.db.findIndex(d=>d.kit.id===story[1]);
       if(hero<0)A.action(g,'mode','campaign');
-      else A.action(g,'cover',hero);
+      else {
+        A.action(g,'cover',hero);
+        if(story[2])A.action(g,'read',Number(story[2])-1);
+      }
     }
     const duel=/^\?(duelo|combate)=([a-z]+)(?:-([a-z]+))?$/.exec(location.search);
     if(duel){
@@ -544,7 +547,8 @@
     // Load portraits next so selecting fighters can overlap the final FX sheets.
     const title=entry==='home',preview=entry==='ready';
     const first=title||preview?[...(g.stage<PF.tour.FIRST?[PF.arena.STAGES[g.stage]]:[]),'plaza-life','broadcast',
-      'actor-bucaram','actor-milei',...(title?['logo']:PF.actors.duel(g)?g.pick.filter(n=>n<4).map(n=>'duel-'+g.db[n].kit.id):[])]:reading()?g.db.slice(0,4).map(d=>d.kit.id):textures.keys;
+      'actor-bucaram','actor-milei',...(title?['logo']:PF.actors.duel(g)?g.pick.filter(n=>n<4).map(n=>'duel-'+g.db[n].kit.id):[])]:reading()?[...g.db.slice(0,4).map(d=>d.kit.id),
+      ...(entry==='books'?[]:['actor-bucaram','actor-milei','techniques','finales'])]:textures.keys;
     const optional=PF.screens.extra_art(g).filter(k=>extras.has(k));
     for(const k of optional)retained.add(k);
     const initial=[...new Set([...first,...optional])];

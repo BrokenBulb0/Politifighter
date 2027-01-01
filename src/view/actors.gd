@@ -476,13 +476,13 @@ static func preview(v,g,actor,center,ground,height,flip):
 # used in training. No synthetic input, sound, simulation or save mutation.
 static func showcase(v,g,actor,center,ground,height,flip):
 	var tick = g.time%192
-	if g.cfg.calm or tick < 30:
-		preview(v,g,actor,center,ground,height,flip)
-		return
 	var key = "super" if tick < 114 else "s0"
 	var age = tick-29 if tick < 114 else tick-113
+	demonstrate(v,g,actor,key,age,center,ground,height,flip)
+
+static func demonstrate(v,g,actor,key,age,center,ground,height,flip):
 	var m = g.db[actor].book[key]
-	if age > m.start+m.active+m.recover:
+	if g.cfg.calm or age < 1 or age > m.start+m.active+m.recover:
 		preview(v,g,actor,center,ground,height,flip)
 		return
 	var source = {"id":actor,"age":age,"move":key,"beat":0,"y":0}

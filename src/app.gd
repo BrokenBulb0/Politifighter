@@ -896,6 +896,7 @@ static func page(g, route, index):
 		g.players = [-1,-1]
 		g.presidents = true
 		g.energy = false
+		g.motion = 0
 		go(g,"chapter")
 
 static func action(g, act, arg: Variant=0):

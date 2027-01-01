@@ -1,5 +1,11 @@
 # Registro de pruebas
 
+## 1 de enero de 2027 · Campañas y técnicas
+
+- Se recorrieron las dos etapas de cada biografía y se comprobó la restauración de guardados de 8, 29 y 50 filas. Se revisaron los límites de los textos y las tres victorias con sello por recorrido.
+- Los 125 poderes muestran los fotogramas del luchador seleccionado en una biografía distinta. Se comprueban inicio y fin del efecto, movimiento reducido y ausencia de premios por ver la demostración.
+- Se comprobó la apertura directa de la primera etapa de Bucaram y la segunda de Mujica, incluida la carga de los cuerpos y su movimiento. Se revisaron seis vistas del juego con diferentes parejas de luchador y protagonista.
+
 ## 1 de enero de 2027 · Movimiento, combate y nuevas sedes
 
 - La prueba de exhibición recorre las 25 aperturas, comprueba que la técnica conecta, mide la variedad de fotogramas y verifica qué voz corresponde a cada ataque. En el primer pase del video, los botones tapaban las dos líneas de subtítulos. Tras moverlos se comprueba el espacio disponible con los perfiles casual y clásico, en ambas orientaciones de los controles.

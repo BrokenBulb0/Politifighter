@@ -26,28 +26,32 @@ const NAMES = ["De Guayaquil a Quito","Del Congreso a la Rosada","La Constituyen
 	"El año constituyente",
 	"La sucesión de 2013"
 ]
-const PERIODS = ["ECUADOR   /   1984-1997","ARGENTINA   /   2021-2023","ECUADOR   /   2006-2017","ECUADOR   /   2007-2021",
-	"ARGENTINA   /   1946-1973",
-	"BOLIVIA   /   2005-2009",
-	"BOLIVIA   /   1952-1989",
+const PERIODS = [
+	"ECUADOR   /   1984-1997",
+	"ARGENTINA   /   2021-2023",
+	"ECUADOR   /   2006-2017",
+	"ECUADOR   /   2007-2021",
+	"ARGENTINA   /   1943-1973",
+	"BOLIVIA   /   1988-2009",
+	"BOLIVIA   /   1938-1989",
 	"BRASIL   /   1975-2022",
-	"BRASIL   /   1989-2022",
-	"CHILE   /   2014-2022",
-	"CHILE   /   2000-2018",
+	"BRASIL   /   1977-2022",
+	"CHILE   /   2011-2022",
+	"CHILE   /   2000-2022",
 	"COLOMBIA   /   2006-2022",
-	"COLOMBIA   /   1995-2010",
-	"GUYANA   /   2006-2020",
-	"GUYANA   /   1966-1985",
-	"PARAGUAY   /   2006-2012",
-	"PARAGUAY   /   2012-2018",
-	"PERÚ   /   1990-1995",
-	"PERÚ   /   1985-2011",
-	"SURINAM   /   1973-2010",
-	"SURINAM   /   2005-2020",
-	"URUGUAY   /   1994-2015",
-	"URUGUAY   /   1990-2020",
-	"VENEZUELA   /   1998-1999",
-	"VENEZUELA   /   2006-2013"
+	"COLOMBIA   /   1984-2010",
+	"GUYANA   /   2006-2024",
+	"GUYANA   /   1965-1985",
+	"PARAGUAY   /   1977-2012",
+	"PARAGUAY   /   2001-2018",
+	"PERÚ   /   1984-1995",
+	"PERÚ   /   1978-2011",
+	"SURINAM   /   1969-2012",
+	"SURINAM   /   1978-2020",
+	"URUGUAY   /   1985-2015",
+	"URUGUAY   /   1979-2020",
+	"VENEZUELA   /   1982-1999",
+	"VENEZUELA   /   1998-2013"
 ]
 const LEADS = [
 	"La carrera de Abdalá Bucaram pasa por la Alcaldía de Guayaquil. Su presidencia termina en una crisis política.",
@@ -76,33 +80,96 @@ const LEADS = [
 	"Hugo Chávez gana la presidencia. En 1999, tres votaciones marcan la elaboración de una nueva Constitución.",
 	"Nicolás Maduro pasa de la Cancillería a la Vicepresidencia y disputa la elección convocada tras la muerte de Hugo Chávez."
 ]
-const PARTS = [["La campaña","La crisis"],["Las elecciones","La posesión"],["La nueva Constitución","Las reelecciones"],["La Vicepresidencia","El mandato"],
-	["Tres presidencias"],
-	["De las urnas a la Carta"],
-	["Del campo a la crisis"],
-	["El camino al Planalto"],
-	["Cargos y elecciones"],
-	["De Magallanes a La Moneda"],
-	["Del gabinete a la presidencia"],
-	["La carrera electoral"],
-	["Antioquia y Bogotá"],
-	["Georgetown"],
-	["Cambios de gobierno"],
-	["De la alianza al juicio"],
-	["De las internas al relevo"],
-	["Las instituciones"],
-	["Dos gobiernos apristas"],
-	["Escuela y gobierno"],
-	["El cambio de funciones"],
-	["Diputado, ministro, presidente"],
-	["Tres períodos de gobierno"],
-	["La Asamblea Constituyente"],
-	["Del gabinete a las urnas"]
+const PARTS = [
+	["La campaña","La crisis"],
+	["Las elecciones","La posesión"],
+	["La nueva Constitución","Las reelecciones"],
+	["La Vicepresidencia","El mandato"],
+	["Tres presidencias","Trabajo y sindicatos"],
+	["De las urnas a la Carta","Desde el Chapare"],
+	["Del campo a la crisis","De Tarija a Hacienda"],
+	["El camino al Planalto","El primer balotaje"],
+	["Cargos y elecciones","Tierra, aire y agua"],
+	["De Magallanes a La Moneda","La federación"],
+	["Del gabinete a la presidencia","Misiones en la ONU"],
+	["La carrera electoral","La disputa de 2018"],
+	["Antioquia y Bogotá","Del Concejo al Senado"],
+	["Georgetown","Turno del Caribe"],
+	["Cambios de gobierno","Un mercado regional"],
+	["De la alianza al juicio","Misión y diócesis"],
+	["De las internas al relevo","De la cancha al partido"],
+	["Las instituciones","Universidad y elecciones"],
+	["Dos gobiernos apristas","El camino del APRA"],
+	["Escuela y gobierno","Aulas y partido"],
+	["El cambio de funciones","Investigación policial"],
+	["Diputado, ministro, presidente","La vuelta a la política"],
+	["Tres períodos de gobierno","La cancha de La Teja"],
+	["La Asamblea Constituyente","Antes de las urnas"],
+	["Del gabinete a las urnas","El Parlamento"]
 ]
 # Stages are regional backdrops, never claims of a meeting. Guest fighters
 # represent the arcade challenge and do not enter the historical account.
-const SCENES = [[2,2,2],[0,0,0],[3,3,3],[3,1,1],[2,0,0],[0,2,0],[0,0,2],[0,0,0],[1,3,1],[10,11,10],[11,10,11],[5,12,5],[12,5,12],[6,7,6],[7,6,7],[14,15,14],[15,14,15],[20,21,20],[21,20,21],[18,19,18],[19,18,19],[4,13,4],[13,4,13],[22,23,22],[23,22,23],[8,9,8],[9,8,9],[16,17,16],[17,16,17]]
-const RIVALS = [[14,18,17],[17,19,18],[24,9,11],[7,11,9],[23,5,7],[3,21,10],[2,22,21],[2,5,24],
+const SCENES = [
+	[2,2,2],
+	[0,0,0],
+	[3,3,3],
+	[3,1,1],
+	[2,0,0],
+	[0,2,0],
+	[0,0,2],
+	[0,0,0],
+	[1,3,1],
+	[10,11,10],
+	[11,10,11],
+	[5,12,5],
+	[12,5,12],
+	[6,7,6],
+	[7,6,7],
+	[14,15,14],
+	[15,14,15],
+	[20,21,20],
+	[21,20,21],
+	[18,19,18],
+	[19,18,19],
+	[4,13,4],
+	[13,4,13],
+	[22,23,22],
+	[23,22,23],
+	[8,9,8],
+	[9,8,9],
+	[16,17,16],
+	[17,16,17],
+	[1,3,1],
+	[10,11,10],
+	[11,10,11],
+	[12,5,12],
+	[12,5,12],
+	[6,7,6],
+	[26,6,26],
+	[14,15,14],
+	[14,15,14],
+	[20,21,56],
+	[20,46,68],
+	[0,18,19],
+	[18,19,18],
+	[4,13,4],
+	[4,13,4],
+	[23,22,23],
+	[22,23,22],
+	[9,8,9],
+	[8,9,8],
+	[17,16,17],
+	[16,17,16]
+]
+const RIVALS = [
+	[14,18,17],
+	[17,19,18],
+	[24,9,11],
+	[7,11,9],
+	[23,5,7],
+	[3,21,10],
+	[2,22,21],
+	[2,5,24],
 	[6,14,1],
 	[6,23,2],
 	[4,14,5],
@@ -123,7 +190,28 @@ const RIVALS = [[14,18,17],[17,19,18],[24,9,11],[7,11,9],[23,5,7],[3,21,10],[2,2
 	[22,7,15],
 	[10,21,7],
 	[2,5,12],
-	[11,23,12]
+	[11,23,12],
+	[13,22,0],
+	[21,3,11],
+	[17,9,15],
+	[21,2,12],
+	[14,16,24],
+	[3,13,21],
+	[20,15,18],
+	[22,2,5],
+	[8,18,22],
+	[19,22,7],
+	[16,0,20],
+	[9,13,3],
+	[1,8,13],
+	[9,14,16],
+	[4,0,11],
+	[21,10,6],
+	[3,12,16],
+	[4,19,2],
+	[16,9,14],
+	[4,14,17],
+	[7,20,9]
 ]
 const SLOTS = [[0,3,4],[1,2,4]]
 const ROUTES = [
@@ -300,7 +388,133 @@ const ROUTES = [
 		["2012  /  La Vicepresidencia","En octubre, Hugo Chávez designa a Maduro vicepresidente ejecutivo de Venezuela."],
 		["2013  /  La elección","Tras la muerte de Chávez se convocan elecciones. El Consejo Nacional Electoral proclama a Maduro vencedor en abril."],
 		["Ficción  /  Última parada","El autobús se detiene ante el podio. Las puertas se abren y baja el público entero, cada uno con su boleto de revancha."],
-		["Dato","La elección presidencial se celebró el 14 de abril de 2013."]]
+		["Dato","La elección presidencial se celebró el 14 de abril de 2013."]],
+	[
+		["1943  /  La Secretaría","Desde Trabajo y Previsión, Juan Domingo Perón impulsa medidas laborales. La mayoría de los dirigentes de la CGT las respalda."],
+		["1945  /  El 17 de octubre","Una movilización obrera exige que liberen a Perón. El 17 de octubre se vuelve una fecha central del peronismo."],
+		["1946  /  La campaña","La CGT participa en la campaña que lleva a Perón a la presidencia. Su relación con el gobierno continúa durante los años siguientes."],
+		["Ficción  /  Turno de noche","El reloj del estadio marca la salida. El campeón se ficha a sí mismo para el turno siguiente y vuelve al cuadrilátero."],
+		["Dato","La CGT argentina nació en 1930."]],
+	[
+		["1988  /  El sindicato","Evo Morales llega a la secretaría ejecutiva de la Federación del Trópico, una organización de productores de coca."],
+		["1997  /  El escaño","De las asambleas sindicales pasa a la Cámara de Diputados. Morales gana su circunscripción en las elecciones de 1997."],
+		["2002  /  El segundo lugar","En su primera candidatura presidencial, Morales queda segundo en la votación popular de Bolivia."],
+		["Ficción  /  Viento a favor","El remolino barre la plaza. Al volver, trae los sombreros del público ordenados por tamaño y el trofeo puesto en la punta."],
+		["Dato","En 1992 presidió la coordinadora de seis federaciones."]],
+	[
+		["1938  /  Tarija","Víctor Paz Estenssoro representa a Tarija en la Asamblea Constituyente que se reúne después de la guerra del Chaco."],
+		["1941  /  El manifiesto","El 10 de mayo, Paz hace público un manifiesto contra el gobierno del general Enrique Peñaranda."],
+		["1943  /  Hacienda","Tras el golpe de diciembre, Gualberto Villarroel encabeza la junta de gobierno. Paz asume la cartera de Hacienda."],
+		["Ficción  /  Papel sellado","Una ráfaga manda el acta del duelo al techo. Al bajarla, el árbitro descubre que el viento también firmó como testigo."],
+		["Dato","La junta de Villarroel se instaló el 20 de diciembre."]],
+	[
+		["1982  /  São Paulo","Lula compite por el gobierno del estado de São Paulo. El Partido de los Trabajadores ya tiene presencia en casi todo Brasil."],
+		["1986  /  La Constituyente","Lula entra en la Asamblea Constituyente. Es el candidato a diputado federal que más votos recibe en el país."],
+		["1989  /  Frente a Collor","Brasil vuelve a elegir presidente por voto directo. Fernando Collor vence a Lula en la segunda vuelta."],
+		["Ficción  /  Campana de acero","Un puño funde la campana con el poste. El público improvisa el sonido del último asalto con cucharas y vasos de metal."],
+		["Dato","Habían pasado 29 años desde la última elección directa."]],
+	[
+		["1977  /  Resende","Jair Bolsonaro completa la formación de oficiales en la Academia Militar de las Agulhas Negras, en el estado de Río de Janeiro."],
+		["1983  /  En el aire","En la brigada paracaidista de Río de Janeiro, Bolsonaro se forma como maestro de salto."],
+		["1985  /  Bajo el agua","La formación de Bolsonaro incluye un curso de buceo autónomo con el cuerpo de bomberos de Río de Janeiro."],
+		["Ficción  /  Salto de honor","El saludo sónico lanza la medalla al aire. Se abre un paracaídas diminuto y el premio baja en medio de una ovación."],
+		["Dato","Su curso de paracaidismo militar también fue en 1977."]],
+	[
+		["2012  /  La FECh","Gabriel Boric sucede a Camila Vallejo al frente de la Federación de Estudiantes de la Universidad de Chile."],
+		["2013  /  Magallanes","Boric se presenta a las elecciones parlamentarias como independiente, fuera de pacto. Consigue un escaño por Magallanes."],
+		["2017  /  Un frente nuevo","En enero, Boric participa en la fundación del Frente Amplio, una alianza de partidos y movimientos políticos."],
+		["Ficción  /  Voto a mano alzada","Una ola atraviesa las gradas. El jurado confunde tantas manos en alto con una votación y concede una revancha unánime."],
+		["Dato","Su candidatura de 2013 correspondía al distrito 60."]],
+	[
+		["2010  /  ONU Mujeres","Tras su primer mandato en Chile, Michelle Bachelet asume la dirección ejecutiva de la nueva entidad ONU Mujeres."],
+		["2013  /  El relevo","Bachelet concluye su labor como directora ejecutiva de ONU Mujeres. Al año siguiente inicia su segundo mandato en Chile."],
+		["2018  /  Derechos Humanos","Tras dejar la presidencia de Chile, Bachelet asume el cargo de alta comisionada de la ONU para los Derechos Humanos."],
+		["Ficción  /  Unanimidad","El marcador se divide en dos y cada mitad da un resultado distinto. Los jueces acuerdan por unanimidad cambiar las pilas."],
+		["Dato","Su mandato como alta comisionada terminó en 2022."]],
+	[
+		["2018  /  El 27 de mayo","En la primera vuelta de Colombia, Gustavo Petro se clasifica al superar a Sergio Fajardo. Iván Duque queda primero."],
+		["2018  /  Segunda vuelta","Duque gana el balotaje. Petro recibe más de ocho millones de votos en la segunda ronda."],
+		["2018  /  Otra tribuna","Tras la derrota, Petro ocupa una curul en el Senado para el período 2018 a 2022. Desde allí dirige la oposición."],
+		["Ficción  /  El balcón móvil","El balcón se desprende de la fachada y se desliza hasta la meta. El árbitro debe entregarle una medalla al edificio."],
+		["Dato","Duque superó los diez millones de votos en el balotaje."]],
+	[
+		["1984  /  Medellín","Álvaro Uribe vuelve a la administración municipal de Medellín. Esta vez ocupa un puesto en el Concejo."],
+		["1986  /  El escaño","En las elecciones legislativas del 9 de marzo, Uribe obtiene una curul en el Senado de Colombia."],
+		["1990  /  La renovación","El 11 de marzo, los votantes renuevan el mandato de Uribe en el Senado por otros cuatro años."],
+		["Ficción  /  Foto de llegada","La cabalgata deja dos sombras sobre la línea final. La cámara tarda tres intentos en distinguir al jinete de su propio eco."],
+		["Dato","Uribe impulsó la reforma laboral de 1990."]],
+	[
+		["2024  /  Enero","El 1 de enero, el presidente guyanés Irfaan Ali asume por seis meses la presidencia rotativa de la Comunidad del Caribe."],
+		["2024  /  Georgetown","Del 25 al 28 de febrero, Ali preside en la capital de Guyana la reunión ordinaria número 46 de los jefes de gobierno de CARICOM."],
+		["2024  /  Granada","Al concluir junio termina el turno de Ali. Dickon Mitchell, primer ministro de Granada, lo sucede al frente de la comunidad."],
+		["Ficción  /  Mesa giratoria","El tablero de la mesa sigue girando cuando termina la reunión. El trofeo pasa dos veces por delante del ganador antes de que lo atrape."],
+		["Dato","La reunión número 47 tuvo lugar en Saint George’s."]],
+	[
+		["1965  /  Los primeros pasos","Barbados, la Guayana Británica y Antigua negocian una zona de libre comercio. Forbes Burnham dirige el gobierno guyanés."],
+		["1968  /  El acuerdo","El 1 de mayo entra en vigor el acuerdo de libre comercio de CARIFTA con Guyana, Barbados, Antigua y Trinidad y Tobago."],
+		["1973  /  Chaguaramas","Burnham firma por Guyana el tratado que crea la Comunidad del Caribe. También firman Barbados, Jamaica y Trinidad y Tobago."],
+		["Ficción  /  Sin aranceles","El árbitro abre la muralla para que pase el trofeo. El público cruza detrás y convierte la premiación en una fiesta callejera."],
+		["Dato","El tratado de Chaguaramas se firmó el 4 de julio."]],
+	[
+		["1977  /  La misión","Fernando Lugo se ordena sacerdote el 15 de agosto. Después viaja a Ecuador para trabajar como misionero."],
+		["1982  /  El regreso","Lugo vuelve a Paraguay. Colabora en la formación de los novicios de la congregación del Verbo Divino."],
+		["1994  /  San Pedro","Lugo recibe la ordenación episcopal y asume la diócesis de San Pedro, en Paraguay."],
+		["Ficción  /  El toque final","La campana resuena tanto que el árbitro cuenta el eco como un segundo golpe. El marcador pide protección para los oídos."],
+		["Dato","Tras su regreso a Paraguay viajó a Roma para estudiar."]],
+	[
+		["2001  /  Club Libertad","Horacio Cartes pasa a presidir el Club Libertad. Sigue al frente de la institución deportiva hasta diciembre de 2012."],
+		["2009  /  La afiliación","Cartes se afilia al Partido Colorado de Paraguay mientras continúa como dirigente del club."],
+		["2010  /  Honor Colorado","Cartes funda el movimiento Honor Colorado dentro de su partido para promover su candidatura a la presidencia."],
+		["Ficción  /  El vestuario","El árbitro muestra una tarjeta amarilla al escudo por perder tiempo. La tarjeta se convierte en una ficha y marca el último punto."],
+		["Dato","Cartes dejó la presidencia del club en año de internas."]],
+	[
+		["1984  /  La Molina","Alberto Fujimori asume el rectorado de la Universidad Nacional Agraria La Molina, en Lima."],
+		["1987  /  Los rectores","Fujimori pasa a presidir la Asamblea Nacional de Rectores. También dirige un programa en la televisión pública."],
+		["1989  /  Cambio 90","El 5 de octubre, Fujimori inscribe Cambio 90 como movimiento independiente. Al año siguiente competirá por la presidencia."],
+		["Ficción  /  Plano de salida","El enjambre dibuja un laberinto alrededor del podio. Un espectador resuelve el recorrido doblando el plano por la mitad."],
+		["Dato","El programa de televisión se llamaba Concertando."]],
+	[
+		["1978  /  La Asamblea","Antes de llegar a la presidencia, Alan García forma parte de la Asamblea Constituyente peruana de 1978."],
+		["1980  /  La Cámara","García ocupa un escaño en la Cámara de Diputados. El período parlamentario se extiende hasta 1985."],
+		["1982  /  La secretaría","García asume la secretaría general del Partido Aprista Peruano. Tres años después gana la elección presidencial."],
+		["Ficción  /  Micrófono abierto","El último golpe de voz hace girar las letras del marcador. Cuando se detienen, anuncian el menú de la cafetería."],
+		["Dato","La sigla PAP corresponde al Partido Aprista Peruano."]],
+	[
+		["1969  /  El aula","Ronald Venetiaan dirige la Algemene Middelbare School. Antes de dirigir la escuela había trabajado como profesor de matemáticas."],
+		["1993  /  El relevo","Venetiaan sucede a Henck Arron en la presidencia del Partido Nacional de Surinam, conocido como NPS."],
+		["2012  /  Un ciclo largo","Concluye la presidencia de Venetiaan en el NPS, una función que mantuvo durante diecinueve años."],
+		["Ficción  /  La incógnita","Los jueces trazan una órbita en la pizarra. La tiza completa una vuelta, vuelve a la mano del campeón y subraya su nombre."],
+		["Dato","Estudió matemáticas en los Países Bajos."]],
+	[
+		["1978  /  Apeldoorn","Chan Santokhi viaja a los Países Bajos para formarse en la academia de policía de Apeldoorn."],
+		["1982  /  El ingreso","Tras graduarse, Santokhi se incorpora a la policía de Surinam. Sus primeros destinos incluyen la investigación criminal."],
+		["1991  /  La jefatura","Santokhi pasa a dirigir el departamento judicial de la policía. Permanece al frente hasta 2005."],
+		["Ficción  /  La red","La red de luz atrapa el confeti antes de que caiga. Un tirón a destiempo deja al jurado cubierto de papelitos."],
+		["Dato","Ingresó a la academia con diecinueve años."]],
+	[
+		["1985  /  En libertad","Con el regreso de la democracia a Uruguay, José Mujica recupera la libertad junto con otros presos políticos."],
+		["1989  /  El movimiento","Mujica participa en la fundación del Movimiento de Participación Popular junto con integrantes del MLN y otros grupos de izquierda."],
+		["1999  /  La cámara alta","En las elecciones de 1999, Mujica obtiene una banca en el Senado. Ya había ocupado un escaño en la Cámara de Diputados."],
+		["Ficción  /  Ronda de mate","El escudo se encoge hasta caber en una mano. Empieza a circular por la tribuna y el árbitro pierde la cuenta de los turnos."],
+		["Dato","Mujica volvió a ser elegido senador en 2014."]],
+	[
+		["1979  /  Progreso","Tabaré Vázquez llega a la presidencia del Club Atlético Progreso, del barrio montevideano de La Teja."],
+		["1986  /  El torneo","Progreso gana el Torneo Competencia. El resultado le abre las puertas de la Copa Libertadores de 1987."],
+		["1989  /  El campeonato","Progreso gana el campeonato uruguayo de fútbol. Ese mismo año, Vázquez gana las elecciones a la Intendencia de Montevideo."],
+		["Ficción  /  El descuento","El cuarto árbitro levanta la tablilla de tiempo adicional. El médico de la liga le toma el pulso al cronómetro y lo manda a descansar."],
+		["Dato","Progreso volvió a jugar la Libertadores en 1990."]],
+	[
+		["1982  /  La organización","Hugo Chávez participa en la fundación de una organización militar clandestina conocida como MBR-200."],
+		["1992  /  El 4 de febrero","Chávez encabeza un intento de golpe de Estado contra el presidente Carlos Andrés Pérez. El levantamiento fracasa."],
+		["1994  /  La salida","Tras dos años en prisión por el intento de golpe, Chávez recupera la libertad. Recorre Venezuela para organizar su movimiento."],
+		["Ficción  /  La frecuencia","El árbitro cambia de emisora para escuchar el resultado. Todas transmiten el mismo eco, excepto una que ya anuncia la revancha."],
+		["Dato","En Caracas, uno de los objetivos era el palacio de Miraflores."]],
+	[
+		["1998  /  La Cámara","Nicolás Maduro participa en la organización del Movimiento V República. En las elecciones de ese año llega a la Cámara de Diputados."],
+		["1999  /  La bancada","Al instalarse el Congreso en enero, los diputados de su partido eligen a Maduro como jefe de la bancada."],
+		["2000  /  La Asamblea","El 30 de julio, los votantes del Distrito Capital eligen a Maduro para la nueva Asamblea Nacional de Venezuela."],
+		["Ficción  /  Ruta circular","La pantalla del autobús anuncia la última parada. Las puertas se abren justo frente a la entrada del torneo y todos vuelven a subir."],
+		["Dato","Su grupo contaba con 49 de los 189 diputados en 1999."]]
 ]
 
 # Rivalries are scripted arcade pairings. Objectives only observe published
@@ -360,7 +574,10 @@ const EXTRA = [
 	"Ficción  /  El gabinete pide receso para recargar el escudo."]
 
 static func issue_id(book,route):
-	return book*2+route if book < 4 else book+4
+	# Do not interleave the new routes into the saved 29-issue catalogue.
+	if book < 4:
+		return book*2+route
+	return book+4 if route == 0 else 29+(book-4)
 
 static func empty():
 	var rows = []
@@ -370,7 +587,7 @@ static func empty():
 
 static func restore(rows):
 	var clean = empty()
-	if typeof(rows) == TYPE_ARRAY and rows.size() in [8,ROUTES.size()]:
+	if typeof(rows) == TYPE_ARRAY and rows.size() in [8,29,ROUTES.size()]:
 		for i in range(rows.size()):
 			var row = rows[i]
 			if typeof(row) == TYPE_ARRAY and row.size() == 2 and J.bounded(row[0],0,3) and J.bounded(row[1],0,(1<<row[0])-1):

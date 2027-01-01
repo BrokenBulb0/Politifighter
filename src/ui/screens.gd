@@ -1,6 +1,7 @@
 extends RefCounted
 const Words = preload("res://src/ui/words.gd")
 const Campaign = preload("res://src/modes/campaign.gd")
+const B = preload("res://src/combat/bout.gd")
 const Cast = preload("res://src/view/actors.gd")
 const A = preload("res://src/view/arena.gd")
 const Tour = preload("res://src/view/tour.gd")
@@ -1087,6 +1088,12 @@ static func extra_art(g):
 			add_art(g,needed,i,false)
 	elif g.screen in ["cover","chapter"]:
 		add_art(g,needed,g.book_id,false)
+		var in_lesson = g.screen == "chapter" and g.series < 3
+		var actor = g.pick[0] if in_lesson else g.book_id
+		if actor >= Cast.STARS.size():
+			needed["actor-"+g.db[actor].kit.id] = true
+		if in_lesson:
+			add_art(g,needed,actor,true)
 	if g.screen == "stage":
 		for i in range(maxi(2,g.stage_page*6),mini(Tour.FIRST,g.stage_page*6+6)):
 			needed[A.STAGES[i]] = true
@@ -1253,21 +1260,55 @@ static func books(v,g):
 				A.diamond(v,x+8+route*51,y+11+j*12,3,col)
 	button(v,g,34,301,181,39,"Cambiar luchador","back")
 
+# Run the selected fighter's seal move on the same timeline as the bout.
+# The book's historical subject may be different from the player.
+static func seal_demo(v,g,actor):
+	var slot = g.chapter.slot
+	var key = B.KEYS[slot]
+	var m = g.db[actor].book[key]
+	var duration = m.start+m.active+m.recover
+	var age = g.motion%(duration+57)-20
+	var elapsed = age-m.start
+	var phase = clampf(elapsed/float(m.active),0.0,1.0)
+	var lift = 0 if g.cfg.calm or slot != 3 else roundi(22*sin(phase*PI))
+	var stride = 0 if g.cfg.calm or slot != 1 else roundi(19*sin(PI*clampf(age/float(duration),0.0,1.0)))
+	Cast.demonstrate(v,g,actor,key,age,119+stride,291-lift,156,false)
+	if not g.cfg.calm and elapsed > 0 and elapsed <= m.active:
+		var surge = sin(PI*phase)
+		var span = (72 if slot == 4 else 45)+28*surge
+		var x = 195+34*phase if slot != 3 else 198
+		var y = 201-lift if slot != 3 else 198-70*phase
+		A.star(v,x,y,span*0.56,9,phase*0.9,g.db[actor].kit.light,0.32)
+		A.technique(v,g,actor,slot,x,y,span,1)
+
 static func book_panel(v,g):
 	var id = g.book_id
-	var kit = g.db[id].kit
+	var lesson = g.screen == "chapter" and g.series < 3
+	var actor = g.pick[0] if lesson else id
+	var kit = g.db[actor].kit
 	v.poly([-g.border,51,327,51,246,360,-g.border,360],kit.accent,0.25)
 	v.box(302,61,319,287,INK,0.91)
-	print_cover(v,g,id,22,68,270)
+	v.box(19,65,276,276,INK)
+	v.box(22,68,270,270,kit.accent,0.32)
+	A.slant(v,37,68,85,229,98,kit.accent,0.36)
+	A.slant(v,128,68,5,229,98,kit.light,0.54)
+	v.oval(151,294,115,11,INK,0.84)
+	if lesson:
+		seal_demo(v,g,actor)
+	else:
+		Cast.showcase(v,g,actor,139,291,174,false)
+	if actor != id:
+		A.portrait(v,g,g.db[id].kit.id,27,74,35,false)
+		v.label(g.db[id].kit.name,69,91,14,W,-1,209,1)
 	A.slant(v,16,305,261,28,6,INK)
 	v.label(kit.name,37,319,18,kit.light,-1,203,1)
-	v.label(("0" if id < 9 else "")+str(id+1),258,319,14,GOLD,0,25,1)
+	v.label("J1" if lesson else ("0" if id < 9 else "")+str(id+1),258,319,14,GOLD,0,25,1)
 
 static func cover(v,g):
 	var id = g.book_id
 	header(v,g,Campaign.NAMES[id],Campaign.PERIODS[id])
 	book_panel(v,g)
-	v.label("Elige una etapa" if Campaign.PARTS[id].size() > 1 else "Tres capítulos",317,83,18,GOLD,-1,290,1)
+	v.label("Elige una etapa",317,83,18,GOLD,-1,290,1)
 	paragraph(v,Campaign.LEADS[id],317,109,286,38,W)
 	for route in range(Campaign.PARTS[id].size()):
 		var row = g.cfg.books[Campaign.issue_id(id,route)]
@@ -1280,9 +1321,6 @@ static func cover(v,g):
 		v.label(action,328,y+33,11,col if active else LI,-1,180)
 		v.label(str(Campaign.count(row[1]))+" / 3 sellos",546,y+22,12,col if active else SKY,0,76,1)
 		v.label("›",590,y+21,23,col,0,15,1)
-	if Campaign.PARTS[id].size() == 1:
-		v.label("CRÓNICA HISTÓRICA",319,249,13,SKY,-1,271,1)
-		v.label("Combates y finales alternativos de ficción",319,267,12,LI,-1,281)
 	button(v,g,315,296,162,38,"Dificultad   "+LEVELS[g.cfg.level],"adjust",["level",1])
 	button(v,g,486,296,116,38,"Biografías","back")
 

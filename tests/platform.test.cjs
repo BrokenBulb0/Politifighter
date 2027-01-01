@@ -484,3 +484,17 @@ test('Exhibition link loads the requested cast and takes over on the last contin
   ui.key('ArrowDown');ui.frames(2);ui.key('Enter');ui.frames(2);
   assert.equal(panel.dataset.match,'69/2/3/cpu');
 });
+
+test('Chapter links load the right stage, rival and moving body before navigating elsewhere',async()=>{
+  for(const [id,match,hero] of [['bucaram-1','2/0/14/campaign','ecu-1'],['mujica-2','9/21/4/campaign','ury-1']]){
+    const frames=new Set();
+    const location={protocol:'https:',hostname:'example.test',search:'?historia='+id,pathname:'/Politifighter/jugar/'};
+    const ui=await shell(844,390,true,{},{},{location},(im,...rect)=>{
+      if(im.src.includes('fighters/'+hero+'/combate.'))frames.add(rect.slice(0,4).join('/'));
+    });
+    ui.frames(120);
+    const panel=ui.nodes['#game'];
+    assert.equal(panel.dataset.screen,'chapter');assert.equal(panel.dataset.match,match);
+    assert.ok(frames.size>=3,id+' frames '+frames.size);
+  }
+});

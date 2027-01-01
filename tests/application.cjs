@@ -1242,7 +1242,7 @@ test('Eight story routes with distinct endings, victory checkpoints, actual powe
   const cfg=make().cfg;
   cfg.books=[[0,1],[2,7],[3,7],[2,1],false,[1,1],[1,2],[4,0]];
   const g=make();assert.ok(A.restore(g,cfg));
-  assert.equal(g.cfg.books.length,29);assert.deepEqual(g.cfg.books.slice(8),Array.from({length:21},()=>[0,0]));
+  assert.equal(g.cfg.books.length,50);assert.deepEqual(g.cfg.books.slice(8),Array.from({length:42},()=>[0,0]));
   assert.deepEqual(g.cfg.books.slice(0,8),[[0,0],[0,0],[3,7],[2,1],[0,0],[1,1],[0,0],[0,0]]);
 });
 
@@ -1675,18 +1675,19 @@ test('The twelve Arcade rivalries work in either order and reward only the local
 
 test('All regional campaigns bind dated panels, independent fighter, saved progress and a labelled fictional ending',()=>{
   const M=PF.campaign,seen=new Set();
-  assert.equal(M.NAMES.length,25);assert.equal(M.ROUTES.length,29);
-  for(let id=4;id<25;id++){
+  assert.equal(M.NAMES.length,25);assert.equal(M.ROUTES.length,50);
+  for(let id=4;id<25;id++)for(const route of [0,1]){
+    const issue=route===0?id+4:id+25;
     const g=make();
     press(g,'mode','campaign');press(g,'fighter',id);
     assert.equal(g.focus,id);
     draw(g);assert.equal(g.hot.filter(b=>b[4]==='cover').length,25);
     press(g,'cover',id);
     assert.equal(g.hot.length,0);
-    A.action(g,'read',1);assert.equal(g.screen,'cover','invalid route must not open an adjacent book');
-    press(g,'read',0);
-    assert.equal(g.chapter.issue,id+4);
-    const rows=M.ROUTES[id+4];
+    A.action(g,'read',2);assert.equal(g.screen,'cover','invalid route must not open an adjacent book');
+    press(g,'read',route);
+    assert.equal(g.chapter.issue,issue);
+    const rows=M.ROUTES[issue];
     assert.equal(rows.length,5);assert.match(rows[3][0],/^Ficción/);
     const rivals=new Set();
     for(let page=0;page<3;page++){
@@ -1703,14 +1704,14 @@ test('All regional campaigns bind dated panels, independent fighter, saved progr
     assert.equal(rivals.size,3);
     assert.ok(draw(g).some(o=>o[1]===rows[3][0]));
     const saved=make();assert.ok(A.restore(saved,JSON.parse(JSON.stringify(g.cfg))));
-    assert.deepEqual(saved.cfg.books[id+4],[3,7]);
+    assert.deepEqual(saved.cfg.books[issue],[3,7]);
     assert.equal(saved.cfg.books.filter(([n])=>n>0).length,1);
     press(saved,'mode','campaign');press(saved,'fighter',(id+7)%25);
-    press(saved,'cover',id);press(saved,'read',0);press(saved,'chapter',0);
+    press(saved,'cover',id);press(saved,'read',route);press(saved,'chapter',0);
     assert.equal(saved.pick[0],(id+7)%25);
     assert.notEqual(saved.pick[0],saved.pick[1]);
   }
-  assert.equal(seen.size,63);
+  assert.equal(seen.size,126);
 });
 
 test('Home offers a private invite, keeps navigation reachable and switches the score on return and on KO',()=>{
@@ -1955,4 +1956,58 @@ test('All 25 exhibition openers use combat cels, connect and credit the correct 
     if(kit.voice){assert.ok(quote,kit.id+' lacks its caption');voices++}
   }
   assert.equal(voices,21);
+});
+
+
+test('All 29 legacy campaign checkpoints retain their slots alongside the 21 new routes',()=>{
+  const g=make(),M=PF.campaign;
+  const original=Array.from({length:29},(_,i)=>[i%4,(1<<(i%4))-1]);
+  assert.ok(A.restore(g,{version:1,books:original}));
+  assert.deepEqual(g.cfg.books.slice(0,29),original);
+  assert.ok(g.cfg.books.slice(29).every(([n,seals])=>n===0&&seals===0));
+  const indices=new Set();
+  for(let id=0;id<25;id++){
+    assert.equal(M.PARTS[id].length,2);
+    for(let route=0;route<2;route++){
+      const slot=M.issue_id(id,route);
+      assert.equal(slot,id<4?id*2+route:route?id+25:id+4);
+      indices.add(slot);
+      for(const scene of M.SCENES[slot])assert.ok(PF.arena.STAGES[scene]);
+      assert.equal(new Set(M.RIVALS[slot]).size,3);
+      assert.ok(!M.RIVALS[slot].includes(id));
+    }
+  }
+  assert.equal(indices.size,50);
+});
+
+test('Seal previews use the chosen player and the combat timing for all 125 powers without awarding progress',()=>{
+  for(let hero=0;hero<25;hero++){
+    const g=make(),book=(hero+8)%25;
+    A.action(g,'mode','campaign');A.action(g,'fighter',hero);A.action(g,'cover',book);
+    const sheet='actor-'+g.db[hero].kit.id;
+    assert.ok(draw(g).some(op=>op[1]==='actor-'+g.db[book].kit.id));
+    for(let slot=0;slot<5;slot++){
+      const route=slot===1||slot===2?1:0;
+      const index=PF.campaign.issue_id(book,route);
+      g.cfg.books[index][0]=3;
+      A.page(g,route,PF.campaign.SLOTS[route].indexOf(slot));
+      const m=g.db[hero].book[B.KEYS[slot]],frames=new Set();
+      const fx=hero>=4?PF.arena.burst_name(hero):slot===4?'finales':'techniques';
+      if(hero>=2)assert.ok(PF.screens.extra_art(g).includes(sheet));
+      if(hero>=4)assert.ok(PF.screens.extra_art(g).includes(fx));
+      for(const age of [0,1,m.start,m.start+1,m.start+m.active,m.start+m.active+1]){
+        g.motion=20+age;
+        const ops=draw(g);
+        frames.add(String(ops.find(o=>o[1]===sheet)[2]));
+        assert.equal(ops.some(o=>o[1]===fx),age>m.start&&age<=m.start+m.active);
+      }
+      assert.ok(frames.size>=2,sheet+' slot '+slot);
+      assert.equal(g.chapter.seal,false);assert.equal(g.cfg.books[index][1],0);
+      g.cfg.calm=true;g.motion=21+m.start;
+      const still=draw(g);
+      assert.ok(!still.some(o=>o[1]===fx));
+      g.motion+=35;assert.deepEqual(draw(g).find(o=>o[1]===sheet),still.find(o=>o[1]===sheet));
+      g.cfg.calm=false;
+    }
+  }
 });

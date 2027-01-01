@@ -6,12 +6,12 @@ La [versión jugable](https://brokenbulb0.github.io/Politifighter/) está en la 
 |---|---|---|
 | 1. Primera versión | 25 luchadores, 70 escenarios, exhibición, copas, entradas y guardado | Parecido revisado por personas, mezcla en altavoces de teléfonos reales y pruebas táctiles |
 | 2. Refinamiento | Registro de entradas, comparación entre motores de ejecución, capturas, balance por semillas y pruebas de interfaz | Sesiones de juego con contrincantes humanos y medidas sostenidas de latencia, memoria y estabilidad |
-| 3. Expansión | 71 fichas con fuentes visuales de 35 países, 25 luchadores con repertorios propios y 21 voces de archivo | Revisar las 25 fichas del selector, ampliar el catálogo jugable y llegar a dos escenarios por país |
-| 4. Producto | Exportaciones de prueba, controles configurables, música, historial, salas web por invitación y distribución web | Ampliar la campaña de 29 rutas, supervivencia, torneo, localización completa, pruebas de red entre dispositivos, distribución y accesibilidad verificadas |
+| 3. Expansión | 71 fichas con fuentes visuales de 35 países, 25 luchadores con repertorios propios y 21 voces de archivo | Revisar las 25 fichas del selector, ampliar el catálogo jugable y validar las dos sedes de cada país |
+| 4. Producto | Exportaciones de prueba, controles configurables, música, historial, salas web por invitación y distribución web | Revisión de las 50 rutas de Historia, localización completa, pruebas de red entre dispositivos, distribución y accesibilidad verificadas |
 
 ## Música por escenario
 
-- [x] Diez pistas originales en 8 bits. [Menú, salas, victoria y música por escenario](docs/ART_AUDIO.md#música-por-escenario).
+- [x] 97 pistas originales en 8 bits. [Menú, salas, victoria y música por escenario](docs/ART_AUDIO.md#música-por-escenario).
 - [ ] Probar la mezcla y las salas de un solo enlace en dos celulares físicos de redes distintas.
 
 [Plan detallado](docs/ROADMAP.md) · [Criterios de calidad](docs/QA.md) · [Pruebas realizadas](docs/TEST_LOG.md) · [Registro de cambios](CHANGELOG.md)

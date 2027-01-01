@@ -468,7 +468,7 @@ func check_books(g):
 			press(sample,"chapter",1)
 			press(sample,"back")
 		press(sample,"back")
-	check(App.restore(sample,sample.cfg) and sample.cfg.books[7] == [1,1] and sample.cfg.books[28] == [1,1],"Restored book")
+	check(App.restore(sample,sample.cfg) and sample.cfg.books[7] == [1,1] and sample.cfg.books[28] == [1,1] and sample.cfg.books[49] == [1,1],"Restored book")
 
 func check_score(source):
 	var g = source.duplicate(true)

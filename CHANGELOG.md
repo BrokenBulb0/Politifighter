@@ -1,5 +1,10 @@
 # Changelog
 
+## 1 de enero de 2027 · Dos etapas por biografía
+
+- 21 etapas nuevas con fuentes, 63 capítulos y 21 desenlaces de ficción. Los índices de progreso de las versiones anteriores se conservan.
+- El luchador elegido demuestra el poder necesario para el sello. La portada reproduce una secuencia de combate. Los enlaces admiten el número de etapa, por ejemplo `?historia=mujica-2`.
+
 ## 1 de enero de 2027 · Exhibición y gira de las Américas
 
 - **Ver pelea** ejecuta combates entre CPU. Los botones quedan a los lados de los subtítulos y los golpes bajan de volumen durante las voces. Puedes cambiar de pareja o empezar a jugar en cualquier momento.

@@ -17,7 +17,7 @@ El primer lote se concentra en Abdalá Bucaram, Javier Milei, Rafael Correa y Le
 
 ### Selección y campaña
 
-Los modos locales y la sala web permiten jugar con los 25 luchadores. Ya hay 25 biografías, 29 etapas, 87 capítulos y 70 plazas. Revisar cada ruta con lectores locales, contrastar sus [fuentes](SOURCES.md#historia-jugable) y ampliar la cobertura de cada época.
+Los modos locales y la sala web permiten jugar con los 25 luchadores. Ya hay 25 biografías, 50 etapas, 150 capítulos y 70 plazas. Revisar cada ruta con lectores locales, contrastar sus [fuentes](SOURCES.md#historia-jugable) y ampliar la cobertura de cada época.
 
 ### Expansión de desarrollo
 
@@ -40,7 +40,7 @@ Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](.
 
 ## Producto completo
 
-- Profundizar en las 21 biografías de una sola etapa. Probar la recuperación de Supervivencia y Torneo entre duelos en teléfonos físicos. El cuadro conserva los marcadores de los duelos simulados entre CPU.
+- Revisar las dos etapas de cada biografía con lectores de cada país. Probar la recuperación de Supervivencia y Torneo entre duelos en teléfonos físicos. El cuadro conserva los marcadores de los duelos simulados entre CPU.
 - La navegación principal ya permite elegir español, inglés, portugués, francés y neerlandés. Completar los textos de campaña, las ayudas, el HUD y los diálogos de salas. Comprobar diacríticos, longitud de títulos y ayudas de mando.
 - Medir las salas de un enlace en dos celulares físicos en distintas operadoras, con Wi-Fi y datos móviles, y verificar el regreso desde la aplicación donde se comparte. Comparar latencia directa y por servidor.
 - Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.
