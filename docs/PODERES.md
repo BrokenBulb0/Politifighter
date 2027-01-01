@@ -34,6 +34,10 @@ Los enlaces abren la definitiva de cada personaje. La columna de voz reproduce e
 | [Chávez](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=chavez-5) | ALÓ, RÁFAGA DE PALABRAS | «La piedra fundamental» |
 | [Maduro](https://brokenbulb0.github.io/Politifighter/jugar/?ensayo=maduro-5) | AUTOBÚS HOLOGRÁFICO | «¡Venga por mí!» |
 
+## Escucha del 31 de diciembre de 2026
+
+Se conservan intactos el «¡Y ahora!» y el grito de Milei. En Lula, el acento y la pausa de «Mudança!» permiten separar la palabra de la frase siguiente. Perón, Petro, Lugo y Maduro también ofrecen ataques vocales reconocibles. Se limpiaron las colas de Morales, Bolsonaro, Uribe y García. El reproductor conserva la forma de onda y duración de cada nuevo WAV. Las palabras de Bolsonaro, Bachelet, Ali y Santokhi siguen siendo genéricas. En los archivos de Burnham y Mujica se oye ruido de fondo que conviene revisar sin borrar consonantes.
+
 ## Pendientes de selección
 
 - Conservar el grito de Bucaram. Revisar la relación entre el grito de Milei y la motosierra, el fragmento de Correa y el Influjo Psíquico, y el de Moreno y el Protocolo Presidencial X. Mantener intactos el tono y las palabras.

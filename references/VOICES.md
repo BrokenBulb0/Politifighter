@@ -4,6 +4,8 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 [Fuentes y verificaciones de integridad](voice.json) · [Herramienta de edición](../tools/voice_clip.py)
 
+Los campos `window_end_ms` y `trim_fade_ms`, cuando aparecen, conservan la ventana usada para ajustar el nivel e indican el fundido del último recorte. El intervalo publicado sigue siendo `start_ms` a `end_ms`. Los finales de Morales, Bolsonaro, Uribe y García fueron acortados después de escuchar el conjunto.
+
 ## Abdalá Bucaram
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=bucaram) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=bucaram-5)
@@ -38,7 +40,7 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=morales) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=morales-5)
 
-«Para bien de la humanidad» · 1320002 a 1321210 ms de [Inauguración del XVII Consejo Presidencial Andino](https://archive.org/details/EvoTarija). EvoTarija · Internet Archive. [Dominio público según la ficha](https://archive.org/details/EvoTarija). Cierre de las palabras de apertura del encuentro en Tarija. El recorte conserva el sentido de su deseo para la reunión. El vínculo con Vendaval de hojas es una asociación del juego. La indicación de dominio público es del depositante y debe revisarse para distribución comercial.
+«Para bien de la humanidad» · 1320002 a 1321082 ms de [Inauguración del XVII Consejo Presidencial Andino](https://archive.org/details/EvoTarija). EvoTarija · Internet Archive. [Dominio público según la ficha](https://archive.org/details/EvoTarija). Cierre de las palabras de apertura del encuentro en Tarija. El recorte conserva el sentido de su deseo para la reunión. El vínculo con Vendaval de hojas es una asociación del juego. La indicación de dominio público es del depositante y debe revisarse para distribución comercial.
 
 ## Luiz Inácio Lula Da Silva
 
@@ -50,7 +52,7 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=bolsonaro) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=bolsonaro-5)
 
-«É uma honra» · 105778 a 106879 ms de [Pronunciamento do Presidente Jair Bolsonaro, novembro de 2022](https://commons.wikimedia.org/wiki/File:Voice_of_Jair_Bolsonaro,_November_2022.mp3). CanalGov · TV BrasilGov. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). CC BY 3.0. Breve exclamación de un pronunciamiento en portugués.
+«É uma honra» · 105778 a 106728 ms de [Pronunciamento do Presidente Jair Bolsonaro, novembro de 2022](https://commons.wikimedia.org/wiki/File:Voice_of_Jair_Bolsonaro,_November_2022.mp3). CanalGov · TV BrasilGov. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). CC BY 3.0. Breve exclamación de un pronunciamiento en portugués.
 
 ## Gabriel Boric
 
@@ -74,7 +76,7 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=uribe) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=uribe-5)
 
-«La gran diferencia» · 83484 a 84554 ms de [Álvaro Uribe habla con la Voz de América, 25 de julio de 2012](https://www.vozdeamerica.com/a/alvaro-uribe-velez-farc-guerrilla-colombia-hugo-chavez-iran-venezuela-delincuencia-mitt-romney-barack-obama/1446919.html). Voz de América · VOA. [VOA · Uso de material propio](https://www.voanews.com/p/5338.html). Entrevista sobre la política de reinserción y el marco para la paz en Colombia. El vínculo con la técnica es ficticio. Se conserva el tono y el ritmo.
+«La gran diferencia» · 83484 a 84394 ms de [Álvaro Uribe habla con la Voz de América, 25 de julio de 2012](https://www.vozdeamerica.com/a/alvaro-uribe-velez-farc-guerrilla-colombia-hugo-chavez-iran-venezuela-delincuencia-mitt-romney-barack-obama/1446919.html). Voz de América · VOA. [VOA · Uso de material propio](https://www.voanews.com/p/5338.html). Entrevista sobre la política de reinserción y el marco para la paz en Colombia. El vínculo con la técnica es ficticio. Se conserva el tono y el ritmo.
 
 ## Irfaan Ali
 
@@ -98,7 +100,7 @@ Los extractos son continuos. Se recortan, filtran y normalizan a volumen de jueg
 
 [Oír el corte en el juego](https://brokenbulb0.github.io/Politifighter/?voces=garcia) · [Probar la definitiva](https://brokenbulb0.github.io/Politifighter/?ensayo=garcia-5)
 
-«Terribles errores» · 353808 a 355413 ms de [Debate presidencial de Perú, sección de descentralización, 21 de mayo de 2006](https://commons.wikimedia.org/wiki/File%3ADebate-presidencial-peru2006-parte4.ogg). Atribuido a Crhistianperalta · Commons. [Dominio público según la ficha](https://commons.wikimedia.org/wiki/File%3ADebate-presidencial-peru2006-parte4.ogg). El moderador cede el turno a Alan García a los 195 segundos. La frase alude a la planificación regional. La página atribuye la grabación al usuario que la subió. Confirmar la cadena de derechos antes de distribución comercial.
+«Terribles errores» · 353808 a 355178 ms de [Debate presidencial de Perú, sección de descentralización, 21 de mayo de 2006](https://commons.wikimedia.org/wiki/File%3ADebate-presidencial-peru2006-parte4.ogg). Atribuido a Crhistianperalta · Commons. [Dominio público según la ficha](https://commons.wikimedia.org/wiki/File%3ADebate-presidencial-peru2006-parte4.ogg). El moderador cede el turno a Alan García a los 195 segundos. La frase alude a la planificación regional. La página atribuye la grabación al usuario que la subió. Confirmar la cadena de derechos antes de distribución comercial.
 
 ## Chan Santokhi
 

@@ -28,6 +28,19 @@ def samples(ms):
     return (ms * RATE + 500) // 1000
 
 
+def finish_cut(audio, info):
+    """Keep the reviewed recording's gain and remove a following syllable."""
+    if "window_end_ms" not in info:
+        return audio
+    n = samples(info["end_ms"] - info["start_ms"])
+    fade = samples(info["trim_fade_ms"])
+    assert 1 < fade < n <= len(audio)
+    cut = audio[:n]
+    for k in range(fade):
+        cut[-1-k] = round(cut[-1-k] * (0.5 - 0.5*math.cos(math.pi*k/(fade-1))))
+    return cut
+
+
 def trim(info, path, ffmpeg):
     if sha(path) != info["original_sha256"]:
         raise ValueError("Unreviewed source file for " + info["sample"])
@@ -40,7 +53,7 @@ def trim(info, path, ffmpeg):
         raise ValueError("Cut precedes source window for " + info["sample"])
     lead = 0 if info.get("decode_from_start") else max(0, start // 1000 - 2)
     first = samples(start - lead*1000)
-    count = samples(info["end_ms"] - info["start_ms"])
+    count = samples(info.get("window_end_ms", info["end_ms"]) - info["start_ms"])
     # Some WebM time bases don't map a seek to zero to the first packet.
     seek = ["-ss", str(lead)] if lead or not info.get("decode_from_start") else []
     raw = subprocess.check_output([ffmpeg, "-nostdin", "-v", "error", *seek,
@@ -59,6 +72,7 @@ def trim(info, path, ffmpeg):
             for i in range(count)]
     dc = sum(s * a for s, a in zip(signal, fade)) / sum(fade)
     audio = array.array("h", [round((s-dc) * a) for s, a in zip(signal, fade)])
+    audio = finish_cut(audio, info)
     if sys.byteorder != "little":
         audio.byteswap()
     dest = OUT / (info["sample"]+".wav")

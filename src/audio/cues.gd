@@ -1,7 +1,7 @@
 extends RefCounted
 ## Each cue stores sample, rate, gain and optional stereo position in percent.
 ## Only the presentation layer receives it. Combat and replays store no audio.
-const VOICE_GAIN = {"ahora":86,"libertad":119,"olvidar":115,"sistema":138,"honras":72,"humanidad":114,"mudanca":77,"honra":105,"negarlo":110,"protect":233,"revivida":128,"diferencia":167,"trust":151,"condition":152,"resplandezca":78,"errores":126,"momentum":120,"vecina":100,"imprescindible":107,"piedra":78,"venga":189}
+const VOICE_GAIN = {"ahora":86,"libertad":119,"olvidar":115,"sistema":138,"honras":72,"humanidad":112,"mudanca":77,"honra":97,"negarlo":110,"protect":233,"revivida":128,"diferencia":154,"trust":151,"condition":152,"resplandezca":78,"errores":129,"momentum":120,"vecina":100,"imprescindible":107,"piedra":78,"venga":189}
 const SAMPLES = ["menu","ok","pause","start","fight","jump","dash","hit","block","parry","tech","power","super","round_end","win",
 	"dance","slide","reprise","lift","saw","rush","vault","rake","orb","pull","reflect","megaphone","turbo","spin","shield","hydro","wave","storm","mind","platform",
 	"discharge","shutter","wings","scooter","crowd","quito_air","mayo_air",

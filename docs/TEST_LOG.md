@@ -2,7 +2,7 @@
 
 ## 31 de diciembre de 2026 · Copas y música regional
 
-- Se validaron 21 grabaciones, sus huellas, duraciones y formas de onda. El pasaje de Lula se cotejó con la transcripción y los niveles del audio oficial. Queda pendiente la revisión de oído en dispositivos.
+- Se validaron 21 grabaciones, sus huellas, duraciones y formas de onda. El pasaje de Lula se cotejó con la transcripción y los niveles del audio oficial. Se escucharon los 21 cortes seguidos y se volvieron a probar las salidas de Morales, Bolsonaro, Uribe y García tras recortar la sílaba siguiente o el ruido final. Sigue pendiente la escucha en teléfonos físicos.
 - Las 135 pruebas de Node pasaron. Se probó el guardado del idioma de navegación y la conservación de la cita de Bucaram en los cinco idiomas. Se comprobaron las 24 grabaciones de apertura distintas y los volúmenes de canales independientes. Incluyen las 24 sedes por página, el país de cada pista, la radio, el silencio, navegación con teclado y reanudación de las dos competiciones. Las pruebas de progresión fuerzan el resultado de los duelos.
 - Godot 4.8 en modo sin pantalla pasó las pruebas nativas y la comparación con el destino web de 62 cruces, 10 621 puntos de control y 135 443 pasos. Se verificaron el catálogo, las 21 ilustraciones estáticas y los 112 cuadros de efectos.
 - En 18 000 duelos CPU contra CPU, el intervalo de victorias por luchador fue de 40,9 a 57,5 % frente al 17,5 a 78,1 % anterior. Se usaron ambas orientaciones, tres niveles y diez semillas, sin duelos espejo. Es una medición de los agentes automáticos.

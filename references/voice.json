@@ -94,7 +94,7 @@
     "sample": "humanidad",
     "phrase": "Para bien de la humanidad",
     "start_ms": 1320002,
-    "end_ms": 1321210,
+    "end_ms": 1321082,
     "title": "Inauguración del XVII Consejo Presidencial Andino",
     "source": "https://archive.org/details/EvoTarija",
     "context": "https://www.comunidadandina.org/notas-de-prensa/en-medio-de-gran-expectativa-se-inicia-xvii-cumbre-presidencial-andina/",
@@ -106,7 +106,9 @@
     "original_sha256": "a8ae2265ed9b315bbc3334d80eed99b36b43ef151794c1af0fcf848b4ed75036",
     "playback_percent": 100,
     "cutoff": 3520,
-    "sha256": "00446c694d533ec7c9154c5b9fd0f84c41b88afdb4ec75509251d29473ad2425"
+    "sha256": "97207488bbe073ca7f3eeb8f773a4430b34d28bf8c7c415f631cb522f9e0beec",
+    "window_end_ms": 1321210,
+    "trim_fade_ms": 54
   },
   "lula": {
     "file": "discurso-lula.mp3",
@@ -133,7 +135,7 @@
     "sample": "honra",
     "phrase": "É uma honra",
     "start_ms": 105778,
-    "end_ms": 106879,
+    "end_ms": 106728,
     "title": "Pronunciamento do Presidente Jair Bolsonaro, novembro de 2022",
     "credit": "CanalGov · TV BrasilGov",
     "source": "https://commons.wikimedia.org/wiki/File:Voice_of_Jair_Bolsonaro,_November_2022.mp3",
@@ -144,7 +146,9 @@
     "playback_percent": 100,
     "label": "Tras las elecciones en Brasil · 2022",
     "rights": "CC BY 3.0",
-    "sha256": "de9a47f4c9badb88252d612de96f325a503a352e143a6fcfb87b3edb726c8c53"
+    "sha256": "9ccba4e24c79b19c39c9e0d121d707876920b80a41fe64be5866c27e0f520322",
+    "window_end_ms": 106879,
+    "trim_fade_ms": 90
   },
   "boric": {
     "file": "boricVOA.mp3",
@@ -206,7 +210,7 @@
     "sample": "diferencia",
     "phrase": "La gran diferencia",
     "start_ms": 83484,
-    "end_ms": 84554,
+    "end_ms": 84394,
     "title": "Álvaro Uribe habla con la Voz de América, 25 de julio de 2012",
     "source": "https://www.vozdeamerica.com/a/alvaro-uribe-velez-farc-guerrilla-colombia-hugo-chavez-iran-venezuela-delincuencia-mitt-romney-barack-obama/1446919.html",
     "context": "https://av.voanews.com/Videoroot/Archive/media/VOA_Spanish/108/994/QTL_URIBE_ISCAR.mp4",
@@ -217,7 +221,9 @@
     "license": "https://www.voanews.com/p/5338.html",
     "original_sha256": "4d19d41c6bbefdfa976f2c36bd9430a9aca92c399265d54a2d46c1894e832fa0",
     "playback_percent": 100,
-    "sha256": "627a12064c7c34f2aa13d7c727fb3e1dc0941872e7d9ce146fe51bcdaa820e7e"
+    "sha256": "7e598d8b68a114cdef189c5d8758567605eb09c2a0ccb4e8ded3f9ffef51e1b8",
+    "window_end_ms": 84554,
+    "trim_fade_ms": 50
   },
   "ali": {
     "file": "aliMarch.mp4",
@@ -294,7 +300,7 @@
     "sample": "errores",
     "phrase": "Terribles errores",
     "start_ms": 353808,
-    "end_ms": 355413,
+    "end_ms": 355178,
     "title": "Debate presidencial de Perú, sección de descentralización, 21 de mayo de 2006",
     "source": "https://commons.wikimedia.org/wiki/File%3ADebate-presidencial-peru2006-parte4.ogg",
     "context": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Debate-presidencial-peru2006-parte4.ogg",
@@ -305,7 +311,9 @@
     "license": "https://commons.wikimedia.org/wiki/File%3ADebate-presidencial-peru2006-parte4.ogg",
     "original_sha256": "603e80bfe7163523733625a0abbb466a52ed1c10d66085a75df902d0a65941dc",
     "playback_percent": 100,
-    "sha256": "747439fe4f173663cbe19d362265fc172b4b320534b67c0d0bef63b7e07d9f43"
+    "sha256": "a41d912bffa5725b59161095094054724a6eee31db4672df6e7e5018761563b2",
+    "window_end_ms": 355413,
+    "trim_fade_ms": 180
   },
   "santokhi": {
     "file": "santokhiMarch.mp4",

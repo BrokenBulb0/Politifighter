@@ -105,7 +105,7 @@
     },
     {
       "id":"morales","timbre":"brote","roster_id":"bol-1","name":"EVO MORALES","short":"MORALES","alias":"El Cocalero","country":"Bolivia","role":"ARRASTRE Y RAÍCES","accent":"#7ab349","light":"#d7ff7f",
-      "voice":"humanidad","phrase":"Para bien de la humanidad","phrase_frames":73,
+      "voice":"humanidad","phrase":"Para bien de la humanidad","phrase_frames":65,
       "height":132,"wide":25,"walk":9,"dash":21,"jump":45,"bonus":6,"strength":105,"tone":84,"foe":6,"stage":0,
       "term":"BOLIVIA  /  2006","fact":"Antes de llegar a la presidencia de Bolivia en 2006, Evo Morales fue dirigente sindical de los productores de coca del Chapare.","fiction":"Una raíz pide reemplazar al cordón de seguridad. Cada intento por cruzarla acaba en un abrazo de madera.",
       "closing":"El pleno echa raíces. Habrá que regarlo por turnos.",
@@ -162,7 +162,7 @@
       }
     },
     {
-      "id":"bolsonaro","timbre":"sonar","roster_id":"bra-2","name":"JAIR BOLSONARO","short":"BOLSONARO","alias":"El Capitán","country":"Brasil","role":"SONAR Y DISTANCIA","accent":"#75bc48","light":"#fff494","voice":"honra","phrase":"É uma honra","phrase_frames":67,
+      "id":"bolsonaro","timbre":"sonar","roster_id":"bra-2","name":"JAIR BOLSONARO","short":"BOLSONARO","alias":"El Capitán","country":"Brasil","role":"SONAR Y DISTANCIA","accent":"#75bc48","light":"#fff494","voice":"honra","phrase":"É uma honra","phrase_frames":57,
       "height":130,"wide":20,"walk":10,"dash":26,"jump":52,"bonus":5,"strength":97,"tone":116,"foe":7,"stage":0,
       "term":"BRASIL  /  2019","fact":"Jair Bolsonaro fue capitán del Ejército de Brasil y diputado federal antes de asumir la presidencia en 2019.","fiction":"El sonar de un murciélago mecánico pasa revista a cada rincón. La onda regresa con un informe de varias páginas.",
       "closing":"Se ordena romper filas. Los ecos se quedan a esperar la orden por escrito.",
@@ -238,7 +238,7 @@
       }
     },
     {
-      "id":"uribe","timbre":"galope","roster_id":"col-2","name":"ÁLVARO URIBE","short":"URIBE","alias":"El Jinete","country":"Colombia","role":"CONTRAGOLPE MÓVIL","accent":"#d48748","light":"#ffdda2","voice":"diferencia","phrase":"La gran diferencia","phrase_frames":65,
+      "id":"uribe","timbre":"galope","roster_id":"col-2","name":"ÁLVARO URIBE","short":"URIBE","alias":"El Jinete","country":"Colombia","role":"CONTRAGOLPE MÓVIL","accent":"#d48748","light":"#ffdda2","voice":"diferencia","phrase":"La gran diferencia","phrase_frames":55,
       "height":129,"wide":22,"walk":11,"dash":32,"jump":48,"bonus":0,"strength":99,"tone":88,"foe":11,"stage":1,
       "term":"COLOMBIA  /  2002–2010","fact":"Álvaro Uribe fue gobernador de Antioquia y presidente de Colombia en dos períodos consecutivos.","fiction":"Un caballo de bronce cronometra el debate con sus cascos. Al primer tropiezo toma el carril de la réplica.",
       "closing":"El caballo pide otra vuelta. Esta vez el juez se sube a la montura.",
@@ -354,7 +354,7 @@
       }
     },
     {
-      "id":"garcia","timbre":"octava","roster_id":"per-2","name":"ALAN GARCÍA","short":"GARCÍA","alias":"El Orador","country":"Perú","role":"VOZ Y PRESIÓN","accent":"#e5523a","light":"#fce99b","voice":"errores","phrase":"Terribles errores","phrase_frames":97,
+      "id":"garcia","timbre":"octava","roster_id":"per-2","name":"ALAN GARCÍA","short":"GARCÍA","alias":"El Orador","country":"Perú","role":"VOZ Y PRESIÓN","accent":"#e5523a","light":"#fce99b","voice":"errores","phrase":"Terribles errores","phrase_frames":83,
       "height":134,"wide":24,"walk":10,"dash":25,"jump":46,"bonus":5,"strength":104,"tone":79,"foe":17,"stage":1,
       "term":"PERÚ  /  2006","fact":"Alan García fue elegido presidente de Perú en 1985 y de nuevo en 2006.","fiction":"La voz de un toro de bronce ocupa hasta la última fila. Un gesto del director convierte el murmullo en una octava de empuje.",
       "closing":"La presidencia cierra el debate. El eco reserva cinco minutos más.",
