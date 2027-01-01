@@ -391,8 +391,7 @@ static func fixture(v,g):
 	header(v,g,MODES[g.mode],part)
 	v.label(A.NAMES[g.stage]+"    /    "+A.CITIES[g.stage],320,78,14,SKY,0,570,1)
 	if cup:
-		# The draw positions encode the winning side of the other fixtures.
-		var ids = [g.pick[0],g.ladder[0],g.ladder[3],g.ladder[1],g.ladder[4],g.ladder[5],g.ladder[2],g.ladder[6]]
+		var ids = g.bracket
 		for i in range(8):
 			var id = ids[i]
 			var x = 30+146*int(i/2.0)
@@ -401,9 +400,16 @@ static func fixture(v,g):
 			A.slant(v,x,y,136,30,5,NAVY)
 			v.label(g.db[id].kit.short,x+68,y+15,13,ink,0,124,1)
 		if g.series > 0:
-			for i in range(4):
-				var id = [g.pick[0],g.ladder[1],g.ladder[5],g.ladder[2]][i]
-				v.label(g.db[id].kit.short,101+146*i,192,14,SKY,0,124,1)
+			for i in range(3):
+				var score = g.cup_scores[i]
+				var id = ids[2+2*i+([1,1,0][i] if score < 0 else int(score/2.0))]
+				var label = g.db[id].kit.short
+				if score >= 0:
+					label += "   2–"+str(score%2)
+				v.label(label,249+146*i,188,12,SKY,0,136,1)
+			v.label(g.db[g.pick[0]].kit.short,103,188,12,GOLD,0,136,1)
+			if g.series == 2 and g.cup_scores[3] >= 0:
+				v.label(g.db[g.pick[1]].kit.short+"   2–"+str(g.cup_scores[3]%2),465,209,12,SKY,0,245,1)
 	else:
 		for i in range(24):
 			var x = 23+(i%8)*75

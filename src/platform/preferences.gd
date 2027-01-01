@@ -110,6 +110,12 @@ static func restore(cfg,saved):
 		var row = saved.get(mode,[])
 		if vector(row,5) and J.bounded(row[0],0,24) and J.bounded(row[1],0,23) and J.bounded(row[2],0,2 if mode == "cup" else 23) and J.bounded(row[3],0,2) and typeof(row[4]) == TYPE_BOOL:
 			cfg[mode] = row.duplicate()
+	if not cfg.cup.is_empty():
+		var expected = [0,3,4][cfg.cup[2]]
+		var scores = saved.get("cup_scores",[])
+		for i in range(expected):
+			var score = scores[i] if vector(scores,expected) else -1
+			cfg.cup_scores.append(int(score) if J.bounded(score,0,3) else -1)
 	var p = saved.get("pad",0)
 	if typeof(p) == TYPE_DICTIONARY:
 		copy_fields(cfg.pad,p,["touch","mirror","assist","floating"],PAD_RANGE)

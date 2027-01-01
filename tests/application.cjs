@@ -1835,3 +1835,27 @@ test('Menu language round-trips in five languages without rewriting the archive'
     press(h,'stage',4);draw(h);press(h,'start');A.pause(h);draw(h);
   }
 });
+
+test('CPU cup bracket runs the combat engine and restores the exact winners and scores',()=>{
+  const g=make(),row=[0,5,0,1,false];
+  A.prepare_run(g,'cup',row);A.cup_step(g,1);
+  assert.equal(g.parallel_bout.state.ticks,1);
+  for(let i=0;i<3;i++){
+    const s=B.create(g.bracket[2+2*i],g.bracket[3+2*i],false,false);
+    s.seed=1009+5*711+i*1447;
+    const a=PF.cpu.init(),b=PF.cpu.init();
+    while(s.phase!=='done'&&s.ticks<42000)B.step(s,g.db,PF.cpu.choose(a,s,g.db,0,1),PF.cpu.choose(b,s,g.db,1,1));
+    assert.equal(s.phase,'done');
+    A.cup_step(g,s.ticks-(i===0?1:0));
+    assert.equal(g.cup_scores[i],s.winner*2+s.points[1-s.winner]);
+  }
+  g.s.winner=0;A.advance_run(g);
+  const h=make();A.restore(h,JSON.parse(JSON.stringify(g.cfg)));press(h,'events');press(h,'resume_run','cup');
+  assert.deepEqual(h.cup_scores,g.cup_scores);
+  assert.equal(h.pick[1],h.bracket[2+Math.floor(h.cup_scores[0]/2)]);
+  h.s.winner=0;A.advance_run(h);
+  assert.equal(h.cfg.cup_scores.length,4);
+  const final=make();A.restore(final,h.cfg);press(final,'events');press(final,'resume_run','cup');
+  assert.equal(final.pick[1],A.qualifiers(h)[1+Math.floor(h.cup_scores[3]/2)]);
+  assert.notEqual(final.pick[1],h.pick[1]);draw(final);
+});

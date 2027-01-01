@@ -29,7 +29,7 @@ static func defaults(mobile):
 		drills.append(0)
 		faces.append([0,0])
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
-		"calm":false,"quality":1 if mobile else 2,"sound":72,"cup":[],"survival":[],"best":0,"crowns":0,"waltz":false,"music":64,"ambience":50,"voice":100,"subtitles":true,"level":1,
+		"calm":false,"quality":1 if mobile else 2,"sound":72,"cup":[],"cup_scores":[],"survival":[],"best":0,"crowns":0,"waltz":false,"music":64,"ambience":50,"voice":100,"subtitles":true,"level":1,
 		"fps":false,"books":Campaign.empty(),"history":[],"drills":drills,"recognition":faces,"profiles":faces.duplicate(true),"bodies":faces.duplicate(true),"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
@@ -37,7 +37,7 @@ static func create(data, atlas, mobile=false):
 		"s":B.create(0,1),"stage":0,"stage_page":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"wipe":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"highlights":[],"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
-		"book_id":0,"hero":-1,"card_focus":0,"highlight":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"goal_hits":0,"ladder":[],"section":0,
+		"book_id":0,"hero":-1,"card_focus":0,"highlight":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"goal_hits":0,"ladder":[],"bracket":[],"parallel_bout":{},"cup_scores":[],"section":0,
 		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"duck":0,"track_id":0,"disc_from":"home","menu_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"body_test":false,"study":{},"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
@@ -331,8 +331,42 @@ static func update_fx(g):
 		Cues.event(g,e,id,weight)
 	Cues.scene(g)
 
-# Store the next fixture only. Rebuild each bracket with the same draw
-# after a reload, and keep the two competition slots independent.
+# The other fixtures use independent matches. Never share RNG, inputs, camera
+# or playback data with the player's fight. Pace the work across player ticks.
+static func qualifiers(g):
+	var ids = []
+	for i in range(3):
+		var score = g.cup_scores[i]
+		var slot = [1,1,0][i] if score < 0 else int(score/2.0)
+		ids.append(g.bracket[2+i*2+slot])
+	return ids
+
+static func cup_step(g,budget):
+	var count = 3 if g.series == 0 else 4
+	for i in range(budget):
+		var n = g.cup_scores.size()
+		if n >= count:
+			return
+		if not g.parallel_bout.has("state"):
+			var ids = g.bracket
+			var first = 2+n*2
+			if n == 3:
+				ids = qualifiers(g)
+				first = 1
+			var duel = B.create(ids[first],ids[first+1],false,false)
+			duel.seed = 1009+g.cfg.cup[1]*711+g.pick[0]*37+n*1447
+			g.parallel_bout = {"state":duel,"p":AI.init(),"q":AI.init()}
+		var sim = g.parallel_bout
+		var s = sim.state
+		var level = g.cfg.cup[3]
+		var left = AI.choose(sim.p,s,g.db,0,level)
+		var right = AI.choose(sim.q,s,g.db,1,level)
+		B.step(s,g.db,left,right)
+		if s.phase == "done":
+			g.cup_scores.append(s.winner*2+s.points[1-s.winner])
+			g.parallel_bout = {}
+
+# Rebuild only the bracket layout on resume. Scores already earned persist.
 static func prepare_run(g,mode,row):
 	g.mode = mode
 	g.presidents = true
@@ -347,7 +381,20 @@ static func prepare_run(g,mode,row):
 	for i in range(24):
 		g.ladder.append((hero+1+(offset+i*7)%24)%25)
 	g.stage = (stage+g.series*5)%Arena.STAGES.size()
-	g.pick = [hero,g.ladder[g.series]]
+	var opponent = g.ladder[g.series]
+	g.parallel_bout = {}
+	if mode == "cup":
+		g.bracket = [hero,g.ladder[0],g.ladder[3],g.ladder[1],g.ladder[4],g.ladder[5],g.ladder[2],g.ladder[6]]
+		if g.series == 0:
+			g.cfg.cup_scores = []
+		g.cup_scores = g.cfg.cup_scores.duplicate()
+		if g.series > 0:
+			var ids = qualifiers(g)
+			opponent = ids[0]
+			if g.series == 2:
+				var score = g.cup_scores[3]
+				opponent = ids[2 if score < 0 else 1+int(score/2.0)]
+	g.pick = [hero,opponent]
 	g.cfg[mode] = row.duplicate()
 	g.dirty = true
 	go(g,"fixture")
@@ -357,6 +404,15 @@ static func advance_run(g):
 	var n = g.series+1
 	if won and g.mode == "survival":
 		g.cfg.best = maxi(g.cfg.best,n)
+	if g.mode == "cup":
+		if won and n < 3:
+			# Usually complete before the first KO. Finish any remainder on a quick win.
+			while g.cup_scores.size() < (3 if n == 1 else 4):
+				cup_step(g,64)
+			g.cfg.cup_scores = g.cup_scores.duplicate()
+		else:
+			g.cfg.cup_scores = []
+		g.parallel_bout = {}
 	if won and g.mode == "cup" and n == 3:
 		g.cfg.crowns = mini(999999,g.cfg.crowns+1)
 	if won and n < (3 if g.mode == "cup" else 24):
@@ -629,6 +685,8 @@ static func tick(g, p1, p2):
 		return
 	if not g.screen in ["fight","pause","result"]:
 		g.motion += 1
+	if g.mode == "cup" and g.screen in ["fixture","fight"] and g.series < 2:
+		cup_step(g,10)
 	if g.screen != "fight":
 		return
 	if g.resume > 0:
