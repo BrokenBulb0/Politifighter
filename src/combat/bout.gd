@@ -6,7 +6,7 @@ const FLOOR_RIGHT = 2920
 const CENTER = 1536
 const LIMIT = 2016
 const TOTAL = 5940
-const RULES = 2
+const RULES = 3
 const OUTRO = 116
 const SLOW_END = 54
 const KEYS = ["s0","s1","s2","s3","super"]
@@ -83,14 +83,16 @@ static func cancel(f):
 static func move_data(db, f):
 	return db[f.id].book[f.move]
 
-static func can_cancel(db, f, req):
+static func can_cancel(db, f, req, rules):
 	if not f.landed or req == "" or f.age > move_data(db,f).start + 10:
 		return false
 	if req == "jump" or req == "dash":
 		return false
 	var m = move_data(db,f)
 	var n = db[f.id].book[req]
-	if req == "throw" or req == "show" or f.move == "throw" or f.y > 0:
+	if f.y > 0:
+		return rules >= 3 and f.move == "ap" and req == "ak"
+	if req == "throw" or req == "show" or f.move == "throw":
 		return false
 	if n.power == 6:
 		return m.power < 6
@@ -205,7 +207,7 @@ static func advance(s, db, f):
 		# Two independent fingers rarely land on the same tick. The full throw
 		# startup runs from the second press and is identical on every device.
 		var chord = request == "throw" and f.age <= 2 and f.move in ["lp","mp","hp","lk","mk","hk","cp","ck"]
-		if f.move == "" or chord or can_cancel(db,f,request):
+		if f.move == "" or chord or can_cancel(db,f,request,s.rules):
 			if f.y == 0 and request in ["ap","ak"]:
 				request = "lp" if request == "ap" else "lk"
 			if request != "" and (f.y == 0 or request in ["ap","ak"]):
@@ -221,7 +223,7 @@ static func advance(s, db, f):
 				f.mode = "walk"
 				f.x += dx * (kit.walk if dx == f.face else kit.walk-2)
 		elif f.move == "" and f.y > 0:
-			f.mode = "jump"
+			f.mode = "guard" if s.rules >= 3 and (c.held & (C.G | C.D)) == C.G else "jump"
 	if f.dash > 0:
 		f.x += f.dash_x * kit.dash
 		f.dash -= 1
@@ -375,13 +377,16 @@ static func break_throw(s):
 	s.freeze = 6
 	emit(s,"tech",0,int((s.fighters[0].x+s.fighters[1].x)/2.0),268)
 
-static func guarded(b, m):
-	if m.level == "throw" or b.y > 0 or b.dash > 0 or b.move != "":
+static func guarded(b, m, rules):
+	if m.level == "throw" or b.dash > 0 or b.move != "":
 		return false
 	if b.stun > 0 and b.mode != "blockstun":
 		return false
 	var mask = b.pad.held
 	var low = (mask & C.D) != 0
+	if b.y > 0:
+		# Back alone controls movement in the air. Supers always break air guard.
+		return rules >= 3 and not low and (mask & C.G) != 0 and m.level != "low" and m.power < 6 and not b.tumble
 	if m.level == "low" and not low or m.level == "high" and low:
 		return false
 	return (mask & C.G) != 0 or C.axis(mask)*b.face < 0
@@ -462,7 +467,7 @@ static func contact(s, db, a, b, key, bullet=false):
 				b.age = reply.start+reply.active+12
 				emit(s,"hit",b.seat,a.x,a.y+236,reply.tag)
 				return
-	if guarded(b,m):
+	if guarded(b,m,s.rules):
 		var perfect = b.pad.guard_age <= 2 and b.stun == 0 and (b.pad.held & C.G) != 0
 		b.stun = 4 if perfect else m.lock
 		b.mode = "blockstun"

@@ -743,7 +743,8 @@ static func guide(v, g):
 			else:
 				v.label(BASIC[i] if basic else kit.titles[i],441,yy+hh*0.5,13,kit.light,-1,158,1)
 		if basic:
-			v.label("G al impacto para bloqueo preciso",98,251,11,LI,0,177)
+			v.label(word(g,"G al impacto para bloqueo preciso"),98,251,11,LI,0,177)
+			v.label(word(g,"Salto   •   G cubre   /   P y luego K al acertar"),97,74,11,GOLD,0,178)
 			for j in range(3):
 				var slot = Drill.THROW+j
 				var x = 195+j*143

@@ -1114,7 +1114,7 @@ test('Each lasso only closes on contact, follows the victim and releases after t
 
 test('Replay format 1 keeps the original trajectory and format 2 keeps a queued reverse throw',()=>{
   const J=PF.journal;
-  for(const version of [1,J.VERSION]){
+  for(const version of [1,2,J.VERSION]){
     const g=make(),s=B.create(2,1,false,false);
     s.rules=version;s.fighters[0].x=1400;s.fighters[1].x=1600;
     s.freeze=3;
@@ -1124,7 +1124,7 @@ test('Replay format 1 keeps the original trajectory and format 2 keeps a queued 
       J.sample(tape,s,buttons,0);B.step(s,g.db,buttons,0);
     }
     assert.equal(tape.ver,version);assert.ok(J.valid(tape));
-    assert.equal(s.fighters[0].x===1600,version===2);
+    assert.equal(s.fighters[0].x===1600,version>=2);
     initial.rules=J.VERSION;
     const replay=J.start({tape});while(J.resume_round(replay,initial,g.db)){}
     assert.deepEqual(initial,s);

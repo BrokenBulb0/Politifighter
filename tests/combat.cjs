@@ -213,3 +213,33 @@ test('Breaking, hopping over and finishing during a reverse throw never starts a
   assert.equal(legacy.fighters[1].vy,29);assert.equal(legacy.fighters[1].push,15);
   assert.deepEqual(legacy.crossing,[]);
 });
+
+test('Air guard needs G, respects parry timing and leaves old tapes unchanged',()=>{
+  for(const [rules,input,when,event] of [[3,C.G,1,'block'],[3,C.G,6,'parry'],[2,C.G,1,'hit'],[1,C.G,1,'hit'],[3,C.R,1,'hit'],[3,C.G|C.D,1,'hit']]){
+    const s=close(0,1,50);s.rules=rules;
+    tick(s,C.U,C.U);
+    for(let i=1;i<6;i++)tick(s,i===1?C.P:0,i>=when?input:0);
+    assert.ok(tick(s,0,input).includes(event));
+    const [a,b]=s.fighters;
+    assert.equal(b.hp<1000,event==='hit');assert.ok(b.y>0);
+    assert.equal(B.guarded(b,db[0].book.super,rules),false);
+    assert.equal(B.guarded(b,db[0].book.lk,rules),false);
+    assert.equal(B.guarded(b,db[0].book.throw,rules),false);
+    assert.equal(B.guarded(a,db[1].book.ap,rules),false);
+  }
+});
+test('Air punch chains into a kick on confirmed contact, never on block or whiff',()=>{
+  for(const [rules,gap,guard,chains] of [[3,50,0,true],[2,50,0,false],[1,50,0,false],[3,180,0,false],[3,50,C.G,false]]){
+    const s=close(0,1,gap);s.rules=rules;
+    tick(s,C.U,C.U);tick(s,C.P,guard);tick(s,0,guard,5);
+    const [a,b]=s.fighters;
+    tick(s,C.K,guard);tick(s,0,guard,6);
+    assert.equal(a.move==='ak',chains);
+    if(chains){
+      tick(s,0,0,7);
+      assert.equal(b.combo,2);assert.ok(a.y>0&&b.y>0);
+    }
+    tick(s,0,0,60);
+    assert.ok(a.y===0&&b.y===0);
+  }
+});

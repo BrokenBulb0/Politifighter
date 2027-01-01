@@ -34,8 +34,14 @@ static func choose(bot, s, db, seat, level):
 	bot.wait = maxi(2,[16,9,5][level]+roll(s,6)+TEMPO[a.id])
 	bot.held = 0
 	var danger = b.mode == "startup" or b.mode == "active" or s.shots.size() > 0
+	if a.y > 0 and s.rules >= 3 and a.stun == 0 and gap < 92 and level > 0:
+		if a.move == "ap" and a.landed:
+			return C.K
+		if not danger and a.move == "" and a.vy >= -4 and roll_by < 20*level:
+			bot.wait = 6
+			return C.P
 	if danger and roll_by < [18,48,74][level] and (gap < 142 or b.move == "super" or s.shots.size() > 0):
-		if level > 0 and plan.get("style","") == "counter" and gap <= 97 and b.mode == "startup" and b.move != "throw":
+		if a.y == 0 and level > 0 and plan.get("style","") == "counter" and gap <= 97 and b.mode == "startup" and b.move != "throw":
 			var until = db[b.id].book[b.move].start-b.age
 			if until >= db[a.id].book.s2.start and until <= 10 and roll_by < 26*level:
 				return C.S | back
