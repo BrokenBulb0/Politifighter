@@ -5,7 +5,7 @@ function PFTextures(paths,mobile,optional){
   optional??=new Set();
   const surfaces=new Map();
   const keys=Object.keys(paths).filter(key=>key!=='editions'&&!optional.has(key));
-  const keepMedium=new Set(['quito','mayo','guayaquil','obelisco','lima','brasilia','finales','techniques']);
+  const keepMedium=new Set(['quito','mayo','guayaquil','obelisco','lima','brasilia',...["santiago","valparaiso","montevideo","colonia","lapaz","sucre","rio","cusco","bogota","cartagena","caracas","maracaibo","asuncion","encarnacion","georgetown","newamsterdam","paramaribo","nickerie"],'finales','techniques']);
   let wanted=2,retuning=null;
   const reduced=(key,level)=>level===0||(level===1&&!keepMedium.has(key));
   const close=image=>image?.close?.();

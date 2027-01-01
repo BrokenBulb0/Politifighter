@@ -472,15 +472,15 @@ func check_books(g):
 
 func check_score(source):
 	var g = source.duplicate(true)
-	var cues = ["quito","mayo","guayaquil","obelisco","lima","brasilia"]
-	for id in cues+["title","menu","victory","samba"]:
+	var cues = App.Arena.TRACKS
+	for id in App.Arena.MUSIC:
 		var song = load("res://assets/audio/music/"+id+".mp3")
 		check(song != null and song.get_length() >= 10.0,"Missing score "+id)
 	for i in range(cues.size()):
 		App.matchup(g,2,true,i,3)
 		check(App.track(g) == cues[i],"Training music")
 		g.s.round = 2
-		check(App.track(g) == ("samba" if i == 5 else cues[i]),"Second round music")
+		check(App.track(g) == (App.Arena.SECOND[i] if i < 6 else cues[i]),"Second round music")
 		App.pause(g)
 		check(not App.quiet(g) and App.score_gain(g)<0.4,"Pause music")
 

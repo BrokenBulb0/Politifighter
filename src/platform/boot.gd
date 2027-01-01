@@ -32,7 +32,25 @@ const SCENERY = {
 	"guayaquil":"res://assets/stages/ecu/guayaquil.png",
 	"obelisco":"res://assets/stages/arg/obelisco.png",
 	"lima":"res://assets/stages/per/lima.png",
-	"brasilia":"res://assets/stages/bra/brasilia.png"
+	"brasilia":"res://assets/stages/bra/brasilia.png",
+	"santiago":"res://assets/stages/sur/santiago.png",
+	"valparaiso":"res://assets/stages/sur/valparaiso.png",
+	"montevideo":"res://assets/stages/sur/montevideo.png",
+	"colonia":"res://assets/stages/sur/colonia.png",
+	"lapaz":"res://assets/stages/sur/lapaz.png",
+	"sucre":"res://assets/stages/sur/sucre.png",
+	"rio":"res://assets/stages/sur/rio.png",
+	"cusco":"res://assets/stages/sur/cusco.png",
+	"bogota":"res://assets/stages/sur/bogota.png",
+	"cartagena":"res://assets/stages/sur/cartagena.png",
+	"caracas":"res://assets/stages/sur/caracas.png",
+	"maracaibo":"res://assets/stages/sur/maracaibo.png",
+	"asuncion":"res://assets/stages/sur/asuncion.png",
+	"encarnacion":"res://assets/stages/sur/encarnacion.png",
+	"georgetown":"res://assets/stages/sur/georgetown.png",
+	"newamsterdam":"res://assets/stages/sur/newamsterdam.png",
+	"paramaribo":"res://assets/stages/sur/paramaribo.png",
+	"nickerie":"res://assets/stages/sur/nickerie.png"
 }
 const CUES = preload("res://src/audio/cues.gd").SAMPLES
 const SAVE = "user://preferences-v1.json"
@@ -92,7 +110,7 @@ func _ready():
 		textures[id] = load(ASSETS[id])
 	for cue in CUES:
 		audio[cue] = load("res://assets/audio/sfx/"+cue+".wav")
-	for cue in Game.Arena.STAGES + ["samba","title","menu","victory"]:
+	for cue in Game.Arena.MUSIC:
 		var path = "res://assets/audio/music/"+cue+".mp3"
 		if ResourceLoader.exists(path):
 			var stream = load(path)
@@ -396,7 +414,7 @@ func _physics_process(_delta):
 			player.bus = routes.get(e[3] if e.size() > 3 else 0,"Master")
 			player.stream = audio[e[0]]
 			player.pitch_scale = e[1]/100.0
-			player.volume_db = linear_to_db(0.36*game.cfg.sound*e[2]/10000.0)
+			player.volume_db = linear_to_db(0.36*game.cfg.sound*e[2]/10000.0*Game.Cues.VOICE_GAIN.get(e[0],100)/100.0)
 			if game.screen == "voices" and e[0] == game.db[game.listen_id].kit.voice:
 				preview_speaker = player
 			player.play()

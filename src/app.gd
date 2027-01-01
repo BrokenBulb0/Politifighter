@@ -29,16 +29,16 @@ static func defaults(mobile):
 		drills.append(0)
 		faces.append([0,0])
 	return {"pad":pad,"keys":DEFAULT_KEYS.duplicate(true),"pads":[DEFAULT_PAD.duplicate(),DEFAULT_PAD.duplicate()],
-		"calm":false,"quality":1 if mobile else 2,"sound":72,"music":58,"ambience":50,"voice":100,"subtitles":true,"level":1,
+		"calm":false,"quality":1 if mobile else 2,"sound":72,"cup":[],"survival":[],"best":0,"crowns":0,"waltz":false,"music":64,"ambience":50,"voice":100,"subtitles":true,"level":1,
 		"fps":false,"books":Campaign.empty(),"history":[],"drills":drills,"recognition":faces,"profiles":faces.duplicate(true),"bodies":faces.duplicate(true),"language":0,"played":false,"version":1}
 
 static func create(data, atlas, mobile=false):
 	return {"db":B.library(data),"atlas":atlas,"cfg":defaults(mobile),"screen":"home","mode":"cpu","back_to":"home",
-		"s":B.create(0,1),"stage":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"wipe":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
+		"s":B.create(0,1),"stage":0,"stage_page":0,"pick":[0,1],"players":[-1,-1],"seat":0,"focus":0,"hot":[],"time":0,"wipe":0,"motion":0,"frame_rate":60,"metrics":Pace.create(),"report":[],
 		"pan":0.0,"margin":0,"border":0,"above":0,"below":0,"touch":T.state(),"control":1,"drag":-1,"before_drag":{},"drag_delta":[0,0],"mobile":mobile,"cpu":AI.init(),"trial":{},
 		"listen_id":0,"listening":0,"archive_from":"home","can_link":false,"invite":false,"room":{},"live":false,"tape":J.empty(),"drill":{},"replay":{},"highlights":[],"original":{},"lab":Lab.init(),"rewind":[],"boxes":false,"dummy":0,"film":0,"caster":0,"shake":0,"fx":[],"sounds":[],"dirty":false,"haptic":0,
 		"book_id":0,"hero":-1,"card_focus":0,"highlight":0,"chapter":{},"covers":true,"expanded":false,"presidents":false,"energy":false,"region_page":0,"lesson":0,"passed":0,"elapsed":0,"hits":0,"resume":0,"series":0,"goal_hits":0,"ladder":[],"section":0,
-		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"menu_music":false,"generation":0,"archive":0,
+		"capture":-1,"device":0,"bind_page":0,"notice":0,"notice_text":"","guide":0,"guide_tab":0,"has_music":false,"duck":0,"track_id":0,"disc_from":"home","menu_music":false,"generation":0,"archive":0,
 		"order":[0,1,2,3],"duel_test":false,"body_test":false,"study":{},"blind":0,"revealed":false,"answers":[0,0,0,0]}
 
 static func restore(g,saved):
@@ -109,6 +109,8 @@ static func go(g, screen, focus=0):
 		g.presidents = false
 		g.energy = false
 		g.region_page = 0
+	if screen == "stage":
+		g.stage_page = int(g.stage/6.0)
 	if screen == "select":
 		g.highlight = focus
 		g.expanded = true
@@ -173,7 +175,7 @@ static func matchup(g, leader, training=false, plaza=-1, rival=-1):
 	g.pick = [leader,rival if J.bounded(rival,0,g.db.size()-1) else kit.get("foe",leader^1)]
 	g.presidents = maxi(g.pick[0],g.pick[1]) >= Cast.STARS.size()
 	g.energy = false
-	g.stage = plaza if J.bounded(plaza,0,5) else kit.get("stage",int(leader/2.0))
+	g.stage = plaza if J.bounded(plaza,0,Arena.STAGES.size()-1) else kit.get("stage",int(leader/2.0))
 	g.expanded = g.presidents
 	g.series = 0
 	g.seat = 0
@@ -186,6 +188,7 @@ static func matchup(g, leader, training=false, plaza=-1, rival=-1):
 
 static func start(g):
 	g.highlights.clear()
+	g.duck = 0
 	g.metrics = Pace.create()
 	g.report = []
 	g.tape = J.empty()
@@ -327,6 +330,40 @@ static func update_fx(g):
 			g.fx.append({"age":0,"life":16,"kind":e.kind,"x":point[0],"y":point[1],"span":span,"face":f.face,"col":col})
 		Cues.event(g,e,id,weight)
 	Cues.scene(g)
+
+# Store the next fixture only. Rebuild each bracket with the same draw
+# after a reload, and keep the two competition slots independent.
+static func prepare_run(g,mode,row):
+	g.mode = mode
+	g.presidents = true
+	g.players = [-1,-1]
+	g.energy = row[4]
+	g.series = row[2]
+	g.seat = 0
+	g.ladder = []
+	var hero = row[0]
+	var stage = row[1]
+	var offset = (stage*7+hero*5)%24
+	for i in range(24):
+		g.ladder.append((hero+1+(offset+i*7)%24)%25)
+	g.stage = (stage+g.series*5)%Arena.STAGES.size()
+	g.pick = [hero,g.ladder[g.series]]
+	g.cfg[mode] = row.duplicate()
+	g.dirty = true
+	go(g,"fixture")
+
+static func advance_run(g):
+	var won = g.s.winner == 0
+	var n = g.series+1
+	if won and g.mode == "survival":
+		g.cfg.best = maxi(g.cfg.best,n)
+	if won and g.mode == "cup" and n == 3:
+		g.cfg.crowns = mini(999999,g.cfg.crowns+1)
+	if won and n < (3 if g.mode == "cup" else 24):
+		g.cfg[g.mode][2] = n
+	else:
+		g.cfg[g.mode] = []
+	g.dirty = true
 
 static func record(g):
 	var s = g.s
@@ -534,17 +571,26 @@ static func linked_tick(g,mask):
 
 # The venue and confirmed round also drive replays and both online seats.
 static func track(g):
+	if g.screen == "radio":
+		return Arena.MUSIC[g.track_id]
 	if g.screen == "home" and not g.menu_music and g.time < 900:
 		return "title"
+	if g.screen == "result" and g.s.winner == 0 and g.mode in ["cup","survival"] and g.cfg[g.mode].is_empty():
+		return "victory"
 	if g.screen == "result" and g.s.winner == 0 and g.series == 2 and g.mode in ["arcade","campaign"]:
 		return "victory"
 	if g.screen in ["fight","pause","result","replay"] or g.screen in ["settings","guide"] and g.back_to == "pause":
-		var venue = Arena.STAGES[g.stage]
-		return "samba" if venue == "brasilia" and g.s.round >= 2 else venue
-	return "menu"
+		if g.stage < 6 and g.s.round >= 2:
+			return Arena.SECOND[g.stage]
+		return Arena.TRACKS[g.stage]
+	return "vals" if g.cfg.waltz else "menu"
 
 # Presentation only. Neither the tape nor the network clock follows the score.
 static func score_gain(g):
+	if g.screen == "radio":
+		return 0.95
+	if g.duck > 0 and g.screen in ["fight","replay","result"]:
+		return 0.20+0.40*maxf(0,1-g.duck/12.0)
 	if g.screen == "voices" and g.listening > 0:
 		return 0.10
 	if g.screen == "pause" or g.screen in ["settings","guide"] and g.back_to == "pause" or g.screen == "replay" and g.replay.paused:
@@ -553,7 +599,7 @@ static func score_gain(g):
 		return 0.28
 	if g.screen in ["fight","replay"] and g.s.phase == "fight" and mini(g.s.fighters[0].hp,g.s.fighters[1].hp) <= 250:
 		return 0.86
-	return 0.62 if track(g) in ["title","menu"] else 0.72
+	return 0.73 if track(g) in ["title","menu","vals"] else 0.72
 
 static func quiet(g):
 	return g.cfg.music == 0
@@ -574,6 +620,7 @@ static func tick(g, p1, p2):
 	g.time += 1
 	g.wipe = maxi(0,g.wipe-1)
 	g.listening = maxi(0,g.listening-1)
+	g.duck = maxi(0,g.duck-1)
 	g.notice = maxi(0,g.notice-1)
 	if g.screen == "blind" and g.body_test and not g.study.paused:
 		Cast.study_step(g)
@@ -610,7 +657,10 @@ static func tick(g, p1, p2):
 	elif g.mode == "training" and g.dummy < 4:
 		right = [0,C.G,C.G|C.D,C.P if s.ticks%60 == 0 else 0][g.dummy]
 	elif g.mode != "local":
-		right = AI.choose(g.cpu,s,g.db,1,g.cfg.level)
+		var skill = g.cfg.level
+		if g.mode in ["cup","survival"]:
+			skill = mini(2,g.cfg[g.mode][3]+(int(g.series/8.0) if g.mode == "survival" else 0))
+		right = AI.choose(g.cpu,s,g.db,1,skill)
 	if not s.practice:
 		J.sample(g.tape,s,left,right)
 	var prior_hp = s.fighters[1].hp
@@ -628,6 +678,8 @@ static func tick(g, p1, p2):
 	if g.mode == "tutorial":
 		lesson_step(g)
 	if s.phase == "done":
+		if g.mode in ["cup","survival"]:
+			advance_run(g)
 		record(g)
 		go(g,"result")
 		sound(g,"win")
@@ -680,6 +732,11 @@ static func steer(g, code):
 	if count == 0 or g.capture >= 0 or code not in [12,13,14,15]:
 		return
 	g.focus = clampi(g.focus,0,count-1)
+	# Keep the main column aligned when Arcade shares its row with Copas.
+	if g.screen == "home" and ((code == 13 and g.focus in [2,3]) or (code == 12 and g.focus in [3,4])):
+		g.focus += 1 if code == 13 else -1
+		sound(g,"menu")
+		return
 	var origin = g.hot[g.focus]
 	var forward = 1 if code < 14 else 0
 	var side = 1-forward
@@ -731,9 +788,13 @@ static func action(g, act, arg: Variant=0):
 		sound(g,"menu")
 	if act == "invite" and g.can_link:
 		g.invite = true
+	elif act == "events":
+		go(g,"events")
+	elif act == "resume_run" and arg in ["cup","survival"] and cfg[arg].size() == 5:
+		prepare_run(g,arg,cfg[arg])
 	elif act == "quick":
 		var id = int(g.time/3.0)%g.db.size()
-		matchup(g,id,false,int(g.time/11.0)%6,(id+1+int(g.time/7.0)%(g.db.size()-1))%g.db.size())
+		matchup(g,id,false,int(g.time/11.0)%Arena.STAGES.size(),(id+1+int(g.time/7.0)%(g.db.size()-1))%g.db.size())
 	elif act == "books":
 		go(g,"books",g.book_id)
 	elif act == "cover" and J.bounded(arg,0,Campaign.NAMES.size()-1):
@@ -788,6 +849,9 @@ static func action(g, act, arg: Variant=0):
 			g.hero = arg
 			g.book_id = arg
 			go(g,"books",g.book_id)
+		elif g.mode in ["survival","cup"]:
+			g.pick[1] = (arg+1)%g.db.size()
+			go(g,"stage",g.stage%6)
 		elif g.seat == 0 and g.mode != "arcade":
 			g.seat = 1
 			if g.presidents:
@@ -804,10 +868,15 @@ static func action(g, act, arg: Variant=0):
 					foe = Campaign.opponent(arg,foe)
 				g.ladder = [foe,(arg+8)%g.db.size(),(arg+17)%g.db.size()]
 				g.pick[1] = g.ladder[0]
-			go(g,"stage",g.stage)
-	elif act == "stage" and J.bounded(arg,0,5):
+			go(g,"stage",g.stage%6)
+	elif act == "next_plaza" and g.screen == "stage":
+		g.stage_page = (g.stage_page+1)%4
+		g.focus = 0
+	elif act == "stage" and J.bounded(arg,0,Arena.STAGES.size()-1):
 		g.stage = arg
-		if g.mode == "arcade":
+		if g.mode in ["cup","survival"]:
+			prepare_run(g,g.mode,[g.pick[0],g.stage,0,g.cfg.level,g.energy])
+		elif g.mode == "arcade":
 			go(g,"story")
 		else:
 			start(g)
@@ -822,7 +891,7 @@ static func action(g, act, arg: Variant=0):
 	elif act == "continue":
 		g.series += 1
 		g.pick[1] = g.ladder[g.series]
-		g.stage = (g.stage+1)%6
+		g.stage = (g.stage+1)%Arena.STAGES.size()
 		go(g,"story")
 	elif act == "retry":
 		g.lesson = 0
@@ -844,6 +913,21 @@ static func action(g, act, arg: Variant=0):
 		g.focus = arg
 	elif act == "credits":
 		go(g,"credits")
+	elif act == "radio":
+		g.disc_from = g.screen
+		g.track_id = 0
+		for i in range(Arena.MUSIC.size()):
+			if Arena.MUSIC[i] == ("vals" if cfg.waltz else "menu"):
+				g.track_id = i
+		go(g,"radio")
+	elif act == "tune" and g.screen == "radio":
+		g.track_id = (g.track_id+arg+Arena.MUSIC.size())%Arena.MUSIC.size()
+	elif act == "waltz" and g.screen == "radio":
+		cfg.waltz = not cfg.waltz
+		g.dirty = true
+		for i in range(Arena.MUSIC.size()):
+			if Arena.MUSIC[i] == ("vals" if cfg.waltz else "menu"):
+				g.track_id = i
 	elif act == "voices":
 		g.archive_from = g.screen
 		g.listen_id = g.guide if g.screen == "guide" and g.db[g.guide].kit.has("voice") else 0
@@ -1130,6 +1214,8 @@ static func back(g):
 		go(g,g.back_to)
 	elif g.screen == "edit":
 		action(g,"save_layout")
+	elif g.screen == "radio":
+		go(g,g.disc_from)
 	elif g.screen == "voices":
 		go(g,g.archive_from)
 	elif g.screen in ["blind","recognition"]:
@@ -1146,6 +1232,8 @@ static func back(g):
 		g.presidents = true
 		g.energy = false
 		go(g,"select",maxi(0,g.hero))
+	elif g.screen == "fixture" or g.screen == "select" and g.mode in ["cup","survival"]:
+		go(g,"events")
 	elif g.screen == "select" and g.mode == "campaign":
 		go(g,"home",2)
 	elif g.screen == "select" and g.mode == "arcade":

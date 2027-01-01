@@ -1599,18 +1599,18 @@ test('All modes open the 25 individual cards and preserve each actual fighter an
 
 test('Every pair hears the music of the venue in either order, including round changes, pause and replay',()=>{
   const venues=['quito','mayo','guayaquil','obelisco','lima','brasilia'],g=make();
-  assert.deepEqual(PF.arena.STAGES,venues);
-  assert.deepEqual(Object.keys(PF_ASSETS.tracks).sort(),[...venues,'samba','title','menu','victory'].sort());
+  assert.deepEqual(PF.arena.STAGES.slice(0,6),venues);
+  assert.deepEqual(Object.keys(PF_ASSETS.tracks).sort(),[...PF.arena.MUSIC].sort());
   for(const [i,venue] of venues.entries()){
     g.stage=i;g.screen='fight';
     for(let a=0;a<25;a++)for(let b=0;b<25;b++){
       g.pick=[a,b];g.s.round=1;assert.equal(A.track(g),venue);
-      g.s.round=2;assert.equal(A.track(g),i===5?'samba':venue);
+      g.s.round=2;assert.equal(A.track(g),['andes','arrabal','rio','villera','selva','samba'][i]);
     }
     for(const mode of ['training','campaign','cpu','tutorial','drill','online','local','arcade']){
       g.mode=mode;g.back_to='pause';
       for(const screen of ['fight','pause','settings','guide','result','replay']){
-        g.screen=screen;g.s.round=3;assert.equal(A.track(g),i===5?'samba':venue);
+        g.screen=screen;g.s.round=3;assert.equal(A.track(g),['andes','arrabal','rio','villera','selva','samba'][i]);
         g.s.round=1;assert.equal(A.track(g),venue);
       }
     }
@@ -1624,7 +1624,7 @@ test('Every pair hears the music of the venue in either order, including round c
 
 test('Menu, arena and celebration cues, visual transitions and slow KO run independently of simulation',()=>{
   const g=make();
-  assert.equal(Object.keys(PF_ASSETS.tracks).length,10);
+  assert.equal(Object.keys(PF_ASSETS.tracks).length,27);
   assert.equal(A.track(g),'title');assert.ok(!draw(g).some(o=>/galería/i.test(o[1])));
   press(g,'mode','local');assert.equal(A.track(g),'menu');assert.ok(g.wipe>0);
   wait(g,16);assert.equal(g.wipe,0);
@@ -1644,9 +1644,9 @@ test('Menu, arena and celebration cues, visual transitions and slow KO run indep
   assert.equal(A.track(g),'victory');
 });
 
-test('The five Arcade rivalries work in either order and reward only the local player in this fight',()=>{
+test('The twelve Arcade rivalries work in either order and reward only the local player in this fight',()=>{
   const M=PF.campaign;
-  assert.equal(M.DUELS.length,5);
+  assert.equal(M.DUELS.length,12);
   for(const duel of M.DUELS)for(const slot of [0,1]){
     const g=make(),id=duel[slot],foe=duel[1-slot];
     press(g,'mode','arcade');press(g,'fighter',id);
@@ -1754,4 +1754,67 @@ test('A timeout offers the full replay and never labels it a KO',()=>{
   assert.ok(!g.hot.some(b=>b[4]==='watch_ko'));
   A.action(g,'watch_ko',0);assert.equal(g.screen,'result');
   press(g,'home');assert.equal(g.highlights.length,0);
+});
+
+test('The four venue pages cover two stages per country, each with the right score',()=>{
+  const counts={};
+  for(let i=0;i<24;i++){
+    const g=make();
+    press(g,'mode','local');press(g,'fighter',7);press(g,'fighter',24);
+    for(let p=0;p<Math.floor(i/6);p++)press(g,'next_plaza');
+    press(g,'stage',i);assert.equal(g.screen,'fight');assert.equal(g.stage,i);draw(g);
+    const country=PF.arena.CITIES[i].split('/').pop().trim();
+    counts[country]=(counts[country]||0)+1;
+    for(const n of [1,2,3]){
+      g.s.round=n;
+      const track=A.track(g);assert.ok(PF_ASSETS.tracks[track]);
+      assert.equal(PF.screens.SONGS[track][1].split('/')[0].trim().toUpperCase(),country);
+    }
+  }
+  assert.equal(Object.keys(counts).length,12);
+  assert.ok(Object.values(counts).every(n=>n===2));
+});
+
+test('The radio covers every track and remembers the menu choice without overriding mute',()=>{
+  const g=make();press(g,'radio');assert.equal(A.track(g),'menu');
+  const order=new Set();
+  for(const track of PF.arena.MUSIC){order.add(A.track(g));press(g,'tune',1)}
+  assert.deepEqual([...order].sort(),Object.keys(PF_ASSETS.tracks).sort());
+  press(g,'waltz');assert.equal(A.track(g),'vals');
+  for(let i=0;i<10;i++)press(g,'adjust',['music',-1]);
+  press(g,'voices');press(g,'back');assert.equal(g.screen,'radio');
+  press(g,'back');assert.equal(g.screen,'home');assert.ok(A.quiet(g));
+  const h=make();assert.ok(A.restore(h,g.cfg));A.go(h,'home');assert.ok(A.quiet(h));
+  assert.equal(A.track(h),'vals');
+});
+
+test('Cups and survival preserve separate runs and terminate on defeat or the final victory',()=>{
+  function begin(g,mode){
+    A.go(g,'home');press(g,'events');press(g,'mode',mode);press(g,'fighter',21);
+    for(let i=0;i<3&&g.stage_page!==0;i++)press(g,'next_plaza');
+    press(g,'stage',0);assert.equal(g.screen,'fixture');
+  }
+  function finish(g,winner){
+    press(g,'start');A.tick(g,0,0);
+    g.s.phase='done';g.s.points=winner?[0,2]:[2,0];g.s.winner=winner;A.tick(g,0,0);
+    assert.equal(g.screen,'result');draw(g);
+  }
+  let g=make();begin(g,'cup');begin(g,'survival');
+  finish(g,1);assert.deepEqual(g.cfg.survival,[]);assert.equal(g.cfg.cup.length,5);
+  for(const [mode,n] of [['cup',3],['survival',24]]){
+    begin(g,mode);
+    const rivals=new Set();
+    for(let i=0;i<n;i++){
+      const h=make();assert.ok(A.restore(h,JSON.parse(JSON.stringify(g.cfg))));
+      press(h,'events');press(h,'resume_run',mode);
+      assert.equal(h.series,i);assert.equal(h.pick[0],21);
+      assert.notEqual(h.pick[1],21);rivals.add(h.pick[1]);
+      finish(h,0);g=h;
+    }
+    assert.equal(rivals.size,n);assert.deepEqual(g.cfg[mode],[]);
+    assert.equal(A.track(g),'victory');
+  }
+  assert.equal(g.cfg.crowns,1);assert.equal(g.cfg.best,24);
+  const h=make();A.restore(h,{...g.cfg,cup:[0,1000,0,1,false],survival:[0,0,24,1,true]});
+  assert.deepEqual(h.cfg.cup,[]);assert.deepEqual(h.cfg.survival,[]);
 });

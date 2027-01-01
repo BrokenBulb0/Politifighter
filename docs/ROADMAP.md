@@ -3,12 +3,12 @@
 ## Pendientes de dirección artística y sonora
 
 - [ ] **Milei**. Usar como referencia la [posesión del 10 de diciembre de 2023](https://www.revistagente.com/lifestyle/los-detalles-del-look-presidencial-de-javier-milei-en-su-asuncion/) y el [detalle del vestuario](https://www.parati.com.ar/news/el-look-regular-fit-que-eligio-javier-milei-para-su-traspaso-de-mando-presidencial/). Redibujar el traje gris grafito, la camisa celeste, la corbata gris oscuro, las solapas, el pantalón y los zapatos. Revisar la silueta de perfil, el movimiento de la chaqueta y el parecido entre retrato, selección y combate. Conservar la estética General Ancap como alternativa.
-- [x] **Banda sonora en 8 bits**. Diez bucles instrumentales entre portada, menú, sala, las seis plazas y celebración. [Arreglos y pruebas](ART_AUDIO.md#música-por-escenario).
+- [x] **Banda sonora en 8 bits**. 27 bucles instrumentales entre portada, menú, sala, las 24 sedes y celebración. [Arreglos y pruebas](ART_AUDIO.md#música-por-escenario).
 - [x] **Sede y ronda**. Buenos Aires alterna tango y cumbia villera según la plaza. Brasilia pasa de bossa nova a samba en la segunda ronda. Quito lleva sanjuanito, Guayaquil pasillo y Lima chicha.
 - [x] **Sala de un enlace**. J2 elige personaje, pulsa **Unirme** y confirma. La conexión HTTPS funciona con WebRTC desactivado en las pruebas locales.
 - [ ] **Audio de poderes**. Revisar los [125 poderes y sus cortes actuales](PODERES.md). Buscar momentos ridículos o insólitos protagonizados por el propio dirigente, con «¡Y ahora!» como referencia. Verificar la grabación íntegra, la cita, el contexto y los permisos. Mantener el efecto si falta un corte adecuado. Probar a ciegas, con repeticiones y con subtítulos antes de aprobarlos.
 - [ ] **Combate**. Dar un plan y respuestas propias a cada CPU, probar cancelación de combos, defensa en el aire y mezcla musical según el asalto. Medir en móviles.
-- [ ] **Rivalidades y escenarios**. Ampliar los cinco retos actuales, adaptar sus motivos musicales al repertorio de la sede y llegar a dos plazas animadas por país con ambientación local verificada.
+- [ ] **Rivalidades y escenarios**. Hay 12 retos y 24 sedes. Revisar referencias locales, variedad de público y motivos de cada rivalidad con músicos de la región.
 - [x] **Ver K.O.** Reproducir el tramo final desde el resultado y conservar la pelea completa.
 
 ## Primera versión · Sesión extraordinaria
@@ -17,7 +17,7 @@ El primer lote se concentra en Abdalá Bucaram, Javier Milei, Rafael Correa y Le
 
 ### Selección y campaña
 
-Los seis modos y la sala web permiten jugar con los 25 luchadores. Ya hay 25 biografías, 29 etapas, 87 capítulos y seis plazas. Revisar cada ruta con lectores locales, contrastar sus [fuentes](SOURCES.md#historia-jugable) y ampliar la cobertura de cada época.
+Los modos locales y la sala web permiten jugar con los 25 luchadores. Ya hay 25 biografías, 29 etapas, 87 capítulos y 24 plazas. Revisar cada ruta con lectores locales, contrastar sus [fuentes](SOURCES.md#historia-jugable) y ampliar la cobertura de cada época.
 
 ### Expansión de desarrollo
 
@@ -40,7 +40,7 @@ Conservar los 35 países y el mínimo de dos figuras por país del [catálogo](.
 
 ## Producto completo
 
-- Profundizar en las 21 biografías de una sola etapa. Incorporar supervivencia y cuadro de torneo con historial y recuperación tras interrupciones.
+- Profundizar en las 21 biografías de una sola etapa. Probar la recuperación de Supervivencia y Torneo entre duelos en teléfonos físicos. El cuadro del torneo usa un sorteo determinista para resolver los demás cruces.
 - Completar la localización en español, inglés, portugués, francés y neerlandés. Comprobar diacríticos, longitud de títulos y ayudas de mando.
 - Medir las salas de un enlace en dos celulares físicos en distintas operadoras, con Wi-Fi y datos móviles, y verificar el regreso desde la aplicación donde se comparte. Comparar latencia directa y por servidor.
 - Someter cada plataforma a pruebas prolongadas, auditoría de accesibilidad y validación de los paquetes firmados antes de publicarlos en tiendas.

@@ -4,7 +4,7 @@ extends RefCounted
 const Campaign = preload("res://src/modes/campaign.gd")
 const J = preload("res://src/playback/journal.gd")
 const T = preload("res://src/input/touch.gd")
-const CFG_RANGE = {"level":[0,2],"quality":[0,3],"sound":[0,100],"music":[0,100],"ambience":[0,100],"voice":[0,100]}
+const CFG_RANGE = {"best":[0,24],"crowns":[0,999999],"language":[0,4],"level":[0,2],"quality":[0,3],"sound":[0,100],"music":[0,100],"ambience":[0,100],"voice":[0,100]}
 const PAD_RANGE = {"profile":[0,2],"dead":[5,50],"sense":[50,180],"opacity":[20,100],"vibration":[0,100]}
 
 static func vector(seq,n):
@@ -81,9 +81,9 @@ static func history(dest,rows,count):
 		var src = rows[i]
 		if typeof(src) != TYPE_DICTIONARY or typeof(src.get("mode",0)) != TYPE_STRING:
 			continue
-		if src.mode not in ["local","cpu","arcade","online","campaign"] or not J.bounded(src.get("win",-1),0,1):
+		if src.mode not in ["local","cpu","arcade","online","campaign","cup","survival"] or not J.bounded(src.get("win",-1),0,1):
 			continue
-		if not J.bounded(src.get("a",-1),0,count-1) or not J.bounded(src.get("b",-1),0,count-1) or not J.bounded(src.get("arena",-1),0,5):
+		if not J.bounded(src.get("a",-1),0,count-1) or not J.bounded(src.get("b",-1),0,count-1) or not J.bounded(src.get("arena",-1),0,23):
 			continue
 		if not vector(src.get("p",0),2) or not J.bounded(src.p[0],0,2) or not J.bounded(src.p[1],0,2):
 			continue
@@ -105,7 +105,11 @@ static func history(dest,rows,count):
 static func restore(cfg,saved):
 	if typeof(saved) != TYPE_DICTIONARY or not J.bounded(saved.get("version",0),1,1):
 		return false
-	copy_fields(cfg,saved,["calm","fps","subtitles","played"],CFG_RANGE)
+	copy_fields(cfg,saved,["calm","fps","subtitles","played","waltz"],CFG_RANGE)
+	for mode in ["cup","survival"]:
+		var row = saved.get(mode,[])
+		if vector(row,5) and J.bounded(row[0],0,24) and J.bounded(row[1],0,23) and J.bounded(row[2],0,2 if mode == "cup" else 23) and J.bounded(row[3],0,2) and typeof(row[4]) == TYPE_BOOL:
+			cfg[mode] = row.duplicate()
 	var p = saved.get("pad",0)
 	if typeof(p) == TYPE_DICTIONARY:
 		copy_fields(cfg.pad,p,["touch","mirror","assist","floating"],PAD_RANGE)

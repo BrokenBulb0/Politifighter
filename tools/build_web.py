@@ -35,6 +35,8 @@ ART["guayaquil"] = "assets/stages/ecu/guayaquil.png"
 ART["obelisco"] = "assets/stages/arg/obelisco.png"
 ART["lima"] = "assets/stages/per/lima.png"
 ART["brasilia"] = "assets/stages/bra/brasilia.png"
+for stage in ["santiago","valparaiso","montevideo","colonia","lapaz","sucre","rio","cusco","bogota","cartagena","caracas","maracaibo","asuncion","encarnacion","georgetown","newamsterdam","paramaribo","nickerie"]:
+    ART[stage] = f"assets/stages/sur/{stage}.png"
 ART.update(quito="assets/stages/ecu/quito.png", mayo="assets/stages/arg/mayo.png",
            logo="assets/ui/logo.png", ribbons="assets/ui/ribbons.png")
 FONT = "assets/ui/Cabildo.ttf"
@@ -111,7 +113,7 @@ def publish_text(dest, text):
 def build():
     script = compile_game()
     tracks = {}
-    for name in ("title","menu","quito","mayo","guayaquil","obelisco","lima","brasilia","samba","victory"):
+    for name in ["andes","arrabal","brasilia","calypso","candombe","caporales","cueca","guayaquil","ipanema","joropo","kaseko","lima","mayo","menu","milonga","obelisco","polca","puerto","quito","rio","samba","selva","title","vallenato","vals","victory","villera"]:
         for ext in ("mp3","wav"):
             asset = "assets/audio/music/" + name + "." + ext
             if (ROOT / asset).exists():

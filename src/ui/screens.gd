@@ -18,7 +18,7 @@ const SKY = "#66f4f4"
 const LEVELS = ["Suave","Media","Intensa"]
 const PROFILES = ["Casual","Clásico","Personalizado"]
 const QUALITY = ["Bajo","Medio","Alto","Ultra"]
-const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","online":"Sala privada","training":"Entrenamiento","tutorial":"Tutorial","arcade":"Arcade","campaign":"Historia"}
+const MODES = {"drill":"Ensayo", "cpu":"Contra CPU","local":"Versus local","online":"Sala privada","training":"Entrenamiento","tutorial":"Tutorial","cup":"Torneo","survival":"Supervivencia","arcade":"Arcade","campaign":"Historia"}
 const LESSONS = ["Avanza con la guardia","Eleva tu guardia","Acierta un golpe","Bloquea un puñetazo","Encadena dos impactos","Conecta un poder","Acaba con el súper"]
 const HINTS = ["Desliza la palanca a un lado","Mueve el joystick arriba","Pulsa P o K","Mantén G al recibir el golpe","Pulsa P dos veces al conectar","Pulsa S cerca de tu rival","Pulsa X con la barra llena"]
 const SLATE = ["La urna pide la palabra","Se suspende la gravedad","La plaza decide"]
@@ -101,7 +101,7 @@ static func home(v, g):
 	for i in range(3):
 		var y = 102+i*42
 		var x = 385-i*8
-		var width = 223+i*8
+		var width = 113 if i == 1 else 223+i*8
 		var active = hot(g,x-5,y,width+10,38,"mode",["campaign","arcade","training"][i])
 		if active:
 			x -= 8
@@ -114,9 +114,11 @@ static func home(v, g):
 	button(v,g,363,226,118,32,"Técnicas","help")
 	button(v,g,491,226,117,32,"Tutorial","mode","tutorial")
 	v.box(354,265,258,2,"#485178")
-	button(v,g,352,274,256,32,"Ajustes","settings")
+	button(v,g,352,274,148,32,"Ajustes","settings")
 	button(v,g,344,310,264,28,"Historial de combates","history")
 	button(v,g,49,151,246,34,"INVITAR A UN AMIGO" if g.can_link else "DUELO AL AZAR","invite" if g.can_link else "quick",0,true)
+	button(v,g,511,274,97,32,"Música","radio")
+	button(v,g,505,144,101,35,"Copas","events")
 	v.box(-g.border,340,640+2*g.border,20+g.below,INK)
 	v.label(str(g.db.size())+" LUCHADORES    /    "+str(A.STAGES.size())+" ESCENARIOS",13,350,10,LI,-1,315,1)
 	v.label("TOCA PARA ELEGIR" if g.mobile else "FLECHAS   /   ENTER   /   ESC",625,350,10,GOLD,1,245,1)
@@ -176,7 +178,9 @@ static func select_screen(v, g):
 		else:
 			button(v,g,15,264,103,34,"Técnicas","card",active)
 			button(v,g,125,264,115,34,"Cuerpo a cuerpo" if g.energy else "Usar energía","style")
-		if g.can_link and g.mode == "local" and g.seat == 0:
+		if g.mode in ["cup","survival"]:
+			v.label("UNA SOLA VIDA",81,324,11,GOLD,0,130,1)
+		elif g.can_link and g.mode == "local" and g.seat == 0:
 			button(v,g,15,305,133,38,"Invitar a un amigo","invite",0,true)
 		else:
 			button(v,g,15,305,133,38,"Prestar poderes","borrow")
@@ -212,9 +216,10 @@ static func ready(v,g):
 
 static func stage_screen(v, g):
 	header(v,g,"Elige escenario",Cast.fighter(g,0).short+"    VS    "+Cast.fighter(g,1).short)
-	for i in range(A.STAGES.size()):
-		var x = 20+(i%3)*203
-		var y = 64+int(i/3.0)*111
+	for cell in range(6):
+		var i = 6*g.stage_page+cell
+		var x = 20+(cell%3)*203
+		var y = 64+int(cell/3.0)*111
 		var focus = hot(g,x-2,y-2,197,104,"stage",i)
 		var accent = GOLD if focus else "#474e73"
 		v.box(x-3,y-3,199,106,accent)
@@ -232,11 +237,12 @@ static func stage_screen(v, g):
 		if focus:
 			A.slant(v,x+161,y,27,24,5,GOLD)
 			v.label("›",x+177,y+11,19,INK,0,23,1)
-	if g.mode in ["cpu","arcade"]:
-		button(v,g,25,297,229,38,"Dificultad  ›  "+LEVELS[g.cfg.level],"adjust",["level",1])
+	if g.mode in ["cpu","arcade","cup","survival"]:
+		button(v,g,25,297,123,38,"CPU  ·  "+LEVELS[g.cfg.level],"adjust",["level",1])
 	else:
-		v.label(Cast.fighter(g,0).name+"   VS   "+Cast.fighter(g,1).name,26,309,16,W,-1,268,1)
-	button(v,g,305,297,157,38,PROFILES[g.cfg.pad.profile],"adjust",["profile",1])
+		v.label(Cast.fighter(g,0).name+"   VS   "+Cast.fighter(g,1).name,26,316,12,W,-1,119,1)
+	button(v,g,166,297,130,38,"Más sedes  "+str(g.stage_page+1)+"/4","next_plaza")
+	button(v,g,311,297,148,38,PROFILES[g.cfg.pad.profile],"adjust",["profile",1])
 	button(v,g,482,297,127,38,"Volver","back")
 
 static func overlay(v, g, title, sub):
@@ -319,6 +325,12 @@ static func results(v, g):
 		else:
 			button(v,g,299,120,232,40,"Reintentar","retry",0,true)
 			button(v,g,299,170,232,36,"Volver a la portada","back")
+	elif g.mode in ["cup","survival"]:
+		if win and not g.cfg[g.mode].is_empty():
+			button(v,g,299,120,232,40,"Siguiente duelo","resume_run",g.mode,true)
+		else:
+			button(v,g,299,120,232,40,"Nueva participación","mode",g.mode,true)
+		button(v,g,299,170,232,36,"Ver copas","events")
 	elif g.mode == "online":
 		if g.can_link:
 			button(v,g,299,120,232,40,"Nueva sala","invite",0,true)
@@ -334,7 +346,12 @@ static func results(v, g):
 		else:
 			button(v,g,299,216,232,36,"Ver repetición","watch",index)
 	button(v,g,299,262,232,36,"Menú principal","home")
-	if g.mode == "campaign":
+	if g.mode in ["cup","survival"]:
+		var info = str(g.series+int(win))+" victorias"
+		if win and g.cfg[g.mode].is_empty():
+			info = "¡CAMPEÓN!    /    "+info
+		v.label(info,320,324,16,GOLD,0,550,1)
+	elif g.mode == "campaign":
 		var saved = g.cfg.books[g.chapter.issue]
 		var line = "Sello conseguido" if win and g.chapter.seal else "Gana y ejecuta "+g.db[g.pick[0]].kit.titles[g.chapter.slot]
 		if not win and g.chapter.seal:
@@ -347,6 +364,51 @@ static func results(v, g):
 			v.label(status+"    •    "+duel[4],320,324,14,GOLD if g.goal_hits >= duel[6] else LI,0,550,1)
 		else:
 			v.label(kit.closing,320,324,13,W,0,565,2)
+
+static func events(v,g):
+	header(v,g,"Copas","UN JUGADOR   /   ELIMINACIÓN")
+	for i in range(2):
+		var mode = ["cup","survival"][i]
+		var x = 34+295*i
+		var row = g.cfg[mode]
+		A.slant(v,x,70,270,212,11,INK,0.95)
+		v.label(MODES[mode].to_upper(),x+137,98,22,GOLD,0,238,1)
+		v.label(["Ocho participantes. Gana tres duelos.","Vence a tus 24 rivales sin perder."][i],x+136,126,13,W,0,237)
+		v.label("Títulos  "+str(g.cfg.crowns) if i == 0 else "Récord  "+str(g.cfg.best)+" de 24",x+136,151,13,SKY,0,230,1)
+		if row.size() == 5:
+			button(v,g,x+19,171,225,37,g.db[row[0]].kit.short+"   /   Duelo "+str(row[2]+1),"resume_run",mode,true)
+		button(v,g,x+19,223,225,38,"Nueva partida","mode",mode)
+	v.label("Se guarda al iniciar cada duelo.",35,318,13,LI,-1,345)
+	button(v,g,469,300,126,36,"Volver","back")
+
+static func fixture(v,g):
+	var cup = g.mode == "cup"
+	var part = ["CUARTOS","SEMIFINAL","FINAL"][g.series] if cup else "DUELO "+str(g.series+1)+" DE 24"
+	header(v,g,MODES[g.mode],part)
+	v.label(A.NAMES[g.stage]+"    /    "+A.CITIES[g.stage],320,78,14,SKY,0,570,1)
+	if cup:
+		# The draw positions encode the winning side of the other fixtures.
+		var ids = [g.pick[0],g.ladder[0],g.ladder[3],g.ladder[1],g.ladder[4],g.ladder[5],g.ladder[2],g.ladder[6]]
+		for i in range(8):
+			var id = ids[i]
+			var x = 30+146*int(i/2.0)
+			var y = 104+(i%2)*34
+			var ink = GOLD if id == g.pick[0] else (SKY if id == g.pick[1] else LI)
+			A.slant(v,x,y,136,30,5,NAVY)
+			v.label(g.db[id].kit.short,x+68,y+15,13,ink,0,124,1)
+		if g.series > 0:
+			for i in range(4):
+				var id = [g.pick[0],g.ladder[1],g.ladder[5],g.ladder[2]][i]
+				v.label(g.db[id].kit.short,101+146*i,192,14,SKY,0,124,1)
+	else:
+		for i in range(24):
+			var x = 23+(i%8)*75
+			var y = 105+int(i/8.0)*34
+			A.slant(v,x,y,71,29,4,GOLD if i == g.series else NAVY)
+			v.label(g.db[g.ladder[i]].kit.short,x+36,y+15,10,INK if i == g.series else (SKY if i < g.series else LI),0,65,1)
+	v.label(g.db[g.pick[0]].kit.short+"     VS     "+g.db[g.pick[1]].kit.short,320,242,24,W,0,540,1)
+	button(v,g,80,282,231,46,"Combatir","start",0,true)
+	button(v,g,337,282,215,46,"Guardar y salir","events")
 
 static func story(v, g):
 	A.stage(v,g,0,true)
@@ -419,6 +481,8 @@ static func settings(v, g):
 			row(v,g,330,252,"Música",str(cfg.music)+"%","music")
 		row(v,g,330,206,"Subtítulos",onoff(cfg.subtitles),"subtitles",true)
 		row(v,g,25,252,"Voces",str(cfg.voice)+"%","voice")
+	if g.section == 2:
+		button(v,g,204,306,244,34,"Radio 8 bits","radio")
 	if g.section == 1:
 		button(v,g,204,306,244,34,"Probar controles","test_pad")
 	button(v,g,28,306,148,34,"Créditos","credits")
@@ -444,6 +508,26 @@ static func credits(v, g):
 	v.label("Música original   /   8 bits",32,321,13,LI,-1,225,1)
 	button(v,g,259,304,183,38,"Archivo sonoro","voices")
 	button(v,g,477,306,132,34,"Volver","back",0,true)
+
+const SONGS = {"milonga": ["A la luz del faro", "Uruguay  /  Milonga"], "puerto": ["Subida al cerro", "Chile  /  Cueca porteña"], "menu": ["Sesión extraordinaria", "Menú  /  Apertura"], "vals": ["La mesa directiva", "Menú  /  Vals"], "title": ["Primera plana", "Portada"], "victory": ["Mayoría absoluta", "Victoria"], "andes": ["El pregón", "Ecuador  /  Sanjuanito"], "quito": ["Plaza Grande", "Ecuador  /  Sanjuanito"], "rio": ["Río Guayas", "Ecuador  /  Pasillo"], "guayaquil": ["El Malecón", "Ecuador  /  Pasillo"], "mayo": ["Casa Rosada", "Argentina  /  Tango"], "arrabal": ["Último corte", "Argentina  /  Tango"], "obelisco": ["Noche en el Obelisco", "Argentina  /  Cumbia villera"], "villera": ["La tribuna", "Argentina  /  Cumbia villera"], "lima": ["Plaza Mayor", "Perú  /  Chicha"], "selva": ["Luces del Cusco", "Perú  /  Chicha"], "brasilia": ["Las curvas de Brasilia", "Brasil  /  Bossa nova"], "ipanema": ["Olas de Río", "Brasil  /  Bossa nova"], "samba": ["Segunda vuelta", "Brasil  /  Samba"], "cueca": ["Vuelta en La Moneda", "Chile  /  Cueca"], "candombe": ["Llamadas del Sur", "Uruguay  /  Candombe"], "caporales": ["Altura", "Bolivia  /  Caporales"], "vallenato": ["La torre del reloj", "Colombia  /  Vallenato"], "joropo": ["Contrapunteo", "Venezuela  /  Joropo"], "polca": ["La costanera", "Paraguay  /  Polca paraguaya"], "calypso": ["La hora de la plaza", "Guyana  /  Calipso"], "kaseko": ["La ribera", "Surinam  /  Kaseko"]}
+
+static func radio(v,g):
+	header(v,g,"Radio 8 bits","PISTA  "+str(g.track_id+1)+"   /   "+str(A.MUSIC.size()))
+	var song = SONGS[A.MUSIC[g.track_id]]
+	A.slant(v,38,79,558,130,18,INK,0.96)
+	v.label(song[1],320,102,15,SKY,0,409,1)
+	v.label(song[0].to_upper(),320,139,24,GOLD,0,405,1)
+	for i in range(36):
+		var h = 5 if g.cfg.calm or g.cfg.music == 0 else 4+roundi(17*absf(sin(i*0.5+g.time/14.0)*cos(i+g.time/7.0)))
+		v.box(179+i*8,189-h,5,h,RED if i%4 == 0 else SKY)
+	button(v,g,48,116,51,48,"‹","tune",-1)
+	button(v,g,535,116,51,48,"›","tune",1)
+	button(v,g,44,229,222,37,"Menú  /  "+("Vals" if g.cfg.waltz else "Apertura"),"waltz")
+	button(v,g,287,229,53,37,"−","adjust",["music",-1])
+	v.label("Música  "+str(g.cfg.music)+"%",423,248,14,W,0,141,1)
+	button(v,g,506,229,52,37,"+","adjust",["music",1])
+	button(v,g,44,289,222,40,"Voces de archivo","voices")
+	button(v,g,379,289,181,40,"Volver","back")
 
 static func recordings(v,g):
 	var kit = g.db[g.listen_id].kit
@@ -877,7 +961,7 @@ static func extra_art(g):
 	elif g.screen in ["cover","chapter"]:
 		add_art(g,needed,g.book_id,false)
 	if g.screen == "stage":
-		for i in range(2,A.STAGES.size()):
+		for i in range(maxi(2,g.stage_page*6),g.stage_page*6+6):
 			needed[A.STAGES[i]] = true
 	elif g.stage >= 2 and g.screen in ["home","fight","pause","result","replay","story","calibrate","edit","ready"]:
 		needed[A.STAGES[g.stage]] = true
@@ -918,6 +1002,10 @@ static func draw(v, g):
 	background(v,g)
 	if screen == "home":
 		home(v,g)
+	elif screen == "events":
+		events(v,g)
+	elif screen == "fixture":
+		fixture(v,g)
 	elif screen == "books":
 		books(v,g)
 	elif screen == "cover":
@@ -958,6 +1046,8 @@ static func draw(v, g):
 		settings(v,g)
 	elif screen == "credits":
 		credits(v,g)
+	elif screen == "radio":
+		radio(v,g)
 	elif screen == "voices":
 		recordings(v,g)
 	elif screen == "calibrate":

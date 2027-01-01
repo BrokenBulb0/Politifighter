@@ -149,7 +149,7 @@
     document.querySelector('#later').addEventListener('click',()=>{pendingWorker=null;showUpgrade()});
   }
   const boot=document.querySelector('#boot'),status=document.querySelector('#status');
-  const navigable=new Set(['select','stage','home','ready','blind','recognition','credits','voices','history','story','books','cover','chapter']);
+  const navigable=new Set(['radio','events','fixture','select','stage','home','ready','blind','recognition','credits','voices','history','story','books','cover','chapter']);
   let entry='',tier=0,waiting=false,failed=false;
   const reading=()=>g.screen==='books'||g.screen==='cover'||g.screen==='chapter';
   let requestingCover=false;
@@ -234,7 +234,7 @@
       return;
     }
     const gain=g.cfg.music/100*(rooms?.open()?0.43:A.score_gain(g));
-    if(playing!==next){
+    if(playing!==next||next.paused){
       next.volume=Math.min(0.025,gain);
       playing=next;
       next.play().catch(()=>{if(playing===next){playing='';musicUnlocked=false}});
@@ -288,7 +288,7 @@
       const old=voices.values().next().value;
       old.stop();voices.delete(old);
     }
-    volume.gain.value=0.36*g.cfg.sound*level/10000;
+    volume.gain.value=0.36*g.cfg.sound*level/10000*((PF.cues.VOICE_GAIN[name]??100)/100);
     node.connect(volume);volume.connect(routes.get(position));
     node.onended=()=>{voices.delete(node);node.disconnect();volume.disconnect()};
     if(g.screen==='voices'&&name===g.db[g.listen_id].kit.voice){
@@ -482,6 +482,8 @@
       const plaza=PF.arena.STAGES.indexOf(pair[4]);
       if(left>=0&&right>=0&&(!pair[4]||plaza>=0))A.matchup(g,left,pair[1]==='practica',plaza,right);
     }
+    if(location.search==='?copas')A.action(g,'events');
+    if(location.search==='?musica')A.action(g,'radio');
     if(location.search==='?controles'){
       A.action(g,'settings');A.action(g,'section',1);A.action(g,'test_pad');
     }
@@ -491,7 +493,7 @@
       if(hero<0)A.action(g,'mode','campaign');
       else A.action(g,'cover',hero);
     }
-    const duel=/^\?(duelo|combate)=([a-z]+)(?:-(quito|mayo|guayaquil|obelisco|lima|brasilia))?$/.exec(location.search);
+    const duel=/^\?(duelo|combate)=([a-z]+)(?:-(quito|mayo|guayaquil|obelisco|lima|brasilia|santiago|valparaiso|montevideo|colonia|lapaz|sucre|rio|cusco|bogota|cartagena|caracas|maracaibo|asuncion|encarnacion|georgetown|newamsterdam|paramaribo|nickerie))?$/.exec(location.search);
     if(duel){
       const lead=duel[2]==='quito'?0:duel[2]==='mayo'?1:g.db.findIndex(d=>d.kit.id===duel[2]);
       const stage=PF.arena.STAGES.indexOf(duel[3]||duel[2]);

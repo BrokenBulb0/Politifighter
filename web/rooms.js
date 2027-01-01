@@ -48,7 +48,7 @@ function PFRooms(g,bundle,actions){
     enter.textContent=guestId?'Unirme':'Crear invitación';
     picked.disabled=place.disabled=enter.disabled=false;
     picked.value=String(g.screen==='select'&&!guestId?g.highlight:g.pick[guestId?1:0]);
-    place.value=String(g.stage);
+    place.value=String(g.stage<6?g.stage:0);
     preview();
     fallback.hidden=true;fallback.value='';
     mark(guestId?'Juegas como J2. Elige a tu luchador.':'Elige a tu luchador y la sede. Comparte un solo enlace.');

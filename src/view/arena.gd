@@ -10,10 +10,14 @@ const W = "#fff8df"
 const GOLD = "#ffda44"
 const SKY = "#66f4f4"
 const RED = "#ff4933"
-const STAGES = ["quito","mayo","guayaquil","obelisco","lima","brasilia"]
-const GENRES = ["Sanjuanito","Tango","Pasillo","Cumbia villera","Chicha","Bossa nova / Samba"]
-const NAMES = ["PLAZA GRANDE","PLAZA DE MAYO","MALECÓN","OBELISCO","PLAZA MAYOR","CONGRESO NACIONAL"]
-const CITIES = ["QUITO  /  ECUADOR","BUENOS AIRES  /  ARGENTINA","GUAYAQUIL  /  ECUADOR","BUENOS AIRES  /  ARGENTINA","LIMA  /  PERÚ","BRASILIA  /  BRASIL"]
+const STAGES = ["quito", "mayo", "guayaquil", "obelisco", "lima", "brasilia", "santiago", "valparaiso", "montevideo", "colonia", "lapaz", "sucre", "rio", "cusco", "bogota", "cartagena", "caracas", "maracaibo", "asuncion", "encarnacion", "georgetown", "newamsterdam", "paramaribo", "nickerie"]
+const GENRES = ["Sanjuanito", "Tango", "Pasillo", "Cumbia villera", "Chicha", "Bossa nova / Samba", "Cueca", "Cueca porteña", "Candombe", "Milonga", "Caporales", "Caporales", "Bossa nova", "Chicha", "Vallenato", "Vallenato", "Joropo", "Joropo", "Polca paraguaya", "Polca paraguaya", "Calipso", "Calipso", "Kaseko", "Kaseko"]
+const NAMES = ["PLAZA GRANDE", "PLAZA DE MAYO", "MALECÓN", "OBELISCO", "PLAZA MAYOR", "CONGRESO NACIONAL", "LA MONEDA", "CERRO ALEGRE", "PLAZA INDEPENDENCIA", "EL FARO", "EL MIRADOR", "PLAZA 25 DE MAYO", "COPACABANA", "PLAZA DE ARMAS", "PLAZA DE BOLÍVAR", "TORRE DEL RELOJ", "EL SILENCIO", "LA CHINITA", "PALACIO DE LÓPEZ", "COSTANERA", "ST. GEORGE", "AYUNTAMIENTO", "PALACIO PRESIDENCIAL", "EL MUELLE"]
+const CITIES = ["QUITO  /  ECUADOR", "BUENOS AIRES  /  ARGENTINA", "GUAYAQUIL  /  ECUADOR", "BUENOS AIRES  /  ARGENTINA", "LIMA  /  PERÚ", "BRASILIA  /  BRASIL", "SANTIAGO  /  CHILE", "VALPARAÍSO  /  CHILE", "MONTEVIDEO  /  URUGUAY", "COLONIA  /  URUGUAY", "LA PAZ  /  BOLIVIA", "SUCRE  /  BOLIVIA", "RÍO DE JANEIRO  /  BRASIL", "CUSCO  /  PERÚ", "BOGOTÁ  /  COLOMBIA", "CARTAGENA  /  COLOMBIA", "CARACAS  /  VENEZUELA", "MARACAIBO  /  VENEZUELA", "ASUNCIÓN  /  PARAGUAY", "ENCARNACIÓN  /  PARAGUAY", "GEORGETOWN  /  GUYANA", "NEW AMSTERDAM  /  GUYANA", "PARAMARIBO  /  SURINAM", "NIEUW NICKERIE  /  SURINAM"]
+
+const TRACKS = ["quito","mayo","guayaquil","obelisco","lima","brasilia","cueca","puerto","candombe","milonga","caporales","caporales","ipanema","selva","vallenato","vallenato","joropo","joropo","polca","polca","calypso","calypso","kaseko","kaseko"]
+const MUSIC = ["andes","arrabal","brasilia","calypso","candombe","caporales","cueca","guayaquil","ipanema","joropo","kaseko","lima","mayo","menu","milonga","obelisco","polca","puerto","quito","rio","samba","selva","title","vallenato","vals","victory","villera"]
+const SECOND = ["andes","arrabal","rio","villera","selva","samba"]
 
 static func display_type(title, size, style):
 	return style > 0 and (size >= 20 or title.to_upper() == title)
@@ -262,7 +266,7 @@ static func stage(v, g, pan, faded=false):
 	var t = 0 if g.cfg.calm else g.motion
 	var pad = g.border
 	# Far facade, paving and nearest spectators move at three different camera speeds.
-	var cutoff = [650,674,683,644,675,615][g.stage]
+	var cutoff = [650,674,683,644,675,615][g.stage] if g.stage < 6 else 660
 	var seam = roundi(cutoff*360.0/887.0)
 	var sky = seam+g.above
 	var street = 360-seam+g.below

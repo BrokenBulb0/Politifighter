@@ -17,7 +17,7 @@ Las hojas de gente, prensa, fauna y vehículos se leen por regiones. La animaci�
 
 [feedback.py](../tools/feedback.py) produce y comprueba quince señales PCM mono, 8 bits y 22.050 Hz. Cubren menús, confirmación, pausa, cuenta de ronda, desplazamientos, contactos, defensa, escape, poderes y cierre. Cada técnica combina una preparación y un acento al activarse con velocidades e intensidades particulares. Los golpes fuertes añaden una segunda muestra que distingue a los cuatro participantes. Al aterrizar suena una versión más grave y suave del desplazamiento. Los canales de efectos y música tienen niveles separados. El [archivo sonoro](../references/VOICES.md) identifica los 21 extractos de voz real. Se conservan la velocidad y el tono de las grabaciones.
 
-Las diez piezas de [la banda sonora](../assets/audio/music) son composiciones instrumentales originales en 8 bits. La portada tiene un bucle de 15 segundos. El vals de 30 segundos acompaña el menú y las salas. Una fanfarria cierra Arcade o la última pelea de una etapa ganada. Los efectos y las voces conservan sus controles independientes.
+Las 27 piezas de [la banda sonora](../assets/audio/music) son composiciones instrumentales originales en 8 bits. La portada tiene un bucle de 15 segundos. En Música se puede elegir el tema del menú o el vals anterior. El mismo tema acompaña la sala. Una fanfarria cierra Arcade o la última pelea de una etapa ganada. Los efectos y las voces conservan sus controles independientes.
 
 [Registro de producción de imágenes](../references/ART.md) · [Fuentes de investigación](SOURCES.md) · [Licencias](../LICENSE_NOTES.md)
 
@@ -38,20 +38,37 @@ Los [cuatro marcos de anuncio](../assets/ui/ribbons.png) tienen el fondo vacío 
 
 La sede y la ronda determinan el arreglo. El mismo criterio sirve en campaña, práctica, versus, sala, repetición y **Ver K.O.**. Los nombres de género indican la inspiración rítmica de estas composiciones originales de consola.
 
-| Sede | Género | Diseño en 8 bits |
-|---|---|---|
-| Plaza Grande, Quito | Sanjuanito | Frases pentatónicas, respuestas agudas y acentos de bombo |
-| Plaza de Mayo, Buenos Aires | Tango | Dos ondas de pulso alternan marcato, cortes y frases de bandoneón |
-| Malecón, Guayaquil | Pasillo | Bajo ternario y adornos de requinto en la melodía |
-| Obelisco, Buenos Aires | Cumbia villera | Teclado deslizante, bajo sincopado y raspado de güiro |
-| Plaza Mayor, Lima | Chicha | Melodía de guitarra eléctrica en pulsos, contratiempo y percusión |
-| Congreso Nacional, Brasilia | Bossa nova en la primera ronda | Acordes cortos, bajo de dos tiempos y melodía suave |
-| Congreso Nacional, Brasilia | Samba desde la segunda ronda | Surdo, tamborim y respuestas rápidas entre los canales melódicos |
+| Sede | Estilo | Primera ronda | Desde la segunda |
+|---|---|---|---|
+| Plaza Grande, Quito, Ecuador | Sanjuanito | [Plaza Grande](../assets/audio/music/quito.mp3) | [El pregón](../assets/audio/music/andes.mp3) |
+| Plaza De Mayo, Buenos Aires, Argentina | Tango | [Casa Rosada](../assets/audio/music/mayo.mp3) | [Último corte](../assets/audio/music/arrabal.mp3) |
+| Malecón, Guayaquil, Ecuador | Pasillo | [El Malecón](../assets/audio/music/guayaquil.mp3) | [Río Guayas](../assets/audio/music/rio.mp3) |
+| Obelisco, Buenos Aires, Argentina | Cumbia villera | [Noche en el Obelisco](../assets/audio/music/obelisco.mp3) | [La tribuna](../assets/audio/music/villera.mp3) |
+| Plaza Mayor, Lima, Perú | Chicha | [Plaza Mayor](../assets/audio/music/lima.mp3) | [Luces del Cusco](../assets/audio/music/selva.mp3) |
+| Congreso Nacional, Brasilia, Brasil | Bossa nova / Samba | [Las curvas de Brasilia](../assets/audio/music/brasilia.mp3) | [Segunda vuelta](../assets/audio/music/samba.mp3) |
+| La Moneda, Santiago, Chile | Cueca | [Vuelta en La Moneda](../assets/audio/music/cueca.mp3) | Continúa |
+| Cerro Alegre, Valparaíso, Chile | Cueca porteña | [Subida al cerro](../assets/audio/music/puerto.mp3) | Continúa |
+| Plaza Independencia, Montevideo, Uruguay | Candombe | [Llamadas del Sur](../assets/audio/music/candombe.mp3) | Continúa |
+| El Faro, Colonia, Uruguay | Milonga | [A la luz del faro](../assets/audio/music/milonga.mp3) | Continúa |
+| El Mirador, La Paz, Bolivia | Caporales | [Altura](../assets/audio/music/caporales.mp3) | Continúa |
+| Plaza 25 De Mayo, Sucre, Bolivia | Caporales | [Altura](../assets/audio/music/caporales.mp3) | Continúa |
+| Copacabana, Río De Janeiro, Brasil | Bossa nova | [Olas de Río](../assets/audio/music/ipanema.mp3) | Continúa |
+| Plaza De Armas, Cusco, Perú | Chicha | [Luces del Cusco](../assets/audio/music/selva.mp3) | Continúa |
+| Plaza De Bolívar, Bogotá, Colombia | Vallenato | [La torre del reloj](../assets/audio/music/vallenato.mp3) | Continúa |
+| Torre Del Reloj, Cartagena, Colombia | Vallenato | [La torre del reloj](../assets/audio/music/vallenato.mp3) | Continúa |
+| El Silencio, Caracas, Venezuela | Joropo | [Contrapunteo](../assets/audio/music/joropo.mp3) | Continúa |
+| La Chinita, Maracaibo, Venezuela | Joropo | [Contrapunteo](../assets/audio/music/joropo.mp3) | Continúa |
+| Palacio De López, Asunción, Paraguay | Polca paraguaya | [La costanera](../assets/audio/music/polca.mp3) | Continúa |
+| Costanera, Encarnación, Paraguay | Polca paraguaya | [La costanera](../assets/audio/music/polca.mp3) | Continúa |
+| St. George, Georgetown, Guyana | Calipso | [La hora de la plaza](../assets/audio/music/calypso.mp3) | Continúa |
+| Ayuntamiento, New Amsterdam, Guyana | Calipso | [La hora de la plaza](../assets/audio/music/calypso.mp3) | Continúa |
+| Palacio Presidencial, Paramaribo, Surinam | Kaseko | [La ribera](../assets/audio/music/kaseko.mp3) | Continúa |
+| El Muelle, Nieuw Nickerie, Surinam | Kaseko | [La ribera](../assets/audio/music/kaseko.mp3) | Continúa |
 
-La edición usa bucles ajustados al pulso, fundidos breves y reducción a 8 bits antes de comprimir para distribución. Los MP3 estéreo a 48 kHz miden aproximadamente −20 LUFS en combate y −22 LUFS en portada y menú, antes del control de volumen del jugador. La mezcla sube con poca vida, baja durante el K.O. y la pausa, y deja espacio para escuchar las grabaciones del archivo. El navegador necesita un primer gesto. Perder el foco suspende el sonido.
+La edición incorpora 17 piezas instrumentales originales generadas con Sound. Los bucles se ajustaron por similitud de energía y espectro, con fundido corto en el empalme y cuantización antes de la compresión MP3 a 48 kHz. El volumen de la música baja al entrar una voz o un K.O. y en pausa. La ganancia de cada voz se compensa durante la reproducción. Cada corte conserva su velocidad original. El navegador necesita un primer gesto. Perder el foco suspende el sonido.
 
-- [x] Escuchar las diez ediciones y sus empalmes. Verificar el género de cada tarjeta y los cambios de ronda.
-- [x] Cruzar las 625 parejas en ambas direcciones y con ambos puestos iguales en las seis sedes. Confirmar que la música sigue el escenario.
+- [x] Comprobar la asignación de música de las 24 sedes y los cambios de ronda de las seis originales.
+- [ ] Escuchar en conjunto las 17 piezas nuevas y sus empalmes.
 - [ ] Comparar altavoces y auriculares en dos teléfonos físicos, con voz, sin voz, a poca vida, durante el K.O. y al volver de compartir.
 - [ ] Revisar con músicos de cada localidad los acentos y la instrumentación de las nuevas sedes.
 

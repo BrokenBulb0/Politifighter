@@ -1,5 +1,11 @@
 # Arquitectura de ejecución
 
+## Sedes, radio y copas
+
+Los índices de las seis primeras sedes siguen siendo compatibles con las salas privadas. Arena define el catálogo, la correspondencia de pistas y los seis cambios de ronda. La radio y las voces son parte de la presentación. La música y la atenuación temporal quedan fuera de los datos de repetición. El archivo de voces incluye huellas de los 21 WAV y la forma de onda se genera con `tools/voice_clip.py`.
+
+Torneo y Supervivencia guardan por separado el participante, la sede inicial, el índice del duelo, el nivel inicial y la modalidad de energía. Al reanudar se vuelve a construir el mismo orden de rivales. Abandonar un duelo permite volver al inicio de ese combate. Los resultados de los otros cruces del cuadro se determinan con el orden del sorteo. No se simulan partidas adicionales en segundo plano.
+
 ## Un paso de combate
 
 1. [Godot](../src/platform/boot.gd) o [el navegador](../web/runtime.js) lee teclado, ejes, botones y contactos. Cada jugador produce una máscara de 15 bits. [Touch](../src/input/touch.gd) mantiene un propietario por dedo y conserva toques que empiezan y terminan entre dos lecturas.

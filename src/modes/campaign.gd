@@ -101,29 +101,7 @@ const PARTS = [["La campaña","La crisis"],["Las elecciones","La posesión"],["L
 ]
 # Stages are regional backdrops, never claims of a meeting. Guest fighters
 # represent the arcade challenge and do not enter the historical account.
-const SCENES = [[2,2,2],[0,0,0],[3,3,3],[3,1,1],[2,0,0],[0,2,0],[0,0,2],[0,0,0],
-	[1,3,1],
-	[4,0,4],
-	[4,0,3],
-	[5,5,5],
-	[5,5,5],
-	[4,3,4],
-	[4,1,4],
-	[0,2,0],
-	[2,0,2],
-	[5,2,5],
-	[5,4,2],
-	[3,5,1],
-	[5,1,5],
-	[4,4,4],
-	[4,4,4],
-	[2,5,2],
-	[2,5,2],
-	[1,5,3],
-	[3,1,5],
-	[0,2,0],
-	[2,0,2]
-]
+const SCENES = [[2,2,2],[0,0,0],[3,3,3],[3,1,1],[2,0,0],[0,2,0],[0,0,2],[0,0,0],[1,3,1],[10,11,10],[11,10,11],[5,12,5],[12,5,12],[6,7,6],[7,6,7],[14,15,14],[15,14,15],[20,21,20],[21,20,21],[18,19,18],[19,18,19],[4,13,4],[13,4,13],[22,23,22],[23,22,23],[8,9,8],[9,8,9],[16,17,16],[17,16,17]]
 const RIVALS = [[14,18,17],[17,19,18],[24,9,11],[7,11,9],[23,5,7],[3,21,10],[2,22,21],[2,5,24],
 	[6,14,1],
 	[6,23,2],
@@ -332,7 +310,14 @@ const DUELS = [
 	[7,8,"Brasil  /  Segunda vuelta","Lula y Bolsonaro disputaron el balotaje de 2022. En esta versión de arcade, el primer especial marca el ritmo.","Conecta tu primer poder  /  S","s0",1],
 	[1,4,"Argentina  /  Dos épocas","Perón y Milei llegan desde décadas distintas. Solo en esta plaza de ficción coinciden ante los micrófonos.","Acumula tres impactos en el duelo","hit",3],
 	[23,12,"Dos lados de la frontera","Venezuela y Colombia comparten frontera. La antena y la cabalgata de este duelo pertenecen a la sátira.","Haz dos desplazamientos rápidos","dash",2],
-	[5,6,"Bolivia  /  Dos épocas","Las reformas de 1953 y la Constitución de 2009 pertenecen a épocas distintas. La liga imagina el encuentro.","Activa el antiaéreo  /  Abajo + S","s3",1]]
+	[5,6,"Bolivia  /  Dos épocas","Las reformas de 1953 y la Constitución de 2009 pertenecen a épocas distintas. La liga imagina el encuentro.","Activa el antiaéreo  /  Abajo + S","s3",1],
+	[9, 10, "La Moneda", "Un pañuelo de cueca cae en la plaza. Quien lo recoja deberá esquivar primero el siguiente golpe.", "Haz dos desplazamientos rápidos", "dash", 2],
+	[13, 14, "Campanas de Guyana", "El reloj da la hora. La campana de la plaza hace de árbitro en este cruce imaginario.", "Conecta tu primer poder  /  S", "s0", 1],
+	[15, 16, "El río y la campana", "La costanera se llena de fichas. La primera fila intenta adivinar de dónde llegará el ataque.", "Bloquea dos golpes", "block", 2],
+	[17, 18, "El turno del micrófono", "Nadie cede la palabra. El cronómetro marcará la duración de cada intervención.", "Acumula cuatro impactos", "hit", 4],
+	[19, 20, "Ángulos de Paramaribo", "El rival traza un arco de luz sobre el muelle. Hay que cortarlo antes de que toque el suelo.", "Activa el antiaéreo  /  Abajo + S", "s3", 1],
+	[21, 22, "El mate de la plaza", "La ronda se detiene por un mate. Quien llegue tarde tendrá que abrir la guardia del rival.", "Conecta tu primer poder  /  S", "s0", 1],
+	[0, 24, "Tarima y autobús", "El autobús se ha detenido frente al escenario. El público quiere saber quién se queda con el micrófono.", "Acumula tres impactos", "hit", 3]]
 
 static func pairing(a,b):
 	for row in DUELS:
