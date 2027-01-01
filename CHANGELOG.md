@@ -1,5 +1,10 @@
 # Changelog
 
+## 1 de enero de 2027 · Voces y sellos de Historia
+
+- Dos definitivas seguidas dejan oír las dos frases. El subtítulo sigue a quien habla y el sello de Historia se aparta de la última línea.
+- Se incluye una prueba que recorre los 150 capítulos en las tres dificultades con entradas normales del juego.
+
 ## 1 de enero de 2027 · Idiomas de práctica, Historia y salas
 
 - El tutorial y las acciones de Historia siguen el idioma de los menús. Las dos primeras lecciones indican que debes moverte y saltar.

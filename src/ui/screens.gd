@@ -1371,6 +1371,11 @@ static func seal(v,g):
 		cx = 290 if not g.cfg.pad.mirror else 350
 	if g.cfg.pad.touch and T.classic(g.cfg.pad):
 		cx += -20 if not g.cfg.pad.mirror else 20
-	A.slant(v,cx-80,306,157,23,5,INK,0.93)
-	A.diamond(v,cx-68,317,5,GOLD if done else LI)
-	v.label(text,cx+5,318,12,GOLD if done else W,0,129,1)
+	var y = 306
+	if g.cfg.subtitles:
+		for fx in g.fx:
+			if fx.kind == "quote" and fx.age >= 0:
+				y = 332
+	A.slant(v,cx-80,y,157,23,5,INK,0.93)
+	A.diamond(v,cx-68,y+11,5,GOLD if done else LI)
+	v.label(text,cx+5,y+12,12,GOLD if done else W,0,129,1)

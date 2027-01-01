@@ -1428,7 +1428,8 @@ static func draw(v, g):
 		if fx.kind == "echo":
 			continue
 		if fx.kind == "quote":
-			quote = fx.actor
+			if fx.age >= 0:
+				quote = fx.actor
 		elif fx.kind == "discharge":
 			var ratio = fx.age/float(fx.life)
 			var xx = fx.x/4.0-64-pan+fx.edge
@@ -1455,7 +1456,7 @@ static func draw(v, g):
 		var span = 195 if tight else (230 if g.cfg.pad.touch and g.mode != "exhibition" else 331)
 		slant(v,cx-span*0.5-3,306,span,25,7,INK,0.96)
 		v.label(title,cx,318,16,GOLD,0,span-10,1)
-	var repeated = quote >= 0 and caption and g.db[quote].kit.id == "bucaram"
+	var repeated = quote >= 0 and caption and quote == g.s.fighters[g.caster].id and g.db[quote].kit.id == "bucaram"
 	if quote >= 0 and not repeated and g.cfg.subtitles and g.mode != "tutorial" and not (g.mode == "training" and g.lab.open):
 		var kit = g.db[quote].kit
 		var tight = g.mode != "exhibition" and T.classic(g.cfg.pad) and g.cfg.pad.touch
@@ -1463,7 +1464,7 @@ static func draw(v, g):
 		var span = 192 if tight else (323 if g.mode == "exhibition" else 226)
 		var top = 332 if caption else 310
 		slant(v,cx-span*0.5-3,top,span,19,6,INK,0.94)
-		var source = kit.short+"  " if quote >= Body.STARS.size() else ""
+		var source = kit.short+"  " if quote >= Body.STARS.size() or quote != g.s.fighters[g.caster].id else ""
 		v.label(source+"«"+kit.phrase+"»",cx,top+9,13,"#fff9e4",0,span-13)
 	if g.mode == "exhibition" and not caption and (quote < 0 or not g.cfg.subtitles):
 		slant(v,154,308,325,41,6,INK,0.9)

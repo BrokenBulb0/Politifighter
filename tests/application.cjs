@@ -2031,3 +2031,25 @@ test('All tutorial prompts respect the menu language, assigned keys and touch pr
     }
   }
 });
+
+test('Mujica and Correa trade lines in order and campaign seals clear the subtitles after a super',()=>{
+  const g=make();A.action(g,'cover',21);A.action(g,'read',1);A.action(g,'start');
+  wait(g,94);g.sounds=[];
+  const call=(id,side)=>PF.cues.event(g,{kind:'super',detail:'super',side,x:1400},id,6);
+  call(21,0);wait(g,10);call(2,1);
+  const captions=()=>draw(g).filter(o=>o[0]==='label'&&o[1].includes('«'));
+  assert.equal(captions().length,1);
+  assert.match(captions()[0][1],/MUJICA/);
+  const badge=draw(g).find(o=>o[0]==='label'&&o[1].includes('SELLO'));
+  assert.ok(badge[3]-captions()[0][3]>=22);
+  const t=g.db[21].kit.phrase_frames+3;
+  wait(g,t-11);
+  assert.ok(!g.sounds.some(s=>s[0]==='olvidar'));
+  wait(g,1);
+  assert.equal(g.sounds.filter(s=>s[0]==='olvidar').length,1);
+  assert.ok(captions().some(o=>o[1].includes(g.db[2].kit.phrase)));
+  A.start(g);assert.equal(captions().length,0);
+  g.cfg.voice=0;g.sounds=[];call(21,0);call(2,1);wait(g,t);
+  assert.ok(captions().some(o=>o[1].includes(g.db[2].kit.phrase)));
+  assert.ok(!g.sounds.some(s=>PF.cues.VOICE_GAIN[s[0]]));
+});

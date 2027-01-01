@@ -2,7 +2,7 @@ extends RefCounted
 const C = preload("res://src/input/commands.gd")
 const B = preload("res://src/combat/bout.gd")
 const HISTORY = 120
-const VISUAL_CLOCKS = ["motion","pan","shake","film","caster"]
+const VISUAL_CLOCKS = ["motion","pan","shake","film","caster","duck"]
 const SPEEDS = ["1×","1/2×","1/4×","Pausa"]
 const STEP_COUNTS = [1,2,4,0]
 const NAMES = {"lp":"P ligero","lk":"K ligera","mp":"P medio","mk":"K media","hp":"P fuerte","hk":"K fuerte",

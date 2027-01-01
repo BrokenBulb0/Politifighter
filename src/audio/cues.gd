@@ -95,6 +95,37 @@ static func event(g, e, actor, weight):
 	signal_event(g,e,actor,weight)
 	for i in range(start,g.sounds.size()):
 		g.sounds[i].append(pos)
+	if e.kind == "super" and g.db[actor].kit.has("phrase"):
+		queue_quote(g,actor,e.side,pos)
+
+# Quotes share one channel. Keep both FX releases on the impact frame,
+# including when two ultimates start together. A negative age means waiting.
+static func queue_quote(g,actor,side,pos):
+	var delay = 0
+	for other in g.fx:
+		if other.kind == "quote":
+			delay = maxi(delay,other.life-other.age+3)
+	# JSON rewind snapshots canonicalize JavaScript's negative zero.
+	var line = {"kind":"quote","actor":actor,"side":side,"age":0-delay,
+		"life":g.db[actor].kit.phrase_frames,"pan":0 if pos == 0 else pos}
+	g.fx.append(line)
+	if delay == 0:
+		speak(g,line)
+
+static func speak(g,line):
+	if g.cfg.voice > 0:
+		g.duck = maxi(g.duck,line.life)
+		g.sounds.append([g.db[line.actor].kit.voice,100,g.cfg.voice,line.pan])
+
+static func advance_quotes(g):
+	for i in range(g.fx.size()-1,-1,-1):
+		var line = g.fx[i]
+		if line.kind == "quote":
+			line.age += 1
+			if line.age == 0:
+				speak(g,line)
+			if line.age >= line.life:
+				g.fx.remove_at(i)
 
 static func signal_event(g, e, actor, weight):
 	var pitch = TONE[actor]
@@ -128,9 +159,6 @@ static func signal_event(g, e, actor, weight):
 				g.sounds.append([whoosh,pitch+23-weight*10,32+4*weight])
 	elif e.kind == "super":
 		g.sounds.append(["super",TECHNIQUES[signature][0],24 if call else 94])
-		if call:
-			g.duck = maxi(g.duck,g.db[actor].kit.phrase_frames)
-			g.sounds.append([spoken,100,g.cfg.voice])
 	elif e.kind == "beat":
 		g.sounds.append(["arc",pitch+11,14 if call and ultimate else 40])
 	elif e.kind == "discharge":

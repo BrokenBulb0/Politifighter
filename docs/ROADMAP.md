@@ -6,6 +6,7 @@
 - [x] **Banda sonora en 8 bits**. 97 bucles instrumentales entre portada, menú, sala, las 70 sedes y celebración. [Arreglos y pruebas](ART_AUDIO.md#música-por-escenario).
 - [x] **Sede y ronda**. Buenos Aires alterna tango y cumbia villera según la plaza. Brasilia pasa de bossa nova a samba en la segunda ronda. Quito lleva sanjuanito, Guayaquil pasillo y Lima chicha.
 - [x] **Sala de un enlace**. J2 elige personaje, pulsa **Unirme** y confirma. La conexión HTTPS funciona con WebRTC desactivado en las pruebas locales.
+- [x] **Definitivas simultáneas**. Las voces y sus subtítulos se turnan. Los efectos de cada golpe siguen el combate.
 - [ ] **Audio de poderes**. Revisar los [125 poderes y sus cortes actuales](PODERES.md). Buscar momentos ridículos o insólitos protagonizados por el propio dirigente, con «¡Y ahora!» como referencia. Verificar la grabación íntegra, la cita, el contexto y los permisos. Mantener el efecto si falta un corte adecuado. Probar a ciegas, con repeticiones y con subtítulos antes de aprobarlos.
 - [ ] **Combate**. La CPU puede confirmar el golpe antes de encadenar otro en el aire. La guardia aérea y el cambio de música por asalto están activos. Medir el balance con personas y en teléfonos físicos.
 - [ ] **Rivalidades y escenarios**. Hay 12 retos y 70 sedes. Revisar referencias locales, variedad de público y motivos de cada rivalidad con músicos de la región.

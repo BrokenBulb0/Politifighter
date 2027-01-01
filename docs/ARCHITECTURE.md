@@ -110,6 +110,12 @@ El [archivo de investigación](../tools/portraits.py) prepara dos ediciones a pa
 
 Los gestos 81 a 89 se comparten entre agarre normal, cambio de lado y K.O. El reloj del lanzador guía ambos cuerpos. Las curvas de movimiento complementan las poses dibujadas solo mientras el rival es inmune. La posición de los pies vuelve a coincidir con el suelo al caer. La estela se disipa detrás de los jugadores durante 28 ticks en los especiales y 50 en los definitivos después de la ventana activa y cuatro ticks de transición. No puede dañar ni bloquear.
 
+## Frases consecutivas
+
+`Cues.queue_quote` usa el mismo reloj para la grabación y su cita. Cada elemento conserva el personaje, la posición estéreo del lanzamiento, la duración del corte y la espera restante. Una edad negativa reserva el turno siguiente. Los impactos conservan los tiempos de combate. La segunda voz espera hasta tres fotogramas después del final de la primera.
+
+El reloj avanza una vez por actualización de presentación incluso cuando se consumen varios cuadros de red o de repetición. En entrenamiento sigue los pasos del laboratorio. La cola pertenece a los efectos visuales guardados para poder retroceder. Los comandos y la simulación de daño son independientes del sonido.
+
 ## Idioma de cada jugador
 
 El catálogo de `ui/words.gd` se carga antes de `view/arena.gd` en el destino web. El tutorial adapta sus indicaciones al idioma, al perfil táctil y a las teclas asignadas. Las voces y las citas conservan el idioma de la fuente. En Historia se traducen los botones y los objetivos. Las crónicas se conservan en español.

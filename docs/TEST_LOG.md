@@ -1,5 +1,19 @@
 # Registro de pruebas
 
+## 1 de enero de 2027 · Definitivas consecutivas y recorrido completo
+
+- En la segunda etapa de Mujica, dos definitivas se activaron con diez fotogramas de diferencia. La captura posterior registró sus dos voces separadas por 109 fotogramas. La primera grabación dura algo menos de 106. Se comprobaron las 441 parejas ordenadas de voces, incluidos los espejos, la duración de cada WAV, el orden, el panorama estéreo y los subtítulos con las voces en silencio.
+- La prueba de retroceso detectó que el cero negativo del panorama en JavaScript cambiaba al guardar por JSON. El canal central se guarda con cero normalizado.
+- Tras compilar la versión web, `node tools/campaign.cjs` recorrió los 150 capítulos y obtuvo los 150 sellos en cada dificultad. El jugador automático usa entradas de combate y vuelve a abrir el progreso entre capítulos. La prueba acepta uno o varios niveles, por ejemplo `node tools/campaign.cjs 0 1`.
+
+| Dificultad | Combates incluidos los reintentos | Pasos de simulación | Finales completos |
+|---|---:|---:|---:|
+| Suave | 151 | 268 218 | 50 |
+| Media | 177 | 415 129 | 50 |
+| Intensa | 576 | 1 468 102 | 50 |
+
+El jugador automático busca el sello incluso si el movimiento es arriesgado. En Intensa necesitó 120 intentos en el segundo capítulo de la primera etapa de Milei contra Boric. Las cifras describen la progresión del jugador automático. La dificultad para personas requiere pruebas con jugadores.
+
 ## 1 de enero de 2027 · Cinco idiomas
 
 - Las siete lecciones se comprobaron en español, inglés, portugués, francés y neerlandés con botones casuales, clásicos y una tecla reasignada.

@@ -153,3 +153,30 @@ test('All 70 opening tracks are distinct recordings and appear in the radio',()=
   assert.equal(new Set(hashes).size,70);
   assert.deepEqual([...new Set(PF.arena.MUSIC)].sort(),Object.keys(PF.screens.SONGS).sort());
 });
+
+test('Every pair of archive quotes keeps the full WAV, pan and one speaker at a time, even on simultaneous supers',()=>{
+  const g=game(),cast=g.db.map((d,i)=>i).filter(i=>g.db[i].kit.voice);
+  assert.equal(cast.length,21);
+  for(const actor of cast){
+    const kit=g.db[actor].kit;
+    const wav=fs.readFileSync('assets/audio/sfx/'+kit.voice+'.wav');
+    assert.ok(Math.abs(wav.readUInt32LE(40)*60/(2*22050)-kit.phrase_frames)<=1,kit.id);
+  }
+  for(const left of cast)for(const right of cast){
+    g.s=B.create(left,right,false,false);g.fx=[];g.sounds=[];g.duck=0;
+    const first=g.db[left].kit,second=g.db[right].kit;
+    FX.event(g,{kind:'super',detail:'super',side:0,x:544},left,6);
+    FX.event(g,{kind:'super',detail:'super',side:1,x:2544},right,6);
+    const speech=()=>g.sounds.filter(row=>FX.VOICE_GAIN[row[0]]);
+    assert.deepEqual(speech(),[[first.voice,100,100,-50]]);
+    assert.equal(g.sounds.filter(row=>row[0]==='super').length,2);
+    for(let i=1;i<first.phrase_frames+3;i++)FX.advance_quotes(g);
+    assert.equal(speech().length,1);
+    FX.advance_quotes(g);
+    assert.deepEqual(speech()[1],[second.voice,100,100,50]);
+    assert.equal(g.fx.length,1);assert.equal(g.fx[0].actor,right);
+    assert.equal(g.fx[0].age,0);assert.equal(g.fx[0].life,second.phrase_frames);
+    for(let i=0;i<second.phrase_frames;i++)FX.advance_quotes(g);
+    assert.equal(g.fx.length,0);
+  }
+});

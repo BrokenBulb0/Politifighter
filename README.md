@@ -130,6 +130,7 @@ python3 tools/movebook.py
 python3 tools/build_web.py
 node --test tests/*.test.cjs tests/combat.cjs tests/application.cjs
 node tools/balance.cjs 24
+node tools/campaign.cjs
 ```
 
 Abre `builds/Politifighter.html` para jugar sin servidor. El contenido de `builds/web/` incluye el manifiesto instalable y el caché sin conexión para HTTPS. Con Godot y las plantillas de exportación instaladas, usa `bash tools/native.sh --test` para comparar ambos destinos o `bash tools/native.sh` para exportar.

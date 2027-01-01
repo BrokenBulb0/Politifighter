@@ -280,13 +280,15 @@ static func update_fx(g):
 	g.film = maxi(0,g.film-pace)
 	for i in range(g.fx.size()-1,-1,-1):
 		var fx = g.fx[i]
+		if fx.kind == "quote":
+			continue
 		if fx.kind == "echo" and fx.age < fx.delay:
 			var lead = g.s.fighters[fx.side]
 			if lead.move == fx.key:
 				var release = g.db[fx.actor].book[fx.key]
 				fx.x = lead.x+lead.face*4*clampi(roundi(release.reach*0.6),16,120)
 				fx.y = lead.y+2*(release.top+release.bottom)
-		fx.age += 1 if fx.kind == "quote" else pace
+		fx.age += pace
 		if fx.age >= fx.life:
 			g.fx.remove_at(i)
 	for e in g.s.events:
@@ -295,9 +297,6 @@ static func update_fx(g):
 		if e.kind == "super":
 			g.film = 94 if id == 2 else 82
 			g.caster = e.side
-			var kit = g.db[id].kit
-			if kit.has("phrase"):
-				g.fx.append({"age":0,"life":kit.phrase_frames,"kind":"quote","side":e.side,"actor":id})
 		if e.kind == "hit":
 			g.shake = 6
 		if e.kind == "discharge":
@@ -476,6 +475,7 @@ static func restart_replay(g,row,highlight=false):
 	g.pan = 0
 	g.shake = 0
 	g.film = 0
+	g.duck = 0
 	g.fx = []
 	g.boxes = false
 	go(g,"replay")
@@ -500,7 +500,7 @@ static func review(g, index, highlight=false):
 		note(g,"Repetición incompatible")
 		return
 	g.original = {}
-	for k in ["screen","mode","s","stage","pick","players","presidents","energy","motion","pan","shake","film","caster","fx","focus","boxes"]:
+	for k in ["screen","mode","s","stage","pick","players","presidents","energy","motion","pan","shake","film","caster","duck","fx","focus","boxes"]:
 		g.original[k] = g[k]
 	restart_replay(g,entry,highlight)
 
@@ -733,7 +733,11 @@ static func tick(g, p1, p2):
 	g.notice = maxi(0,g.notice-1)
 	if g.screen == "blind" and g.body_test and not g.study.paused:
 		Cast.study_step(g)
+	# Advance speech once per presentation tick, even for fast replays or
+	# several network confirmations consumed on the same frame.
 	if g.screen == "replay":
+		if not g.replay.ended and (not g.replay.paused or g.replay.step):
+			Cues.advance_quotes(g)
 		review_tick(g)
 		return
 	if not g.screen in ["fight","pause","result"]:
@@ -745,6 +749,8 @@ static func tick(g, p1, p2):
 	if g.resume > 0:
 		g.resume -= 1
 		return
+	if g.mode != "training":
+		Cues.advance_quotes(g)
 	if g.mode == "exhibition":
 		if p1 != 0:
 			action(g,"challenge")
@@ -765,6 +771,7 @@ static func tick(g, p1, p2):
 		p2 = g.lab.pending[1]
 		g.lab.pending = [0,0]
 		Lab.remember(g)
+		Cues.advance_quotes(g)
 	if B.motion_tick(s):
 		g.motion += 1
 	var left = p1 | T.read(g.touch)
