@@ -66,7 +66,8 @@ module.exports=async function testRooms(browser,base,capture,name){
     assert.match(await host.locator('#pickName').innerText(),/maduro/i);
     await wait(host,()=>document.querySelector('#pickFace').naturalWidth>0);
     await host.locator('#myFighter').selectOption('2');
-    await host.locator('#myPlace').selectOption('2');
+    assert.equal(await host.locator('#myPlace option').count(),24);
+    await host.locator('#myPlace').selectOption('23');
     assert.equal(await host.locator('#answerIn,#offerIn,#pasteReply').count(),0);
     await host.screenshot({path:path.join(capture,name+'-lobby.png')});
     await host.locator('#enterRoom').click();
@@ -102,7 +103,7 @@ module.exports=async function testRooms(browser,base,capture,name){
     for(const [seat,p] of pages.entries()){
       const snapshot=await p.evaluate(()=>pfInspect());
       assert.equal(snapshot.mode,'online');assert.deepEqual(snapshot.pick,[2,3]);
-      assert.equal(snapshot.net.seat,seat);assert.equal(snapshot.track,'guayaquil');
+      assert.equal(snapshot.net.seat,seat);assert.equal(snapshot.track,'kawina');
     }
     await guest.keyboard.down('a');
     await wait(host,()=>pfInspect().otherHeld===1);

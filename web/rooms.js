@@ -9,7 +9,12 @@ function PFRooms(g,bundle,actions){
   const picked=el('myFighter'),place=el('myPlace'),enter=el('enterRoom'),ready=el('readyToFight');
   const share=el('shareLink'),copy=el('copyLink'),fallback=el('fallbackLink');
   const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-  const invitation=/^#duelo=([a-f0-9]{32})$/.exec(location.hash||'');
+  // Six server slots per page. Bind the page to the rules for both peers.
+  const invitation=/^#duelo=([a-f0-9]{32})(?:[.]([1-3]))?$/.exec(location.hash||'');
+  const pageSize=6,guestPage=Number(invitation?.[2]||0);
+  for(const [i,name] of PF.arena.NAMES.entries()){
+    place.add(new Option(name+' · '+PF.arena.CITIES[i].split('/')[0].trim(),String(i)));
+  }
   const obsolete=location.hash?.startsWith('#sala=')||(!invitation&&location.hash?.startsWith('#duelo='));
   let guestId=invitation?.[1]||'',link=null,retry=null;
   if(guestId||obsolete)try{history.replaceState(null,'',location.pathname+'?sala')}catch{}
@@ -48,7 +53,7 @@ function PFRooms(g,bundle,actions){
     enter.textContent=guestId?'Unirme':'Crear invitación';
     picked.disabled=place.disabled=enter.disabled=false;
     picked.value=String(g.screen==='select'&&!guestId?g.highlight:g.pick[guestId?1:0]);
-    place.value=String(g.stage<6?g.stage:0);
+    place.value=String(PF.arena.STAGES[g.stage]?g.stage:0);
     preview();
     fallback.hidden=true;fallback.value='';
     mark(guestId?'Juegas como J2. Elige a tu luchador.':'Elige a tu luchador y la sede. Comparte un solo enlace.');
@@ -111,9 +116,10 @@ function PFRooms(g,bundle,actions){
     mark('Esperando a tu amigo…');
   }
   function faceoff(p,row){
-    if(!Array.isArray(row.players)||row.players.length!==2||!PF.arena.STAGES[row.stage]||
+    if(!Number.isInteger(row.stage)||row.stage<0||row.stage>=pageSize||
+       !Array.isArray(row.players)||row.players.length!==2||!PF.arena.STAGES[p.page*pageSize+row.stage]||
       !row.players.every(x=>Array.isArray(x)&&Number.isInteger(x[0])&&g.db[x[0]]&&typeof x[1]==='boolean'))return cancel(reasons.input);
-    p.sides=row.players;p.stage=row.stage;p.until=row.until;
+    p.sides=row.players;p.stage=p.page*pageSize+row.stage;p.until=row.until;
     p.url='';fallback.value='';
     for(const [seat,side] of ['left','right'].entries()){
       const fighter=g.db[p.sides[seat][0]].kit;
@@ -239,7 +245,7 @@ function PFRooms(g,bundle,actions){
       if(signal!==undefined&&signal===p.signal)p.signal=undefined;
       p.uploaded=seq;
       if(p.failures&&!p.fighting)mark(p.sides?'Conexión recuperada.':'Esperando a tu amigo…');
-      p.failures=0;
+      p.failures=0;p.offlineSince=null;
       if(row.players&&!p.sides)faceoff(p,row);
       if(link!==p)return;
       if(row.signal&&!p.got)direct(p,row.signal).catch(()=>{});
@@ -260,7 +266,15 @@ function PFRooms(g,bundle,actions){
         return;
       }
       if(p.signal!==undefined&&error.name==='TypeError')p.signal=undefined;
-      if(++p.failures>=6&&!fast(p)){
+      p.failures++;
+      if(!fast(p)&&p.fighting&&!p.finished&&g.live){
+        p.offlineSince??=performance.now();
+        if(p.failures>=2&&!g.room.paused){
+          A.interrupt(g);service();
+          A.note(g,'Reconectando a la sala…');
+        }
+      }
+      if(!fast(p)&&(p.offlineSince!=null?performance.now()-p.offlineSince>=60000:p.failures>=6)){
         if(p.finished)closePeer(false);
         else cancel('No se pudo recuperar la conexión con la sala.');
         return;
@@ -282,25 +296,30 @@ function PFRooms(g,bundle,actions){
       }else closePeer(true);
       return;
     }
-    if(g.room.paused||document.hidden)p.last=performance.now();
-    if(performance.now()-p.last>20000)cancel('Se agotó la espera. El combate no se guardó.',true);
+    // A transient network loss freezes the simulation and requires both
+    // players to confirm. Idle expiry still applies to an unresponsive rival.
+    if(document.hidden)p.last=performance.now();
+    if(performance.now()-p.last>60000&&!g.room.paused)cancel('Se agotó la espera. El combate no se guardó.',true);
   }
   async function enterRoom(){
     if(link||enter.disabled)return;
     actions.wake();
     const side=guestId?1:0,pad=g.cfg.pad;
-    const auth=retry||{id:guestId||random(),side,key:random(),rules:bundle.rules};
-    const p=link={auth,pick:+picked.value,stage:+place.value,seq:0,seen:0,uploaded:0,tail:[],busy:true,failures:0};
+    const page=side?guestPage:Math.floor(Number(place.value)/pageSize);
+    const rules=bundle.roomRules[page];
+    if(!rules)return mark(reasons.input,true);
+    const auth=retry||{id:guestId||random(),side,key:random(),rules};
+    const p=link={auth,page,pick:+picked.value,stage:+place.value,seq:0,seen:0,uploaded:0,tail:[],busy:true,failures:0};
     picked.disabled=place.disabled=enter.disabled=true;
     mark(side?'Entrando a la sala…':'Creando la invitación…');
     try{
-      const row=await request(p,side?'join':'create',{stage:p.stage,pick:p.pick,assist:pad.profile===0||(pad.profile===2&&!!pad.assist)});
+      const row=await request(p,side?'join':'create',{stage:p.stage%pageSize,pick:p.pick,assist:pad.profile===0||(pad.profile===2&&!!pad.assist)});
       if(link!==p){request(p,'leave').catch(()=>{});return}
       p.until=row.until;p.busy=false;retry=null;
       if(row.players)faceoff(p,row);
       else{
         if(side)return cancel('No se pudo reservar tu puesto.');
-        p.url=new URL('jugar/?sala#duelo='+auth.id,document.baseURI).href;
+        p.url=new URL('jugar/?sala#duelo='+auth.id+(p.page?'.'+p.page:''),document.baseURI).href;
         waiting(p);
       }
       schedule(p,0);
@@ -319,6 +338,9 @@ function PFRooms(g,bundle,actions){
   if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&link)schedule(link,0);
   });
+  if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+    window.addEventListener('online',()=>{if(link)schedule(link,0)});
+  }
   picked.onchange=preview;
   enter.onclick=enterRoom;
   fallback.onclick=()=>fallback.select();

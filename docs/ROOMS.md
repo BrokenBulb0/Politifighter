@@ -12,6 +12,12 @@ La [interfaz](../web/rooms.js) retira el identificador aleatorio del fragmento a
 
 El [servicio de salas](../service/rooms.mjs) recibe la versión de reglas, los puestos, la selección, la asistencia, la sede y las últimas 32 órdenes de cada lado. El [esquema](../service/0000_salas.sql) también admite los datos de negociación de un único canal WebRTC. Puede consultarse STUN de Google y el rival podría conocer tu IP. El juego no usa cámara, audio de micrófono ni cuentas. La sala requiere Internet. El resto de modos funciona también con la copia instalada sin conexión.
 
+## Sedes y recuperación
+
+J1 elige entre 24 plazas. El cliente conserva los seis puestos de escenario del servicio. Agrupa el catálogo en cuatro páginas y asigna a cada página su propia versión de reglas. El enlace incluye la página cuando hace falta. Ambos clientes reconstruyen el mismo escenario antes de iniciar el combate. Una página incorrecta se rechaza antes de reservar el puesto.
+
+Después de dos fallos seguidos de la ruta HTTPS sin un canal directo activo, la partida se pausa. El cliente sigue intentando la conexión durante hasta un minuto desde el primer fallo. Ambos jugadores deben confirmar para seguir. El regreso de la red adelanta la siguiente consulta. Mantén la pestaña abierta.
+
 ## Sincronización
 
 La respuesta a J1 se tramita automáticamente. Al entrar, el servidor vincula la primera clave de J2. Repetir la misma solicitud recupera el puesto si se perdió la respuesta. El servidor solo acepta el origen de la web oficial y comprueba los permisos de cada puesto. Nunca incluir enlaces de invitación, claves ni descripciones de conexión en capturas o registros públicos.

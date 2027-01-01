@@ -95,7 +95,10 @@ def bundle(script, tracks, art, offline=False):
     package["atlas"]["actors"] = json.loads((ROOT / "data/actors.json").read_text(encoding="utf8"))
     # A room is only meaningful if the rules and move book agree exactly.
     rules = script.encode() + (ROOT/"data/league.json").read_bytes()
-    package["rules"] = hashlib.sha256(rules).hexdigest()[:16]
+    # The deployed service accepts six slots. Each page is a separate match
+    # configuration, negotiated before either participant can take the guest seat.
+    package["roomRules"] = [hashlib.sha256(rules + bytes([page])).hexdigest()[:16] for page in range(4)]
+    package["rules"] = package["roomRules"][0]
     return script + "\nglobalThis.PF_ASSETS=" + json.dumps(package,ensure_ascii=False,separators=(",",":")) + ";\n"
 
 

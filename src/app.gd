@@ -502,7 +502,7 @@ static func drill_tick(g, player):
 static func join(g,seat,left,right,stage,assist_left,assist_right):
 	if g.live or not J.bounded(seat,0,1) or not J.bounded(left,0,g.db.size()-1) or not J.bounded(right,0,g.db.size()-1):
 		return false
-	if not J.bounded(stage,0,5) or typeof(assist_left) != TYPE_BOOL or typeof(assist_right) != TYPE_BOOL:
+	if not J.bounded(stage,0,Arena.STAGES.size()-1) or typeof(assist_left) != TYPE_BOOL or typeof(assist_right) != TYPE_BOOL:
 		return false
 	g.invite = false
 	g.mode = "online"
